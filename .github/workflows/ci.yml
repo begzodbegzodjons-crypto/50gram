@@ -32,8 +32,14 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Feature izolyatsiyasi
+        run: npm run check:boundaries
+
       - name: TypeScript tekshiruvi
         run: npm run typecheck
+
+      - name: Modul testlari
+        run: npm run test
 
       - name: Production build
         run: npm run build

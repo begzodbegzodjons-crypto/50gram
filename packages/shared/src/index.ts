@@ -168,6 +168,8 @@ export type RealtimeCommand =
   | { type: 'unsubscribe'; chatId: ID };
 
 /** REST protokoli (frontend API client va Worker bir xil yo'nalishlardan foydalanadi) */
+export * from './features';
+
 export const API_ROUTES = {
   health: '/api/health',
   requestOtp: '/api/auth/request-otp',

@@ -41,8 +41,12 @@ Maqsad — past kechikish (low latency), oddiy OTP kirish va cheksiz masshtablan
 | 🔔 **Bildirishnomalar** | Like, comment, follow, mention, message, reel_like; o‘qilganini belgilash |
 | 🖼 **Media** | Cloudflare R2 ga yuklash, rasm/video/audio/fayl xabarlari, public CDN URL |
 | 👥 **Profillar** | Username, bio, avatar, verification, qidiruv va follow/unfollow |
+| 🎙 **Ovoz va dumaloq video** | `MediaRecorder` bilan haqiqiy yozuv, 320×320 dumaloq video xabarlar |
+| 📞 **Qo'ng'iroqlar** | WebRTC orqali audio va video qo'ng'iroq, qabul/rad etish, mikrofon/kamera |
+| 📡 **Jonli efir** | Kanal ochish, host/guest/viewer, mehmon taklif qilish, efir chat |
+| 🧩 **Izolyatsiyalangan modullar** | Har funksiya o'z qutisida; chegara tekshiruvi va modul testlari |
 
-To‘liq endpoint ro‘yxati: [docs/API.md](docs/API.md).
+To'liq endpoint ro'yxati: [docs/API.md](docs/API.md). Kengaytirilgan funksiyalar: [docs/FEATURES.md](docs/FEATURES.md).
 
 ---
 
@@ -201,6 +205,8 @@ Deploy faqat barcha secretlar to‘g‘ri sozlangan bo‘lsa bajariladi; migrats
 | `npm run build:web` | Faqat frontend build |
 | `npm run build:api` | Faqat Worker build |
 | `npm run typecheck` | Web va API tiplarini tekshiradi |
+| `npm run test` | Modullarning izolyatsiyalangan testlarini bajaradi |
+| `npm run check:boundaries` | Feature modullari chegaralarini tekshiradi |
 | `npm run deploy` | API va Web ni Cloudflare ga joylashtiradi |
 | `npm run db:migrate` | `db/schema.sql` ni TiDB ga qo‘llaydi |
 

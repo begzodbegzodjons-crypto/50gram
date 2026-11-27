@@ -2899,3 +2899,68 @@ button.chip:hover {
     scroll-behavior: auto !important;
   }
 }
+
+/* Jonli efir va kanallar */
+.page-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  height: 100%;
+  padding: 26px 28px;
+  overflow-y: auto;
+}
+
+.page-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.page-heading h1 {
+  margin: 0 0 6px;
+  font-size: clamp(1.35rem, 2.4vw, 1.8rem);
+  letter-spacing: -0.03em;
+}
+
+.page-heading p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.badge-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #fff;
+  background: linear-gradient(120deg, #ef4444, #f97316);
+  border: 0;
+  box-shadow: 0 8px 24px rgba(239, 68, 68, 0.3);
+  animation: livePulse 2s ease-in-out infinite;
+}
+
+@keyframes livePulse {
+  50% { box-shadow: 0 8px 34px rgba(239, 68, 68, 0.55); }
+}
+
+.channel-create {
+  display: flex;
+  gap: 12px;
+  padding: 16px;
+}
+
+.channel-create .input { flex: 1; }
+
+.live-room-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.live-view { padding-bottom: 32px; }
+
+@media (max-width: 640px) {
+  .page-container { padding: 18px 14px; }
+  .channel-create { flex-direction: column; }
+}

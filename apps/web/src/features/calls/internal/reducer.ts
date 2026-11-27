@@ -1,0 +1,156 @@
+/**
+ * Qo'ng'iroq holatining sof reduceri. Hech qanday yon ta'sir yo'q:
+ * signal, media va vaqtlar rtc.ts tomonidan boshqariladi.
+ */
+import type { CallKind, CallState, ID } from '@50gram/shared';
+
+export type CallAction =
+  | {
+      type: 'START';
+      peerId: ID;
+      kind: CallKind;
+      callKind?: CallKind;
+      peerName?: string;
+      fromName?: string;
+      localStream?: MediaStream | null;
+      stream?: MediaStream | null;
+      startedAt?: number;
+    }
+  | {
+      type: 'INCOMING';
+      peerId: ID;
+      kind: CallKind;
+      callKind?: CallKind;
+      peerName?: string;
+      fromName?: string;
+      startedAt?: number;
+    }
+  | { type: 'CONNECTING'; startedAt?: number }
+  | { type: 'ACTIVE'; remoteStream?: MediaStream | null; stream?: MediaStream | null; startedAt?: number }
+  | { type: 'DECLINED' }
+  | { type: 'BUSY' }
+  | { type: 'END'; error?: string | null }
+  | { type: 'ERROR'; error?: string; message?: string }
+  | { type: 'MUTE'; muted?: boolean }
+  | { type: 'CAMERA'; cameraOff?: boolean }
+  | { type: 'RESET' };
+
+export const initialCallState: CallState = {
+  status: 'idle',
+  kind: 'audio',
+  peerId: null,
+  peerName: '',
+  startedAt: null,
+  localStream: null,
+  remoteStream: null,
+  muted: false,
+  cameraOff: false,
+  error: null,
+};
+
+function ongoing(status: CallState['status']): boolean {
+  return status === 'ringing' || status === 'connecting' || status === 'active';
+}
+
+export function callReducer(state: CallState, action: CallAction): CallState {
+  switch (action.type) {
+    case 'START': {
+      if (ongoing(state.status)) return { ...state, status: 'busy' };
+      return {
+        ...state,
+        status: 'connecting',
+        kind: action.callKind ?? action.kind,
+        peerId: action.peerId,
+        peerName: action.peerName ?? action.fromName ?? '',
+        startedAt: action.startedAt ?? Date.now(),
+        localStream: action.localStream ?? action.stream ?? null,
+        remoteStream: null,
+        muted: false,
+        cameraOff: false,
+        error: null,
+      };
+    }
+
+    case 'INCOMING': {
+      if (ongoing(state.status)) return { ...state, status: 'busy' };
+      return {
+        ...state,
+        status: 'ringing',
+        kind: action.callKind ?? action.kind,
+        peerId: action.peerId,
+        peerName: action.peerName ?? action.fromName ?? '',
+        startedAt: action.startedAt ?? Date.now(),
+        localStream: null,
+        remoteStream: null,
+        muted: false,
+        cameraOff: false,
+        error: null,
+      };
+    }
+
+    case 'CONNECTING':
+      return {
+        ...state,
+        status: 'connecting',
+        startedAt: state.startedAt ?? action.startedAt ?? Date.now(),
+        error: null,
+      };
+
+    case 'ACTIVE':
+      return {
+        ...state,
+        status: 'active',
+        remoteStream: action.remoteStream ?? action.stream ?? state.remoteStream,
+        startedAt: state.startedAt ?? action.startedAt ?? Date.now(),
+        error: null,
+      };
+
+    case 'DECLINED':
+      return {
+        ...state,
+        status: 'declined',
+        localStream: null,
+        remoteStream: null,
+        error: null,
+      };
+
+    case 'BUSY':
+      return {
+        ...state,
+        status: 'busy',
+        localStream: null,
+        remoteStream: null,
+        error: null,
+      };
+
+    case 'END':
+      return {
+        ...state,
+        status: 'ended',
+        localStream: null,
+        remoteStream: null,
+        error: action.error ?? null,
+      };
+
+    case 'ERROR':
+      return {
+        ...state,
+        status: 'ended',
+        localStream: null,
+        remoteStream: null,
+        error: action.error ?? action.message ?? 'Qo\'ng\'iroqda xatolik yuz berdi',
+      };
+
+    case 'MUTE':
+      return { ...state, muted: action.muted ?? !state.muted };
+
+    case 'CAMERA':
+      return { ...state, cameraOff: action.cameraOff ?? !state.cameraOff };
+
+    case 'RESET':
+      return { ...initialCallState };
+
+    default:
+      return state;
+  }
+}

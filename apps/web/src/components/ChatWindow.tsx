@@ -1,9 +1,12 @@
-import { useEffect, useMemo, useRef, useState, type ChangeEvent, type KeyboardEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   CheckCheck,
   Info,
   Mic,
+  Phone,
+  Radio,
+  Video as VideoIcon,
   MoreVertical,
   Paperclip,
   Pencil,
@@ -15,7 +18,10 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import type { Chat, ID, Message } from '@50gram/shared';
+import type { BlobRef, Chat, ID, MediaAttachment, Message } from '@50gram/shared';
+import { featureBus } from '@/core/event-bus';
+import { MediaBubble } from '@/features/media-note';
+import { calls, capture, engine } from '@/runtime';
 import { useApp } from '@/store/AppContext';
 import { formatClock, formatDateLabel, formatDuration, formatRelativeTime } from '@/lib/format';
 import { Avatar, ConfirmDialog, EmptyState, IconButton, Modal } from './common';
@@ -24,6 +30,15 @@ import { EmojiPicker } from './EmojiPicker';
 interface ChatWindowProps {
   chat: Chat;
   onBack: () => void;
+}
+
+function parseAttachment(url: string | null): MediaAttachment | null {
+  if (!url?.startsWith('p2p:')) return null;
+  try {
+    return JSON.parse(url.slice(4)) as MediaAttachment;
+  } catch {
+    return null;
+  }
 }
 
 export function ChatWindow({ chat, onBack }: ChatWindowProps) {
@@ -38,12 +53,10 @@ export function ChatWindow({ chat, onBack }: ChatWindowProps) {
     deleteMessage,
     reactMessage,
     sendTyping,
-    upload,
     toast,
   } = useApp();
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
   const lastTypingAt = useRef(0);
 
   const [draft, setDraft] = useState('');
@@ -56,8 +69,7 @@ export function ChatWindow({ chat, onBack }: ChatWindowProps) {
   const [chatSearch, setChatSearch] = useState<string | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<Message | null>(null);
-  const [recording, setRecording] = useState(false);
-  const [recordSeconds, setRecordSeconds] = useState(0);
+  const [captureState, setCaptureState] = useState(() => capture.getState());
 
   const list = messages[chat.id] ?? [];
   const filtered = chatSearch
@@ -73,11 +85,7 @@ export function ChatWindow({ chat, onBack }: ChatWindowProps) {
     if (element) element.scrollTop = element.scrollHeight;
   }, [list.length, chat.id]);
 
-  useEffect(() => {
-    if (!recording) return;
-    const timer = window.setInterval(() => setRecordSeconds((seconds) => seconds + 1), 1000);
-    return () => window.clearInterval(timer);
-  }, [recording]);
+  useEffect(() => capture.onState(setCaptureState), []);
 
   const typingUsers = useMemo(
     () =>
@@ -126,31 +134,29 @@ export function ChatWindow({ chat, onBack }: ChatWindowProps) {
     }
   };
 
-  const handleFile = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    try {
-      const result = await upload(file);
-      await sendMessage(chat.id, {
-        kind: file.type.startsWith('video') ? 'video' : 'image',
-        body: file.name,
-        mediaUrl: result.url,
-      });
-      toast('Fayl yuborildi', 'success');
-    } catch (error) {
-      toast(error instanceof Error ? error.message : 'Fayl yuborilmadi', 'error');
-    } finally {
-      event.target.value = '';
-    }
+  const sendAttachment = (attachment: MediaAttachment) => {
+    featureBus.emit('chat:send-attachment', { chatId: chat.id, attachment });
+  };
+
+  const pickAndSendFiles = () => {
+    void capture
+      .pickFiles('image/*,video/*,audio/*,.pdf,.doc,.docx,.zip')
+      .then((attachments) => {
+        attachments.forEach(sendAttachment);
+        if (attachments.length) toast(`${attachments.length} ta fayl yuborildi`, 'success');
+      })
+      .catch((error: unknown) => toast(error instanceof Error ? error.message : 'Fayl yuborilmadi', 'error'));
+  };
+
+  const beginRecording = (kind: 'voice' | 'video-note') => {
+    const started = kind === 'voice' ? capture.startVoice() : capture.startVideoNote();
+    void started
+      .then((attachment) => sendAttachment(attachment))
+      .catch((error: unknown) => toast(error instanceof Error ? error.message : 'Yozib bo\'lmadi', 'error'));
   };
 
   const stopRecording = () => {
-    const seconds = recordSeconds;
-    setRecording(false);
-    setRecordSeconds(0);
-    if (seconds >= 1) {
-      void sendMessage(chat.id, { kind: 'voice', body: `Ovozli xabar · ${formatDuration(seconds)}` });
-    }
+    void capture.stop().catch(() => undefined);
   };
 
   const openActions = (message: Message, action: 'reply' | 'edit' | 'react') => {
@@ -195,6 +201,20 @@ export function ChatWindow({ chat, onBack }: ChatWindowProps) {
         <IconButton label="Chat haqida" onClick={() => toast(`${chatTitle} — ${chat.type === 'direct' ? 'shaxsiy chat' : chat.type === 'group' ? `${chat.memberCount} a'zoli guruh` : 'kanal'}`)}>
           <Info size={18} />
         </IconButton>
+        {peer ? (
+          <>
+            <IconButton label="Ovozli qo'ng'iroq" onClick={() => void calls.startCall(peer.id, 'audio')}>
+              <Phone size={18} />
+            </IconButton>
+            <IconButton label="Video qo'ng'iroq" onClick={() => void calls.startCall(peer.id, 'video')}>
+              <VideoIcon size={18} />
+            </IconButton>
+          </>
+        ) : chat.type === 'group' || chat.type === 'channel' ? (
+          <IconButton label="Jonli efirni boshlash" onClick={() => navigate('/live')}>
+            <Radio size={18} />
+          </IconButton>
+        ) : null}
         <div className="tooltip" style={{ position: 'relative' }}>
           <IconButton label="Ko'proq" onClick={() => setMoreOpen(!moreOpen)}>
             <MoreVertical size={18} />
@@ -264,7 +284,13 @@ export function ChatWindow({ chat, onBack }: ChatWindowProps) {
                           <span className="truncate">{message.replyMessage.body.slice(0, 70)}</span>
                         </div>
                       ) : null}
-                      {message.kind === 'image' && message.mediaUrl ? (
+                      {parseAttachment(message.mediaUrl) ? (
+                        <MediaBubble
+                          attachment={parseAttachment(message.mediaUrl)!}
+                          resolveBlob={(ref: BlobRef) => engine.getBlob(ref)}
+                          compact
+                        />
+                      ) : message.kind === 'image' && message.mediaUrl ? (
                         <img src={message.mediaUrl} alt={message.body || 'Rasm'} />
                       ) : message.kind === 'video' && message.mediaUrl ? (
                         <video src={message.mediaUrl} controls playsInline />
@@ -362,15 +388,19 @@ export function ChatWindow({ chat, onBack }: ChatWindowProps) {
           </div>
         ) : null}
 
-        {recording ? (
+        {captureState.recording ? (
           <div className="row" style={{ padding: '0 4px' }}>
-            <span className="record-badge"><span className="record-dot" /> Yozib olinmoqda {formatDuration(recordSeconds)}</span>
+            <span className="record-badge">
+              <span className="record-dot" />
+              {captureState.recording === 'voice' ? 'Ovoz' : 'Video'} yozib olinmoqda {formatDuration(captureState.elapsedMs / 1000)}
+            </span>
             <button type="button" className="btn btn-sm btn-danger" style={{ marginLeft: 'auto' }} onClick={stopRecording}>
               <Square size={12} /> Yuborish
             </button>
-            <IconButton label="Bekor qilish" onClick={() => { setRecording(false); setRecordSeconds(0); }}><X size={16} /></IconButton>
+            <IconButton label="Bekor qilish" onClick={() => capture.cancel()}><X size={16} /></IconButton>
           </div>
         ) : null}
+        {captureState.error ? <div className="muted small" style={{ color: 'var(--danger)' }}>{captureState.error}</div> : null}
 
         <div className="composer-box">
           <div style={{ position: 'relative' }}>
@@ -396,15 +426,28 @@ export function ChatWindow({ chat, onBack }: ChatWindowProps) {
             aria-label="Xabar matni"
           />
           <div className="composer-actions">
-            <IconButton label="Fayl biriktirish" onClick={() => fileRef.current?.click()}>
+            <IconButton label="Fayl biriktirish" onClick={pickAndSendFiles}>
               <Paperclip size={18} />
             </IconButton>
-            <input ref={fileRef} type="file" accept="image/*,video/*" className="sr-only" onChange={handleFile} />
-            {!draft.trim() && !recording ? (
-              <IconButton label="Ovozli xabar yozish" onClick={() => setRecording(true)}>
-                <Mic size={18} />
-              </IconButton>
-            ) : (
+            {!captureState.recording ? (
+              <>
+                <IconButton
+                  label="Dumaloq video yozish"
+                  onClick={() => beginRecording('video-note')}
+                  title="Dumaloq video"
+                >
+                  <VideoIcon size={18} />
+                </IconButton>
+                <IconButton
+                  label="Ovozli xabar yozish"
+                  onClick={() => beginRecording('voice')}
+                  title="Ovozli xabar"
+                >
+                  <Mic size={18} />
+                </IconButton>
+              </>
+            ) : null}
+            {!draft.trim() && !captureState.recording ? null : (
               <button type="button" className="send-btn" onClick={() => void send()} disabled={!draft.trim()} aria-label="Xabar yuborish">
                 <Send size={17} />
               </button>

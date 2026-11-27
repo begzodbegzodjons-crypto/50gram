@@ -5,8 +5,10 @@ import {
   Home,
   Images,
   LogOut,
+  Megaphone,
   Menu,
   MessageCircle,
+  Radio,
   Moon,
   PlayCircle,
   RotateCcw,
@@ -34,10 +36,12 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/reels', label: 'Reels', icon: PlayCircle },
   { to: '/stories', label: 'Hikoyalar', icon: Images },
   { to: '/notifications', label: 'Bildirishnomalar', icon: Bell },
+  { to: '/live', label: 'Jonli efir', icon: Radio },
+  { to: '/channels', label: 'Kanallar', icon: Megaphone },
   { to: '/profile', label: 'Profil', icon: UserIcon },
 ];
 
-const MOBILE_ITEMS = [NAV_ITEMS[0]!, NAV_ITEMS[1]!, NAV_ITEMS[2]!, NAV_ITEMS[3]!, NAV_ITEMS[5]!];
+const MOBILE_ITEMS = [NAV_ITEMS[0]!, NAV_ITEMS[1]!, NAV_ITEMS[2]!, NAV_ITEMS[5]!, NAV_ITEMS[7]!];
 
 export function AppShell() {
   const { pathname } = useLocation();
@@ -66,6 +70,8 @@ export function AppShell() {
     if (pathname === '/reels') return 'Reels';
     if (pathname === '/stories') return 'Hikoyalar';
     if (pathname === '/notifications') return 'Bildirishnomalar';
+    if (pathname === '/live') return 'Jonli efir';
+    if (pathname === '/channels') return 'Kanallar';
     if (pathname.startsWith('/u/')) return 'Profil';
     return 'Profil';
   };
@@ -74,6 +80,8 @@ export function AppShell() {
     if (pathname === '/feed') return "Do'stlaringizning yangiliklari";
     if (pathname === '/reels') return 'Qisqa videolar, katta taassurot';
     if (pathname === '/stories') return "24 soat ichida yo'qoladi";
+    if (pathname === '/live') return 'Efiringizni boshqaring';
+    if (pathname === '/channels') return 'Kanallaringiz bir joyda';
     return '50gramga xush kelibsiz';
   };
 

@@ -113,3 +113,23 @@ Durable Object ga yuboradi. Ichki `/publish` yo'nalishi `x-internal-secret` head
 - Post/reels lenta sahifalashda `?cursor=<nextCursor>&limit=<1..50>` ishlatiladi, javob `Page<T>`.
 - Xabarlar ro'yxati `?before=<messageId>&limit=<1..100>` bilan eskidan yangisiga tartiblanadi.
 - `GET /api/media/:key` faqat mavjud R2 obyektlarini beradi va uzoq muddatli cache headerlarini qo'yadi.
+
+## Signaling va relay
+
+`GET /signal?token=<accessToken>&deviceId=<qurilmaId>` access tokenni tekshiradi va ulanishni
+`SIGNAL` Durable Object (`SignalRoom`, `global` xona, WebSocket Hibernation API) ga uzatadi.
+Bu xona `REALTIME` dan butunlay mustaqil: foydalanuvchining `online` / `last_seen` holati
+umuman o'zgartirilmaydi. Mijoz `hello`, `join`, `leave` buyruqlari yoki `SignalEnvelope`
+yuboradi; faqat `mesh:`, `call:` va `live:` mavzulari qabul qilinadi, konvert 64 KB dan
+kichik bo'lishi shart. Har bir socket faqat o'zi qo'shilgan mavzularni oladi, yuboruvchi
+qurilma esa tarqatishdan chiqarib tashlanadi.
+
+Worker orqali faqat marshrutlash ma'lumotlari (id, mavzu, yuboruvchi/qabul qiluvchi qurilma,
+vaqt, TTL) va shifrlangan bo'lishi mumkin bo'lgan **opaque konvert** o'tadi. Matn, media va
+boshqa kontent saqlanmaydi, ochilmaydi yoki logga chiqarilmaydi. `kind: 'relay'` konvertining
+nusxasi DO storage da `relay:<topic>:<id>` kaliti ostida saqlanadi (payload faqat string
+sifatida); muddati sukut bo'yicha 24 soat, eng ko'pi 7 kun, DO alarmi bilan avtomatik
+o'chiriladi. `kind: 'ack'` kelganda (yoki muddati tugaganda) nusxa o'chiriladi; ack faqat
+relay yuborgan qurilma/egasi yoki ko'rsatilgan manzil egasi tomonidan qabul qilinadi. Mavzuga qo'shilishda
+kutayotgan relaylar darhol yuboriladi. Server tomonidan tarqatish `publishSignal()` orqali
+`POST /publish` ga `x-internal-secret` headeri bilan amalga oshiriladi.

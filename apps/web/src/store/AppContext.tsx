@@ -29,6 +29,7 @@ import type {
 import { api, clearTokens, getTokens, isDemoMode, type Tokens } from '@/lib/api';
 import { resetDemoData, subscribeDemoChannel } from '@/lib/demo';
 import { connectRealtime, type RealtimeConnection } from '@/lib/realtime';
+import { engine, getIdentity } from '@/runtime';
 
 export type Theme = 'dark' | 'light';
 export type ToastTone = 'info' | 'success' | 'error';
@@ -134,6 +135,8 @@ interface AppContextValue extends AppState {
   setFollowing(id: ID, following: boolean): Promise<void>;
   replyToStory(story: Story, body: string): Promise<void>;
   upload(file: File): Promise<UploadResult>;
+  /** Ichki xabar oqimidan kelgan xabarlarga qo'shadi (takrorlanishning oldini oladi). */
+  receiveP2PMessage(chatId: ID, message: Message): void;
   setTheme(theme: Theme): void;
   setSearchQuery(query: string): void;
   toast(message: string, tone?: ToastTone): void;
@@ -499,6 +502,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
         }));
         try {
           const saved = await api.messages.send(chatId, input);
+          // Yangi kontent shifrlangan qurilma omboriga ham yoziladi va tengdoshlarga tarqatiladi.
+          if (getIdentity()) {
+            void engine
+              .putRecord({
+                type: 'message',
+                scope: chatId,
+                payload: {
+                  text: input.body ?? '',
+                  kind: input.kind,
+                  replyTo: input.replyTo ?? null,
+                },
+              })
+              .catch(() => undefined);
+          }
           setState((current) => ({
             ...current,
             messages: {
@@ -808,6 +825,34 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
       upload(file) {
         return api.uploads.upload(file);
+      },
+
+      receiveP2PMessage(chatId, message) {
+        setState((current) => {
+          const existing = current.messages[chatId] ?? [];
+          const sentAt = new Date(message.createdAt).getTime();
+          const duplicate = existing.some((item) => {
+            if (item.id === message.id) return true;
+            const at = new Date(item.createdAt).getTime();
+            return (
+              item.senderId === message.senderId &&
+              item.body === message.body &&
+              Number.isFinite(at) &&
+              Number.isFinite(sentAt) &&
+              Math.abs(at - sentAt) < 5_000
+            );
+          });
+          if (duplicate) return current;
+          return {
+            ...current,
+            messages: { ...current.messages, [chatId]: [...existing, message] },
+            chats: current.chats.map((chat) =>
+              chat.id === chatId
+                ? { ...chat, lastMessage: message, updatedAt: message.createdAt }
+                : chat,
+            ),
+          };
+        });
       },
 
       setTheme(theme) {

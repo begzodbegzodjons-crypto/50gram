@@ -14,6 +14,7 @@ export interface Env {
   MEDIA_PUBLIC_BASE_URL?: string;
   INTERNAL_SECRET?: string;
   REALTIME: DurableObjectNamespace;
+  SIGNAL: DurableObjectNamespace;
   MEDIA: R2Bucket;
 }
 

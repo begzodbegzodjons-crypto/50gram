@@ -17,6 +17,15 @@ class_name = "RealtimeRoom"
 tag = "v1"
 new_classes = ["RealtimeRoom"]
 
+# Signaling: realtime dan mustaqil Durable Object (faqat marshrutlash).
+[[durable_objects.bindings]]
+name = "SIGNAL"
+class_name = "SignalRoom"
+
+[[migrations]]
+tag = "v2"
+new_classes = ["SignalRoom"]
+
 # Media fayllari R2 da saqlanadi.
 [[r2_buckets]]
 binding = "MEDIA"

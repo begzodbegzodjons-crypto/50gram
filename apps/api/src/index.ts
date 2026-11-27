@@ -4,6 +4,7 @@ import type { ID } from '@50gram/shared';
 import { verifyToken } from './auth';
 import { db, queryAll } from './db';
 import { handleError } from './errors';
+import { isValidDeviceId } from './modules/signaling';
 import { authRoutes } from './routes/auth';
 import { chatRoutes } from './routes/chats';
 import { feedRoutes } from './routes/feed';
@@ -13,6 +14,7 @@ import { userRoutes } from './routes/users';
 import type { AppEnv, Env } from './types';
 
 export { RealtimeRoom } from './realtime';
+export { SignalRoom } from './modules/signaling';
 
 const app = new Hono<AppEnv>();
 
@@ -87,6 +89,26 @@ app.get('/ws', async (c) => {
   const url = new URL('https://realtime/connect');
   url.searchParams.set('userId', claims.sub);
   url.searchParams.set('chatIds', chatIds.join(','));
+  return stub.fetch(url.toString());
+});
+
+/** Signal WebSocket: access token tekshiriladi, so'ngra alohida SignalRoom ga uzatiladi. */
+app.get('/signal', async (c) => {
+  const token = c.req.query('token');
+  if (!token) return c.text('Unauthorized', 401);
+  let claims;
+  try {
+    claims = await verifyToken(c.env, token, 'access');
+  } catch {
+    return c.text('Unauthorized', 401);
+  }
+  const deviceId = c.req.query('deviceId');
+  if (!isValidDeviceId(deviceId)) return c.text('Bad request', 400);
+  const namespace = c.env.SIGNAL;
+  const stub = namespace.get(namespace.idFromName('global'));
+  const url = new URL('https://signal/connect');
+  url.searchParams.set('userId', claims.sub);
+  url.searchParams.set('deviceId', deviceId);
   return stub.fetch(url.toString());
 });
 
