@@ -1,0 +1,45 @@
+name = "50gram-api"
+main = "src/index.ts"
+compatibility_date = "2025-04-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Oddiy env o'zgaruvchilari (secret emas).
+[vars]
+APP_NAME = "50gram"
+VERSION = "1.0.0"
+
+# Durable Object: barcha websocket ulanishlari bitta "global" xonada boshqariladi.
+[[durable_objects.bindings]]
+name = "REALTIME"
+class_name = "RealtimeRoom"
+
+[[migrations]]
+tag = "v1"
+new_classes = ["RealtimeRoom"]
+
+# Media fayllari R2 da saqlanadi.
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "50gram-media"
+preview_bucket_name = "50gram-media-preview"
+
+# Secretlarni wrangler bilan o'rnating (kod ichida hech qachon yozmaNG):
+#   npx wrangler secret put TIDB_URL
+#   npx wrangler secret put TIDB_USERNAME
+#   npx wrangler secret put TIDB_PASSWORD
+#   npx wrangler secret put JWT_SECRET
+#   npx wrangler secret put SMS_WEBHOOK_URL
+#   npx wrangler secret put SMS_WEBHOOK_TOKEN
+#   npx wrangler secret put ALLOW_DEMO_OTP
+#   npx wrangler secret put INTERNAL_SECRET
+#   npx wrangler secret put MEDIA_PUBLIC_BASE_URL
+#
+# TIDB_URL          — TiDB serverless connection URL (mysql://...)
+# TIDB_USERNAME     — TiDB foydalanuvchisi (migratsiya skripti uchun ham kerak)
+# TIDB_PASSWORD     — TiDB paroli
+# JWT_SECRET        — HS256 imzosi uchun kamida 32 bayt tasodifiy qiymat
+# SMS_WEBHOOK_URL   — SMS yuboradigan webhook (bo'sh bo'lsa demo rejim)
+# SMS_WEBHOOK_TOKEN — webhook Bearer tokeni
+# ALLOW_DEMO_OTP    — "true" bo'lsa request-otp javobida demoCode qaytariladi
+# INTERNAL_SECRET   — Worker -> Durable Object /publish ichki tokeni
+# MEDIA_PUBLIC_BASE_URL — R2 obyektlari uchun ommaviy CDN base URLi

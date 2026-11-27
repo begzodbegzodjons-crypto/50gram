@@ -1,0 +1,28 @@
+{
+  "name": "50gram",
+  "version": "1.0.0",
+  "private": true,
+  "description": "50gram — Instagram, TikTok va Telegram imkoniyatlarini birlashtirgan realtime messenjer",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c cyan,magenta \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "npm run dev -w @50gram/api",
+    "dev:web": "npm run dev -w @50gram/web",
+    "build": "npm run build -w @50gram/web && npm run build -w @50gram/api",
+    "build:web": "npm run build -w @50gram/web",
+    "build:api": "npm run build -w @50gram/api",
+    "typecheck": "npm run typecheck -w @50gram/web && npm run typecheck -w @50gram/api",
+    "deploy": "npm run deploy -w @50gram/api && npm run deploy -w @50gram/web",
+    "db:migrate": "node scripts/migrate.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "typescript": "^5.7.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

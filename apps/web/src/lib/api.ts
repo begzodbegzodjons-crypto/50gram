@@ -1,0 +1,491 @@
+/**
+ * Typed REST client. Every endpoint from docs/API.md is implemented here.
+ * Uses VITE_API_URL when configured and transparently falls back to the
+ * localStorage demo adapter (also when the network is unavailable).
+ */
+import {
+  API_ROUTES,
+  type AppNotification,
+  type AuthResponse,
+  type Chat,
+  type ChatType,
+  type Comment,
+  type ID,
+  type MediaItem,
+  type MediaKind,
+  type Message,
+  type MessageKind,
+  type Page,
+  type Post,
+  type Reel,
+  type Story,
+  type UploadResult,
+  type User,
+} from '@50gram/shared';
+import { createDemoAdapter } from './demo';
+
+const rawUrl = (import.meta.env.VITE_API_URL ?? '').trim();
+export const API_URL = rawUrl.replace(/\/+$/, '');
+
+const TOKEN_KEY = '50gram-access-token';
+const REFRESH_KEY = '50gram-refresh-token';
+const FOLLOW_KEY = '50gram-following';
+
+let forceDemo = API_URL.length === 0;
+const demo = createDemoAdapter();
+
+export function isDemoMode(): boolean {
+  return forceDemo;
+}
+
+export function websocketUrl(token: string): string {
+  return `${API_URL.replace(/^http/, 'ws')}/ws?token=${encodeURIComponent(token)}`;
+}
+
+export interface Tokens {
+  accessToken: string;
+  refreshToken: string;
+}
+
+export function getTokens(): Tokens | null {
+  try {
+    const accessToken = localStorage.getItem(TOKEN_KEY);
+    const refreshToken = localStorage.getItem(REFRESH_KEY);
+    return accessToken && refreshToken ? { accessToken, refreshToken } : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setTokens(response: Pick<AuthResponse, 'accessToken' | 'refreshToken'>): void {
+  try {
+    localStorage.setItem(TOKEN_KEY, response.accessToken);
+    localStorage.setItem(REFRESH_KEY, response.refreshToken);
+  } catch {
+    /* ignore */
+  }
+}
+
+export function clearTokens(): void {
+  try {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(REFRESH_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
+function readFollowing(): ID[] {
+  try {
+    const raw = localStorage.getItem(FOLLOW_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.filter((x): x is ID => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeFollowing(ids: ID[]): void {
+  try {
+    localStorage.setItem(FOLLOW_KEY, JSON.stringify(ids));
+  } catch {
+    /* ignore */
+  }
+}
+
+export class ApiError extends Error {
+  readonly code: string;
+  readonly status: number;
+
+  constructor(code: string, status: number, message: string) {
+    super(message);
+    this.name = 'ApiError';
+    this.code = code;
+    this.status = status;
+  }
+}
+
+async function parseError(response: Response): Promise<ApiError> {
+  try {
+    const body = (await response.json()) as { error?: { code?: string; message?: string } };
+    return new ApiError(
+      body.error?.code ?? 'UNKNOWN',
+      response.status,
+      body.error?.message ?? 'So\'rov bajarilmadi. Iltimos, qayta urining.',
+    );
+  } catch {
+    return new ApiError('UNKNOWN', response.status, 'So\'rov bajarilmadi. Iltimos, qayta urining.');
+  }
+}
+
+async function refreshRequest(refreshToken: string): Promise<AuthResponse> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}${API_ROUTES.refresh}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refreshToken }),
+    });
+  } catch {
+    throw new ApiError('NETWORK', 0, 'Tarmoq bilan bog\'lanib bo\'lmadi');
+  }
+  if (!response.ok) throw await parseError(response);
+  return (await response.json()) as AuthResponse;
+}
+
+async function request<T>(path: string, init: RequestInit = {}, retry = true): Promise<T> {
+  const headers = new Headers(init.headers);
+  if (init.body !== undefined && !(init.body instanceof FormData)) {
+    headers.set('Content-Type', 'application/json');
+  }
+  const tokens = getTokens();
+  if (tokens?.accessToken) headers.set('Authorization', `Bearer ${tokens.accessToken}`);
+
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}${path}`, { ...init, headers });
+  } catch {
+    throw new ApiError('NETWORK', 0, 'Tarmoq bilan bog\'lanib bo\'lmadi');
+  }
+
+  if (response.status === 401 && retry && tokens?.refreshToken) {
+    try {
+      const fresh = await refreshRequest(tokens.refreshToken);
+      setTokens(fresh);
+      return await request<T>(path, init, false);
+    } catch {
+      clearTokens();
+    }
+  }
+
+  if (!response.ok) throw await parseError(response);
+  if (response.status === 204) return undefined as T;
+  return (await response.json()) as T;
+}
+
+/** Try the real API; on network failure switch globally to demo mode. */
+async function call<T>(
+  remote: () => Promise<unknown>,
+  fallback: () => Promise<T>,
+  fallbackOn404 = false,
+): Promise<T> {
+  if (forceDemo) return fallback();
+  try {
+    return (await remote()) as T;
+  } catch (error) {
+    if (error instanceof ApiError && (error.status === 0 || error.status >= 500)) {
+      forceDemo = true;
+      return fallback();
+    }
+    if (fallbackOn404 && error instanceof ApiError && error.status === 404) {
+      return fallback();
+    }
+    throw error;
+  }
+}
+
+const postJson = (body: unknown): RequestInit => ({
+  method: 'POST',
+  body: JSON.stringify(body),
+});
+
+export interface ApiClient {
+  health(): Promise<{ status: string; version: string; time: string }>;
+  auth: {
+    requestOtp(phone: string): Promise<{ expiresIn: number; demoCode?: string }>;
+    verifyOtp(phone: string, code: string): Promise<AuthResponse>;
+    refresh(refreshToken: string): Promise<AuthResponse>;
+  };
+  users: {
+    me(): Promise<User>;
+    updateMe(patch: Partial<Pick<User, 'displayName' | 'username' | 'bio' | 'avatarUrl'>>): Promise<User>;
+    search(q: string): Promise<User[]>;
+    get(id: ID): Promise<User>;
+    follow(id: ID, following: boolean): Promise<{ following: boolean }>;
+    isFollowing(id: ID): Promise<boolean>;
+  };
+  chats: {
+    list(): Promise<Chat[]>;
+    create(input: { type: ChatType; title?: string; memberIds: ID[] }): Promise<Chat>;
+    read(chatId: ID, messageId?: ID): Promise<{ ok: true }>;
+    typing(chatId: ID, typing: boolean): Promise<{ ok: true }>;
+  };
+  messages: {
+    list(chatId: ID, before?: ID, limit?: number): Promise<Message[]>;
+    send(
+      chatId: ID,
+      input: { kind: MessageKind; body?: string; mediaUrl?: string; replyTo?: ID },
+    ): Promise<Message>;
+    update(id: ID, body: string): Promise<Message>;
+    remove(id: ID): Promise<{ ok: true }>;
+    react(id: ID, emoji: string): Promise<Message>;
+  };
+  posts: {
+    list(cursor?: string | null, limit?: number): Promise<Page<Post>>;
+    create(input: { caption: string; media: MediaItem[]; location?: string }): Promise<Post>;
+    remove(id: ID): Promise<{ ok: true }>;
+    like(id: ID): Promise<{ liked: boolean; likesCount: number }>;
+    comments(id: ID): Promise<Comment[]>;
+    comment(id: ID, body: string): Promise<Comment>;
+  };
+  stories: {
+    list(): Promise<Story[]>;
+    create(input: { mediaUrl: string; kind: MediaKind; caption?: string }): Promise<Story>;
+  };
+  reels: {
+    list(cursor?: string | null, limit?: number): Promise<Page<Reel>>;
+    create(input: { videoUrl: string; caption: string; music?: string }): Promise<Reel>;
+    like(id: ID): Promise<{ liked: boolean; likesCount: number }>;
+    comments(id: ID): Promise<Comment[]>;
+    comment(id: ID, body: string): Promise<Comment>;
+  };
+  notifications: {
+    list(): Promise<AppNotification[]>;
+    read(ids?: ID[]): Promise<{ ok: true }>;
+  };
+  uploads: {
+    upload(file: File): Promise<UploadResult>;
+  };
+}
+
+export const api: ApiClient = {
+  health: () => call(() => request(API_ROUTES.health), demo.health),
+
+  auth: {
+    requestOtp: (phone) =>
+      call(
+        () => request(API_ROUTES.requestOtp, postJson({ phone })),
+        () => demo.auth.requestOtp(phone),
+      ),
+
+    verifyOtp: async (phone, code) => {
+      const response = await call(
+        () => request(API_ROUTES.verifyOtp, postJson({ phone, code })),
+        () => demo.auth.verifyOtp(phone, code),
+      );
+      setTokens(response);
+      return response;
+    },
+
+    refresh: async (refreshToken) => {
+      const response = await call(
+        () => refreshRequest(refreshToken),
+        () => demo.auth.refresh(refreshToken),
+      );
+      setTokens(response);
+      return response;
+    },
+  },
+
+  users: {
+    me: () => call(() => request(API_ROUTES.me), demo.users.me),
+
+    updateMe: (patch) =>
+      call(
+        () => request(API_ROUTES.me, { method: 'PATCH', body: JSON.stringify(patch) }),
+        () => demo.users.updateMe(patch),
+      ),
+
+    search: (q) =>
+      call(
+        () => request(`${API_ROUTES.users}/search?q=${encodeURIComponent(q)}`),
+        () => demo.users.search(q),
+      ),
+
+    get: (id) =>
+      call(
+        () => request(`${API_ROUTES.users}/${encodeURIComponent(id)}`),
+        () => demo.users.get(id),
+      ),
+
+    follow: async (id, following) => {
+      const response = await call(
+        () =>
+          request(`${API_ROUTES.users}/${encodeURIComponent(id)}/follow`, {
+            method: following ? 'POST' : 'DELETE',
+          }),
+        () => demo.users.follow(id, following),
+      );
+      const current = readFollowing();
+      writeFollowing(following ? [...new Set([...current, id])] : current.filter((x) => x !== id));
+      return response;
+    },
+
+    isFollowing: (id) =>
+      call(
+        () => Promise.resolve(readFollowing().includes(id)),
+        () => demo.users.isFollowing(id),
+      ),
+  },
+
+  chats: {
+    list: () => call(() => request(API_ROUTES.chats), demo.chats.list),
+
+    create: (input) =>
+      call(
+        () => request(API_ROUTES.chats, postJson(input)),
+        () => demo.chats.create(input),
+      ),
+
+    read: (chatId, messageId) =>
+      call(
+        () => request(`${API_ROUTES.chats}/${encodeURIComponent(chatId)}/read`, postJson({ messageId })),
+        () => demo.chats.read(chatId, messageId),
+      ),
+
+    typing: (chatId, typing) =>
+      call(
+        () =>
+          request(`${API_ROUTES.chats}/${encodeURIComponent(chatId)}/typing`, postJson({ typing })),
+        () => demo.chats.typing(chatId, typing),
+      ),
+  },
+
+  messages: {
+    list: (chatId, before, limit = 50) => {
+      const params = new URLSearchParams();
+      if (before) params.set('before', before);
+      params.set('limit', String(limit));
+      return call(
+        () => request(`${API_ROUTES.messages(chatId)}?${params.toString()}`),
+        () => demo.messages.list(chatId, before, limit),
+      );
+    },
+
+    send: (chatId, input) =>
+      call(
+        () => request(API_ROUTES.messages(chatId), postJson(input)),
+        () => demo.messages.send(chatId, input),
+      ),
+
+    update: (id, body) =>
+      call(
+        () => request(API_ROUTES.message(id), { method: 'PATCH', body: JSON.stringify({ body }) }),
+        () => demo.messages.update(id, body),
+      ),
+
+    remove: (id) =>
+      call(
+        () => request(API_ROUTES.message(id), { method: 'DELETE' }),
+        () => demo.messages.remove(id),
+      ),
+
+    react: (id, emoji) =>
+      call(
+        () => request(API_ROUTES.reactions(id), postJson({ emoji })),
+        () => demo.messages.react(id, emoji),
+      ),
+  },
+
+  posts: {
+    list: (cursor, limit = 10) => {
+      const params = new URLSearchParams();
+      if (cursor) params.set('cursor', cursor);
+      params.set('limit', String(limit));
+      return call(
+        () => request(`/api/feed/posts?${params.toString()}`),
+        () => demo.posts.list(cursor, limit),
+      );
+    },
+
+    create: (input) =>
+      call(
+        () => request(API_ROUTES.posts, postJson(input)),
+        () => demo.posts.create(input),
+      ),
+
+    remove: (id) =>
+      call(
+        () => request(API_ROUTES.post(id), { method: 'DELETE' }),
+        () => demo.posts.remove(id),
+      ),
+
+    like: (id) =>
+      call(
+        () => request(`${API_ROUTES.post(id)}/like`, postJson({})),
+        () => demo.posts.like(id),
+      ),
+
+    comments: (id) =>
+      call(
+        () => request(API_ROUTES.comments(id)),
+        () => demo.posts.comments(id),
+      ),
+
+    comment: (id, body) =>
+      call(
+        () => request(API_ROUTES.comments(id), postJson({ body })),
+        () => demo.posts.comment(id, body),
+      ),
+  },
+
+  stories: {
+    list: () => call(() => request(API_ROUTES.stories), demo.stories.list),
+
+    create: (input) =>
+      call(
+        () => request(API_ROUTES.stories, postJson(input)),
+        () => demo.stories.create(input),
+      ),
+  },
+
+  reels: {
+    list: (cursor, limit = 10) => {
+      const params = new URLSearchParams();
+      if (cursor) params.set('cursor', cursor);
+      params.set('limit', String(limit));
+      return call(
+        () => request(`${API_ROUTES.reels}?${params.toString()}`),
+        () => demo.reels.list(cursor, limit),
+      );
+    },
+
+    create: (input) =>
+      call(
+        () => request(API_ROUTES.reels, postJson(input)),
+        () => demo.reels.create(input),
+      ),
+
+    like: (id) =>
+      call(
+        () => request(`${API_ROUTES.reel(id)}/like`, postJson({})),
+        () => demo.reels.like(id),
+      ),
+
+    // Reel comments mirror the post-comment contract; demo mode supports them natively.
+    comments: (id) =>
+      call(
+        () => request(`${API_ROUTES.reel(id)}/comments`),
+        () => demo.reels.comments(id),
+        true,
+      ),
+
+    comment: (id, body) =>
+      call(
+        () => request(`${API_ROUTES.reel(id)}/comments`, postJson({ body })),
+        () => demo.reels.comment(id, body),
+        true,
+      ),
+  },
+
+  notifications: {
+    list: () => call(() => request(API_ROUTES.notifications), demo.notifications.list),
+
+    read: (ids) =>
+      call(
+        () => request(`${API_ROUTES.notifications}/read`, postJson({ ids })),
+        () => demo.notifications.read(ids),
+      ),
+  },
+
+  uploads: {
+    upload: (file) => {
+      const form = new FormData();
+      form.append('file', file);
+      return call(
+        () => request(API_ROUTES.uploads, { method: 'POST', body: form }),
+        () => demo.uploads.upload(file),
+      );
+    },
+  },
+};

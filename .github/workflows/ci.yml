@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Har bir branch uchun faqat oxirgi ishni bajaramiz (eski run larni bekor qilamiz)
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Typecheck & Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: TypeScript tekshiruvi
+        run: npm run typecheck
+
+      - name: Production build
+        run: npm run build
+
+      # Eslatma: ma'lumotlar bazasi migratsiyasi (npm run db:migrate) CI da
+      # ATAMAY bajarilmaydi — TiDB hisob ma'lumotlari real muhitga tegishli.
+      # Migratsiyani deploy oldidan qo‘lda yoki alohida tasdiqlangan job da bajaring.
+      # Kelajakda `npm run db:migrate -- --check` (schema farqini tekshirish) qo‘shilishi mumkin.
