@@ -1,6 +1,7 @@
+import type { ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from '@/components/AppShell';
-import { ToastHost } from '@/components/common';
+import { ErrorBoundary, ToastHost } from '@/components/common';
 import { CallOverlay } from '@/features/calls';
 import { FeatureRuntimeProvider } from '@/providers/FeatureRuntimeProvider';
 import { calls } from '@/runtime';
@@ -20,30 +21,37 @@ function ProtectedLayout() {
   return tokens ? <AppShell /> : <Navigate to="/auth" replace />;
 }
 
+/** Har bir bo'lim o'z xatosida ham qolgan ilovani ishlatishda davom etadi. */
+function guarded(label: string, node: ReactNode): ReactNode {
+  return <ErrorBoundary label={label}>{node}</ErrorBoundary>;
+}
+
 export default function App() {
   return (
     <BrowserRouter>
       <AppProvider>
         <FeatureRuntimeProvider>
           <Routes>
-            <Route path="/auth" element={<AuthPage />} />
+            <Route path="/auth" element={guarded('Kirish', <AuthPage />)} />
             <Route element={<ProtectedLayout />}>
-              <Route path="/" element={<ChatsView />} />
-              <Route path="/chats" element={<ChatsView />} />
-              <Route path="/chats/:id" element={<ChatsView />} />
-              <Route path="/feed" element={<FeedView />} />
-              <Route path="/reels" element={<ReelsView />} />
-              <Route path="/stories" element={<StoriesView />} />
-              <Route path="/notifications" element={<NotificationsView />} />
-              <Route path="/profile" element={<ProfileView />} />
-              <Route path="/u/:id" element={<ProfileView />} />
-              <Route path="/live" element={<LiveView />} />
-              <Route path="/channels" element={<ChannelsView />} />
+              <Route path="/" element={guarded('Chatlar', <ChatsView />)} />
+              <Route path="/chats" element={guarded('Chatlar', <ChatsView />)} />
+              <Route path="/chats/:id" element={guarded('Chatlar', <ChatsView />)} />
+              <Route path="/feed" element={guarded('Lenta', <FeedView />)} />
+              <Route path="/reels" element={guarded('Reels', <ReelsView />)} />
+              <Route path="/stories" element={guarded('Hikoyalar', <StoriesView />)} />
+              <Route path="/notifications" element={guarded('Bildirishnomalar', <NotificationsView />)} />
+              <Route path="/profile" element={guarded('Profil', <ProfileView />)} />
+              <Route path="/u/:id" element={guarded('Profil', <ProfileView />)} />
+              <Route path="/live" element={guarded('Jonli efir', <LiveView />)} />
+              <Route path="/channels" element={guarded('Kanallar', <ChannelsView />)} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>
           </Routes>
           <ToastHost />
-          <CallOverlay feature={calls} />
+          <ErrorBoundary label="Qo‘ng‘iroq">
+            <CallOverlay feature={calls} />
+          </ErrorBoundary>
         </FeatureRuntimeProvider>
       </AppProvider>
     </BrowserRouter>

@@ -2964,3 +2964,48 @@ button.chip:hover {
   .page-container { padding: 18px 14px; }
   .channel-create { flex-direction: column; }
 }
+
+/* Bo'lim darajasidagi xato: qolgan ilova ishlayveradi */
+.section-error {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 24px;
+}
+
+.section-error-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 380px;
+  padding: 32px 28px;
+  text-align: center;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--panel);
+  backdrop-filter: blur(18px);
+  box-shadow: var(--shadow);
+}
+
+.section-error-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  color: var(--warning);
+  background: rgba(245, 158, 11, 0.14);
+}
+
+.section-error-card h3 {
+  margin: 4px 0 0;
+  font-size: 1.05rem;
+}
+
+.section-error-card p {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 0.87rem;
+  line-height: 1.5;
+}

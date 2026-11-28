@@ -1,3 +1,4 @@
+export { ErrorBoundary } from './ErrorBoundary';
 export { Avatar } from './Avatar';
 export type { AvatarSize } from './Avatar';
 export { IconButton } from './IconButton';
