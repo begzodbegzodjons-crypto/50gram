@@ -54,26 +54,26 @@ To'liq endpoint ro'yxati: [docs/API.md](docs/API.md). Kengaytirilgan funksiyalar
 
 ```
 Browser (React + Vite)
-        │  REST / WebSocket
-        ▼
-Cloudflare Pages  ──statik──▶  @50gram/web
-        │
-        ▼
-Cloudflare Worker ─────────▶  @50gram/api
-        │         │          │
-        ▼         ▼          ▼
-   ┌─────────┐ ┌────────┐ ┌──────────────────┐
-   │  TiDB   │ │   R2   │ │ Durable Object   │
-   │ SQL/DB  │ │ media  │ │ realtime fan-out │
-   └─────────┘ └────────┘ └──────────────────┘
+   │  REST / WS      │  WebRTC DataChannel (shifrlangan)
+   ▼                 ▼
+Cloudflare Pages   Foydalanuvchi qurilmalari
+   │                 │  IndexedDB (AES-GCM + ECDSA)
+   ▼                 │  kontent faqat qurilmalarda
+Cloudflare Worker ───┘  (faqat signal/relay marshruti)
+   │         │          │
+   ▼         ▼          ▼
+┌─────────┐ ┌────────┐ ┌────────────────────────────┐
+│  TiDB   │ │   R2   │ │ Durable Object (2 xonali)  │
+│ SQL/DB  │ │ media  │ │ RealtimeRoom + SignalRoom │
+└─────────┘ └────────┘ └────────────────────────────┘
 ```
 
 - **Frontend:** Vite + React + TypeScript, `apps/web`.
 - **Backend:** Cloudflare Worker, Hono uslubidagi marshrutlar, `apps/api`.
-- **Umumiy til:** `packages/shared` — API va realtime tiplari, ikki tomon tomonidan ishlatiladi.
-- **Ma’lumotlar:** TiDB Cloud Serverless (MySQL mos), `db/schema.sql`.
-- **Media:** Cloudflare R2 bucket + public domain.
-- **Realtime:** WebSocket ulanishlari yagona `RealtimeRoom` Durable Object tomonidan `chat:<id>` va `<userId>` teglari bo‘yicha tarqatiladi.
+- **Umumiy til:** `packages/shared` — API, realtime va feature tiplari.
+- **Ma’lumotlar:** yangi kontent shifrlanib qurilmalarda (`IndexedDB`); TiDB/R2 faqat eski API va xizmat ma’lumotlari uchun.
+- **Realtime:** `RealtimeRoom` chat voqealari; `SignalRoom` qo‘ng‘iroq/live signali va shifrlangan relay vaqtincha saqlaydi.
+- **Media:** yangi yozuvlar qurilmada; eski uploadlar R2 da.
 - **Deploy:** GitHub Actions → Worker + Pages.
 
 Batafsil: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

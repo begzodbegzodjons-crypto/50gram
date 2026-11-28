@@ -144,9 +144,18 @@ Agar u o‘rnatilmasa, kod `JWT_SECRET` ga murojaat qiladi — lekin alohida qiy
 npx wrangler secret delete ALLOW_DEMO_OTP --config apps/api/wrangler.toml
 ```
 
-`apps/api/wrangler.toml` da `REALTIME` Durable Object bindingi (`RealtimeRoom` klassi) va `MEDIA` R2 bucketi
-(`50gram-media`) allaqachon e’lon qilingan. Ular birinchi `npx wrangler deploy --config apps/api/wrangler.toml`
-bilan yaratiladi/yangilanadi.
+`apps/api/wrangler.toml` da uchta binding allaqachon e’lon qilingan:
+
+| Binding | Klass | Vazifa |
+|---|---|---|
+| `REALTIME` | `RealtimeRoom` | Chat xabarlari, typing, presence (eski tizim) |
+| `SIGNAL` | `SignalRoom` | Qo‘ng‘iroq/live/WebRTC signali va shifrlangan relay (`v2` migratsiyasi) |
+| `MEDIA` | R2 `50gram-media` | Eski uploadlar (`docs/API.md`) |
+
+Ular birinchi `npx wrangler deploy --config apps/api/wrangler.toml` bilan yaratiladi/yangilanadi.
+`SignalRoom` faqat shifrlangan konvertlarni marshrut qiladi; ich kontentni o‘qimaydi, relay nusxalari
+TTL (standart 24 soat, maksimal 7 kun) bilan o‘chadi. Yangi kontent asosan qurilmalarda saqlanadi
+(`docs/FEATURES.md`), shuning uchun R2/TiDB sig‘imi foydalanuvchilar ko‘payishi bilan o‘smaydi.
 Qo‘lda sinov:
 
 ```bash
