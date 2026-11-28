@@ -1,49 +1,352 @@
+/**
+ * Lenta, reels va hikoyalar. Eski `nuri` jadvallari faqat o'qiladi/yangi qator
+ * qo'shish uchun ishlatiladi; hech qanday o'chirish yo'q. Layk holati va
+ * o'chirilgan postlarning yashirilishi yangi `g2_*` jadvallarida saqlanadi.
+ */
 import { Hono } from 'hono';
 import { z } from 'zod';
-import type { Comment, ID, Page, Post, Reel, Story } from '@50gram/shared';
-import { authMiddleware, currentUserId } from '../auth';
-import { count, db, execute, queryAll, queryOne, type SqlParam } from '../db';
+import type { Comment, ID, MediaItem, Page, Post, Reel, Story, User } from '@50gram/shared';
+import { currentUserId } from '../auth';
+import { count, db, execute, queryAll, queryOne, type Database, type SqlParam } from '../db';
 import { forbidden, notFound } from '../errors';
-import { commentDto, createNotification, getUser, loadUsers, postDto, reelDto, storyDto } from '../services';
-import type { AppEnv, CommentRow, PostRow, ReelRow, StoryRow } from '../types';
+import type { AppEnv } from '../types';
 import {
   decodeCursor,
   encodeCursor,
+  isUrlOrPath,
   newId,
   nowDb,
   parseJson,
   parseLimit,
-  isUrlOrPath,
   toIso,
+  toNumber,
 } from '../utils';
+import { createG2Notification, ensureNewTables, loadLegacyUsers } from './system';
 
 export const feedRoutes = new Hono<AppEnv>();
-feedRoutes.use('*', authMiddleware);
+/* --------------------------- eski sxema yordami ------------------------ */
 
-function cursorSql(cursor: { createdAt: string; id: ID }): { sql: string; params: SqlParam[] } {
+interface LegacyPostRow {
+  id: ID;
+  author_id?: ID;
+  user_id?: ID;
+  caption?: string | null;
+  text?: string | null;
+  media_url?: string | null;
+  media_type?: string | null;
+  location?: string | null;
+  created_at?: unknown;
+}
+
+interface LegacyReelRow {
+  id: ID;
+  author_id?: ID;
+  user_id?: ID;
+  video_url?: string | null;
+  media_url?: string | null;
+  media_type?: string | null;
+  caption?: string | null;
+  text?: string | null;
+  music?: string | null;
+  views_count?: number | string | null;
+  created_at?: unknown;
+}
+
+interface LegacyCommentRow {
+  id: ID;
+  post_id?: ID;
+  reel_id?: ID;
+  user_id?: ID;
+  author_id?: ID;
+  body?: string | null;
+  text?: string | null;
+  content?: string | null;
+  comment?: string | null;
+  created_at?: unknown;
+}
+
+interface G2StoryRow {
+  id: ID;
+  user_id: ID;
+  media_url: string;
+  kind: string;
+  caption: string | null;
+  expires_at: unknown;
+  created_at: unknown;
+}
+
+const FALLBACK_COLUMNS = new Set([
+  'id',
+  'author_id',
+  'user_id',
+  'post_id',
+  'reel_id',
+  'caption',
+  'title',
+  'text',
+  'body',
+  'content',
+  'comment',
+  'media_url',
+  'media_type',
+  'video_url',
+  'location',
+  'music',
+  'music_title',
+  'views_count',
+  'created_at',
+]);
+
+const columnCache = new Map<string, Promise<Set<string>>>();
+
+/** Eski jadvallarning haqiqiy ustunlarini bir marta o'qib oladi (faqat SELECT). */
+async function legacyColumns(database: Database, table: string): Promise<Set<string>> {
+  const cached = columnCache.get(table);
+  if (cached) return cached;
+  const pending = queryAll<{ name: string }>(
+    database,
+    'SELECT COLUMN_NAME AS name FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?',
+    ['nuri', table],
+  )
+    .then((rows) =>
+      rows.length > 0 ? new Set(rows.map((row) => row.name.toLowerCase())) : FALLBACK_COLUMNS,
+    )
+    .catch(() => {
+      columnCache.delete(table);
+      return FALLBACK_COLUMNS;
+    });
+  columnCache.set(table, pending);
+  return pending;
+}
+
+function pickColumn(columns: Set<string>, ...candidates: string[]): string {
+  return candidates.find((name) => columns.has(name)) ?? candidates[0] ?? 'id';
+}
+
+/**
+ * Faqat mavjud ustunlar bilan INSERT qiladi (taxminiy ustun yozilmaydi).
+ * Eski jadvallarda `id INT AUTO_INCREMENT` — shuning uchun sun'iy ID berilmaydi;
+ * bazaning o'zi bergan ID qaytariladi.
+ */
+async function insertLegacy(
+  database: Database,
+  table: string,
+  values: Record<string, SqlParam>,
+): Promise<ID> {
+  const columns = await legacyColumns(database, table);
+  const entries = Object.entries(values).filter(
+    ([name]) => name !== 'id' && columns.has(name),
+  );
+  if (entries.length === 0) throw new Error(`${table}: yozish uchun ustun topilmadi`);
+  const names = entries.map(([name]) => name).join(', ');
+  const placeholders = entries.map(() => '?').join(', ');
+  const result = (await database.execute(
+    `INSERT INTO nuri.${table} (${names}) VALUES (${placeholders})`,
+    entries.map(([, value]) => value),
+    { fullResult: true },
+  )) as unknown as { lastInsertId?: string | number | null };
+  const inserted = result?.lastInsertId;
+  if (inserted === null || inserted === undefined || inserted === '') {
+    throw new Error(`${table}: ID qaytarilmadi`);
+  }
+  return String(inserted);
+}
+
+function cursorSql(alias: string, cursor: { createdAt: string; id: ID } | null): {
+  sql: string;
+  params: SqlParam[];
+} {
+  if (!cursor) return { sql: '', params: [] };
+  const iso = toIso(cursor.createdAt) ?? cursor.createdAt;
+  const value = iso.replace('T', ' ').replace('Z', '');
   return {
-    sql: ' AND (p.created_at < ? OR (p.created_at = ? AND p.id < ?))',
-    params: [cursor.createdAt.replace('T', ' ').replace('Z', ''), cursor.createdAt.replace('T', ' ').replace('Z', ''), cursor.id],
+    sql: ` AND (${alias}.created_at < ? OR (${alias}.created_at = ? AND ${alias}.id < ?))`,
+    params: [value, value, String(cursor.id)],
   };
 }
+
+function pageCursor(rows: Array<{ id: ID; created_at?: unknown }>, limit: number): string | null {
+  const last = rows[rows.length - 1];
+  return last && rows.length === limit
+    ? encodeCursor({ createdAt: toIso(last.created_at) ?? '', id: String(last.id) })
+    : null;
+}
+
+interface LikeStats {
+  likesCount: number;
+  likedByMe: boolean;
+}
+
+/**
+ * Eski layklar soni + yangi override lar. Eski qatorlar o'chirilmaydi:
+ * `off` holati bo'lgan foydalanuvchilar hisobdan chiqariladi.
+ */
+async function likeStats(
+  database: Database,
+  entityType: 'post_like' | 'reel_like',
+  entityId: ID,
+  viewerId: ID,
+  legacy?: { idColumn: string },
+): Promise<LikeStats> {
+  const id = String(entityId);
+  const overrides = await queryAll<{ user_id: ID; state: string }>(
+    database,
+    'SELECT user_id, state FROM g2_reactions WHERE entity_type = ? AND entity_id = ?',
+    [entityType, id],
+  );
+  const mine = overrides.find((row) => String(row.user_id) === String(viewerId));
+  const added = overrides.filter((row) => row.state === 'on').length;
+
+  let base = 0;
+  if (legacy) {
+    base = await count(
+      database,
+      `SELECT COUNT(*) AS c FROM nuri.post_likes l
+       WHERE l.${legacy.idColumn} = ?
+         AND NOT EXISTS (
+           SELECT 1 FROM g2_reactions r
+           WHERE r.entity_type = ? AND r.entity_id = ? AND r.user_id = l.user_id
+         )`,
+      [id, entityType, id],
+    );
+  }
+
+  let viewerLegacy = false;
+  if (!mine && legacy) {
+    const row = await queryOne<{ present: number }>(
+      database,
+      `SELECT 1 AS present FROM nuri.post_likes
+       WHERE ${legacy.idColumn} = ? AND user_id = ? LIMIT 1`,
+      [id, String(viewerId)],
+    );
+    viewerLegacy = row !== null;
+  }
+
+  return {
+    likesCount: base + added,
+    likedByMe: mine ? mine.state === 'on' : viewerLegacy,
+  };
+}
+
+async function toggleLike(
+  env: AppEnv['Bindings'],
+  entityType: 'post_like' | 'reel_like',
+  entityId: ID,
+  userId: ID,
+  legacy?: { idColumn: string },
+): Promise<{ liked: boolean; likesCount: number }> {
+  await ensureNewTables(env);
+  const database = db(env);
+  const stats = await likeStats(database, entityType, entityId, userId, legacy);
+  const liked = !stats.likedByMe;
+  await execute(
+    database,
+    `INSERT INTO g2_reactions (id, user_id, entity_type, entity_id, state, created_at)
+     VALUES (?, ?, ?, ?, ?, ?)
+     ON DUPLICATE KEY UPDATE state = VALUES(state), created_at = VALUES(created_at)`,
+    [newId(), String(userId), entityType, String(entityId), liked ? 'on' : 'off', nowDb()],
+  );
+  return { liked, likesCount: Math.max(0, stats.likesCount + (liked ? 1 : -1)) };
+}
+
+async function toPost(database: Database, row: LegacyPostRow, viewerId: ID): Promise<Post> {
+  const author = String(row.author_id ?? row.user_id ?? '');
+  const users = await loadLegacyUsers(database, [author]);
+  const likeColumns = await legacyColumns(database, 'post_likes');
+  const commentColumns = await legacyColumns(database, 'post_comments');
+  const stats = await likeStats(database, 'post_like', row.id, viewerId, {
+    idColumn: pickColumn(likeColumns, 'post_id'),
+  });
+  const commentsCount = await count(
+    database,
+    `SELECT COUNT(*) AS c FROM nuri.post_comments WHERE ${pickColumn(commentColumns, 'post_id')} = ?`,
+    [String(row.id)],
+  );
+  const media: MediaItem[] = row.media_url
+    ? [{ url: row.media_url, type: row.media_type === 'video' ? 'video' : 'image' }]
+    : [];
+  return {
+    id: String(row.id),
+    userId: author,
+    caption: row.caption ?? row.text ?? '',
+    media,
+    location: row.location ?? null,
+    likesCount: stats.likesCount,
+    commentsCount,
+    likedByMe: stats.likedByMe,
+    createdAt: toIso(row.created_at) ?? new Date(0).toISOString(),
+    user: users.get(author),
+  };
+}
+
+function toComment(row: LegacyCommentRow, user?: User): Comment {
+  return {
+    id: String(row.id),
+    postId: String(row.post_id ?? row.reel_id ?? ''),
+    userId: String(row.user_id ?? row.author_id ?? ''),
+    body: row.body ?? row.text ?? row.content ?? row.comment ?? '',
+    createdAt: toIso(row.created_at) ?? new Date(0).toISOString(),
+    user,
+  };
+}
+
+async function toReel(database: Database, row: LegacyReelRow, viewerId: ID): Promise<Reel> {
+  const author = String(row.author_id ?? row.user_id ?? '');
+  const users = await loadLegacyUsers(database, [author]);
+  const stats = await likeStats(database, 'reel_like', row.id, viewerId);
+  const commentColumns = await legacyColumns(database, 'reel_comments');
+  const commentsCount = await count(
+    database,
+    `SELECT COUNT(*) AS c FROM nuri.reel_comments WHERE ${pickColumn(commentColumns, 'reel_id')} = ?`,
+    [String(row.id)],
+  );
+  return {
+    id: String(row.id),
+    userId: author,
+    videoUrl: row.video_url ?? row.media_url ?? '',
+    caption: row.caption ?? row.text ?? '',
+    music: row.music ?? null,
+    likesCount: stats.likesCount,
+    commentsCount,
+    viewsCount: toNumber(row.views_count),
+    likedByMe: stats.likedByMe,
+    createdAt: toIso(row.created_at) ?? new Date(0).toISOString(),
+    user: users.get(author),
+  };
+}
+
+function toStory(row: G2StoryRow, user?: Story['user']): Story {
+  return {
+    id: String(row.id),
+    userId: String(row.user_id),
+    mediaUrl: row.media_url,
+    kind: row.kind === 'video' ? 'video' : 'image',
+    caption: row.caption,
+    expiresAt: toIso(row.expires_at) ?? new Date(0).toISOString(),
+    viewedByMe: false,
+    createdAt: toIso(row.created_at) ?? new Date(0).toISOString(),
+    user,
+  };
+}
+
+/* ------------------------------- postlar ------------------------------- */
 
 feedRoutes.get('/feed/posts', async (c) => {
   const viewerId = currentUserId(c);
   const database = db(c.env);
   const limit = parseLimit(c.req.query('limit'));
-  const cursor = decodeCursor(c.req.query('cursor'));
-  const extra = cursor ? cursorSql(cursor) : { sql: '', params: [] as SqlParam[] };
-  const rows = await queryAll<PostRow>(
+  const extra = cursorSql('p', decodeCursor(c.req.query('cursor')));
+  const rows = await queryAll<LegacyPostRow>(
     database,
-    `SELECT p.* FROM posts p WHERE 1 = 1${extra.sql} ORDER BY p.created_at DESC, p.id DESC LIMIT ?`,
+    `SELECT p.* FROM nuri.posts p
+     WHERE NOT EXISTS (
+       SELECT 1 FROM g2_hidden_posts h WHERE h.post_id = p.id
+     )${extra.sql}
+     ORDER BY p.created_at DESC, p.id DESC LIMIT ?`,
     [...extra.params, limit],
   );
-  const posts: Post[] = await Promise.all(rows.map((row) => postDto(database, row, viewerId)));
-  const last = rows[rows.length - 1];
-  const page: Page<Post> = {
-    items: posts,
-    nextCursor: last && rows.length === limit ? encodeCursor({ createdAt: toIso(last.created_at) ?? '', id: last.id }) : null,
-  };
+  const items = await Promise.all(rows.map((row) => toPost(database, row, viewerId)));
+  const page: Page<Post> = { items, nextCursor: pageCursor(rows, limit) };
   return c.json(page);
 });
 
@@ -66,38 +369,47 @@ feedRoutes.post('/posts', async (c) => {
   );
   const userId = currentUserId(c);
   const database = db(c.env);
-  const postId = newId();
-  const createdAt = nowDb();
-  await execute(
+  const firstMedia = input.media[0]!;
+  const postId = await insertLegacy(database, 'posts', {
+    user_id: String(userId),
+    author_id: String(userId),
+    caption: input.caption,
+    text: input.caption,
+    media_url: firstMedia.url,
+    media_type: firstMedia.type,
+    location: input.location ?? null,
+    created_at: nowDb(),
+  });
+  const row = await queryOne<LegacyPostRow>(
     database,
-    'INSERT INTO posts (id, user_id, caption, location, created_at) VALUES (?, ?, ?, ?, ?)',
-    [postId, userId, input.caption, input.location ?? null, createdAt],
+    'SELECT * FROM nuri.posts WHERE id = ? LIMIT 1',
+    [postId],
   );
-  for (let index = 0; index < input.media.length; index++) {
-    const item = input.media[index];
-    await execute(
-      database,
-      'INSERT INTO post_media (id, post_id, url, type, position, created_at) VALUES (?, ?, ?, ?, ?, ?)',
-      [newId(), postId, item.url, item.type, index, createdAt],
-    );
-  }
-  const post = await queryOne<PostRow>(database, 'SELECT * FROM posts WHERE id = ?', [postId]);
-  if (!post) throw new Error('Post insert failed');
-  return c.json(await postDto(database, post, userId));
+  if (!row) throw new Error('Post insert failed');
+  return c.json(await toPost(database, row, userId));
 });
 
+/** Eski qator o'chirilmaydi — faqat lentadan yashiriladi. */
 feedRoutes.delete('/posts/:id', async (c) => {
   const postId = c.req.param('id');
   const userId = currentUserId(c);
   const database = db(c.env);
-  const post = await queryOne<PostRow>(database, 'SELECT * FROM posts WHERE id = ? LIMIT 1', [postId]);
+  const post = await queryOne<LegacyPostRow>(
+    database,
+    'SELECT * FROM nuri.posts WHERE id = ? LIMIT 1',
+    [postId],
+  );
   if (!post) throw notFound('Post topilmadi');
-  if (post.user_id !== userId) throw forbidden('Faqat o\'z postingizni o\'chira olaysiz');
-  await execute(database, 'DELETE FROM post_media WHERE post_id = ?', [postId]);
-  await execute(database, 'DELETE FROM post_likes WHERE post_id = ?', [postId]);
-  await execute(database, 'DELETE FROM comments WHERE post_id = ?', [postId]);
-  await execute(database, 'DELETE FROM notifications WHERE entity_id = ?', [postId]);
-  await execute(database, 'DELETE FROM posts WHERE id = ?', [postId]);
+  if (String(post.author_id ?? post.user_id ?? '') !== String(userId)) {
+    throw forbidden('Faqat o\'z postingizni o\'chira olaysiz');
+  }
+  await ensureNewTables(c.env);
+  await execute(
+    database,
+    `INSERT INTO g2_hidden_posts (id, post_id, user_id, created_at) VALUES (?, ?, ?, ?)
+     ON DUPLICATE KEY UPDATE created_at = VALUES(created_at)`,
+    [newId(), String(postId), String(userId), nowDb()],
+  );
   return c.json({ ok: true });
 });
 
@@ -105,52 +417,53 @@ feedRoutes.post('/posts/:id/like', async (c) => {
   const postId = c.req.param('id');
   const userId = currentUserId(c);
   const database = db(c.env);
-  const post = await queryOne<PostRow>(database, 'SELECT * FROM posts WHERE id = ? LIMIT 1', [postId]);
-  if (!post) throw notFound('Post topilmadi');
-
-  const existing = await queryOne<{ id: ID }>(
+  const post = await queryOne<LegacyPostRow>(
     database,
-    'SELECT id FROM post_likes WHERE post_id = ? AND user_id = ? LIMIT 1',
-    [postId, userId],
+    'SELECT * FROM nuri.posts WHERE id = ? LIMIT 1',
+    [postId],
   );
-  let liked: boolean;
-  if (existing) {
-    await execute(database, 'DELETE FROM post_likes WHERE id = ?', [existing.id]);
-    liked = false;
-  } else {
-    await execute(
-      database,
-      'INSERT INTO post_likes (id, post_id, user_id, created_at) VALUES (?, ?, ?, ?)',
-      [newId(), postId, userId, nowDb()],
-    );
-    liked = true;
-  }
-  const likesCount = await count(database, 'SELECT COUNT(*) AS c FROM post_likes WHERE post_id = ?', [postId]);
-  if (liked) {
-    await createNotification(c.env, database, {
-      userId: post.user_id,
-      actorId: userId,
+  if (!post) throw notFound('Post topilmadi');
+  const likeColumns = await legacyColumns(database, 'post_likes');
+  const result = await toggleLike(c.env, 'post_like', postId, userId, {
+    idColumn: pickColumn(likeColumns, 'post_id'),
+  });
+  if (result.liked) {
+    await createG2Notification(c.env, {
+      userId: String(post.author_id ?? post.user_id ?? ''),
+      actorId: String(userId),
       type: 'like',
-      entityId: postId,
+      entityId: String(postId),
       body: 'Postingizni laykladi',
     });
   }
-  return c.json({ liked, likesCount });
+  return c.json(result);
 });
 
 feedRoutes.get('/posts/:id/comments', async (c) => {
   const postId = c.req.param('id');
   const database = db(c.env);
-  const post = await queryOne<{ id: ID }>(database, 'SELECT id FROM posts WHERE id = ? LIMIT 1', [postId]);
-  if (!post) throw notFound('Post topilmadi');
-  const rows = await queryAll<CommentRow>(
+  const post = await queryOne<{ id: ID }>(
     database,
-    'SELECT * FROM comments WHERE post_id = ? ORDER BY created_at ASC, id ASC LIMIT 500',
+    'SELECT id FROM nuri.posts WHERE id = ? LIMIT 1',
     [postId],
   );
-  const users = await loadUsers(database, rows.map((row) => row.user_id));
-  const comments: Comment[] = rows.map((row) => commentDto(row, users.get(row.user_id)));
-  return c.json(comments);
+  if (!post) throw notFound('Post topilmadi');
+  const columns = await legacyColumns(database, 'post_comments');
+  const rows = await queryAll<LegacyCommentRow>(
+    database,
+    `SELECT * FROM nuri.post_comments
+     WHERE ${pickColumn(columns, 'post_id')} = ?
+     ORDER BY created_at ASC, id ASC LIMIT 500`,
+    [String(postId)],
+  );
+  const users = await loadLegacyUsers(
+    database,
+    rows.map((row) => String(row.user_id ?? row.author_id ?? '')),
+  );
+  const items: Comment[] = rows.map((row) =>
+    toComment(row, users.get(String(row.user_id ?? row.author_id ?? ''))),
+  );
+  return c.json(items);
 });
 
 feedRoutes.post('/posts/:id/comments', async (c) => {
@@ -158,37 +471,52 @@ feedRoutes.post('/posts/:id/comments', async (c) => {
   const postId = c.req.param('id');
   const userId = currentUserId(c);
   const database = db(c.env);
-  const post = await queryOne<PostRow>(database, 'SELECT * FROM posts WHERE id = ? LIMIT 1', [postId]);
-  if (!post) throw notFound('Post topilmadi');
-
-  const commentId = newId();
-  await execute(
+  const post = await queryOne<LegacyPostRow>(
     database,
-    'INSERT INTO comments (id, post_id, user_id, body, created_at) VALUES (?, ?, ?, ?, ?)',
-    [commentId, postId, userId, body, nowDb()],
+    'SELECT * FROM nuri.posts WHERE id = ? LIMIT 1',
+    [postId],
   );
-  await createNotification(c.env, database, {
-    userId: post.user_id,
-    actorId: userId,
+  if (!post) throw notFound('Post topilmadi');
+  const commentId = await insertLegacy(database, 'post_comments', {
+    post_id: String(postId),
+    reel_id: String(postId),
+    user_id: String(userId),
+    author_id: String(userId),
+    body,
+    text: body,
+    content: body,
+    comment: body,
+    created_at: nowDb(),
+  });
+  const row = await queryOne<LegacyCommentRow>(
+    database,
+    'SELECT * FROM nuri.post_comments WHERE id = ? LIMIT 1',
+    [commentId],
+  );
+  if (!row) throw new Error('Comment insert failed');
+  const users = await loadLegacyUsers(database, [String(userId)]);
+  await createG2Notification(c.env, {
+    userId: String(post.author_id ?? post.user_id ?? ''),
+    actorId: String(userId),
     type: 'comment',
-    entityId: postId,
+    entityId: String(postId),
     body: `Izoh qoldirdi: ${body.slice(0, 120)}`,
   });
-  const row = await queryOne<CommentRow>(database, 'SELECT * FROM comments WHERE id = ? LIMIT 1', [commentId]);
-  if (!row) throw new Error('Comment insert failed');
-  return c.json(commentDto(row, (await getUser(database, userId)) ?? undefined));
+  return c.json(toComment(row, users.get(String(userId))));
 });
 
+/* ------------------------------ hikoyalar ------------------------------ */
+
 feedRoutes.get('/stories', async (c) => {
-  const userId = currentUserId(c);
   const database = db(c.env);
-  const rows = await queryAll<StoryRow>(
+  await ensureNewTables(c.env);
+  const rows = await queryAll<G2StoryRow>(
     database,
-    `SELECT * FROM stories WHERE expires_at > ? ORDER BY created_at DESC, id DESC LIMIT 200`,
+    'SELECT * FROM g2_stories WHERE expires_at > ? ORDER BY created_at DESC, id DESC LIMIT 200',
     [nowDb()],
   );
-  const stories: Story[] = await Promise.all(rows.map((row) => storyDto(database, row, userId)));
-  return c.json(stories);
+  const users = await loadLegacyUsers(database, rows.map((row) => String(row.user_id)));
+  return c.json(rows.map((row) => toStory(row, users.get(String(row.user_id)))));
 });
 
 feedRoutes.post('/stories', async (c) => {
@@ -202,35 +530,44 @@ feedRoutes.post('/stories', async (c) => {
   );
   const userId = currentUserId(c);
   const database = db(c.env);
+  await ensureNewTables(c.env);
   const storyId = newId();
+  const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
   await execute(
     database,
-    `INSERT INTO stories (id, user_id, media_url, kind, caption, expires_at, created_at)
+    `INSERT INTO g2_stories (id, user_id, media_url, kind, caption, expires_at, created_at)
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [storyId, userId, input.mediaUrl, input.kind, input.caption ?? null, new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().replace('T', ' ').replace('Z', ''), nowDb()],
+    [storyId, String(userId), input.mediaUrl, input.kind, input.caption ?? null, nowDbDate(expiresAt), nowDb()],
   );
-  const row = await queryOne<StoryRow>(database, 'SELECT * FROM stories WHERE id = ? LIMIT 1', [storyId]);
+  const row = await queryOne<G2StoryRow>(
+    database,
+    'SELECT * FROM g2_stories WHERE id = ? LIMIT 1',
+    [storyId],
+  );
   if (!row) throw new Error('Story insert failed');
-  return c.json(await storyDto(database, row, userId));
+  const users = await loadLegacyUsers(database, [String(userId)]);
+  return c.json(toStory(row, users.get(String(userId))));
 });
+
+function nowDbDate(value: Date): string {
+  return value.toISOString().replace('T', ' ').replace('Z', '');
+}
+
+/* -------------------------------- reels -------------------------------- */
 
 feedRoutes.get('/reels', async (c) => {
   const viewerId = currentUserId(c);
   const database = db(c.env);
   const limit = parseLimit(c.req.query('limit'));
-  const cursor = decodeCursor(c.req.query('cursor'));
-  const extra = cursor ? cursorSql(cursor) : { sql: '', params: [] as SqlParam[] };
-  const rows = await queryAll<ReelRow>(
+  const extra = cursorSql('r', decodeCursor(c.req.query('cursor')));
+  const rows = await queryAll<LegacyReelRow>(
     database,
-    `SELECT p.* FROM reels p WHERE 1 = 1${extra.sql} ORDER BY p.created_at DESC, p.id DESC LIMIT ?`,
+    `SELECT r.* FROM nuri.reels r WHERE 1 = 1${extra.sql}
+     ORDER BY r.created_at DESC, r.id DESC LIMIT ?`,
     [...extra.params, limit],
   );
-  const reels: Reel[] = await Promise.all(rows.map((row) => reelDto(database, row, viewerId)));
-  const last = rows[rows.length - 1];
-  const page: Page<Reel> = {
-    items: reels,
-    nextCursor: last && rows.length === limit ? encodeCursor({ createdAt: toIso(last.created_at) ?? '', id: last.id }) : null,
-  };
+  const items = await Promise.all(rows.map((row) => toReel(database, row, viewerId)));
+  const page: Page<Reel> = { items, nextCursor: pageCursor(rows, limit) };
   return c.json(page);
 });
 
@@ -245,50 +582,114 @@ feedRoutes.post('/reels', async (c) => {
   );
   const userId = currentUserId(c);
   const database = db(c.env);
-  const reelId = newId();
-  await execute(
+  const reelId = await insertLegacy(database, 'reels', {
+    user_id: String(userId),
+    author_id: String(userId),
+    video_url: input.videoUrl,
+    media_url: input.videoUrl,
+    media_type: 'video',
+    title: input.caption || '50gram Reel',
+    caption: input.caption,
+    text: input.caption,
+    music: input.music ?? null,
+    music_title: input.music ?? 'Original Audio — 50gram',
+    views_count: 0,
+    created_at: nowDb(),
+  });
+  const row = await queryOne<LegacyReelRow>(
     database,
-    'INSERT INTO reels (id, user_id, video_url, caption, music, created_at) VALUES (?, ?, ?, ?, ?, ?)',
-    [reelId, userId, input.videoUrl, input.caption, input.music ?? null, nowDb()],
+    'SELECT * FROM nuri.reels WHERE id = ? LIMIT 1',
+    [reelId],
   );
-  const row = await queryOne<ReelRow>(database, 'SELECT * FROM reels WHERE id = ? LIMIT 1', [reelId]);
   if (!row) throw new Error('Reel insert failed');
-  return c.json(await reelDto(database, row, userId));
+  return c.json(await toReel(database, row, userId));
 });
 
 feedRoutes.post('/reels/:id/like', async (c) => {
   const reelId = c.req.param('id');
   const userId = currentUserId(c);
   const database = db(c.env);
-  const reel = await queryOne<ReelRow>(database, 'SELECT * FROM reels WHERE id = ? LIMIT 1', [reelId]);
-  if (!reel) throw notFound('Reel topilmadi');
-
-  const existing = await queryOne<{ id: ID }>(
+  const reel = await queryOne<LegacyReelRow>(
     database,
-    'SELECT id FROM reel_likes WHERE reel_id = ? AND user_id = ? LIMIT 1',
-    [reelId, userId],
+    'SELECT * FROM nuri.reels WHERE id = ? LIMIT 1',
+    [reelId],
   );
-  let liked: boolean;
-  if (existing) {
-    await execute(database, 'DELETE FROM reel_likes WHERE id = ?', [existing.id]);
-    liked = false;
-  } else {
-    await execute(
-      database,
-      'INSERT INTO reel_likes (id, reel_id, user_id, created_at) VALUES (?, ?, ?, ?)',
-      [newId(), reelId, userId, nowDb()],
-    );
-    liked = true;
-  }
-  const likesCount = await count(database, 'SELECT COUNT(*) AS c FROM reel_likes WHERE reel_id = ?', [reelId]);
-  if (liked) {
-    await createNotification(c.env, database, {
-      userId: reel.user_id,
-      actorId: userId,
+  if (!reel) throw notFound('Reel topilmadi');
+  const result = await toggleLike(c.env, 'reel_like', reelId, userId);
+  if (result.liked) {
+    await createG2Notification(c.env, {
+      userId: String(reel.author_id ?? reel.user_id ?? ''),
+      actorId: String(userId),
       type: 'reel_like',
-      entityId: reelId,
+      entityId: String(reelId),
       body: 'Reelingizni laykladi',
     });
   }
-  return c.json({ liked, likesCount });
+  return c.json(result);
+});
+
+feedRoutes.get('/reels/:id/comments', async (c) => {
+  const reelId = c.req.param('id');
+  const database = db(c.env);
+  const reel = await queryOne<{ id: ID }>(
+    database,
+    'SELECT id FROM nuri.reels WHERE id = ? LIMIT 1',
+    [reelId],
+  );
+  if (!reel) throw notFound('Reel topilmadi');
+  const columns = await legacyColumns(database, 'reel_comments');
+  const rows = await queryAll<LegacyCommentRow>(
+    database,
+    `SELECT * FROM nuri.reel_comments
+     WHERE ${pickColumn(columns, 'reel_id')} = ?
+     ORDER BY created_at ASC, id ASC LIMIT 500`,
+    [String(reelId)],
+  );
+  const users = await loadLegacyUsers(
+    database,
+    rows.map((row) => String(row.user_id ?? row.author_id ?? '')),
+  );
+  const items: Comment[] = rows.map((row) =>
+    toComment(row, users.get(String(row.user_id ?? row.author_id ?? ''))),
+  );
+  return c.json(items);
+});
+
+feedRoutes.post('/reels/:id/comments', async (c) => {
+  const { body } = await parseJson(c.req.raw, z.object({ body: z.string().min(1).max(5000) }));
+  const reelId = c.req.param('id');
+  const userId = currentUserId(c);
+  const database = db(c.env);
+  const reel = await queryOne<LegacyReelRow>(
+    database,
+    'SELECT * FROM nuri.reels WHERE id = ? LIMIT 1',
+    [reelId],
+  );
+  if (!reel) throw notFound('Reel topilmadi');
+  const commentId = await insertLegacy(database, 'reel_comments', {
+    reel_id: String(reelId),
+    post_id: String(reelId),
+    user_id: String(userId),
+    author_id: String(userId),
+    body,
+    text: body,
+    content: body,
+    comment: body,
+    created_at: nowDb(),
+  });
+  const row = await queryOne<LegacyCommentRow>(
+    database,
+    'SELECT * FROM nuri.reel_comments WHERE id = ? LIMIT 1',
+    [commentId],
+  );
+  if (!row) throw new Error('Comment insert failed');
+  const users = await loadLegacyUsers(database, [String(userId)]);
+  await createG2Notification(c.env, {
+    userId: String(reel.author_id ?? reel.user_id ?? ''),
+    actorId: String(userId),
+    type: 'comment',
+    entityId: String(reelId),
+    body: `Izoh qoldirdi: ${body.slice(0, 120)}`,
+  });
+  return c.json(toComment(row, users.get(String(userId))));
 });

@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import type { ID } from '@50gram/shared';
-import { verifyToken } from './auth';
+import { authMiddleware, verifyToken } from './auth';
 import { db, queryAll } from './db';
 import { handleError } from './errors';
 import { isValidDeviceId } from './modules/signaling';
@@ -9,19 +9,34 @@ import { authRoutes } from './routes/auth';
 import { chatRoutes } from './routes/chats';
 import { feedRoutes } from './routes/feed';
 import { notificationRoutes } from './routes/notifications';
+import { systemRoutes, serveMedia } from './routes/system';
 import { uploadRoutes } from './routes/uploads';
 import { userRoutes } from './routes/users';
 import type { AppEnv, Env } from './types';
 
-export { RealtimeRoom } from './realtime';
-export { SignalRoom } from './modules/signaling';
+// Eski Workerning DO klasslari hali ham mavjud obyektlarga ega — ularni
+// eksport qilishni to'xtatish deploy'ni rad etadi. Yangi xonalar yangi
+// bindinglar orqali ishlaydi, eski klass nomlari esa moslik uchun qoladi.
+export { RealtimeRoom, RealtimeRoom as QalqonDO } from './realtime';
+export { SignalRoom, SignalRoom as SpiderwebSignaling } from './modules/signaling';
 
 const app = new Hono<AppEnv>();
 
 app.use(
   '*',
   cors({
-    origin: '*',
+    // Eski `nuri_session` cookie'sini almashlash uchun credentials kerak.
+    // Faqat o'z domenlarimizga ruxsat beramiz (boshqa saytga cookie yuborilmaydi).
+    origin: (origin) => {
+      if (!origin) return '*';
+      const allowed =
+        /^https:\/\/(www\.)?50gram\.uz$/.test(origin) ||
+        /^https:\/\/[\w-]+\.begzodbegzodjons\.workers\.dev$/.test(origin) ||
+        /^http:\/\/localhost(:\d+)?$/.test(origin) ||
+        /^http:\/\/127\.0\.0\.1(:\d+)?$/.test(origin);
+      return allowed ? origin : '';
+    },
+    credentials: true,
     allowMethods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
     allowHeaders: ['Authorization', 'Content-Type'],
     exposeHeaders: ['Content-Type', 'Cache-Control'],
@@ -29,8 +44,44 @@ app.use(
   }),
 );
 
+/** Eski Worker'dagi xavfsizlik headerlari; WebSocket /signal ga qo'yilmaydi. */
+app.use('*', async (c, next) => {
+  await next();
+  if (!c.req.path.startsWith('/ws') && !c.req.path.startsWith('/signal')) {
+    c.header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
+    c.header('X-Content-Type-Options', 'nosniff');
+    c.header('X-Frame-Options', 'DENY');
+    c.header('Referrer-Policy', 'strict-origin-when-cross-origin');
+    c.header('Permissions-Policy', 'camera=*, microphone=*, geolocation=()');
+    c.header(
+      'Content-Security-Policy',
+      "default-src 'self'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; " +
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; " +
+        "font-src 'self' data:; connect-src 'self' https: wss:; worker-src 'self' blob:; " +
+        "frame-ancestors 'none'; base-uri 'self'",
+    );
+  }
+});
+
 app.onError(handleError);
 app.notFound((c) => c.json({ error: { code: 'NOT_FOUND', message: 'Yo\'nalish topilmadi' } }, 404));
+
+/**
+ * Auth faqat himoyalangan yo'llarga qo'yiladi. Ilgari har bir sub-router ichida
+ * `use('*')` ishlatilgani uchun u butun `/api/*` ga yoyilib, TURN va dbdiag ham
+ * 401 qaytargan edi.
+ */
+const PUBLIC_API_PATHS = [
+  /^\/api\/health$/,
+  /^\/api\/auth\//,
+  /^\/api\/calls\/turn$/,
+  /^\/api\/dbdiag$/,
+  /^\/api\/media\//,
+];
+app.use('/api/*', async (c, next) => {
+  if (PUBLIC_API_PATHS.some((pattern) => pattern.test(c.req.path))) return next();
+  return authMiddleware(c, next);
+});
 
 app.get('/api/health', (c) =>
   c.json({ status: 'ok', version: '1.0.0', time: new Date().toISOString() }),
@@ -42,31 +93,11 @@ app.route('/api', chatRoutes);
 app.route('/api', feedRoutes);
 app.route('/api', notificationRoutes);
 app.route('/api', uploadRoutes);
+app.route('/api', systemRoutes);
 
-/** R2 dagi fayllarni ommaviy CDN bo'lmaganda to'g'ridan-to'g'ri beradi. */
-app.get('/api/media/:key{.+}', async (c) => {
-  let key: string;
-  try {
-    key = decodeURIComponent(c.req.param('key'));
-  } catch {
-    return c.json({ error: { code: 'BAD_REQUEST', message: 'Noto\'g\'ri kalit' } }, 400);
-  }
-  if (!key.startsWith('uploads/') || key.includes('..') || key.startsWith('/')) {
-    return c.json({ error: { code: 'NOT_FOUND', message: 'Fayl topilmadi' } }, 404);
-  }
-  const object = await c.env.MEDIA.get(key);
-  if (!object) {
-    return c.json({ error: { code: 'NOT_FOUND', message: 'Fayl topilmadi' } }, 404);
-  }
-  const headers = new Headers({
-    'Content-Type': object.httpMetadata?.contentType ?? 'application/octet-stream',
-    'Cache-Control': 'public, max-age=31536000, immutable',
-    'Content-Length': String(object.size),
-    ETag: object.httpEtag,
-    'X-Content-Type-Options': 'nosniff',
-  });
-  return new Response(object.body, { status: 200, headers });
-});
+/** R2 dagi eski va yangi fayl URLlari (`/media/<key>`) ishlayveradi. */
+app.get('/api/media/:key{.+}', (c) => serveMedia(c.env, c.req.param('key')));
+app.get('/media/:key{.+}', (c) => serveMedia(c.env, c.req.param('key')));
 
 /** WebSocket ulanishi: token tekshiriladi, so'ngra Durable Object ga uzatiladi. */
 app.get('/ws', async (c) => {
@@ -78,16 +109,16 @@ app.get('/ws', async (c) => {
   } catch {
     return c.text('Unauthorized', 401);
   }
-  const rows = await queryAll<{ chat_id: ID }>(
+  const rows = await queryAll<{ conversation_id: ID }>(
     db(c.env),
-    'SELECT chat_id FROM chat_members WHERE user_id = ?',
-    [claims.sub],
+    'SELECT conversation_id FROM nuri.conversation_members WHERE user_id = ?',
+    [String(claims.sub)],
   );
-  const chatIds = rows.map((row) => row.chat_id);
+  const chatIds = rows.map((row) => String(row.conversation_id));
   const namespace = c.env.REALTIME;
   const stub = namespace.get(namespace.idFromName('global'));
   const url = new URL('https://realtime/connect');
-  url.searchParams.set('userId', claims.sub);
+  url.searchParams.set('userId', String(claims.sub));
   url.searchParams.set('chatIds', chatIds.join(','));
   return stub.fetch(url.toString());
 });
@@ -107,7 +138,7 @@ app.get('/signal', async (c) => {
   const namespace = c.env.SIGNAL;
   const stub = namespace.get(namespace.idFromName('global'));
   const url = new URL('https://signal/connect');
-  url.searchParams.set('userId', claims.sub);
+  url.searchParams.set('userId', String(claims.sub));
   url.searchParams.set('deviceId', deviceId);
   return stub.fetch(url.toString());
 });

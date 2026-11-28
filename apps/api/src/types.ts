@@ -4,10 +4,15 @@ import type { ChatType, ID, MediaKind, MessageKind, NotificationType } from '@50
 export interface Env {
   APP_NAME: string;
   VERSION: string;
+  /** Eski Worker bindinglari (ustunlik tartibi: DATABASE_URL -> TIDB_DATABASE_URL -> TIDB_URL). */
+  DATABASE_URL?: string;
+  TIDB_DATABASE_URL?: string;
   TIDB_URL: string;
   TIDB_USERNAME?: string;
   TIDB_PASSWORD?: string;
   JWT_SECRET: string;
+  /** Eski `nuri_session` cookie imzosi uchun kalit. */
+  SESSION_SECRET?: string;
   SMS_WEBHOOK_URL?: string;
   SMS_WEBHOOK_TOKEN?: string;
   ALLOW_DEMO_OTP?: string;
@@ -164,4 +169,83 @@ export interface CountRow {
 
 export interface ExistsRow {
   present: number;
+}
+
+/** `nuri` sxemasidagi eski jadvallarning xom qatorlari (satr ko'rinishidagi ID lar bilan). */
+export interface LegacyUserRow {
+  id: number | string;
+  first_name?: string | null;
+  last_name?: string | null;
+  phone?: string | null;
+  username?: string | null;
+  display_name?: string | null;
+  avatar_url?: string | null;
+  bio?: string | null;
+  city?: string | null;
+  settings_json?: string | null;
+  is_verified?: number | boolean;
+  is_online?: number | boolean;
+  online?: number | boolean;
+  last_seen?: unknown;
+  created_at?: unknown;
+}
+
+export interface LegacyChatRow {
+  id: number | string;
+  type?: string | number | null;
+  title?: string | null;
+  avatar_url?: string | null;
+  handle?: string | null;
+  category?: string | null;
+  owner_id?: number | string | null;
+  subscriber_count?: number | string | null;
+  key_hex?: string | null;
+  is_public?: number | boolean | null;
+  created_at?: unknown;
+  last_message_at?: unknown;
+  last_message_preview?: string | null;
+}
+
+export interface LegacyChatMemberRow {
+  id?: number | string;
+  conversation_id: number | string;
+  user_id: number | string;
+  role?: string | null;
+  joined_at?: unknown;
+  last_read_message_id?: number | string | null;
+  key_hex?: string | null;
+}
+
+export interface LegacyMessageRow {
+  id: number | string;
+  conversation_id: number | string;
+  sender_id: number | string;
+  ciphertext?: string | null;
+  body?: string | null;
+  iv?: string | null;
+  is_encrypted?: number | boolean | null;
+  msg_type?: string | null;
+  kind?: MessageKind | null;
+  media_url?: string | null;
+  /** `reply_to` yoki `reply_to_id` — qaysi ustun borligi runtime da aniqlanadi. */
+  reply_to_id?: number | string | null;
+  reply_to?: number | string | null;
+  reactions_json?: string | null;
+  encryptionKey?: string | null;
+  created_at?: unknown;
+  edited_at?: unknown;
+}
+
+export interface LegacyOtpRow {
+  id: number | string;
+  phone: string;
+  code: string | number;
+  expires_at: unknown;
+  used?: number | boolean;
+  created_at?: unknown;
+}
+
+export interface ReactionCount {
+  emoji: string;
+  count: number;
 }

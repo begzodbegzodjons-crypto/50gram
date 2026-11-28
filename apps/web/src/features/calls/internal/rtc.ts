@@ -14,6 +14,7 @@ import type {
 } from '@50gram/shared';
 import { SIGNAL_TOPIC } from '@50gram/shared';
 import type { CallAction } from './reducer';
+import { getTurnIceServers } from './turn';
 
 const DEFAULT_STUN = 'stun:stun.l.google.com:19302';
 const RING_TIMEOUT_MS = 25_000;
@@ -48,10 +49,12 @@ function envelopeId(): string {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 }
 
-function iceServerConfig(): RTCConfiguration {
+async function iceServerConfig(): Promise<RTCConfiguration> {
   const servers: RTCIceServer[] = [{ urls: DEFAULT_STUN }];
   const custom = import.meta.env.VITE_STUN_URL;
   if (typeof custom === 'string' && custom.trim()) servers.push({ urls: custom.trim() });
+  // TURN qo'shiladi, STUN har doim qoladi; xatolikda faqat STUN ishlatiladi.
+  servers.push(...(await getTurnIceServers()));
   return { iceServers: servers };
 }
 
@@ -184,8 +187,8 @@ class WebRtcCallController implements CallController {
     this.targetTopic = null;
   }
 
-  private createPeer(): RTCPeerConnection {
-    const pc = new RTCPeerConnection(iceServerConfig());
+  private async createPeer(): Promise<RTCPeerConnection> {
+    const pc = new RTCPeerConnection(await iceServerConfig());
     pc.onicecandidate = (event) => {
       if (!event.candidate || !this.target || !this.targetTopic || this.pc !== pc) return;
       const raw = event.candidate;
@@ -252,7 +255,7 @@ class WebRtcCallController implements CallController {
         stopStream(stream);
         return;
       }
-      const pc = this.createPeer();
+      const pc = await this.createPeer();
       this.attachTracks(pc, stream);
       this.localStream = stream;
       this.target = peerId;
@@ -298,7 +301,7 @@ class WebRtcCallController implements CallController {
         stopStream(stream);
         return;
       }
-      const pc = this.createPeer();
+      const pc = await this.createPeer();
       this.attachTracks(pc, stream);
       this.localStream = stream;
       this.target = pending.peerId;

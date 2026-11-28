@@ -1,7 +1,6 @@
 import type { ID, RealtimeCommand, RealtimeEvent } from '@50gram/shared';
 import { db, execute } from './db';
 import type { Env } from './types';
-import { nowDb } from './utils';
 
 interface SocketAttachment {
   userId: ID;
@@ -77,7 +76,13 @@ export class RealtimeRoom {
       this.state.acceptWebSocket(server, tags);
       server.serializeAttachment({ userId, chatIds } satisfies SocketAttachment);
 
-      await execute(db(this.env), 'UPDATE users SET online = 1, last_seen = NULL WHERE id = ?', [userId]);
+      // Eski sxemada faqat `is_online` bor (`online`/`last_seen` yo'q).
+      // Xatolik WebSocket ochilishini buzmasligi kerak.
+      try {
+        await execute(db(this.env), 'UPDATE nuri.users SET is_online = 1 WHERE id = ?', [String(userId)]);
+      } catch {
+        // Presence — qo'shimcha ma'lumot, ulanishdan muhim emas.
+      }
       this.broadcast({ type: 'presence', userId, online: true, lastSeen: null }, { excludeUserId: userId });
       await this.state.storage.setAlarm(Date.now() + 5 * 60 * 1000);
 
@@ -179,7 +184,9 @@ export class RealtimeRoom {
     }
     if (!attachment) return;
     try {
-      await execute(db(this.env), 'UPDATE users SET online = 0, last_seen = ? WHERE id = ?', [nowDb(), attachment.userId]);
+      await execute(db(this.env), 'UPDATE nuri.users SET is_online = 0 WHERE id = ?', [
+        String(attachment.userId),
+      ]);
     } catch (error) {
       console.error('Failed to update presence', error);
     }

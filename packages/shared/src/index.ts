@@ -52,6 +52,12 @@ export interface Message {
   reactions: Reaction[];
   sender?: User;
   replyMessage?: Message | null;
+  /** Eski `nuri.messages.iv` qiymati (migratsiya rejimi). */
+  legacyIv?: string;
+  /** Xabar eski sxemada shifrlanganligi (`nuri.messages.is_encrypted`). */
+  legacyEncrypted?: boolean;
+  /** Eski suhbat kaliti (`nuri.conversations.key_hex`). */
+  legacyKey?: string;
 }
 
 export interface Chat {
@@ -69,6 +75,8 @@ export interface Chat {
   /** direct chat uchun qarshi tomondagi foydalanuvchi */
   peer?: User;
   members?: User[];
+  /** Eski `nuri.conversations.key_hex` (faqat a'zolarga ko'rsatiladi). */
+  encryptionKey?: string;
 }
 
 export interface Post {

@@ -1,0 +1,400 @@
+/**
+ * System endpointlari: TURN credentiallari, ma'lumotlar diagnostikasi va
+ * faqat yangi `g2_*` jadvallarini yaratadigan bootstrap.
+ *
+ * Eski `nuri` jadvallariga hech qachon DROP/DELETE/TRUNCATE qilinmaydi —
+ * faqat o'qish va yangi qator qo'shish.
+ */
+import { Hono } from 'hono';
+import type { AppNotification, ID, NotificationType, User } from '@50gram/shared';
+import { db, execute, queryAll, queryOne, type Database } from '../db';
+import { publish } from '../realtime';
+import type { AppEnv, Env } from '../types';
+import { newId, nowDb, toBool, toIso } from '../utils';
+
+/** Yangi jadvallar faqat mavjud bo'lmaganda yaratiladi (hech qanday o'zgartirish yo'q). */
+const NEW_TABLE_DDL: readonly string[] = [
+  `CREATE TABLE IF NOT EXISTS g2_stories (
+     id VARCHAR(26) NOT NULL PRIMARY KEY,
+     user_id VARCHAR(32) NOT NULL,
+     media_url TEXT NOT NULL,
+     kind VARCHAR(8) NOT NULL,
+     caption TEXT NULL,
+     expires_at TIMESTAMP(3) NULL,
+     created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+     KEY idx_g2_stories_active (expires_at, created_at, id),
+     KEY idx_g2_stories_user (user_id, created_at)
+   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+  `CREATE TABLE IF NOT EXISTS g2_notifications (
+     id VARCHAR(26) NOT NULL PRIMARY KEY,
+     user_id VARCHAR(32) NOT NULL,
+     actor_id VARCHAR(32) NOT NULL,
+     type VARCHAR(24) NOT NULL,
+     entity_id VARCHAR(32) NULL,
+     body TEXT NOT NULL,
+     is_read INT NOT NULL DEFAULT 0,
+     created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+     KEY idx_g2_notifications_user_created (user_id, created_at, id),
+     KEY idx_g2_notifications_entity (entity_id)
+   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+  /**
+   * Layk holati uchun override sifatida ishlatiladi: eski `nuri.post_likes`
+   * qatorlari o'chirilmaydi, "unlike" faqat `state='off'` bilan yoziladi.
+   */
+  `CREATE TABLE IF NOT EXISTS g2_reactions (
+     id VARCHAR(26) NOT NULL PRIMARY KEY,
+     user_id VARCHAR(32) NOT NULL,
+     entity_type VARCHAR(24) NOT NULL,
+     entity_id VARCHAR(32) NOT NULL,
+     state VARCHAR(8) NOT NULL DEFAULT 'on',
+     emoji VARCHAR(32) NULL,
+     created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+     UNIQUE KEY uq_g2_reactions_pair (user_id, entity_type, entity_id),
+     KEY idx_g2_reactions_entity (entity_type, entity_id)
+   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+  // g2_follows ni routes/users.ts o'zi yaratadi (ustunlar: user_id, target_id, active).
+  /** Postlarni o'chirmasdan lentadan yashirish uchun (zero-data-loss). */
+  `CREATE TABLE IF NOT EXISTS g2_hidden_posts (
+     id VARCHAR(26) NOT NULL PRIMARY KEY,
+     post_id VARCHAR(32) NOT NULL,
+     user_id VARCHAR(32) NOT NULL,
+     created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+     UNIQUE KEY uq_g2_hidden_posts_pair (post_id, user_id),
+     KEY idx_g2_hidden_posts_post (post_id)
+   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+];
+
+let schemaBootstrap: Promise<void> | null = null;
+
+/** Bir marta (isolate bo'yicha) chaqiriladi; xatolik bo'lsa keyingi so'rovda qayta uriniladi. */
+export function ensureNewTables(env: Env): Promise<void> {
+  if (!schemaBootstrap) {
+    schemaBootstrap = (async () => {
+      const database = db(env);
+      for (const ddl of NEW_TABLE_DDL) await execute(database, ddl);
+    })().catch((error: unknown) => {
+      schemaBootstrap = null;
+      throw error;
+    });
+  }
+  return schemaBootstrap;
+}
+
+/** Eski `nuri.users` qatorini shared `User` DTO ga aylantiradi. */
+export interface LegacyUserRow {
+  id: ID;
+  phone?: string | null;
+  username?: string | null;
+  first_name?: string | null;
+  last_name?: string | null;
+  full_name?: string | null;
+  display_name?: string | null;
+  avatar_url?: string | null;
+  photo_url?: string | null;
+  bio?: string | null;
+  is_verified?: number | boolean | null;
+  online?: number | boolean | null;
+  is_online?: number | boolean | null;
+  last_seen?: unknown;
+  created_at?: unknown;
+}
+
+export function legacyUserDto(row: LegacyUserRow): User {
+  const named = [row.first_name, row.last_name].filter(Boolean).join(' ').trim();
+  return {
+    id: String(row.id),
+    phone: row.phone ?? '',
+    username: row.username ?? '',
+    displayName: named || row.display_name || row.full_name || row.username || 'Foydalanuvchi',
+    avatarUrl: row.avatar_url ?? row.photo_url ?? null,
+    bio: row.bio ?? null,
+    isVerified: toBool(row.is_verified),
+    online: toBool(row.online ?? row.is_online),
+    lastSeen: toIso(row.last_seen),
+    createdAt: toIso(row.created_at) ?? new Date(0).toISOString(),
+  };
+}
+
+/** Bir nechta eski foydalanuvchini bitta so'rov bilan yuklaydi. */
+export async function loadLegacyUsers(database: Database, ids: ID[]): Promise<Map<ID, User>> {
+  const result = new Map<ID, User>();
+  const unique = [...new Set(ids.map((id) => String(id)).filter(Boolean))];
+  for (let offset = 0; offset < unique.length; offset += 100) {
+    const chunk = unique.slice(offset, offset + 100);
+    if (chunk.length === 0) continue;
+    const placeholders = chunk.map(() => '?').join(', ');
+    const rows = await queryAll<LegacyUserRow>(
+      database,
+      `SELECT * FROM nuri.users WHERE id IN (${placeholders})`,
+      chunk,
+    );
+    for (const row of rows) result.set(String(row.id), legacyUserDto(row));
+  }
+  return result;
+}
+
+/** Eski BIGINT ID lar uchun raqamli string identifikator (26 belgili ULID emas). */
+export function newLegacyId(): string {
+  const random = crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
+  return (BigInt(Date.now()) * 1_000_000n + BigInt(random % 1_000_000)).toString();
+}
+
+export interface G2NotificationRow {
+  id: ID;
+  user_id: ID;
+  actor_id: ID;
+  type: NotificationType;
+  entity_id: ID | null;
+  body: string;
+  is_read: number | boolean;
+  created_at: unknown;
+}
+
+export function g2NotificationDto(row: G2NotificationRow, actor?: User): AppNotification {
+  return {
+    id: String(row.id),
+    userId: String(row.user_id),
+    actorId: String(row.actor_id),
+    type: row.type,
+    entityId: row.entity_id === null || row.entity_id === undefined ? null : String(row.entity_id),
+    body: row.body,
+    isRead: toBool(row.is_read),
+    createdAt: toIso(row.created_at) ?? new Date(0).toISOString(),
+    actor,
+  };
+}
+
+export interface CreateG2NotificationInput {
+  userId: ID;
+  actorId: ID;
+  type: NotificationType;
+  entityId?: ID | null;
+  body: string;
+}
+
+/** Yangi `g2_notifications` ga yozadi va eski protokol bilan WS orqali tarqatadi. */
+export async function createG2Notification(
+  env: Env,
+  input: CreateG2NotificationInput,
+): Promise<AppNotification | null> {
+  if (String(input.userId) === String(input.actorId)) return null;
+  try {
+    await ensureNewTables(env);
+    const database = db(env);
+    const id = newId();
+    await execute(
+      database,
+      `INSERT INTO g2_notifications
+         (id, user_id, actor_id, type, entity_id, body, is_read, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, 0, ?)`,
+      [
+        id,
+        String(input.userId),
+        String(input.actorId),
+        input.type,
+        input.entityId ? String(input.entityId) : null,
+        input.body.slice(0, 500),
+        nowDb(),
+      ],
+    );
+    const row = await queryOne<G2NotificationRow>(
+      database,
+      'SELECT * FROM g2_notifications WHERE id = ? LIMIT 1',
+      [id],
+    );
+    if (!row) return null;
+    const users = await loadLegacyUsers(database, [String(input.actorId)]);
+    const notification = g2NotificationDto(row, users.get(String(input.actorId)));
+    await publish(env, { type: 'notification.new', notification }, { userIds: [String(input.userId)] });
+    return notification;
+  } catch (error) {
+    // Bildirish xatoligi asosiy amalni (layk/izoh) buzmasligi kerak.
+    console.error('Notification write failed', error instanceof Error ? error.message : 'unknown');
+    return null;
+  }
+}
+
+/** R2 obyektini xavfsiz kalit bilan beradi. Eski `/media/<key>` URLlari ham ishlaydi. */
+export async function serveMedia(env: Env, rawKey: string): Promise<Response> {
+  const errorResponse = (code: string, message: string, status: number): Response =>
+    new Response(JSON.stringify({ error: { code, message } }), {
+      status,
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    });
+
+  let key: string;
+  try {
+    key = decodeURIComponent(rawKey);
+  } catch {
+    return errorResponse('BAD_REQUEST', 'Noto\'g\'ri kalit', 400);
+  }
+  if (
+    !key ||
+    key.startsWith('/') ||
+    key.startsWith('//') ||
+    key.includes('..') ||
+    key.includes('\\') ||
+    key.includes('\0') ||
+    key.trim() !== key ||
+    /^[a-zA-Z]:\//.test(key)
+  ) {
+    return errorResponse('NOT_FOUND', 'Fayl topilmadi', 404);
+  }
+
+  const object = await env.MEDIA.get(key);
+  if (!object) return errorResponse('NOT_FOUND', 'Fayl topilmadi', 404);
+
+  return new Response(object.body, {
+    status: 200,
+    headers: new Headers({
+      'Content-Type': object.httpMetadata?.contentType ?? 'application/octet-stream',
+      'Cache-Control': 'public, max-age=31536000, immutable',
+      'Content-Length': String(object.size),
+      ETag: object.httpEtag,
+      'X-Content-Type-Options': 'nosniff',
+    }),
+  });
+}
+
+/* ------------------------------- TURN ---------------------------------- */
+
+interface TurnEnv extends Env {
+  TURN_USERNAME?: string;
+  TURN_CREDENTIAL?: string;
+  CF_API_TOKEN?: string;
+}
+
+interface TurnIceServer {
+  urls: string | string[];
+  username?: string;
+  credential?: string;
+}
+
+interface TurnResponse {
+  iceServers: TurnIceServer[];
+  provider: 'cloudflare' | 'stun-only';
+  minted: boolean;
+  ttl: number;
+}
+
+const STUN_ONLY: TurnResponse = {
+  iceServers: [{ urls: ['stun:stun.l.google.com:19302'] }],
+  provider: 'stun-only',
+  minted: false,
+  ttl: 300,
+};
+
+const TURN_TTL_SECONDS = 7200;
+const TURN_CACHE_MS = 2 * 60 * 60 * 1000;
+let turnCache: { iceServers: TurnIceServer[]; expiresAt: number } | null = null;
+
+function asIceServers(value: unknown): TurnIceServer[] | null {
+  if (!Array.isArray(value)) return null;
+  const servers = value.filter((item): item is TurnIceServer => {
+    if (!item || typeof item !== 'object') return false;
+    const record = item as Partial<TurnIceServer>;
+    return typeof record.urls === 'string' || Array.isArray(record.urls);
+  });
+  return servers.length > 0 ? servers : null;
+}
+
+async function mintTurnCredentials(env: TurnEnv): Promise<TurnResponse> {
+  const username = env.TURN_USERNAME?.trim();
+  if (!username) return STUN_ONLY;
+  const credentials = [env.TURN_CREDENTIAL, env.CF_API_TOKEN].filter(
+    (value): value is string => typeof value === 'string' && value.trim().length > 0,
+  );
+  if (credentials.length === 0) return STUN_ONLY;
+
+  for (const credential of credentials) {
+    for (const prefix of ['v1', 'api/v1'] as const) {
+      try {
+        const url = `https://rtc.live.cloudflare.com/${prefix}/turn/keys/${encodeURIComponent(username)}/credentials/generate-ice-servers`;
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${credential.trim()}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ ttl: TURN_TTL_SECONDS }),
+        });
+        if (!response.ok) continue;
+        const payload = (await response.json()) as {
+          iceServers?: unknown;
+          data?: { iceServers?: unknown };
+        };
+        const iceServers = asIceServers(payload.iceServers ?? payload.data?.iceServers);
+        if (!iceServers) continue;
+        turnCache = { iceServers, expiresAt: Date.now() + TURN_CACHE_MS };
+        return { iceServers, provider: 'cloudflare', minted: true, ttl: TURN_TTL_SECONDS };
+      } catch {
+        // Keyingi prefix/token bilan qayta urinadi; sirlar hech qayerda yozilmaydi.
+      }
+    }
+  }
+  return STUN_ONLY;
+}
+
+/* ------------------------------ dbdiag --------------------------------- */
+
+const LEGACY_DIAG_TABLES = [
+  'users',
+  'conversations',
+  'conversation_members',
+  'messages',
+  'otp_codes',
+  'posts',
+  'post_likes',
+  'post_comments',
+  'reels',
+  'reel_comments',
+  'live_streams',
+] as const;
+
+const G2_DIAG_TABLES = ['g2_stories', 'g2_notifications', 'g2_follows'] as const;
+
+export const systemRoutes = new Hono<AppEnv>();
+
+/** Faqat sonlar: cutover oldin/keyin ma'lumotlar sonini solishtirish uchun. */
+systemRoutes.get('/dbdiag', async (c) => {
+  const tables: readonly string[] = [...LEGACY_DIAG_TABLES, ...G2_DIAG_TABLES];
+  const result: Record<string, number> = {};
+  for (const table of tables) result[table] = 0;
+
+  try {
+    await ensureNewTables(c.env);
+  } catch {
+    // Yangi jadvallar hali yo'q bo'lsa ham eski jadvallar soni qaytariladi.
+  }
+
+  const database = db(c.env);
+  await Promise.all(
+    tables.map(async (table) => {
+      try {
+        const qualified = table.startsWith('g2_') ? table : `nuri.${table}`;
+        const row = await queryOne<{ c: number | string }>(
+          database,
+          `SELECT COUNT(*) AS c FROM ${qualified}`,
+        );
+        result[table] = row ? Number(row.c) || 0 : 0;
+      } catch {
+        result[table] = 0;
+      }
+    }),
+  );
+  return c.json(result);
+});
+
+/** Cloudflare Realtime TURN; muvaffaqiyatsizlikda STUN-only (xizmat to'xtamaydi). */
+systemRoutes.get('/calls/turn', async (c) => {
+  if (turnCache && turnCache.expiresAt > Date.now()) {
+    return c.json({
+      iceServers: turnCache.iceServers,
+      provider: 'cloudflare',
+      minted: true,
+      ttl: TURN_TTL_SECONDS,
+    } satisfies TurnResponse);
+  }
+  const response = await mintTurnCredentials(c.env as TurnEnv);
+  return c.json(response);
+});

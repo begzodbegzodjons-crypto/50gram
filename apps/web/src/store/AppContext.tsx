@@ -26,7 +26,15 @@ import type {
   UploadResult,
   User,
 } from '@50gram/shared';
-import { api, clearTokens, getTokens, isDemoMode, type Tokens } from '@/lib/api';
+import {
+  api,
+  clearTokens,
+  decodeLegacyMessage,
+  getTokens,
+  isDemoMode,
+  setTokens,
+  type Tokens,
+} from '@/lib/api';
 import { resetDemoData, subscribeDemoChannel } from '@/lib/demo';
 import { connectRealtime, type RealtimeConnection } from '@/lib/realtime';
 import { engine, getIdentity } from '@/runtime';
@@ -150,6 +158,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AppState>(initialState);
   const selectedChatRef = useRef<ID | null>(state.selectedChatId);
   const typingTimers = useRef<Record<string, number>>({});
+  const legacyCheckRef = useRef(false);
 
   const patch = useCallback((partial: Partial<AppState>) => {
     setState((current) => ({ ...current, ...partial }));
@@ -257,6 +266,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, [expandUsers, patch, toast]);
 
+  // Eski cookie bor-yo'qligini faqat bir marta tekshiramiz: token yo'q bo'lsa,
+  // foydalanuvchini chiqarib yuborishdan oldin yangi sessiya olishga harakat qilamiz.
+  useEffect(() => {
+    if (legacyCheckRef.current) return;
+    legacyCheckRef.current = true;
+    if (isDemoMode() || getTokens()) return;
+    void api
+      .legacySession()
+      .then((response) => {
+        if (!response) return;
+        setTokens(response);
+        patch({ tokens: getTokens(), user: response.user });
+      })
+      .catch(() => undefined);
+  }, [patch]);
+
   useEffect(() => {
     if (state.tokens) void loadAll();
     // Only re-run when a session starts (token value changes on login/logout).
@@ -276,7 +301,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!state.tokens) return;
     let connection: RealtimeConnection | null = null;
     try {
-      connection = connectRealtime(state.tokens.accessToken, (event: RealtimeEvent) => {
+      const applyEvent = (event: RealtimeEvent): void => {
         switch (event.type) {
           case 'message.new': {
             const mine = event.message.senderId === state.user?.id;
@@ -423,6 +448,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
           case 'ping':
             break;
         }
+      };
+      connection = connectRealtime(state.tokens.accessToken, (raw: RealtimeEvent) => {
+        // Eski xabarlar realtime orqali ham ciphertext keladi — darhol ochamiz.
+        if ('message' in raw && raw.message) {
+          void decodeLegacyMessage(raw.message).then((message) => applyEvent({ ...raw, message }));
+          return;
+        }
+        applyEvent(raw);
       });
     } catch {
       connection = null;

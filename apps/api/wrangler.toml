@@ -1,21 +1,32 @@
-name = "50gram-api"
+# Eski Worker nomiga deploy qilinadi: baza/R2/TURN bindinglari joyida qoladi.
+name = "50gram"
 main = "src/index.ts"
-compatibility_date = "2025-04-01"
+compatibility_date = "2026-11-10"
 compatibility_flags = ["nodejs_compat"]
+
+# Yangi SPA old tomondan beriladi; API/WS yo'llari doimo Worker ga tushadi.
+[assets]
+directory = "../web/dist"
+binding = "ASSETS"
+# SPA yo'nalishlari (masalan /live?channel=...) index.html ga tushadi.
+# `/* /index.html 200` qoidasi Workers assets da tsiklik hisoblanadi — shuning uchun ishlatilmaydi.
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*", "/media/*", "/ws", "/signal"]
 
 # Oddiy env o'zgaruvchilari (secret emas).
 [vars]
 APP_NAME = "50gram"
 VERSION = "1.0.0"
 
-# Durable Object: barcha websocket ulanishlari bitta "global" xonada boshqariladi.
+# Durable Object: barcha realtime ulanishlari bitta "global" xonada boshqariladi.
 [[durable_objects.bindings]]
 name = "REALTIME"
 class_name = "RealtimeRoom"
 
+# Jonli Worker allaqachon v316 gacha migratsiya qilingan — faqat yangi taglar qo'shish mumkin.
 [[migrations]]
-tag = "v1"
-new_classes = ["RealtimeRoom"]
+tag = "v317"
+new_sqlite_classes = ["RealtimeRoom"]
 
 # Signaling: realtime dan mustaqil Durable Object (faqat marshrutlash).
 [[durable_objects.bindings]]
@@ -23,32 +34,26 @@ name = "SIGNAL"
 class_name = "SignalRoom"
 
 [[migrations]]
-tag = "v2"
-new_classes = ["SignalRoom"]
+tag = "v318"
+new_sqlite_classes = ["SignalRoom"]
 
-# Media fayllari R2 da saqlanadi.
+# Media fayllari eski bucketda saqlanadi (/media/<key> eski URLlari ishlaydi).
 [[r2_buckets]]
 binding = "MEDIA"
-bucket_name = "50gram-media"
-preview_bucket_name = "50gram-media-preview"
+bucket_name = "50gram-files"
+preview_bucket_name = "50gram-files"
 
-# Secretlarni wrangler bilan o'rnating (kod ichida hech qachon yozmaNG):
-#   npx wrangler secret put TIDB_URL
-#   npx wrangler secret put TIDB_USERNAME
-#   npx wrangler secret put TIDB_PASSWORD
+# Secretlar wrangler bilan o'rnatiladi (faylda hech qachon qiymat yo'q):
+#   npx wrangler secret put DATABASE_URL
+#   npx wrangler secret put TIDB_DATABASE_URL   # zaxira (eski binding)
+#   npx wrangler secret put TIDB_URL            # eski zaxira binding
 #   npx wrangler secret put JWT_SECRET
+#   npx wrangler secret put SESSION_SECRET      # eski nuri_session cookie imzosi
+#   npx wrangler secret put INTERNAL_SECRET
 #   npx wrangler secret put SMS_WEBHOOK_URL
 #   npx wrangler secret put SMS_WEBHOOK_TOKEN
 #   npx wrangler secret put ALLOW_DEMO_OTP
-#   npx wrangler secret put INTERNAL_SECRET
-#   npx wrangler secret put MEDIA_PUBLIC_BASE_URL
-#
-# TIDB_URL          — TiDB serverless connection URL (mysql://...)
-# TIDB_USERNAME     — TiDB foydalanuvchisi (migratsiya skripti uchun ham kerak)
-# TIDB_PASSWORD     — TiDB paroli
-# JWT_SECRET        — HS256 imzosi uchun kamida 32 bayt tasodifiy qiymat
-# SMS_WEBHOOK_URL   — SMS yuboradigan webhook (bo'sh bo'lsa demo rejim)
-# SMS_WEBHOOK_TOKEN — webhook Bearer tokeni
-# ALLOW_DEMO_OTP    — "true" bo'lsa request-otp javobida demoCode qaytariladi
-# INTERNAL_SECRET   — Worker -> Durable Object /publish ichki tokeni
-# MEDIA_PUBLIC_BASE_URL — R2 obyektlari uchun ommaviy CDN base URLi
+#   npx wrangler secret put TURN_USERNAME       # Cloudflare Realtime TURN key ID
+#   npx wrangler secret put TURN_CREDENTIAL     # TURN API token
+#   npx wrangler secret put CF_API_TOKEN        # zaxira token
+#   npx wrangler secret put MEDIA_PUBLIC_BASE_URL # ixtiyoriy (eski binding)

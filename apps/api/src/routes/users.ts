@@ -1,15 +1,18 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
-import type { ID } from '@50gram/shared';
-import { authMiddleware, currentUserId } from '../auth';
-import { db, execute, queryAll, queryOne, type SqlParam } from '../db';
+import type { ID, User } from '@50gram/shared';
+import { currentUserId } from '../auth';
+import { db, execute, queryAll, queryOne, type Database, type SqlParam } from '../db';
 import { conflict, notFound } from '../errors';
-import { createNotification, getUser, userDto } from '../services';
-import type { AppEnv, UserRow } from '../types';
-import { isUrlOrPath, newId, nowDb, parseJson } from '../utils';
+import { createNotification, getLegacyUserRow, userDto } from '../services';
+import type { AppEnv, LegacyUserRow } from '../types';
+import { isUrlOrPath, newId, nowDb, parseJson, requirePositiveId } from '../utils';
 
 export const userRoutes = new Hono<AppEnv>();
-userRoutes.use('*', authMiddleware);
+/** Eski foydalanuvchilar boshqa profillarda telefon raqamini ko'rmaydi. */
+function publicUser(user: User, viewerId: ID): User {
+  return user.id === viewerId ? user : { ...user, phone: '' };
+}
 
 userRoutes.get('/me', (c) => c.json(userDto(c.get('user'))));
 
@@ -21,7 +24,14 @@ userRoutes.patch('/me', async (c) => {
         displayName: z.string().min(1).max(120).optional(),
         username: z.string().min(3).max(32).regex(/^[A-Za-z0-9_]+$/).optional(),
         bio: z.string().max(500).nullable().optional(),
-        avatarUrl: z.string().max(1024).refine(isUrlOrPath, 'URL yoki / bilan boshlangan yo\'l kerak').nullable().optional(),
+        avatarUrl: z
+          .string()
+          .max(1024)
+          .refine(isUrlOrPath, 'URL yoki / bilan boshlangan yo\'l kerak')
+          .nullable()
+          .optional(),
+        city: z.string().max(120).nullable().optional(),
+        settingsJson: z.union([z.string().max(8000), z.record(z.string(), z.unknown())]).optional(),
       })
       .strict(),
   );
@@ -31,62 +41,175 @@ userRoutes.patch('/me', async (c) => {
   if (input.username) {
     const existing = await queryOne<{ id: ID }>(
       database,
-      'SELECT id FROM users WHERE username = ? AND id <> ? LIMIT 1',
+      'SELECT id FROM nuri.users WHERE username = ? AND id <> ? LIMIT 1',
       [input.username, userId],
     );
     if (existing) throw conflict('Bu username allaqachon ishlatilmoqda');
   }
 
   const columns: Array<[string, SqlParam]> = [];
-  if (input.displayName !== undefined) columns.push(['display_name', input.displayName]);
+  if (input.displayName !== undefined) {
+    const parts = input.displayName.trim().split(/\s+/);
+    columns.push(['first_name', parts[0] ?? '']);
+    columns.push(['last_name', parts.slice(1).join(' ')]);
+  }
   if (input.username !== undefined) columns.push(['username', input.username]);
   if (input.bio !== undefined) columns.push(['bio', input.bio]);
   if (input.avatarUrl !== undefined) columns.push(['avatar_url', input.avatarUrl]);
+  if (input.city !== undefined) columns.push(['city', input.city]);
+  if (input.settingsJson !== undefined) {
+    columns.push([
+      'settings_json',
+      typeof input.settingsJson === 'string' ? input.settingsJson : JSON.stringify(input.settingsJson),
+    ]);
+  }
   if (columns.length > 0) {
     const assignments = columns.map(([column]) => `${column} = ?`).join(', ');
-    await execute(database, `UPDATE users SET ${assignments} WHERE id = ?`, [
+    await execute(database, `UPDATE nuri.users SET ${assignments} WHERE id = ?`, [
       ...columns.map(([, value]) => value),
       userId,
     ]);
   }
-  const updated = await getUser(database, userId);
+  const updated = await getLegacyUserRow(database, userId);
   if (!updated) throw notFound();
-  return c.json(updated);
+  return c.json(userDto(updated));
 });
 
 userRoutes.get('/users/search', async (c) => {
-  const query = (c.req.query('q') ?? '').trim().toLowerCase();
+  const query = (c.req.query('q') ?? '').trim();
   if (query.length < 2) return c.json([]);
+  const viewerId = currentUserId(c);
   const database = db(c.env);
-  const rows = await queryAll<UserRow>(
+  const like = `%${query.toLowerCase()}%`;
+  const digits = query.replace(/\D/g, '');
+  const params: SqlParam[] = [viewerId, like, like, like, like];
+  let phoneCondition = '';
+  if (digits.length >= 4) {
+    phoneCondition =
+      " OR LOCATE(?, REPLACE(REPLACE(REPLACE(COALESCE(phone, ''), '+', ''), ' ', ''), '-', '')) > 0";
+    params.push(digits);
+  }
+  const rows = await queryAll<LegacyUserRow>(
     database,
-    `SELECT * FROM users
-     WHERE LOCATE(?, LOWER(display_name)) > 0 OR LOCATE(?, LOWER(username)) > 0
-     ORDER BY created_at DESC LIMIT 30`,
-    [query, query],
+    `SELECT * FROM nuri.users
+     WHERE id <> ? AND (
+       LOWER(COALESCE(first_name, '')) LIKE ?
+       OR LOWER(COALESCE(last_name, '')) LIKE ?
+       OR LOWER(COALESCE(username, '')) LIKE ?
+       OR LOWER(CONCAT(COALESCE(first_name, ''), ' ', COALESCE(last_name, ''))) LIKE ?
+       ${phoneCondition}
+     )
+     ORDER BY id DESC LIMIT 20`,
+    params,
   );
-  return c.json(rows.map(userDto));
+  return c.json(rows.map((row) => publicUser(userDto(row), viewerId)));
 });
 
 userRoutes.get('/users/:id', async (c) => {
-  const user = await getUser(db(c.env), c.req.param('id'));
-  if (!user) throw notFound('Foydalanuvchi topilmadi');
-  return c.json(user);
+  const viewerId = currentUserId(c);
+  const userId = requirePositiveId(c.req.param('id'), 'userId');
+  const row = await getLegacyUserRow(db(c.env), userId);
+  if (!row) throw notFound('Foydalanuvchi topilmadi');
+  return c.json(publicUser(userDto(row), viewerId));
 });
 
+type FollowSchema = 'pair' | 'follower';
+let followSchemaPromise: Promise<FollowSchema> | null = null;
+
+/**
+ * Obunalar yangi `g2_follows` jadvalida saqlanadi. Jadval oldindan yaratilgan
+ * bo'lishi mumkin (follower/following ustunlari), shuning uchun ustunlar bir marta
+ * aniqlanadi va mos keladigan INSERT ishlatiladi. Hech qanday eski jadval o'zgartirilmaydi.
+ */
+async function ensureFollowsTable(database: Database): Promise<FollowSchema> {
+  if (!followSchemaPromise) {
+    followSchemaPromise = (async () => {
+      await execute(
+        database,
+        `CREATE TABLE IF NOT EXISTS g2_follows (
+           id VARCHAR(26) NOT NULL PRIMARY KEY,
+           user_id VARCHAR(32) NULL,
+           target_id VARCHAR(32) NULL,
+           follower_id VARCHAR(32) NULL,
+           following_id VARCHAR(32) NULL,
+           active TINYINT(1) NOT NULL DEFAULT 1,
+           created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+           UNIQUE KEY uq_g2_follows_pair (user_id, target_id),
+           UNIQUE KEY uq_g2_follows_follower (follower_id, following_id),
+           KEY idx_g2_follows_following (following_id)
+         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+      );
+      try {
+        await queryAll(database, 'SELECT user_id, target_id FROM g2_follows LIMIT 0');
+        return 'pair' as FollowSchema;
+      } catch {
+        return 'follower' as FollowSchema;
+      }
+    })().catch((error: unknown) => {
+      followSchemaPromise = null;
+      throw error;
+    });
+  }
+  return followSchemaPromise;
+}
+
+let followStateReady = false;
+
+/** `unfollow` holati yangi `g2_reactions` da saqlanadi (qator o'chirilmaydi). */
+async function setFollowState(database: Database, actorId: ID, targetId: ID, active: boolean): Promise<void> {
+  if (!followStateReady) {
+    await execute(
+      database,
+      `CREATE TABLE IF NOT EXISTS g2_reactions (
+         id VARCHAR(26) NOT NULL PRIMARY KEY,
+         user_id VARCHAR(32) NOT NULL,
+         entity_type VARCHAR(24) NOT NULL,
+         entity_id VARCHAR(32) NOT NULL,
+         state VARCHAR(8) NOT NULL DEFAULT 'on',
+         emoji VARCHAR(32) NULL,
+         created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+         UNIQUE KEY uq_g2_reactions_pair (user_id, entity_type, entity_id),
+         KEY idx_g2_reactions_entity (entity_type, entity_id)
+       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+    );
+    followStateReady = true;
+  }
+  const state = active ? 'on' : 'off';
+  await execute(
+    database,
+    `INSERT INTO g2_reactions (id, user_id, entity_type, entity_id, state, created_at)
+     VALUES (?, ?, 'follow', ?, ?, ?)
+     ON DUPLICATE KEY UPDATE state = ?`,
+    [newId(), actorId, targetId, state, nowDb(), state],
+  );
+}
+
 userRoutes.post('/users/:id/follow', async (c) => {
-  const targetId = c.req.param('id');
+  const targetId = requirePositiveId(c.req.param('id'), 'userId');
   const actorId = currentUserId(c);
   if (targetId === actorId) throw conflict('O\'zingizga obuna bo\'la olmaysiz');
   const database = db(c.env);
-  const target = await getUser(database, targetId);
+  const target = await getLegacyUserRow(database, targetId);
   if (!target) throw notFound('Foydalanuvchi topilmadi');
 
-  await execute(
-    database,
-    'INSERT IGNORE INTO follows (id, follower_id, following_id, created_at) VALUES (?, ?, ?, ?)',
-    [newId(), actorId, targetId, nowDb()],
-  );
+  const schema = await ensureFollowsTable(database);
+  const createdAt = nowDb();
+  if (schema === 'pair') {
+    await execute(
+      database,
+      `INSERT INTO g2_follows (id, user_id, target_id, active, created_at) VALUES (?, ?, ?, 1, ?)
+       ON DUPLICATE KEY UPDATE active = 1, created_at = ?`,
+      [newId(), actorId, targetId, createdAt, createdAt],
+    );
+  } else {
+    await execute(
+      database,
+      `INSERT INTO g2_follows (id, follower_id, following_id, created_at) VALUES (?, ?, ?, ?)
+       ON DUPLICATE KEY UPDATE created_at = ?`,
+      [newId(), actorId, targetId, createdAt, createdAt],
+    );
+  }
+  await setFollowState(database, actorId, targetId, true);
   await createNotification(c.env, database, {
     userId: targetId,
     actorId,
@@ -97,9 +220,21 @@ userRoutes.post('/users/:id/follow', async (c) => {
   return c.json({ following: true });
 });
 
+/** Obunani bekor qilish qatorni O'CHIRMASDAN, holatni yangi jadvalda belgilaydi. */
 userRoutes.delete('/users/:id/follow', async (c) => {
-  const targetId = c.req.param('id');
+  const targetId = requirePositiveId(c.req.param('id'), 'userId');
   const actorId = currentUserId(c);
-  await execute(db(c.env), 'DELETE FROM follows WHERE follower_id = ? AND following_id = ?', [actorId, targetId]);
+  const database = db(c.env);
+  const schema = await ensureFollowsTable(database);
+  const createdAt = nowDb();
+  if (schema === 'pair') {
+    await execute(
+      database,
+      `INSERT INTO g2_follows (id, user_id, target_id, active, created_at) VALUES (?, ?, ?, 0, ?)
+       ON DUPLICATE KEY UPDATE active = 0, created_at = ?`,
+      [newId(), actorId, targetId, createdAt, createdAt],
+    );
+  }
+  await setFollowState(database, actorId, targetId, false);
   return c.json({ following: false });
 });

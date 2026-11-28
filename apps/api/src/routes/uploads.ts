@@ -1,9 +1,9 @@
 import { Hono } from 'hono';
 import type { UploadResult } from '@50gram/shared';
-import { authMiddleware, currentUserId } from '../auth';
+import { currentUserId } from '../auth';
 import { badRequest } from '../errors';
 import type { AppEnv } from '../types';
-import { newId } from '../utils';
+import { randomHex } from '../utils';
 
 export const MAX_UPLOAD_SIZE = 10 * 1024 * 1024;
 
@@ -39,8 +39,7 @@ export function isAllowedMime(contentType: string): boolean {
 }
 
 export const uploadRoutes = new Hono<AppEnv>();
-uploadRoutes.use('*', authMiddleware);
-
+/** Eski bucket (`50gram-files`) va eski kalit shakli saqlanadi. */
 uploadRoutes.post('/uploads', async (c) => {
   let form: Record<string, unknown>;
   try {
@@ -59,15 +58,14 @@ uploadRoutes.post('/uploads', async (c) => {
   }
 
   const userId = currentUserId(c);
-  const key = `uploads/${userId}/${newId()}.${safeExtension(contentType)}`;
+  const key = `uploads/${String(userId)}/${Date.now()}-${randomHex(6)}.${safeExtension(contentType)}`;
   await c.env.MEDIA.put(key, await file.arrayBuffer(), {
     httpMetadata: { contentType },
-    customMetadata: { uploadedBy: userId },
+    customMetadata: { uploadedBy: String(userId) },
   });
 
-  const base = c.env.MEDIA_PUBLIC_BASE_URL?.replace(/\/+$/, '');
   const result: UploadResult = {
-    url: base ? `${base}/${key}` : `/api/media/${key}`,
+    url: `/media/${key}`,
     key,
     size: file.size,
     contentType,

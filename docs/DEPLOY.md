@@ -1,5 +1,11 @@
 # 50gram — deploy bo‘yicha qo‘llanma 🇺🇿
 
+> **Ishlab chiqarish (2026-11-28):** yangi ilova eski `50gram` Worker'i ustiga deploy qilingan,
+> `50gram.uz` domeni shu Worker'ga bog'liq. Ma'lumotlar eski `nuri` sxemasida qoladi; yangi
+`nuri` jadvallariga hech qanday o'chirish/o'zgartirish kiritilmaydi. Cutover tartibi va tasdiqlangan
+sonlar uchun [docs/MIGRATION.md](./MIGRATION.md) ga qarang. Quyidagi bo'lim **yangi, bo'sh** muhit
+ uchun umumiy ma'lumot bo'lib, jonli bazaga qo'llanilmaydi.
+
 Ushbu hujjat **TiDB Cloud Serverless** + **Cloudflare Workers/Pages** asosida ishlab chiqarish muhitini
 nol dan sozlash tartibini tavsiflaydi. Barcha buyruqlar repository ildizidan (`package.json` bor joydan) bajariladi.
 

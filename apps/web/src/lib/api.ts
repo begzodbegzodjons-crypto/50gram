@@ -23,15 +23,64 @@ import {
   type User,
 } from '@50gram/shared';
 import { createDemoAdapter } from './demo';
+import {
+  decryptLegacyMessageWithFallback,
+  encryptLegacyMessage,
+} from './legacy-crypto';
 
 const rawUrl = (import.meta.env.VITE_API_URL ?? '').trim();
 export const API_URL = rawUrl.replace(/\/+$/, '');
+
+/**
+ * Production SPA ochiladigan domen bilan bir Worker'dan keladi, shuning uchun
+ * VITE_API_URL bo'sh bo'lsa ham barcha so'rovlar same-origin `/api/*` ga boradi.
+ * Faqat mahalliy Vite dev serverida (DEV va bo'sh URL) eski demo rejimi ishlaydi.
+ */
+const demoOnlyInDev = import.meta.env.DEV && API_URL.length === 0;
+
+function apiPath(path: string): string {
+  return API_URL ? `${API_URL}${path}` : path;
+}
 
 const TOKEN_KEY = '50gram-access-token';
 const REFRESH_KEY = '50gram-refresh-token';
 const FOLLOW_KEY = '50gram-following';
 
-let forceDemo = API_URL.length === 0;
+/** Eski maydonlar bilan ishlashda shared tipining kengaytirilgan ko'rinishi. */
+type LegacyMessage = Message & {
+  legacyIv?: string;
+  legacyEncrypted?: boolean;
+  legacyKey?: string;
+};
+type ChatWithKey = Chat & { encryptionKey?: string };
+
+/** chats.list/create orqali olingan suhbat kalitlari (faqat xotirada, hech qayerga yozilmaydi). */
+const chatKeys = new Map<ID, string>();
+
+function rememberChatKey(chat: Chat): void {
+  const key = (chat as ChatWithKey).encryptionKey;
+  if (key) chatKeys.set(String(chat.id), key);
+}
+
+/** Eski shifrlangan xabarni ochadi; qolgan maydonlarni o'zgarishsiz saqlaydi. */
+export async function decodeLegacyMessage(message: Message): Promise<Message> {
+  const legacy = message as LegacyMessage;
+  if (!legacy.legacyEncrypted || !legacy.legacyIv || !message.body) return message;
+  const chatId = String(message.chatId || '');
+  // Xabardagi kalit yo'q bo'lsa, suhbat kalitini ishlatamiz; ikkisi ham mos
+  // kelmasa eski qurilma kaliti sinab ko'riladi (eski ilova bilan bir xil tartib).
+  const keyMaterial = legacy.legacyKey || chatKeys.get(chatId) || null;
+  const body = await decryptLegacyMessageWithFallback(
+    message.body,
+    legacy.legacyIv,
+    chatId,
+    keyMaterial,
+  );
+  // Ikki marta ochilmasligi uchun eski belgini o'chiramiz.
+  return { ...message, body, legacyEncrypted: false } as Message;
+}
+
+let forceDemo = demoOnlyInDev;
 const demo = createDemoAdapter();
 
 export function isDemoMode(): boolean {
@@ -39,7 +88,10 @@ export function isDemoMode(): boolean {
 }
 
 export function websocketUrl(token: string): string {
-  return `${API_URL.replace(/^http/, 'ws')}/ws?token=${encodeURIComponent(token)}`;
+  const pageOrigin =
+    typeof location !== 'undefined' ? `${location.protocol}//${location.host}` : '';
+  const base = API_URL || pageOrigin;
+  return `${base.replace(/^http/, 'ws')}/ws?token=${encodeURIComponent(token)}`;
 }
 
 export interface Tokens {
@@ -72,6 +124,28 @@ export function clearTokens(): void {
     localStorage.removeItem(REFRESH_KEY);
   } catch {
     /* ignore */
+  }
+}
+
+/**
+ * Eski `nuri_session` cookie'sini yangi JWT'ga almashtiradi (qayta login shart emas).
+ * 401 — cookie yo'q yoki muddati tugagan: xatolik tashlamay, oddiygina null qaytaradi.
+ */
+export async function legacySession(): Promise<AuthResponse | null> {
+  if (forceDemo) return null;
+  try {
+    const response = await fetch(apiPath('/api/auth/legacy-session'), {
+      method: 'POST',
+      credentials: 'include',
+    });
+    if (!response.ok) return null;
+    const data = (await response.json()) as AuthResponse | null;
+    if (!data || typeof data.accessToken !== 'string' || typeof data.refreshToken !== 'string') {
+      return null;
+    }
+    return data;
+  } catch {
+    return null;
   }
 }
 
@@ -121,7 +195,7 @@ async function parseError(response: Response): Promise<ApiError> {
 async function refreshRequest(refreshToken: string): Promise<AuthResponse> {
   let response: Response;
   try {
-    response = await fetch(`${API_URL}${API_ROUTES.refresh}`, {
+    response = await fetch(apiPath(API_ROUTES.refresh), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ refreshToken }),
@@ -143,7 +217,7 @@ async function request<T>(path: string, init: RequestInit = {}, retry = true): P
 
   let response: Response;
   try {
-    response = await fetch(`${API_URL}${path}`, { ...init, headers });
+    response = await fetch(apiPath(path), { ...init, headers });
   } catch {
     throw new ApiError('NETWORK', 0, 'Tarmoq bilan bog\'lanib bo\'lmadi');
   }
@@ -191,6 +265,8 @@ const postJson = (body: unknown): RequestInit => ({
 
 export interface ApiClient {
   health(): Promise<{ status: string; version: string; time: string }>;
+  /** Eski `nuri_session` cookie'sidan yangi sessiya olish. */
+  legacySession(): Promise<AuthResponse | null>;
   auth: {
     requestOtp(phone: string): Promise<{ expiresIn: number; demoCode?: string }>;
     verifyOtp(phone: string, code: string): Promise<AuthResponse>;
@@ -250,6 +326,7 @@ export interface ApiClient {
 
 export const api: ApiClient = {
   health: () => call(() => request(API_ROUTES.health), demo.health),
+  legacySession,
 
   auth: {
     requestOtp: (phone) =>
@@ -319,13 +396,20 @@ export const api: ApiClient = {
   },
 
   chats: {
-    list: () => call(() => request(API_ROUTES.chats), demo.chats.list),
+    list: async () => {
+      const chats = await call<Chat[]>(() => request(API_ROUTES.chats), demo.chats.list);
+      chats.forEach(rememberChatKey);
+      return chats;
+    },
 
-    create: (input) =>
-      call(
+    create: async (input) => {
+      const chat = await call<Chat>(
         () => request(API_ROUTES.chats, postJson(input)),
         () => demo.chats.create(input),
-      ),
+      );
+      rememberChatKey(chat);
+      return chat;
+    },
 
     read: (chatId, messageId) =>
       call(
@@ -342,21 +426,47 @@ export const api: ApiClient = {
   },
 
   messages: {
-    list: (chatId, before, limit = 50) => {
+    list: async (chatId, before, limit = 50) => {
       const params = new URLSearchParams();
       if (before) params.set('before', before);
       params.set('limit', String(limit));
-      return call(
+      const messages = await call<Message[]>(
         () => request(`${API_ROUTES.messages(chatId)}?${params.toString()}`),
         () => demo.messages.list(chatId, before, limit),
       );
+      return Promise.all(messages.map(decodeLegacyMessage));
     },
 
-    send: (chatId, input) =>
-      call(
-        () => request(API_ROUTES.messages(chatId), postJson(input)),
+    send: async (chatId, input) => {
+      let payload: Record<string, unknown> = { ...input };
+      let sentEncrypted = false;
+      if (input.kind === 'text' && input.body) {
+        const key = chatKeys.get(String(chatId));
+        if (key) {
+          try {
+            const encrypted = await encryptLegacyMessage(input.body, key, String(chatId));
+            payload = {
+              ...input,
+              body: encrypted.ciphertext,
+              iv: encrypted.iv,
+              isEncrypted: true,
+            };
+            sentEncrypted = true;
+          } catch {
+            // Web Crypto mavjud bo'lmasa, eski xatti-harakat saqlanadi.
+          }
+        }
+      }
+      const saved = await call<Message>(
+        () => request(API_ROUTES.messages(chatId), postJson(payload)),
         () => demo.messages.send(chatId, input),
-      ),
+      );
+      // Server ciphertext qaytarsa ham, foydalanuvchi o'z xabarini ochiq ko'radi.
+      if (sentEncrypted && input.body) {
+        return { ...saved, body: input.body, legacyEncrypted: false } as Message;
+      }
+      return saved;
+    },
 
     update: (id, body) =>
       call(

@@ -2,7 +2,8 @@ import type { Context, Next } from 'hono';
 import type { ID } from '@50gram/shared';
 import { db, execute, queryOne, type Database } from './db';
 import { unauthorized } from './errors';
-import type { AppEnv, Env, SessionRow, UserRow } from './types';
+import { getLegacyUserRow, toUserRow } from './services';
+import type { AppEnv, Env, SessionRow } from './types';
 import {
   base64UrlDecode,
   base64UrlEncode,
@@ -112,6 +113,27 @@ export interface TokenPair {
   expiresIn: number;
 }
 
+let sessionsReady = false;
+
+/** Yangi sessiyalar faqat yangi jadvalda saqlanadi (eski jadvallarga tegilmaymiz). */
+async function ensureSessionTable(database: Database): Promise<void> {
+  if (sessionsReady) return;
+  await execute(
+    database,
+    `CREATE TABLE IF NOT EXISTS g2_sessions (
+       id CHAR(26) NOT NULL PRIMARY KEY,
+       user_id VARCHAR(32) NOT NULL,
+       token_hash CHAR(64) NOT NULL,
+       expires_at DATETIME(3) NOT NULL,
+       revoked_at DATETIME(3) NULL,
+       created_at DATETIME(3) NOT NULL,
+       UNIQUE KEY uq_g2_sessions_token_hash (token_hash),
+       KEY idx_g2_sessions_user_created (user_id, created_at)
+     )`,
+  );
+  sessionsReady = true;
+}
+
 /** Yangi access/refresh juftligini yaratadi va refresh hashini sessiyaga yozadi. */
 export async function issueTokens(env: Env, database: Database, userId: ID): Promise<TokenPair> {
   const accessClaims = makeClaims(userId, 'access', ACCESS_TTL_SECONDS);
@@ -120,15 +142,16 @@ export async function issueTokens(env: Env, database: Database, userId: ID): Pro
     signToken(env, accessClaims),
     signToken(env, refreshClaims),
   ]);
+  await ensureSessionTable(database);
   await execute(
     database,
-    'INSERT INTO sessions (id, user_id, token_hash, expires_at, created_at) VALUES (?, ?, ?, ?, ?)',
+    'INSERT INTO g2_sessions (id, user_id, token_hash, expires_at, created_at) VALUES (?, ?, ?, ?, ?)',
     [newId(), userId, await sha256Hex(refreshToken), toDbTime(new Date(refreshClaims.exp * 1000)), nowDb()],
   );
   return { accessToken, refreshToken, expiresIn: ACCESS_TTL_SECONDS };
 }
 
-/** Refresh tokenni tekshiradi, eski sessiyani o'chiradi (rotation). */
+/** Refresh tokenni tekshiradi, eski sessiyani revoked qiladi (rotation, O'CHIRMASDAN). */
 export async function consumeRefreshToken(
   env: Env,
   database: Database,
@@ -138,13 +161,13 @@ export async function consumeRefreshToken(
   const tokenHash = await sha256Hex(refreshToken);
   const session = await queryOne<SessionRow>(
     database,
-    'SELECT * FROM sessions WHERE token_hash = ? AND revoked_at IS NULL LIMIT 1',
+    'SELECT * FROM g2_sessions WHERE token_hash = ? AND revoked_at IS NULL LIMIT 1',
     [tokenHash],
   );
   if (!session || session.user_id !== claims.sub) throw unauthorized('Sessiya topilmadi');
   const expiresAt = dbTimeToMs(session.expires_at);
   if (!Number.isFinite(expiresAt) || expiresAt <= Date.now()) throw unauthorized('Sessiya muddati tugagan');
-  await execute(database, 'DELETE FROM sessions WHERE id = ?', [session.id]);
+  await execute(database, 'UPDATE g2_sessions SET revoked_at = ? WHERE id = ?', [nowDb(), session.id]);
   return { userId: claims.sub };
 }
 
@@ -155,8 +178,9 @@ export async function authMiddleware(c: Context<AppEnv>, next: Next): Promise<vo
   const token = header.slice(7).trim();
   const claims = await verifyToken(c.env, token, 'access');
   const database = db(c.env);
-  const user = await queryOne<UserRow>(database, 'SELECT * FROM users WHERE id = ? LIMIT 1', [claims.sub]);
-  if (!user) throw unauthorized('Foydalanuvchi topilmadi');
+  const legacyUser = await getLegacyUserRow(database, claims.sub);
+  if (!legacyUser) throw unauthorized('Foydalanuvchi topilmadi');
+  const user = toUserRow(legacyUser);
   c.set('userId', claims.sub);
   c.set('user', user);
   await next();

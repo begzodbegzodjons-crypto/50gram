@@ -160,6 +160,57 @@ export function normalizePhone(input: string): string {
   return phone;
 }
 
+/**
+ * Eski `nuri` API telefon formati: faqat raqamlar olinadi;
+ * `998` bilan boshlansa yoki 9 xonali bo'lsa `+998...`, aks holda `+<raqamlar>`.
+ */
+export function normalizeLegacyPhone(input: string): string {
+  const digits = input.replace(/\D/g, '');
+  if (!digits) throw new ApiError(422, 'INVALID_PHONE', 'Telefon raqami noto\'g\'ri');
+  if (digits.startsWith('998')) return `+${digits}`;
+  if (digits.length === 9) return `+998${digits}`;
+  return `+${digits}`;
+}
+
+/** Eski numeric ID larni qabul qiladi: har qanday musbat butun son (string sifatida). */
+export function requirePositiveId(raw: string | undefined | null, field = 'id'): ID {
+  if (!raw || !/^\d+$/.test(raw)) throw new ApiError(400, 'BAD_REQUEST', `${field} noto'g'ri`);
+  const value = BigInt(raw);
+  if (value <= 0n) throw new ApiError(400, 'BAD_REQUEST', `${field} noto'g'ri`);
+  return value.toString();
+}
+
+export function bytesToHex(bytes: Uint8Array): string {
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+/** Web Crypto bilan HMAC-SHA256 imzosi (eski sessiya cookie'si uchun). */
+export async function hmacSha256(secret: string, value: string): Promise<Uint8Array> {
+  const key = await crypto.subtle.importKey(
+    'raw',
+    encoder.encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign'],
+  );
+  return new Uint8Array(await crypto.subtle.sign('HMAC', key, encoder.encode(value)));
+}
+
+/** `reactions_json` (emoji -> count) dan hisoblash uchun sodda massiv. */
+export function parseReactionCounts(raw: unknown): Array<{ emoji: string; count: number }> {
+  if (typeof raw !== 'string' || raw.length === 0) return [];
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return [];
+  }
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return [];
+  return Object.entries(parsed as Record<string, unknown>)
+    .map(([emoji, value]) => ({ emoji, count: Math.max(0, Math.floor(Number(value) || 0)) }))
+    .filter((item) => item.emoji.length > 0 && item.count > 0);
+}
+
 /** 6 xonali OTP ni teng ehtimollik bilan generatsiya qiladi. */
 export function generateOtp(): string {
   const buffer = new Uint32Array(1);
