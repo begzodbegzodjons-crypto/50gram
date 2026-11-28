@@ -211,7 +211,10 @@ export function ChatWindow({ chat, onBack }: ChatWindowProps) {
             </IconButton>
           </>
         ) : chat.type === 'group' || chat.type === 'channel' ? (
-          <IconButton label="Jonli efirni boshlash" onClick={() => navigate('/live')}>
+          <IconButton
+            label="Jonli efirni boshlash"
+            onClick={() => navigate(`/live?channel=${encodeURIComponent(chat.id)}`)}
+          >
             <Radio size={18} />
           </IconButton>
         ) : null}
