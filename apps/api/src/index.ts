@@ -4,10 +4,12 @@ import type { ID } from '@50gram/shared';
 import { authMiddleware, verifyToken } from './auth';
 import { db, queryAll } from './db';
 import { handleError } from './errors';
+import { serveLegacyMedia } from './legacy';
 import { isValidDeviceId } from './modules/signaling';
 import { authRoutes } from './routes/auth';
 import { chatRoutes } from './routes/chats';
 import { feedRoutes } from './routes/feed';
+import { liveRoutes } from './routes/live';
 import { notificationRoutes } from './routes/notifications';
 import { systemRoutes, serveMedia } from './routes/system';
 import { uploadRoutes } from './routes/uploads';
@@ -58,7 +60,9 @@ app.use('*', async (c, next) => {
       "default-src 'self'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; " +
         "script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; " +
         "font-src 'self' data:; connect-src 'self' https: wss:; worker-src 'self' blob:; " +
-        "frame-ancestors 'none'; base-uri 'self'",
+        "frame-src https://www.youtube.com https://www.youtube-nocookie.com " +
+        "https://www.instagram.com https://www.facebook.com https://www.facebook.com/plugins; " +
+        "child-src https:; frame-ancestors 'none'; base-uri 'self'",
     );
   }
 });
@@ -79,6 +83,8 @@ const PUBLIC_API_PATHS = [
   /^\/api\/media\//,
 ];
 app.use('/api/*', async (c, next) => {
+  // Jonli efirlar ro'yxati eski ilovada ham ochiq edi; yozish hali ham himoyalangan.
+  if (c.req.method === 'GET' && /^\/api\/live$/.test(c.req.path)) return next();
   if (PUBLIC_API_PATHS.some((pattern) => pattern.test(c.req.path))) return next();
   return authMiddleware(c, next);
 });
@@ -91,9 +97,13 @@ app.route('/api', authRoutes);
 app.route('/api', userRoutes);
 app.route('/api', chatRoutes);
 app.route('/api', feedRoutes);
+app.route('/api', liveRoutes);
 app.route('/api', notificationRoutes);
 app.route('/api', uploadRoutes);
 app.route('/api', systemRoutes);
+
+/** Eski yozishmalarning shifrlangan media fayllari (faqat o'qish). */
+app.get('/api/media/legacy/:id', (c) => serveLegacyMedia(c.env, c.req.param('id')));
 
 /** R2 dagi eski va yangi fayl URLlari (`/media/<key>`) ishlayveradi. */
 app.get('/api/media/:key{.+}', (c) => serveMedia(c.env, c.req.param('key')));

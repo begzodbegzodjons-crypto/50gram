@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import { BadgeCheck, Megaphone, MessageSquare, Pin, Plus, SearchX, Users } from 'lucide-react';
+import type { User } from '@50gram/shared';
+import { api } from '@/lib/api';
 import { useApp } from '@/store/AppContext';
 import { formatClock, formatRelativeTime } from '@/lib/format';
 import { Avatar, EmptyState, IconButton } from '@/components/common';
@@ -19,9 +21,11 @@ function previewText(body: string, kind: string): string {
 export function ChatsView() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { user, chats, users, selectedChatId, selectChat, searchQuery, setSearchQuery } = useApp();
+  const { user, chats, users, selectedChatId, selectChat, searchQuery, setSearchQuery, createChat, toast } = useApp();
   const [newChatOpen, setNewChatOpen] = useState(false);
   const [filter, setFilter] = useState('');
+  const [userResults, setUserResults] = useState<User[]>([]);
+  const [searchingUsers, setSearchingUsers] = useState(false);
 
   useEffect(() => {
     selectChat(id ?? null);
@@ -30,6 +34,46 @@ export function ChatsView() {
   }, [id]);
 
   const query = (filter || searchQuery).trim().toLowerCase();
+
+  // Global qidiruv: ism, familiya, @username yoki telefon bo'yicha serverdan qidiradi.
+  useEffect(() => {
+    const text = query.trim();
+    if (text.length < 2) {
+      setUserResults([]);
+      setSearchingUsers(false);
+      return;
+    }
+    let cancelled = false;
+    setSearchingUsers(true);
+    const timer = window.setTimeout(() => {
+      void api.users
+        .search(text)
+        .then((found) => {
+          if (!cancelled) setUserResults(found.filter((item) => item.id !== user?.id));
+        })
+        .catch(() => {
+          if (!cancelled) setUserResults([]);
+        })
+        .finally(() => {
+          if (!cancelled) setSearchingUsers(false);
+        });
+    }, 300);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [query, user?.id]);
+
+  const openUserChat = async (peer: User) => {
+    try {
+      const existing = chats.find((chat) => chat.type === 'direct' && chat.peer?.id === peer.id);
+      const chat =
+        existing ?? (await createChat({ type: 'direct', memberIds: [peer.id] }));
+      navigate(`/chats/${chat.id}`);
+    } catch (error) {
+      toast(error instanceof Error ? error.message : 'Chat ochilmadi', 'error');
+    }
+  };
   const filtered = useMemo(
     () =>
       [...chats]
@@ -118,13 +162,37 @@ export function ChatsView() {
               className="input"
               value={filter}
               onChange={(event) => setFilter(event.target.value)}
-              placeholder="Chat yoki xabar qidirish..."
-              aria-label="Chat qidirish"
+              placeholder="Ism, telefon yoki chat qidirish..."
+              aria-label="Foydalanuvchi yoki chat qidirish"
             />
           </div>
         </div>
 
         <div className="chats-scroll">
+          {query.length >= 2 ? (
+            <>
+              <div className="list-section-label">
+                Foydalanuvchilar {searchingUsers ? '· qidirilmoqda…' : `· ${userResults.length}`}
+              </div>
+              {userResults.map((found) => (
+                <button
+                  type="button"
+                  key={found.id}
+                  className="chat-item"
+                  onClick={() => void openUserChat(found)}
+                >
+                  <Avatar src={found.avatarUrl} name={found.displayName} size="lg" online={found.online} />
+                  <span className="chat-item-body">
+                    <span className="chat-item-title truncate">
+                      {found.displayName}
+                      {found.isVerified ? <BadgeCheck size={13} style={{ color: 'var(--accent)' }} /> : null}
+                    </span>
+                    <span className="chat-item-preview">@{found.username}</span>
+                  </span>
+                </button>
+              ))}
+            </>
+          ) : null}
           {filtered.length ? (
             <>
               {pinned.length ? (
@@ -140,7 +208,7 @@ export function ChatsView() {
                 </>
               ) : null}
             </>
-          ) : (
+          ) : !userResults.length && !searchingUsers ? (
             <EmptyState
               icon={<SearchX size={26} />}
               title="Hech narsa topilmadi"
@@ -151,7 +219,7 @@ export function ChatsView() {
                 </button>
               }
             />
-          )}
+          ) : null}
         </div>
       </section>
 

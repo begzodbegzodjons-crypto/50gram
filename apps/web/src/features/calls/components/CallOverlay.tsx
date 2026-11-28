@@ -62,6 +62,12 @@ const CALL_CSS = `
   border: 1px solid rgba(255,255,255,.12);
 }
 .g50-call-remote { width: 100%; height: 300px; object-fit: cover; display: block; }
+.g50-call-remote.audio-only { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.g50-call-play {
+  position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+  z-index: 2; border: 0; border-radius: 999px; padding: 10px 18px;
+  background: rgba(255,255,255,.94); color: #11132a; font-weight: 700; cursor: pointer;
+}
 .g50-call-audio-stage { display: grid; place-items: center; width: 100%; height: 300px; }
 .g50-call-halo { position: relative; display: grid; place-items: center; }
 .g50-call-halo::before, .g50-call-halo::after {
@@ -83,6 +89,7 @@ const CALL_CSS = `
 }
 .g50-call-local video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
 .g50-call-info { position: relative; text-align: center; padding: 20px 8px 16px; }
+.g50-call-note { margin: 6px 0 0; font-size: 12px; line-height: 1.4; opacity: .8; color: #a5b4fc; }
 .g50-call-identity { display: flex; align-items: center; justify-content: center; gap: 12px; }
 .g50-call-name { margin: 0; font-size: 23px; font-weight: 700; letter-spacing: -.02em; }
 .g50-call-status { margin: 8px 0 0; font-size: 14px; color: rgba(240,242,255,.78); }
@@ -124,9 +131,49 @@ export function CallOverlay({ feature }: CallOverlayProps) {
   const [state, setState] = useState<CallState>(() => feature.getState());
   const [now, setNow] = useState(() => Date.now());
   const localVideoRef = useRef<HTMLVideoElement | null>(null);
-  const remoteVideoRef = useRef<HTMLVideoElement | null>(null);
+  const remoteMediaRef = useRef<HTMLVideoElement | null>(null);
+  const unlockRef = useRef<(() => void) | null>(null);
 
   useEffect(() => feature.onState(setState), [feature]);
+
+  /**
+   * Audio qo'ng'iroqda ham masofaviy media elementi bo'lishi shart: aks holda
+   * kelayotgan audio track hech qaerda ijro etilmaydi. Autoplay bloklanmagan
+   * hollarda avval muted qilib ishga tushiramiz, keyin foydalanuvchi ishorasi
+   * yoki `playing` hodisasi bilan ovozni qaytaramiz.
+   */
+  useEffect(() => {
+    const element = remoteMediaRef.current;
+    if (!element || !state.remoteStream) return;
+    if (element.srcObject !== state.remoteStream) {
+      element.srcObject = state.remoteStream;
+      feature.setRemotePlaying(false);
+    }
+    element.muted = true;
+    const onPlaying = () => {
+      element.muted = false;
+      feature.setRemotePlaying(true);
+    };
+    const unlock = () => {
+      unlockRef.current = null;
+      void element.play().then(onPlaying).catch(() => undefined);
+    };
+    element.addEventListener('playing', onPlaying);
+    unlockRef.current = unlock;
+    void element.play().then(onPlaying).catch(() => {
+      // Ba'zi mobil brauzerlar faqat foydalanuvchi ishorasidan keyin ijro etadi.
+      element.addEventListener('click', unlock, { once: true });
+      window.addEventListener('pointerdown', unlock, { once: true });
+      window.addEventListener('touchend', unlock, { once: true });
+    });
+    return () => {
+      element.removeEventListener('playing', onPlaying);
+      element.removeEventListener('click', unlock);
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('touchend', unlock);
+      if (unlockRef.current === unlock) unlockRef.current = null;
+    };
+  }, [state.remoteStream, feature]);
 
   useEffect(() => {
     if (state.status !== 'active' || state.startedAt === null) return;
@@ -142,18 +189,14 @@ export function CallOverlay({ feature }: CallOverlayProps) {
     [state.localStream],
   );
 
-  const bindRemote = useCallback(
-    (node: HTMLVideoElement | null) => {
-      remoteVideoRef.current = node;
-      if (node) node.srcObject = state.remoteStream;
-    },
-    [state.remoteStream],
-  );
+  const bindRemote = useCallback((node: HTMLVideoElement | null) => {
+    remoteMediaRef.current = node;
+  }, []);
 
   if (state.status === 'idle') return null;
 
   const ringing = state.status === 'ringing';
-  const hasRemoteVideo = state.kind === 'video' && state.remoteStream !== null;
+  const hasRemoteMedia = state.remoteStream !== null;
   const hasLocalVideo = state.kind === 'video' && state.localStream !== null;
   const name = state.peerName.trim() || 'Foydalanuvchi';
   const initial = name.slice(0, 1).toUpperCase();
@@ -177,14 +220,29 @@ export function CallOverlay({ feature }: CallOverlayProps) {
         </div>
 
         <div className="g50-call-stage">
-          {hasRemoteVideo ? (
-            <video ref={bindRemote} className="g50-call-remote" autoPlay playsInline />
-          ) : (
+          {state.kind !== 'video' && (
             <div className="g50-call-audio-stage">
               <div className="g50-call-halo">
                 <div className="g50-call-avatar">{initial}</div>
               </div>
             </div>
+          )}
+          {hasRemoteMedia && (
+            <video
+              ref={bindRemote}
+              className={state.kind === 'video' ? 'g50-call-remote' : 'g50-call-remote audio-only'}
+              autoPlay
+              playsInline
+            />
+          )}
+          {hasRemoteMedia && !state.remotePlaying && state.status === 'active' && (
+            <button
+              type="button"
+              className="g50-call-play"
+              onClick={() => unlockRef.current?.()}
+            >
+              Ovozni yoqish uchun bosing
+            </button>
           )}
           {hasLocalVideo && (
             <div className="g50-call-local">
@@ -201,6 +259,16 @@ export function CallOverlay({ feature }: CallOverlayProps) {
           <p className={state.error ? 'g50-call-status error' : 'g50-call-status'}>
             {state.error ?? STATUS_LABEL[state.status]}
           </p>
+          {!state.error && state.mediaNote && (
+            <p className="g50-call-note">{state.mediaNote}</p>
+          )}
+          {!state.error && state.peerMedia && (!state.peerMedia.audio || (!state.peerMedia.video && state.kind === 'video')) && (
+            <p className="g50-call-note">
+              {!state.peerMedia.audio
+                ? 'Qarama-qarshi tomon mikrofoni o‘chiq, ovoz avtomatik qaytadi'
+                : 'Qarama-qarshi tomon kamerasi o‘chiq'}
+            </p>
+          )}
         </div>
 
         <div className="g50-call-controls">

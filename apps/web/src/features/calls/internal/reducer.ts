@@ -27,6 +27,9 @@ export type CallAction =
     }
   | { type: 'CONNECTING'; startedAt?: number }
   | { type: 'ACTIVE'; remoteStream?: MediaStream | null; stream?: MediaStream | null; startedAt?: number }
+  | { type: 'PEER_MEDIA'; audio: boolean; video: boolean }
+  | { type: 'REMOTE_PLAYING'; playing: boolean }
+  | { type: 'MEDIA_NOTE'; note: string | null }
   | { type: 'DECLINED' }
   | { type: 'BUSY' }
   | { type: 'END'; error?: string | null }
@@ -43,6 +46,9 @@ export const initialCallState: CallState = {
   startedAt: null,
   localStream: null,
   remoteStream: null,
+  remotePlaying: false,
+  peerMedia: null,
+  mediaNote: null,
   muted: false,
   cameraOff: false,
   error: null,
@@ -65,6 +71,9 @@ export function callReducer(state: CallState, action: CallAction): CallState {
         startedAt: action.startedAt ?? Date.now(),
         localStream: action.localStream ?? action.stream ?? null,
         remoteStream: null,
+        remotePlaying: false,
+        peerMedia: null,
+        mediaNote: null,
         muted: false,
         cameraOff: false,
         error: null,
@@ -82,6 +91,9 @@ export function callReducer(state: CallState, action: CallAction): CallState {
         startedAt: action.startedAt ?? Date.now(),
         localStream: null,
         remoteStream: null,
+        remotePlaying: false,
+        peerMedia: null,
+        mediaNote: null,
         muted: false,
         cameraOff: false,
         error: null,
@@ -96,14 +108,34 @@ export function callReducer(state: CallState, action: CallAction): CallState {
         error: null,
       };
 
-    case 'ACTIVE':
+    case 'ACTIVE': {
+      const incoming = action.remoteStream ?? action.stream ?? state.remoteStream;
+      // Masofaviy oqim obyekti barqaror bo'lishi shart: audio va video alohida
+      // ontrack hodisalarida keladi. Eski stream ko'proq treklarga ega bo'lsa,
+      // uni saqlaymiz (aks holda video bilan almashib ovoz yo'qoladi).
+      const remoteStream =
+        state.remoteStream && incoming && state.remoteStream !== incoming
+          ? state.remoteStream.getTracks().length >= incoming.getTracks().length
+            ? state.remoteStream
+            : incoming
+          : (incoming ?? state.remoteStream);
       return {
         ...state,
         status: 'active',
-        remoteStream: action.remoteStream ?? action.stream ?? state.remoteStream,
+        remoteStream,
         startedAt: state.startedAt ?? action.startedAt ?? Date.now(),
         error: null,
       };
+    }
+
+    case 'PEER_MEDIA':
+      return { ...state, peerMedia: { audio: action.audio, video: action.video } };
+
+    case 'REMOTE_PLAYING':
+      return { ...state, remotePlaying: action.playing };
+
+    case 'MEDIA_NOTE':
+      return { ...state, mediaNote: action.note };
 
     case 'DECLINED':
       return {
@@ -111,6 +143,9 @@ export function callReducer(state: CallState, action: CallAction): CallState {
         status: 'declined',
         localStream: null,
         remoteStream: null,
+        remotePlaying: false,
+        peerMedia: null,
+        mediaNote: null,
         error: null,
       };
 
@@ -120,6 +155,9 @@ export function callReducer(state: CallState, action: CallAction): CallState {
         status: 'busy',
         localStream: null,
         remoteStream: null,
+        remotePlaying: false,
+        peerMedia: null,
+        mediaNote: null,
         error: null,
       };
 
@@ -129,6 +167,9 @@ export function callReducer(state: CallState, action: CallAction): CallState {
         status: 'ended',
         localStream: null,
         remoteStream: null,
+        remotePlaying: false,
+        peerMedia: null,
+        mediaNote: null,
         error: action.error ?? null,
       };
 
@@ -138,6 +179,9 @@ export function callReducer(state: CallState, action: CallAction): CallState {
         status: 'ended',
         localStream: null,
         remoteStream: null,
+        remotePlaying: false,
+        peerMedia: null,
+        mediaNote: null,
         error: action.error ?? action.message ?? 'Qo\'ng\'iroqda xatolik yuz berdi',
       };
 

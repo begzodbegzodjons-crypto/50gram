@@ -192,6 +192,26 @@ export function currentUserId(c: Context<AppEnv>): ID {
   return userId;
 }
 
+/**
+ * Ochiq endpointlar (masalan `/api/reels/discover`) uchun: token bo'lsa
+ * foydalanuvchini aniqlaydi, yo'q bo'lsa mehmon sifatida davom etadi.
+ * Token noto'g'ri bo'lsa ham xatolik tashlamaydi — ochiq ma'lumot ko'rinaveradi.
+ */
+export async function optionalUserId(c: Context<AppEnv>): Promise<ID> {
+  const existing = c.get('userId');
+  if (existing) return existing;
+  const header = c.req.header('Authorization');
+  if (!header || !header.toLowerCase().startsWith('bearer ')) return 'guest';
+  try {
+    const claims = await verifyToken(c.env, header.slice(7).trim(), 'access');
+    const userId = String(claims.sub);
+    c.set('userId', userId);
+    return userId;
+  } catch {
+    return 'guest';
+  }
+}
+
 /** OTP hash i: salt, telefon va kod birikmasining SHA-256 qiymati. */
 export async function hashOtp(salt: string, phone: string, code: string): Promise<string> {
   return sha256Hex(`${salt}:${phone}:${code}`);

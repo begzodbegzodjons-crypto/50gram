@@ -62,6 +62,50 @@ const NEW_TABLE_DDL: readonly string[] = [
      UNIQUE KEY uq_g2_hidden_posts_pair (post_id, user_id),
      KEY idx_g2_hidden_posts_post (post_id)
    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+  /**
+   * Jonli efir holati: eski izohlar/bloklar o'chirilmaydi, ularning ustiga
+   * faqat yangi holat yoziladi (comment=removed, block=on/off, viewer=on/off).
+   */
+  `CREATE TABLE IF NOT EXISTS g2_live_state (
+     id VARCHAR(64) NOT NULL PRIMARY KEY,
+     user_id VARCHAR(32) NOT NULL,
+     entity_type VARCHAR(16) NOT NULL,
+     entity_id VARCHAR(64) NOT NULL,
+     state VARCHAR(8) NOT NULL,
+     created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+     UNIQUE KEY uq_g2_live_state (user_id, entity_type, entity_id),
+     KEY idx_g2_live_state_entity (entity_type, entity_id)
+   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+  /**
+   * Ochiq platformalarning videolari faqat embed sifatida saqlanadi: video
+   * fayli 50gram serveriga ko'chirilmaydi (muallif huquqi buzilmasligi uchun).
+   * Lokal yuklashlar esa eski `nuri.reels` ga yoziladi va R2 da turadi.
+   */
+  `CREATE TABLE IF NOT EXISTS g2_reel_catalog (
+      id VARCHAR(64) NOT NULL PRIMARY KEY,
+      source VARCHAR(16) NOT NULL,
+      source_id VARCHAR(128) NULL,
+      video_url VARCHAR(1024) NOT NULL,
+      page_url VARCHAR(1024) NULL,
+      poster_url VARCHAR(1024) NULL,
+      caption TEXT NOT NULL,
+      author_name VARCHAR(128) NULL,
+      music VARCHAR(200) NULL,
+      weight INT NOT NULL DEFAULT 100,
+      likes_count BIGINT NOT NULL DEFAULT 0,
+      views_count BIGINT NOT NULL DEFAULT 0,
+      created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+      KEY idx_g2_reel_catalog_trend (weight, created_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+  /** Embed reellarning izohlari: eski `nuri.reel_comments` ga aralashmaydi. */
+  `CREATE TABLE IF NOT EXISTS g2_reel_comments (
+      id VARCHAR(26) NOT NULL PRIMARY KEY,
+      reel_id VARCHAR(64) NOT NULL,
+      user_id VARCHAR(32) NOT NULL,
+      body TEXT NOT NULL,
+      created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+      KEY idx_g2_reel_comments_reel (reel_id, created_at, id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
 ];
 
 let schemaBootstrap: Promise<void> | null = null;
@@ -78,6 +122,140 @@ export function ensureNewTables(env: Env): Promise<void> {
     });
   }
   return schemaBootstrap;
+}
+
+interface CatalogSeed {
+  id: string;
+  source: string;
+  sourceId: string;
+  videoUrl: string;
+  pageUrl: string;
+  posterUrl: string;
+  caption: string;
+  authorName: string;
+  music: string;
+  weight: number;
+  likes: number;
+  views: number;
+}
+
+/**
+ * O'zbekiston uchun ommaviy platformalardagi qisqa videolar katalogi.
+ * Faqat ochiq embed havolalari saqlanadi; video fayllar R2 ga ko'chirilmaydi.
+ * Instagram/Facebook uchun rasmiy embed havolasi bo'lsa, shu ro'yxatga
+ * `source: 'instagram'|'facebook'` bilan qator qo'shish kifoya.
+ */
+const REEL_CATALOG_SEED: readonly CatalogSeed[] = [
+  {
+    id: 'yt_I2_7vGvTjRM',
+    source: 'youtube',
+    sourceId: 'I2_7vGvTjRM',
+    videoUrl: 'https://www.youtube-nocookie.com/embed/I2_7vGvTjRM',
+    pageUrl: 'https://www.youtube.com/watch?v=I2_7vGvTjRM',
+    posterUrl: 'https://i.ytimg.com/vi/I2_7vGvTjRM/hqdefault.jpg',
+    caption: 'Uchuvchi non 😂 #shorts #komediya #uzbek',
+    authorName: '@BirNimaTop',
+    music: 'YouTube Shorts',
+    weight: 160,
+    likes: 4200,
+    views: 185000,
+  },
+  {
+    id: 'yt_l9r_9TyrgGE',
+    source: 'youtube',
+    sourceId: 'l9r_9TyrgGE',
+    videoUrl: 'https://www.youtube-nocookie.com/embed/l9r_9TyrgGE',
+    pageUrl: 'https://www.youtube.com/watch?v=l9r_9TyrgGE',
+    posterUrl: 'https://i.ytimg.com/vi/l9r_9TyrgGE/hqdefault.jpg',
+    caption: 'Vafodor Kim? 1-qisim #shorts #kulgili #uzbek',
+    authorName: '@pixelverseai_uz',
+    music: 'PixelVerse AI',
+    weight: 150,
+    likes: 6800,
+    views: 264000,
+  },
+  {
+    id: 'yt_7ubZ8ALjZZY',
+    source: 'youtube',
+    sourceId: '7ubZ8ALjZZY',
+    videoUrl: 'https://www.youtube-nocookie.com/embed/7ubZ8ALjZZY',
+    pageUrl: 'https://www.youtube.com/watch?v=7ubZ8ALjZZY',
+    posterUrl: 'https://i.ytimg.com/vi/7ubZ8ALjZZY/hqdefault.jpg',
+    caption: 'Murad Buharskiy yangisi 😱 #reels #shorts #uzbekistan #kulgu',
+    authorName: '@kamil.32',
+    music: 'YouTube Shorts',
+    weight: 145,
+    likes: 3100,
+    views: 148000,
+  },
+  {
+    id: 'yt_d8Y5M3NwL4A',
+    source: 'youtube',
+    sourceId: 'd8Y5M3NwL4A',
+    videoUrl: 'https://www.youtube-nocookie.com/embed/d8Y5M3NwL4A',
+    pageUrl: 'https://www.youtube.com/watch?v=d8Y5M3NwL4A',
+    posterUrl: 'https://i.ytimg.com/vi/d8Y5M3NwL4A/hqdefault.jpg',
+    caption: 'Uzbekcha trend 😂 #trend #reels #salikhprod #sigma #video',
+    authorName: '@SalikhProd',
+    music: 'Salikh Prod',
+    weight: 155,
+    likes: 5400,
+    views: 212000,
+  },
+  {
+    id: 'yt_qruS8o_VsdE',
+    source: 'youtube',
+    sourceId: 'qruS8o_VsdE',
+    videoUrl: 'https://www.youtube-nocookie.com/embed/qruS8o_VsdE',
+    pageUrl: 'https://www.youtube.com/watch?v=qruS8o_VsdE',
+    posterUrl: 'https://i.ytimg.com/vi/qruS8o_VsdE/hqdefault.jpg',
+    caption: 'Qizlar Nos Chakkanda #shaxbozvines #uzbekistan #shorts #tashkent',
+    authorName: '@BabyTVUz',
+    music: 'BabyTV Uz',
+    weight: 140,
+    likes: 2400,
+    views: 96000,
+  },
+];
+
+let catalogBootstrap: Promise<void> | null = null;
+
+/** Katalog faqat bir marta to'ldiriladi; INSERT IGNORE mavjud qatorlarni o'zgartirmaydi. */
+export function ensureReelCatalog(env: Env): Promise<void> {
+  if (!catalogBootstrap) {
+    catalogBootstrap = (async () => {
+      await ensureNewTables(env);
+      const database = db(env);
+      for (const item of REEL_CATALOG_SEED) {
+        await execute(
+          database,
+          `INSERT IGNORE INTO g2_reel_catalog
+             (id, source, source_id, video_url, page_url, poster_url, caption,
+              author_name, music, weight, likes_count, views_count, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [
+            item.id,
+            item.source,
+            item.sourceId,
+            item.videoUrl,
+            item.pageUrl,
+            item.posterUrl,
+            item.caption,
+            item.authorName,
+            item.music,
+            item.weight,
+            item.likes,
+            item.views,
+            nowDb(),
+          ],
+        );
+      }
+    })().catch((error: unknown) => {
+      catalogBootstrap = null;
+      throw error;
+    });
+  }
+  return catalogBootstrap;
 }
 
 /** Eski `nuri.users` qatorini shared `User` DTO ga aylantiradi. */
@@ -351,7 +529,13 @@ const LEGACY_DIAG_TABLES = [
   'live_streams',
 ] as const;
 
-const G2_DIAG_TABLES = ['g2_stories', 'g2_notifications', 'g2_follows'] as const;
+const G2_DIAG_TABLES = [
+  'g2_stories',
+  'g2_notifications',
+  'g2_follows',
+  'g2_reel_catalog',
+  'g2_reel_comments',
+] as const;
 
 export const systemRoutes = new Hono<AppEnv>();
 

@@ -170,7 +170,7 @@ export function LiveStudioView({ feature, engine, title, channelId, className = 
 
   return (
     <section className={`live-studio ${className}`.trim()} style={{ ...panelStyle, padding: 20, display: 'grid', gap: 18 }}>
-      <header style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+      <header className="live-studio-head" style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
         <span style={{ ...chipStyle, color: statusColor, background: `${statusColor}22` }}>
           <Radio size={14} /> {statusLabel}
         </span>
@@ -186,7 +186,7 @@ export function LiveStudioView({ feature, engine, title, channelId, className = 
         <span style={chipStyle}>
           <UserPlus size={13} /> {room?.guestIds.length ?? 0} mehmon
         </span>
-        <div style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
+        <div className="live-studio-actions" style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
           {isActive ? (
             <button
               type="button"
@@ -214,8 +214,8 @@ export function LiveStudioView({ feature, engine, title, channelId, className = 
       </header>
 
       {!isActive ? (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'flex-end' }}>
-          <label style={{ display: 'grid', gap: 6, minWidth: 220, flex: 1, fontSize: 12, color: '#94a3b8' }}>
+        <div className="live-studio-controls" style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'flex-end' }}>
+          <label className="live-studio-field" style={{ display: 'grid', gap: 6, minWidth: 220, flex: 1, fontSize: 12, color: '#94a3b8' }}>
             Efir sarlavhasi
             <input
               className="input"
@@ -248,9 +248,10 @@ export function LiveStudioView({ feature, engine, title, channelId, className = 
         </div>
       ) : null}
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 320px', gap: 16, alignItems: 'start' }}>
-        <div style={{ display: 'grid', gap: 12 }}>
+      <div className="live-studio-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 320px', gap: 16, alignItems: 'start' }}>
+        <div className="live-stage" style={{ display: 'grid', gap: 12 }}>
           <div
+            className="live-video-grid"
             style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
@@ -273,7 +274,7 @@ export function LiveStudioView({ feature, engine, title, channelId, className = 
           />
         </div>
 
-        <aside style={{ ...panelStyle, background: 'rgba(15, 23, 42, 0.6)', padding: 14, display: 'grid', gap: 12 }}>
+        <aside className="live-studio-chat" style={{ ...panelStyle, background: 'rgba(15, 23, 42, 0.6)', padding: 14, display: 'grid', gap: 12 }}>
           <strong style={{ fontSize: 14, display: 'flex', alignItems: 'center', gap: 8 }}>
             <Send size={15} /> Efir chati
           </strong>

@@ -104,8 +104,15 @@ export type SignalKind =
   | 'offer'
   | 'answer'
   | 'ice'
+  | 'restart'
+  | 'media'
   | 'invite'
   | 'leave'
+  | 'bye'
+  | 'ping'
+  | 'pong'
+  | 'joined'
+  | 'peer_left'
   | 'relay'
   | 'ack'
   | 'presence'
@@ -161,6 +168,12 @@ export interface CallState {
   startedAt: number | null;
   localStream: MediaStream | null;
   remoteStream: MediaStream | null;
+  /** Masofaviy media elementi ijro etila boshlagan (autoplay bloklanmagan). */
+  remotePlaying: boolean;
+  /** Qarama-qarshi tomon yuborayotgan media turlari (SDP bo'yicha). */
+  peerMedia: { audio: boolean; video: boolean } | null;
+  /** Tiklanish jarayoni haqida qisqa izoh (masalan, "ovoz qayta yo'lga solinyapti"). */
+  mediaNote: string | null;
   muted: boolean;
   cameraOff: boolean;
   error: string | null;
@@ -173,6 +186,8 @@ export interface CallsFeature {
   endCall(): void;
   toggleMute(): void;
   toggleCamera(): void;
+  /** Masofaviy media elementi ijroga tushganda UI dan xabar berish. */
+  setRemotePlaying(playing: boolean): void;
   getState(): CallState;
   onState(handler: (state: CallState) => void): Unsubscribe;
 }

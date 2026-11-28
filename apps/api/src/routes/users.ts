@@ -75,12 +75,28 @@ userRoutes.patch('/me', async (c) => {
   return c.json(userDto(updated));
 });
 
+/** O'zbek ismlaridagi turli apostroflar (`'` `‘` `’` `ʼ`) bir xil qidiriladi. */
+function normalizeSearchText(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/['‘’ʼ`´]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** SQL tomonida ham apostroflarni olib tashlaymiz — `To'xtasinov` va `To‘xtasinov` bir xil. */
+function cleanSql(column: string): string {
+  const expr = `COALESCE(${column}, '')`;
+  return `LOWER(REPLACE(REPLACE(REPLACE(REPLACE(${expr}, '''', ''), '‘', ''), '’', ''), 'ʼ', ''))`;
+}
+
 userRoutes.get('/users/search', async (c) => {
   const query = (c.req.query('q') ?? '').trim();
   if (query.length < 2) return c.json([]);
   const viewerId = currentUserId(c);
   const database = db(c.env);
-  const like = `%${query.toLowerCase()}%`;
+  const normalized = normalizeSearchText(query);
+  const like = `%${normalized}%`;
   const digits = query.replace(/\D/g, '');
   const params: SqlParam[] = [viewerId, like, like, like, like];
   let phoneCondition = '';
@@ -93,10 +109,10 @@ userRoutes.get('/users/search', async (c) => {
     database,
     `SELECT * FROM nuri.users
      WHERE id <> ? AND (
-       LOWER(COALESCE(first_name, '')) LIKE ?
-       OR LOWER(COALESCE(last_name, '')) LIKE ?
-       OR LOWER(COALESCE(username, '')) LIKE ?
-       OR LOWER(CONCAT(COALESCE(first_name, ''), ' ', COALESCE(last_name, ''))) LIKE ?
+       ${cleanSql('first_name')} LIKE ?
+       OR ${cleanSql('last_name')} LIKE ?
+       OR ${cleanSql('username')} LIKE ?
+       OR CONCAT(${cleanSql('first_name')}, ' ', ${cleanSql('last_name')}) LIKE ?
        ${phoneCondition}
      )
      ORDER BY id DESC LIMIT 20`,
@@ -237,4 +253,28 @@ userRoutes.delete('/users/:id/follow', async (c) => {
   }
   await setFollowState(database, actorId, targetId, false);
   return c.json({ following: false });
+});
+
+/** Profildagi obunachi/obuna sonlari — faqat haqiqiy `g2_follows` qatorlaridan. */
+userRoutes.get('/users/:id/stats', async (c) => {
+  const userId = requirePositiveId(c.req.param('id'), 'userId');
+  const database = db(c.env);
+  const schema = await ensureFollowsTable(database);
+  const sql =
+    schema === 'pair'
+      ? `SELECT
+           (SELECT COUNT(*) FROM g2_follows WHERE target_id = ? AND active = 1) AS followers,
+           (SELECT COUNT(*) FROM g2_follows WHERE user_id = ? AND active = 1) AS following`
+      : `SELECT
+           (SELECT COUNT(*) FROM g2_follows WHERE following_id = ?) AS followers,
+           (SELECT COUNT(*) FROM g2_follows WHERE follower_id = ?) AS following`;
+  const row = await queryOne<{ followers: number | string; following: number | string }>(
+    database,
+    sql,
+    [userId, userId],
+  );
+  return c.json({
+    followers: row ? Number(row.followers) : 0,
+    following: row ? Number(row.following) : 0,
+  });
 });

@@ -136,7 +136,10 @@ function createRemoteSignaling(): SignalingClient {
 
   const url = (): string => {
     const token = getTokens()?.accessToken ?? '';
-    return `${API_URL.replace(/^http/, 'ws')}/signal?token=${encodeURIComponent(token)}&deviceId=${encodeURIComponent(deviceId)}`;
+    // Ishlab chiqarishda SPA va Worker bir domenda: VITE_API_URL bo'sh bo'lsa ham
+    // signal same-origin ga ulanadi (ilgari noto'g'rilikcha local BroadcastChannel ishlatilardi).
+    const origin = API_URL || (typeof location !== 'undefined' ? `${location.protocol}//${location.host}` : '');
+    return `${origin.replace(/^http/, 'ws')}/signal?token=${encodeURIComponent(token)}&deviceId=${encodeURIComponent(deviceId)}`;
   };
 
   const deliver = (envelope: SignalEnvelope): void => {
@@ -240,7 +243,9 @@ function createRemoteSignaling(): SignalingClient {
 }
 
 export function createSignalingClient(): SignalingClient {
-  return isDemoMode() || !API_URL ? createLocalSignaling() : createRemoteSignaling();
+  // Demo faqat mahalliy ishlab chiqish rejimida; bo'sh VITE_API_URL production'da
+  // same-origin Worker'ga ulanadi.
+  return isDemoMode() ? createLocalSignaling() : createRemoteSignaling();
 }
 
 export { newEnvelopeId };

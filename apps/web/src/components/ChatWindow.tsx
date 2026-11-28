@@ -193,12 +193,13 @@ export function ChatWindow({ chat, onBack }: ChatWindowProps) {
         </div>
         <IconButton
           label="Xabarlarni qidirish"
+          className="chat-header-secondary"
           active={chatSearch !== null}
           onClick={() => setChatSearch(chatSearch === null ? '' : null)}
         >
           <Search size={18} />
         </IconButton>
-        <IconButton label="Chat haqida" onClick={() => toast(`${chatTitle} — ${chat.type === 'direct' ? 'shaxsiy chat' : chat.type === 'group' ? `${chat.memberCount} a'zoli guruh` : 'kanal'}`)}>
+        <IconButton label="Chat haqida" className="chat-header-secondary" onClick={() => toast(`${chatTitle} — ${chat.type === 'direct' ? 'shaxsiy chat' : chat.type === 'group' ? `${chat.memberCount} a'zoli guruh` : 'kanal'}`)}>
           <Info size={18} />
         </IconButton>
         {peer ? (

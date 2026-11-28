@@ -33,7 +33,9 @@ import {
   randomHex,
   requirePositiveId,
   toBool,
+  toIso,
 } from '../utils';
+import { loadLegacyMessages } from '../legacy';
 
 const EDIT_WINDOW_MS = 15 * 60 * 1000;
 
@@ -269,22 +271,33 @@ chatRoutes.get('/chats/:id/messages', async (c) => {
   const chat = await requireReadableChat(database, chatId, userId);
   const limit = parseLimit(c.req.query('limit'), 300, 300);
   const before = c.req.query('before');
+  // Eski xabarlar `old_<id>` ko'rinishida keladi; ular yangi xabarlardan oldinroq.
+  const legacyCursor = before?.startsWith('old_') ? before.slice(4).replace(/\D/g, '') : '';
   const params: SqlParam[] = [chatId];
   let beforeCondition = '';
-  if (before) {
+  if (before && !legacyCursor) {
     const beforeId = requirePositiveId(before, 'before');
     beforeCondition = ' AND CAST(id AS UNSIGNED) < CAST(? AS UNSIGNED)';
     params.push(beforeId);
   }
-  params.push(limit);
   const select = await legacyMessageSelect(database);
-  const rows = await queryAll<LegacyMessageRow>(
-    database,
-    `SELECT ${select} FROM nuri.messages WHERE conversation_id = ?${beforeCondition}
-     ORDER BY id DESC LIMIT ?`,
-    params,
-  );
-  rows.reverse();
+  let rows: LegacyMessageRow[] = legacyCursor
+    ? []
+    : await queryAll<LegacyMessageRow>(
+        database,
+        `SELECT ${select} FROM nuri.messages WHERE conversation_id = ?${beforeCondition}
+         ORDER BY id DESC LIMIT ?`,
+        [...params, limit],
+      );
+  // Eski ilovadan to'liq ko'chmagan xabarlarni faqat o'qish orqali qo'shamiz.
+  let legacyRows: LegacyMessageRow[] = [];
+  try {
+    legacyRows = await loadLegacyMessages(database, chat, { limit, before });
+  } catch {
+    /* eski sxema mavjud bo'lmasa yangi xabarlarga ta'sir qilmaydi */
+  }
+  const timeOf = (row: LegacyMessageRow) => Date.parse(toIso(row.created_at) ?? '') || 0;
+  rows = [...rows, ...legacyRows].sort((a, b) => timeOf(a) - timeOf(b)).slice(-limit);
   const ids = rows.flatMap((row) => [stringId(row.sender_id), ...(row.reply_to_id ? [stringId(row.reply_to_id)] : [])]);
   const users = await loadUsers(database, ids);
   const isMember = await queryOne<{ present: number }>(

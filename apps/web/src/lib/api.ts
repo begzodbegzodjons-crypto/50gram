@@ -279,6 +279,8 @@ export interface ApiClient {
     get(id: ID): Promise<User>;
     follow(id: ID, following: boolean): Promise<{ following: boolean }>;
     isFollowing(id: ID): Promise<boolean>;
+    /** Profil statistikasi — faqat serverdagi haqiqiy obunalar. */
+    stats(id: ID): Promise<{ followers: number; following: number }>;
   };
   chats: {
     list(): Promise<Chat[]>;
@@ -392,6 +394,12 @@ export const api: ApiClient = {
       call(
         () => Promise.resolve(readFollowing().includes(id)),
         () => demo.users.isFollowing(id),
+      ),
+
+    stats: (id) =>
+      call(
+        () => request(`/api/users/${encodeURIComponent(id)}/stats`),
+        () => Promise.resolve({ followers: 0, following: 0 }),
       ),
   },
 

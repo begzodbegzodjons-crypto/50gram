@@ -29,6 +29,7 @@ import type {
   UserRow,
 } from './types';
 import { newId, nowDb, parseReactionCounts, toBool, toIso, toNumber } from './utils';
+import { loadLegacyMessages } from './legacy';
 
 /** Eski sxemadagi xom foydalanuvchi qatorini yangi UserRow ko'rinishiga o'tkazadi. */
 export function toUserRow(row: LegacyUserRow): UserRow {
@@ -141,7 +142,7 @@ export async function legacyMessageSelect(database: Database): Promise<string> {
   const replyColumn = await legacyReplyColumn(database);
   return `id, conversation_id, sender_id, ciphertext, iv, is_encrypted, msg_type, media_url,
           ${replyColumn} AS reply_to_id, COALESCE(reactions_json, '{}') AS reactions_json,
-          created_at, edited_at`;
+          mig_old_id, created_at, edited_at`;
 }
 
 export interface MessageDtoOptions {
@@ -246,7 +247,23 @@ export async function chatDto(
     `SELECT ${select} FROM nuri.messages WHERE conversation_id = ? ORDER BY id DESC LIMIT 1`,
     [chatId],
   );
-  const lastMessage = lastRow ? await messageDto(database, lastRow, { legacyKey, includeReply: false }) : null;
+  let lastMessage = lastRow
+    ? await messageDto(database, lastRow, { legacyKey, includeReply: false })
+    : null;
+  // Migratsiya ba'zi eski xabarlarni ko'chirmagan — ularni faqat o'qish orqali ko'rsatamiz.
+  try {
+    const older = await loadLegacyMessages(database, row, { limit: 1 });
+    const legacyRow = older[0];
+    if (legacyRow) {
+      const legacyTime = Date.parse(toIso(legacyRow.created_at) ?? '') || 0;
+      const newTime = lastRow ? Date.parse(toIso(lastRow.created_at) ?? '') || 0 : 0;
+      if (legacyTime > newTime) {
+        lastMessage = await messageDto(database, legacyRow, { includeReply: false });
+      }
+    }
+  } catch {
+    /* eski sxema bo'lmasa yangi xabarlarga ta'sir qilmaydi */
+  }
 
   const chat: Chat = {
     id: chatId,

@@ -14,6 +14,8 @@ export interface Env {
   /** Eski `nuri_session` cookie imzosi uchun kalit. */
   SESSION_SECRET?: string;
   SMS_WEBHOOK_URL?: string;
+  /** SMS pullik bo'lgani uchun faqat aniq yoqilganda yuboriladi. */
+  SMS_ENABLED?: string;
   SMS_WEBHOOK_TOKEN?: string;
   ALLOW_DEMO_OTP?: string;
   MEDIA_PUBLIC_BASE_URL?: string;
@@ -232,8 +234,18 @@ export interface LegacyMessageRow {
   reply_to?: number | string | null;
   reactions_json?: string | null;
   encryptionKey?: string | null;
+  /** Migratsiyada ko'chirilgan eski xabar ID si (dublikat oldini olish uchun). */
+  mig_old_id?: number | string | null;
   created_at?: unknown;
   edited_at?: unknown;
+}
+
+/** Eski media shifrlash kalitlari (faqat o'qish uchun). */
+export interface MediaKeysRow {
+  enc: string;
+  key_b64: string;
+  iv_b64: string;
+  cs: number | string;
 }
 
 export interface LegacyOtpRow {

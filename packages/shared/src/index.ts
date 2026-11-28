@@ -113,6 +113,9 @@ export interface Story {
   user?: User;
 }
 
+/** Reel manbai: 50gram serveri yoki ochiq platforma embed'i. */
+export type ReelSource = 'local' | 'youtube' | 'instagram' | 'facebook';
+
 export interface Reel {
   id: ID;
   userId: ID;
@@ -125,6 +128,18 @@ export interface Reel {
   likedByMe: boolean;
   createdAt: string;
   user?: User;
+  /** `local` bo'lsa serverdagi video, aks holda embed kartasi ko'rsatiladi. */
+  source?: ReelSource;
+  /** Faqat embed manbalar uchun: iframe URL (poster bosilganda yuklanadi). */
+  embedUrl?: string | null;
+  /** Muallif sahifasiga olib boradigan havola (atributsiya uchun). */
+  pageUrl?: string | null;
+  /** Iframe yuklanmaguncha ko'rsatiladigan rasm. */
+  posterUrl?: string | null;
+  /** Platforma muallifining nomi (lokal foydalanuvchi bo'lmaganligi uchun). */
+  authorName?: string | null;
+  /** Trend og'irligi: kattaroq = ko'proq ko'rinadi. */
+  trendWeight?: number;
 }
 
 export type NotificationType =
@@ -157,6 +172,48 @@ export interface UploadResult {
   key: string;
   size: number;
   contentType: string;
+  uploadId?: string;
+  partSize?: number;
+  partCount?: number;
+}
+
+/** Serverdagi jonli efir (eski `nuri.live_streams` qatorining ochiq DTO si). */
+export interface LiveGuestDto {
+  userId: ID;
+  firstName: string;
+  lastName: string;
+  username: string;
+  isMuted: boolean;
+  joinedAt: string;
+}
+
+export interface LiveCommentDto {
+  id: string;
+  streamId: string;
+  authorId: ID;
+  content: string;
+  isGift: boolean;
+  createdAt: string;
+  author: User | null;
+}
+
+export interface LiveStreamDto {
+  id: string;
+  hostId: ID;
+  conversationId: string | null;
+  title: string;
+  category: string;
+  coverUrl: string;
+  isActive: boolean;
+  viewerCount: number;
+  likesCount: number;
+  joined: boolean;
+  guests: LiveGuestDto[];
+  comments: LiveCommentDto[];
+  blockedIds: ID[];
+  createdAt: string;
+  host: User | null;
+  channel: Chat | null;
 }
 
 export type RealtimeEvent =
@@ -194,7 +251,14 @@ export const API_ROUTES = {
   comments: (id: ID) => `/api/posts/${id}/comments`,
   stories: '/api/stories',
   reels: '/api/reels',
+  reelsDiscover: '/api/reels/discover',
   reel: (id: ID) => `/api/reels/${id}`,
   notifications: '/api/notifications',
   uploads: '/api/uploads',
+  uploadInit: '/api/uploads/init',
+  uploadPart: (uploadId: string, partNumber: number) => `/api/uploads/${uploadId}/parts/${partNumber}`,
+  uploadParts: (uploadId: string) => `/api/uploads/${uploadId}/parts`,
+  uploadComplete: (uploadId: string) => `/api/uploads/${uploadId}/complete`,
+  uploadAbort: (uploadId: string) => `/api/uploads/${uploadId}/abort`,
+  live: '/api/live',
 } as const;

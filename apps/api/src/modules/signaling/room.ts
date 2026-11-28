@@ -39,6 +39,53 @@ interface StoredRelay {
   to?: string;
 }
 
+/** Qo'ng'iroq muzokarasi xabarlari: kechikkan qurilma ham ularni oladi. */
+interface StoredSignal {
+  id: string;
+  topic: string;
+  from: string;
+  to?: string;
+  kind: 'offer' | 'answer' | 'ice';
+  payload: string;
+  createdAt: number;
+  expiresAt: number;
+}
+
+const CALL_BUFFER_PREFIX = 'signal:';
+const CALL_BUFFER_TTL_MS = 10 * 60 * 1000;
+const MAX_SIGNALS_PER_TOPIC = 60;
+const BUFFERED_KINDS = new Set<string>(['offer', 'answer', 'ice']);
+
+function signalKey(envelope: SignalEnvelope): string {
+  return `${CALL_BUFFER_PREFIX}${envelope.topic}:${envelope.from}:${envelope.id}`;
+}
+
+function asStoredSignal(value: unknown): StoredSignal | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const record = value as Partial<StoredSignal>;
+  if (
+    !isValidId(record.id) ||
+    !isValidTopic(record.topic) ||
+    !isValidId(record.from) ||
+    (record.kind !== 'offer' && record.kind !== 'answer' && record.kind !== 'ice') ||
+    typeof record.payload !== 'string' ||
+    typeof record.createdAt !== 'number' ||
+    typeof record.expiresAt !== 'number'
+  ) {
+    return null;
+  }
+  return {
+    id: record.id!,
+    topic: record.topic!,
+    from: record.from!,
+    kind: record.kind,
+    payload: record.payload,
+    createdAt: record.createdAt,
+    expiresAt: record.expiresAt,
+    ...(typeof record.to === 'string' ? { to: record.to } : {}),
+  };
+}
+
 interface RouteOptions {
   excludeDeviceId?: string;
   excludeUserId?: ID;
@@ -218,9 +265,107 @@ export class SignalRoom {
       await this.persistRelay(envelope, attachment?.userId ?? options.ownerUserId ?? '');
     } else if (envelope.kind === 'ack') {
       await this.removeRelay(envelope, attachment, readRelayId(envelope as unknown), options.internal === true);
+    } else if (BUFFERED_KINDS.has(envelope.kind) && envelope.topic.startsWith('call:')) {
+      await this.persistSignal(envelope);
+    }
+    if (envelope.kind === 'ping' && sender) {
+      const pong: SignalEnvelope = {
+        id: `${envelope.id}-pong`,
+        topic: envelope.topic,
+        from: envelope.from,
+        to: envelope.to,
+        kind: 'pong',
+        payload: { at: Date.now() },
+        createdAt: Date.now(),
+      };
+      try {
+        sender.send(JSON.stringify(pong));
+      } catch {
+        // ulanish yopilgan
+      }
+      return;
     }
     // Yuboruvchi qurilma har doim chiqarib tashlanadi (echo bo'lmasligi uchun).
     this.broadcast(envelope, options.excludeDeviceId ?? envelope.from, options.excludeUserId);
+  }
+
+  private async persistSignal(envelope: SignalEnvelope): Promise<void> {
+    const now = Date.now();
+    const prefix = `${CALL_BUFFER_PREFIX}${envelope.topic}:`;
+    const entries = await this.state.storage.list<unknown>({ prefix, limit: MAX_SIGNALS_PER_TOPIC + 1 });
+    const keys: string[] = [];
+    for (const [key, value] of entries) {
+      const stored = asStoredSignal(value);
+      if (!stored || stored.expiresAt <= now) keys.push(key);
+    }
+    if (entries.size >= MAX_SIGNALS_PER_TOPIC) {
+      const oldest = [...entries.entries()]
+        .map(([key, value]) => ({ key, value: asStoredSignal(value) }))
+        .filter((item): item is { key: string; value: StoredSignal } => !!item.value)
+        .sort((a, b) => a.value.createdAt - b.value.createdAt)
+        .slice(0, entries.size - MAX_SIGNALS_PER_TOPIC + 1)
+        .map((item) => item.key);
+      keys.push(...oldest);
+    }
+    if (keys.length) await Promise.all([...new Set(keys)].map((key) => this.state.storage.delete(key)));
+
+    const stored: StoredSignal = {
+      id: envelope.id,
+      topic: envelope.topic,
+      from: envelope.from,
+      kind: envelope.kind as StoredSignal['kind'],
+      payload: opaquePayload(envelope.payload),
+      createdAt: envelope.createdAt,
+      expiresAt: envelope.createdAt + CALL_BUFFER_TTL_MS,
+      ...(envelope.to !== undefined ? { to: envelope.to } : {}),
+    };
+    await this.state.storage.put(signalKey(envelope), stored);
+    await this.schedulePrune();
+  }
+
+  /** Qo'shilishda kechikkan SDP/ICE xabarlarini faqat manzil egasiga yuboradi. */
+  private async flushSignals(ws: WebSocket, topic: string): Promise<void> {
+    if (!topic.startsWith('call:')) return;
+    const attachment = attachmentOf(ws);
+    if (!attachment) return;
+    const entries = await this.state.storage.list<unknown>({
+      prefix: `${CALL_BUFFER_PREFIX}${topic}:`,
+      limit: MAX_SIGNALS_PER_TOPIC,
+    });
+    const now = Date.now();
+    const envelopes: SignalEnvelope[] = [];
+    const expired: string[] = [];
+    for (const [key, value] of entries) {
+      const stored = asStoredSignal(value);
+      if (!stored || stored.expiresAt <= now) {
+        expired.push(key);
+        continue;
+      }
+      if (stored.from === attachment.deviceId) continue;
+      if (stored.to && stored.to !== attachment.deviceId && stored.to !== attachment.userId) continue;
+      let payload: unknown = stored.payload;
+      try {
+        payload = JSON.parse(stored.payload);
+      } catch {
+        /* oddiy string payload */
+      }
+      envelopes.push({
+        id: stored.id,
+        topic: stored.topic,
+        from: stored.from,
+        to: stored.to,
+        kind: stored.kind,
+        payload,
+        createdAt: stored.createdAt,
+      });
+    }
+    if (expired.length) await Promise.all(expired.map((key) => this.state.storage.delete(key)));
+    if (!envelopes.length) return;
+    try {
+      ws.send(JSON.stringify({ envelopes }));
+    } catch {
+      // ulanish yopilgan
+    }
   }
 
   private broadcast(envelope: SignalEnvelope, excludeDeviceId?: string, excludeUserId?: ID): void {
@@ -231,6 +376,13 @@ export class SignalRoom {
       if (!attachment || !attachment.topics.includes(envelope.topic)) continue;
       if (attachment.deviceId === excludeDeviceId) continue;
       if (excludeUserId && attachment.userId === excludeUserId) continue;
+      if (
+        envelope.to &&
+        envelope.to !== attachment.deviceId &&
+        envelope.to !== attachment.userId
+      ) {
+        continue;
+      }
       try {
         ws.send(message);
       } catch {
@@ -347,29 +499,33 @@ export class SignalRoom {
   }
 
   private async schedulePrune(): Promise<void> {
-    const entries = await this.state.storage.list<unknown>({ prefix: RELAY_PREFIX, limit: 2000 });
     const now = Date.now();
     let earliest = Number.POSITIVE_INFINITY;
-    for (const value of entries.values()) {
-      const stored = asStoredRelay(value);
-      if (stored && stored.expiresAt > now && stored.expiresAt < earliest) earliest = stored.expiresAt;
+    for (const prefix of [RELAY_PREFIX, CALL_BUFFER_PREFIX]) {
+      const entries = await this.state.storage.list<unknown>({ prefix, limit: 2000 });
+      for (const value of entries.values()) {
+        const stored = asStoredRelay(value) ?? asStoredSignal(value);
+        if (stored && stored.expiresAt > now && stored.expiresAt < earliest) earliest = stored.expiresAt;
+      }
     }
     if (Number.isFinite(earliest)) await this.state.storage.setAlarm(this.alarmTime(earliest));
   }
 
   /** DO storage da per-key TTL yo'qligi sababli muddati tugagan relaylar shu yerda o'chiriladi. */
   async alarm(): Promise<void> {
-    const entries = await this.state.storage.list<unknown>({ prefix: RELAY_PREFIX, limit: 2000 });
     const now = Date.now();
     const deleteKeys: string[] = [];
     let earliest = Number.POSITIVE_INFINITY;
-    for (const [key, value] of entries) {
-      const stored = asStoredRelay(value);
-      if (!stored || stored.expiresAt <= now) {
-        deleteKeys.push(key);
-        continue;
+    for (const prefix of [RELAY_PREFIX, CALL_BUFFER_PREFIX]) {
+      const entries = await this.state.storage.list<unknown>({ prefix, limit: 2000 });
+      for (const [key, value] of entries) {
+        const stored = asStoredRelay(value) ?? asStoredSignal(value);
+        if (!stored || stored.expiresAt <= now) {
+          deleteKeys.push(key);
+          continue;
+        }
+        if (stored.expiresAt < earliest) earliest = stored.expiresAt;
       }
-      if (stored.expiresAt < earliest) earliest = stored.expiresAt;
     }
     if (deleteKeys.length > 0) await Promise.all(deleteKeys.map((key) => this.state.storage.delete(key)));
     if (Number.isFinite(earliest)) await this.state.storage.setAlarm(this.alarmTime(earliest));
@@ -403,6 +559,7 @@ export class SignalRoom {
           saveAttachment(ws, attachment);
         }
         await this.flushRelays(ws, command.topic);
+        await this.flushSignals(ws, command.topic);
         return;
       }
       const index = attachment.topics.indexOf(command.topic);

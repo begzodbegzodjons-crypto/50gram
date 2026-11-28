@@ -82,6 +82,10 @@ export function createCallsFeature(): CallsFeature {
       activeController()?.toggleCamera();
     },
 
+    setRemotePlaying(playing: boolean): void {
+      dispatch({ type: 'REMOTE_PLAYING', playing });
+    },
+
     getState(): CallState {
       return state;
     },

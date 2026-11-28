@@ -50,9 +50,9 @@ preview_bucket_name = "50gram-files"
 #   npx wrangler secret put JWT_SECRET
 #   npx wrangler secret put SESSION_SECRET      # eski nuri_session cookie imzosi
 #   npx wrangler secret put INTERNAL_SECRET
-#   npx wrangler secret put SMS_WEBHOOK_URL
+#   npx wrangler secret put SMS_WEBHOOK_URL   # faqat SMS_ENABLED=true bo'lsa ishlatiladi
 #   npx wrangler secret put SMS_WEBHOOK_TOKEN
-#   npx wrangler secret put ALLOW_DEMO_OTP
+# Tasdiqlash kodi SMS o'rniga ilovada ko'rsatiladi: ALLOW_DEMO_OTP shart emas.
 #   npx wrangler secret put TURN_USERNAME       # Cloudflare Realtime TURN key ID
 #   npx wrangler secret put TURN_CREDENTIAL     # TURN API token
 #   npx wrangler secret put CF_API_TOKEN        # zaxira token

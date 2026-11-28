@@ -8,24 +8,6 @@ import { formatCompactNumber } from '@/lib/format';
 import { MEDIA_LIBRARY } from '@/lib/media';
 import { Avatar, EmptyState, Modal, Spinner } from '@/components/common';
 
-const PROFILE_COUNTS: Record<string, [number, number]> = {
-  u1: [2480, 312],
-  u2: [5120, 486],
-  u3: [870, 190],
-  u4: [7340, 622],
-  u5: [430, 210],
-  u6: [1980, 350],
-  u7: [640, 175],
-  u8: [1120, 240],
-};
-
-function countsFor(id: string): [number, number] {
-  if (PROFILE_COUNTS[id]) return PROFILE_COUNTS[id]!;
-  let hash = 0;
-  for (const char of id) hash = (hash * 31 + char.charCodeAt(0)) % 10000;
-  return [hash + 120, Math.floor(hash / 4) + 30];
-}
-
 export function ProfileView() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -37,6 +19,7 @@ export function ProfileView() {
   const [form, setForm] = useState({ displayName: '', username: '', bio: '', avatarUrl: '' });
   const [saving, setSaving] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [stats, setStats] = useState({ followers: 0, following: 0 });
 
   const profile = id ? other ?? users[id] ?? null : user;
 
@@ -56,6 +39,22 @@ export function ProfileView() {
   }, [id]);
 
   useEffect(() => {
+    if (!profile?.id) return;
+    let cancelled = false;
+    void api.users
+      .stats(profile.id)
+      .then((value) => {
+        if (!cancelled) setStats(value);
+      })
+      .catch(() => {
+        if (!cancelled) setStats({ followers: 0, following: 0 });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [profile?.id, following]);
+
+  useEffect(() => {
     if (profile && !id) {
       setForm({
         displayName: profile.displayName,
@@ -70,7 +69,7 @@ export function ProfileView() {
 
   const isMine = !id || profile.id === user?.id;
   const myPosts = posts.filter((post) => post.userId === profile.id);
-  const [followers, followingCount] = countsFor(profile.id);
+  const { followers, following: followingCount } = stats;
 
   const saveProfile = async () => {
     if (saving) return;

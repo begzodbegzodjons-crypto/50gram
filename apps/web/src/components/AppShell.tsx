@@ -41,7 +41,14 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/profile', label: 'Profil', icon: UserIcon },
 ];
 
-const MOBILE_ITEMS = [NAV_ITEMS[0]!, NAV_ITEMS[1]!, NAV_ITEMS[2]!, NAV_ITEMS[5]!, NAV_ITEMS[7]!];
+/** Mobil pastki navigatsiyada qisqa, bir qatorga sig'adigan nomlar. */
+const MOBILE_ITEMS = [
+  { ...NAV_ITEMS[0]!, label: 'Chatlar' },
+  { ...NAV_ITEMS[1]!, label: 'Lenta' },
+  { ...NAV_ITEMS[2]!, label: 'Reels' },
+  { ...NAV_ITEMS[5]!, label: 'Efir' },
+  { ...NAV_ITEMS[7]!, label: 'Profil' },
+];
 
 export function AppShell() {
   const { pathname } = useLocation();
@@ -118,8 +125,8 @@ export function AppShell() {
               setSearchQuery(event.target.value);
               if (pathname !== '/') navigate('/');
             }}
-            placeholder="Chatlarni qidirish..."
-            aria-label="Chatlarni qidirish"
+            placeholder="Ism, telefon yoki chat..."
+            aria-label="Foydalanuvchi yoki chat qidirish"
           />
         </div>
 
@@ -201,7 +208,7 @@ export function AppShell() {
                 setSearchQuery(event.target.value);
                 if (pathname !== '/') navigate('/');
               }}
-              placeholder="Qidirish..."
+              placeholder="Ism, telefon yoki chat..."
               aria-label="Umumiy qidirish"
             />
           </div>
@@ -250,6 +257,19 @@ export function AppShell() {
                 <span className="text-gradient">gram</span>
               </NavLink>
               <IconButton label="Yopish" onClick={() => setDrawerOpen(false)}><X size={18} /></IconButton>
+            </div>
+            <div className="sidebar-search drawer-search">
+              <Search size={16} aria-hidden="true" />
+              <input
+                className="input"
+                value={searchQuery}
+                onChange={(event) => {
+                  setSearchQuery(event.target.value);
+                  if (pathname !== '/') navigate('/');
+                }}
+                placeholder="Chatlarni qidirish..."
+                aria-label="Chatlarni qidirish"
+              />
             </div>
             <nav className="side-nav">
               {NAV_ITEMS.map((item) => (

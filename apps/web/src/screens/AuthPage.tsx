@@ -216,9 +216,26 @@ export function AuthPage() {
               <div>
                 <h2>Kodni tasdiqlang</h2>
                 <p>
-                  <span className="strong">{phone}</span> raqamiga 6 xonali kod yubordik
+                  <span className="strong">{phone}</span> uchun 6 xonali kod tayyor. Pullik SMS yuborilmaydi — kod pastda ko‘rsatilgan.
                 </p>
               </div>
+
+              {demoCode ? (
+                <div className="otp-demo-code" role="status">
+                  <span className="otp-demo-label">Tasdiqlash kodi</span>
+                  <strong className="otp-demo-digits">{demoCode.split('').join(' ')}</strong>
+                  <button
+                    type="button"
+                    className="otp-demo-fill"
+                    onClick={() => {
+                      setDigits(demoCode.split(''));
+                      inputs.current[5]?.focus();
+                    }}
+                  >
+                    Kodni kataklarga kiritish
+                  </button>
+                </div>
+              ) : null}
 
               <div className="otp-row" onPaste={onPaste}>
                 {digits.map((digit, index) => (
@@ -240,25 +257,9 @@ export function AuthPage() {
                 ))}
               </div>
 
-              {demoCode ? (
-                <div className="demo-hint">
-                  <ShieldCheck size={17} />
-                  <span>
-                    Demo rejimi: istalgan 6 xonali kod ishlaydi. Masalan:{' '}
-                    <button
-                      type="button"
-                      className="strong text-gradient"
-                      style={{ textDecoration: 'underline' }}
-                      onClick={() => {
-                        setDigits(demoCode.split(''));
-                        inputs.current[5]?.focus();
-                      }}
-                    >
-                      {demoCode}
-                    </button>
-                  </span>
-                </div>
-              ) : null}
+              <p className="tiny muted center">
+                <ShieldCheck size={13} style={{ verticalAlign: '-2px' }} /> Kod faqat sizning ekraningizda ko‘rinadi.
+              </p>
 
               {error ? <p className="field-error" role="alert">{error}</p> : null}
 

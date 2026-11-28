@@ -48,13 +48,18 @@ function authHeaders(): Record<string, string> {
 
 async function fetchTurnServers(): Promise<RTCIceServer[]> {
   const url = `${API_URL}${TURN_PATH}`;
-  let response = await fetch(url, { method: 'GET', headers: authHeaders() });
+  // TURN olinib qolsa qo'ng'iroq boshlanmay qolmasligi kerak: 4 s dan keyin STUN.
+  const signal = typeof AbortSignal !== 'undefined' && 'timeout' in AbortSignal
+    ? AbortSignal.timeout(4_000)
+    : undefined;
+  let response = await fetch(url, { method: 'GET', headers: authHeaders(), signal });
   // Migratsiya hujjatida endpoint POST sifatida tasvirlangan: ikki variantni ham qo'llaymiz.
   if (response.status === 404 || response.status === 405) {
     response = await fetch(url, {
       method: 'POST',
       headers: { ...authHeaders(), 'Content-Type': 'application/json' },
       body: '{}',
+      signal,
     });
   }
   if (!response.ok) throw new Error('TURN ma\'lumotlari olinmadi');

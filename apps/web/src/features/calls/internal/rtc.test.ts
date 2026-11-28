@@ -1,7 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CallKind, CallState, Identity, SignalEnvelope, SignalingClient } from '@50gram/shared';
 import { callReducer, initialCallState, type CallAction } from './reducer';
-import { createCallController, type CallController } from './rtc';
+import { createCallController, parseSdpDirections, type CallController } from './rtc';
+
+class FakeMergedStream {
+  readonly tracks: MediaStreamTrack[] = [];
+  addTrack(track: MediaStreamTrack): void {
+    if (!this.tracks.includes(track)) this.tracks.push(track);
+  }
+  getTracks(): MediaStreamTrack[] {
+    return [...this.tracks];
+  }
+}
 
 class FakeStream {
   readonly audio = { kind: 'audio', enabled: true, stop: vi.fn() };
@@ -23,6 +33,19 @@ class FakePc {
   localDescription: { type: string; sdp: string } | null = null;
   remoteDescription: { type: string; sdp: string } | null = null;
   connectionState = 'new';
+  signalingState = 'stable';
+  readonly stats: Array<{ type: string; kind: string; bytesReceived: number }> = [];
+  readonly restarts: number[] = [];
+  async getStats(): Promise<unknown> {
+    return {
+      forEach: (callback: (stat: unknown) => void) => {
+        for (const stat of this.stats) callback(stat);
+      },
+    };
+  }
+  restartIce(): void {
+    this.restarts.push(Date.now());
+  }
   onicecandidate: ((event: { candidate: { candidate: string; toJSON(): { candidate: string } } | null }) => void) | null = null;
   ontrack: ((event: { streams: MediaStream[]; track: MediaStreamTrack }) => void) | null = null;
   onconnectionstatechange: (() => void) | null = null;
@@ -207,5 +230,50 @@ describe('WebRTC call controller', () => {
     expect(h.state().status).toBe('idle');
     expect(stream?.audio.stop).toHaveBeenCalledTimes(1);
     expect(h.sent.some((item) => item.kind === 'leave')).toBe(true);
+  });
+
+  it('keeps one stable remote stream when audio and video arrive separately', async () => {
+    vi.stubGlobal('MediaStream', FakeMergedStream);
+    const h = harness();
+    await h.controller.startCall('peer-1', 'video');
+    const pc = FakePc.last!;
+
+    const audio = { kind: 'audio' } as MediaStreamTrack;
+    const video = { kind: 'video' } as MediaStreamTrack;
+    pc.ontrack?.({ streams: [], track: audio });
+    const merged = h.state().remoteStream!;
+    expect(merged.getTracks()).toEqual([audio]);
+    pc.ontrack?.({ streams: [], track: video });
+    expect(h.state().remoteStream).toBe(merged);
+    expect(h.state().remoteStream?.getTracks()).toEqual([audio, video]);
+    pc.ontrack?.({ streams: [], track: video });
+    expect(h.state().remoteStream?.getTracks()).toHaveLength(2);
+  });
+
+  it('renegotiates after three zero-inbound-audio windows', async () => {
+    vi.useFakeTimers();
+    const h = harness();
+    await h.controller.startCall('peer-1', 'audio');
+    const pc = FakePc.last!;
+    pc.connectionState = 'connected';
+    pc.stats.push({ type: 'inbound-rtp', kind: 'audio', bytesReceived: 0 });
+    h.controller.handleEnvelope(envelope('answer', 'dev-me', { sdp: { type: 'answer', sdp: 'v=0 answer' } }));
+    await vi.advanceTimersByTimeAsync(7_500);
+    expect(pc.restarts).toHaveLength(1);
+    // Qayta muzokara: dastlabki offer + tiklash offer.
+    expect(h.sent.filter((item) => item.kind === 'offer').length).toBeGreaterThanOrEqual(2);
+    expect(h.state().mediaNote).toContain('Ovoz');
+  });
+
+  it('parses SDP media directions with RFC default', () => {
+    expect(parseSdpDirections('v=0\r\na=sendonly\r\nm=audio 9 RTP\r\na=recvonly\r\nm=video 11 RTP\r\n')).toEqual({
+      audio: true,
+      video: true,
+    });
+    expect(parseSdpDirections('m=audio 9 RTP\r\na=inactive\r\nm=video 11 RTP\r\na=sendonly\r\n')).toEqual({
+      audio: false,
+      video: false,
+    });
+    expect(parseSdpDirections(null)).toEqual({ audio: true, video: true });
   });
 });

@@ -78,7 +78,9 @@ authRoutes.post('/auth/request-otp', async (c) => {
     [phone, code, toDbTime(Date.now() + OTP_TTL_SECONDS * 1000), nowDb()],
   );
 
-  if (c.env.SMS_WEBHOOK_URL) {
+  // Eski dasturda kod ilova ichida ko'rsatilar edi: SMS faqat aniq so'ralganda
+  // (SMS_ENABLED=true) yuboriladi, shuning uchun pul sarflanmaydi.
+  if (c.env.SMS_ENABLED === 'true' && c.env.SMS_WEBHOOK_URL) {
     const message = `50gram: vaqtinchalik kirish kodi ${code}`;
     const response = await fetch(c.env.SMS_WEBHOOK_URL, {
       method: 'POST',
@@ -93,9 +95,9 @@ authRoutes.post('/auth/request-otp', async (c) => {
     }
   }
 
-  const body: { expiresIn: number; demoCode?: string } = { expiresIn: OTP_TTL_SECONDS };
-  if (c.env.ALLOW_DEMO_OTP === 'true') body.demoCode = code;
-  return c.json(body);
+  // Pullik SMS o'rniga tasdiqlash kodi eski dasturdagi kabi ilova ichida
+  // qizil raqamlar bilan ko'rsatiladi.
+  return c.json({ expiresIn: OTP_TTL_SECONDS, demoCode: code });
 });
 
 authRoutes.post('/auth/verify-otp', async (c) => {
