@@ -106,8 +106,12 @@ app.route('/api', systemRoutes);
 app.get('/api/media/legacy/:id', (c) => serveLegacyMedia(c.env, c.req.param('id')));
 
 /** R2 dagi eski va yangi fayl URLlari (`/media/<key>`) ishlayveradi. */
-app.get('/api/media/:key{.+}', (c) => serveMedia(c.env, c.req.param('key')));
-app.get('/media/:key{.+}', (c) => serveMedia(c.env, c.req.param('key')));
+app.on(['GET', 'HEAD'], '/api/media/:key{.+}', (c) =>
+  serveMedia(c.env, c.req.param('key'), c.req.raw),
+);
+app.on(['GET', 'HEAD'], '/media/:key{.+}', (c) =>
+  serveMedia(c.env, c.req.param('key'), c.req.raw),
+);
 
 /** WebSocket ulanishi: token tekshiriladi, so'ngra Durable Object ga uzatiladi. */
 app.get('/ws', async (c) => {

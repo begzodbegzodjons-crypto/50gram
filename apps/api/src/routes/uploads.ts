@@ -6,6 +6,8 @@ import type { AppEnv } from '../types';
 import { randomHex } from '../utils';
 
 export const MAX_UPLOAD_SIZE = 10 * 1024 * 1024;
+/** Reels videolari uchun alohida limit: R2 dagi eski fayllarga tegmaymiz. */
+export const MAX_VIDEO_UPLOAD_SIZE = 50 * 1024 * 1024;
 
 const EXTENSIONS: Record<string, string> = {
   'image/jpeg': 'jpg',
@@ -50,9 +52,12 @@ uploadRoutes.post('/uploads', async (c) => {
   const file = form['file'];
   if (!(file instanceof File)) throw badRequest('file maydoni talab qilinadi');
   if (file.size === 0) throw badRequest('Fayl bo\'sh');
-  if (file.size > MAX_UPLOAD_SIZE) throw badRequest('Fayl 10MB dan katta bo\'lmasligi kerak');
-
   const contentType = file.type || 'application/octet-stream';
+  const isVideo = contentType.toLowerCase().startsWith('video/');
+  const maxSize = isVideo ? MAX_VIDEO_UPLOAD_SIZE : MAX_UPLOAD_SIZE;
+  if (file.size > maxSize) {
+    throw badRequest(`Fayl ${isVideo ? '50MB' : '10MB'} dan katta bo\'lmasligi kerak`);
+  }
   if (!isAllowedMime(contentType)) {
     throw badRequest('Faqat image, video, audio va PDF fayllari qabul qilinadi');
   }

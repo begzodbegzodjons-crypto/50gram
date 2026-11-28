@@ -5,12 +5,24 @@
  */
 import { Hono } from 'hono';
 import { z } from 'zod';
-import type { Comment, ID, MediaItem, Page, Post, Reel, Story, User } from '@50gram/shared';
+import type {
+  Comment,
+  ID,
+  MediaItem,
+  Page,
+  Post,
+  Reel,
+  ReelSource,
+  Story,
+  User,
+} from '@50gram/shared';
 import { currentUserId } from '../auth';
 import { count, db, execute, queryAll, queryOne, type Database, type SqlParam } from '../db';
 import { forbidden, notFound } from '../errors';
 import type { AppEnv } from '../types';
 import {
+  base64UrlDecode,
+  base64UrlEncode,
   decodeCursor,
   encodeCursor,
   isUrlOrPath,
@@ -21,7 +33,12 @@ import {
   toIso,
   toNumber,
 } from '../utils';
-import { createG2Notification, ensureNewTables, loadLegacyUsers } from './system';
+import {
+  createG2Notification,
+  ensureNewTables,
+  ensureReelCatalog,
+  loadLegacyUsers,
+} from './system';
 
 export const feedRoutes = new Hono<AppEnv>();
 /* --------------------------- eski sxema yordami ------------------------ */
@@ -290,6 +307,82 @@ function toComment(row: LegacyCommentRow, user?: User): Comment {
   };
 }
 
+interface G2ReelCatalogRow {
+  id: ID;
+  source: string;
+  source_id?: string | null;
+  video_url: string;
+  page_url?: string | null;
+  poster_url?: string | null;
+  caption: string;
+  author_name?: string | null;
+  music?: string | null;
+  weight?: number | string | null;
+  likes_count?: number | string | null;
+  views_count?: number | string | null;
+  created_at?: unknown;
+}
+
+interface G2ReelCommentRow {
+  id: ID;
+  reel_id: ID;
+  user_id: ID;
+  body: string;
+  created_at?: unknown;
+}
+
+/** Ochiq platforma havolasini embed ko'rinishiga o'tkazadi. */
+function applyReelSource(reel: Reel, rawUrl: string): Reel {
+  const url = rawUrl.trim();
+  const lower = url.toLowerCase();
+  if (lower.includes('youtube.com') || lower.includes('youtu.be')) {
+    const match = url.match(
+      /(?:youtube\.com\/(?:shorts|embed|watch\?v=)|youtu\.be\/)([A-Za-z0-9_-]{11})/,
+    );
+    if (match) {
+      const id = match[1]!;
+      const embedUrl = `https://www.youtube-nocookie.com/embed/${id}`;
+      return {
+        ...reel,
+        source: 'youtube',
+        videoUrl: embedUrl,
+        embedUrl,
+        pageUrl: `https://www.youtube.com/watch?v=${id}`,
+        posterUrl: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+      };
+    }
+  }
+  if (lower.includes('instagram.com')) {
+    return { ...reel, source: 'instagram', embedUrl: url };
+  }
+  if (lower.includes('facebook.com') || lower.includes('fb.com')) {
+    return { ...reel, source: 'facebook', embedUrl: url };
+  }
+  return { ...reel, source: 'local', videoUrl: url };
+}
+
+/** Embed katalogidagi layk/izoh holati faqat yangi `g2_*` jadvallarida saqlanadi. */
+async function catalogReelStats(
+  database: Database,
+  reelId: ID,
+  viewerId: ID,
+  baseLikes: number,
+): Promise<{ likesCount: number; commentsCount: number; likedByMe: boolean }> {
+  const row = await queryOne<{ state: string | null }>(
+    database,
+    'SELECT state FROM g2_reactions WHERE user_id = ? AND entity_type = ? AND entity_id = ? LIMIT 1',
+    [String(viewerId), 'reel_like', String(reelId)],
+  );
+  const likedByMe = row?.state === 'on';
+  const likesCount = Math.max(0, baseLikes + (likedByMe ? 1 : row?.state === 'off' ? -1 : 0));
+  const commentsCount = await count(
+    database,
+    'SELECT COUNT(*) AS c FROM g2_reel_comments WHERE reel_id = ?',
+    [String(reelId)],
+  );
+  return { likesCount, commentsCount, likedByMe };
+}
+
 async function toReel(database: Database, row: LegacyReelRow, viewerId: ID): Promise<Reel> {
   const author = String(row.author_id ?? row.user_id ?? '');
   const users = await loadLegacyUsers(database, [author]);
@@ -300,20 +393,142 @@ async function toReel(database: Database, row: LegacyReelRow, viewerId: ID): Pro
     `SELECT COUNT(*) AS c FROM nuri.reel_comments WHERE ${pickColumn(commentColumns, 'reel_id')} = ?`,
     [String(row.id)],
   );
+  const videoUrl = row.video_url ?? row.media_url ?? '';
+  return applyReelSource(
+    {
+      id: String(row.id),
+      userId: author,
+      videoUrl,
+      caption: row.caption ?? row.text ?? '',
+      music: row.music ?? null,
+      likesCount: stats.likesCount,
+      commentsCount,
+      viewsCount: toNumber(row.views_count),
+      likedByMe: stats.likedByMe,
+      createdAt: toIso(row.created_at) ?? new Date(0).toISOString(),
+      user: users.get(author),
+    },
+    videoUrl,
+  );
+}
+
+async function toCatalogReel(
+  database: Database,
+  row: G2ReelCatalogRow,
+  viewerId: ID,
+): Promise<Reel> {
+  const stats = await catalogReelStats(
+    database,
+    row.id,
+    viewerId,
+    toNumber(row.likes_count),
+  );
   return {
     id: String(row.id),
-    userId: author,
-    videoUrl: row.video_url ?? row.media_url ?? '',
-    caption: row.caption ?? row.text ?? '',
+    userId: '',
+    videoUrl: row.video_url,
+    caption: row.caption,
     music: row.music ?? null,
     likesCount: stats.likesCount,
-    commentsCount,
+    commentsCount: stats.commentsCount,
     viewsCount: toNumber(row.views_count),
     likedByMe: stats.likedByMe,
     createdAt: toIso(row.created_at) ?? new Date(0).toISOString(),
-    user: users.get(author),
+    source: (['youtube', 'instagram', 'facebook'].includes(row.source)
+      ? row.source
+      : 'youtube') as ReelSource,
+    embedUrl: row.video_url,
+    pageUrl: row.page_url ?? null,
+    posterUrl: row.poster_url ?? null,
+    authorName: row.author_name ?? null,
+    trendWeight: toNumber(row.weight ?? 100),
   };
 }
+
+interface DiscoverCursor {
+  s: number;
+  o: number;
+}
+
+function parseDiscoverCursor(raw: string | undefined | null): DiscoverCursor {
+  const seedBytes = new Uint32Array(1);
+  crypto.getRandomValues(seedBytes);
+  const fallback: DiscoverCursor = { s: seedBytes[0]!, o: 0 };
+  if (!raw) return fallback;
+  try {
+    const parsed: unknown = JSON.parse(new TextDecoder().decode(base64UrlDecode(raw)));
+    if (
+      parsed &&
+      typeof parsed === 'object' &&
+      Number.isInteger((parsed as DiscoverCursor).s) &&
+      Number.isInteger((parsed as DiscoverCursor).o) &&
+      (parsed as DiscoverCursor).o >= 0
+    ) {
+      return parsed as DiscoverCursor;
+    }
+  } catch {
+    /* noto'g'ri cursor yangi tartib bilan boshlanadi */
+  }
+  return fallback;
+}
+
+function encodeDiscoverCursor(cursor: DiscoverCursor): string {
+  return base64UrlEncode(JSON.stringify(cursor));
+}
+
+/** Kattaroq og'irlik -> kichikroq kalit -> lentada oldinroq, lekin har safar boshqacha. */
+function shuffleScore(seed: number, item: Reel): number {
+  let hash = seed >>> 0;
+  for (let index = 0; index < item.id.length; index++) {
+    hash = Math.imul(hash ^ item.id.charCodeAt(index), 16777619);
+  }
+  const random = (hash >>> 0) / 0x100000000;
+  return -Math.log(Math.max(random, 1e-9)) / Math.max(1, item.trendWeight ?? 100);
+}
+
+/**
+ * Cheksiz aralash lenta: har bir so'rovda barcha katalog + lokal reellar
+ * og'irlik bo'yicha qayta tartiblanadi, cursor esa shu tartibdagi keyingi
+ * o'rin ko'rsatadi. Oxiriga yetganda boshidan davom etadi — tuganmaydi.
+ */
+feedRoutes.get('/reels/discover', async (c) => {
+  const viewerId = currentUserId(c);
+  const database = db(c.env);
+  const limit = parseLimit(c.req.query('limit'), 8, 20);
+  const cursor = parseDiscoverCursor(c.req.query('cursor'));
+  await ensureReelCatalog(c.env);
+
+  const catalogRows = await queryAll<G2ReelCatalogRow>(
+    database,
+    'SELECT * FROM g2_reel_catalog ORDER BY weight DESC, created_at DESC',
+  );
+  const localRows = await queryAll<LegacyReelRow>(
+    database,
+    `SELECT * FROM nuri.reels
+      WHERE COALESCE(video_url, '') <> ''
+      ORDER BY created_at DESC, id DESC LIMIT 100`,
+  );
+  const [catalog, local] = await Promise.all([
+    Promise.all(catalogRows.map((row) => toCatalogReel(database, row, viewerId))),
+    Promise.all(localRows.map((row) => toReel(database, row, viewerId))),
+  ]);
+  const pool = [...catalog, ...local].sort((a, b) => shuffleScore(cursor.s, a) - shuffleScore(cursor.s, b));
+  if (!pool.length) return c.json({ items: [], nextCursor: null } satisfies Page<Reel>);
+
+  // Bir sahifada takroriy video chiqmasligi uchun katalog hajmidan oshirmaymiz.
+  const take = Math.min(limit, pool.length);
+  const items: Reel[] = [];
+  for (let step = 0; step < take; step++) {
+    items.push(pool[(cursor.o + step) % pool.length]!);
+  }
+  const rawNext = cursor.o + take;
+  const wrapped = rawNext >= pool.length;
+  const nextCursor = encodeDiscoverCursor({
+    s: wrapped ? (Math.imul(cursor.s ^ 0x9e3779b9, 16777619) >>> 0) || 1 : cursor.s,
+    o: rawNext % pool.length,
+  });
+  return c.json({ items, nextCursor } satisfies Page<Reel>);
+});
 
 function toStory(row: G2StoryRow, user?: Story['user']): Story {
   return {
@@ -609,14 +824,23 @@ feedRoutes.post('/reels/:id/like', async (c) => {
   const reelId = c.req.param('id');
   const userId = currentUserId(c);
   const database = db(c.env);
+  await ensureNewTables(c.env);
   const reel = await queryOne<LegacyReelRow>(
     database,
     'SELECT * FROM nuri.reels WHERE id = ? LIMIT 1',
     [reelId],
   );
-  if (!reel) throw notFound('Reel topilmadi');
+  const catalog = reel
+    ? null
+    : await queryOne<{ id: ID }>(
+        database,
+        'SELECT id FROM g2_reel_catalog WHERE id = ? LIMIT 1',
+        [reelId],
+      );
+  if (!reel && !catalog) throw notFound('Reel topilmadi');
   const result = await toggleLike(c.env, 'reel_like', reelId, userId);
-  if (result.liked) {
+  // Ochiq platforma muallifiga bildirish yuborilmaydi (u 50gram foydalanuvchisi emas).
+  if (result.liked && reel) {
     await createG2Notification(c.env, {
       userId: String(reel.author_id ?? reel.user_id ?? ''),
       actorId: String(userId),
@@ -631,12 +855,36 @@ feedRoutes.post('/reels/:id/like', async (c) => {
 feedRoutes.get('/reels/:id/comments', async (c) => {
   const reelId = c.req.param('id');
   const database = db(c.env);
+  await ensureNewTables(c.env);
   const reel = await queryOne<{ id: ID }>(
     database,
     'SELECT id FROM nuri.reels WHERE id = ? LIMIT 1',
     [reelId],
   );
-  if (!reel) throw notFound('Reel topilmadi');
+  if (!reel) {
+    const catalog = await queryOne<{ id: ID }>(
+      database,
+      'SELECT id FROM g2_reel_catalog WHERE id = ? LIMIT 1',
+      [reelId],
+    );
+    if (!catalog) throw notFound('Reel topilmadi');
+    const rows = await queryAll<G2ReelCommentRow>(
+      database,
+      'SELECT * FROM g2_reel_comments WHERE reel_id = ? ORDER BY created_at ASC, id ASC LIMIT 500',
+      [reelId],
+    );
+    const users = await loadLegacyUsers(database, rows.map((row) => String(row.user_id)));
+    return c.json(
+      rows.map<Comment>((row) => ({
+        id: String(row.id),
+        postId: String(row.reel_id),
+        userId: String(row.user_id),
+        body: row.body,
+        createdAt: toIso(row.created_at) ?? new Date(0).toISOString(),
+        user: users.get(String(row.user_id)),
+      })),
+    );
+  }
   const columns = await legacyColumns(database, 'reel_comments');
   const rows = await queryAll<LegacyCommentRow>(
     database,
@@ -660,12 +908,36 @@ feedRoutes.post('/reels/:id/comments', async (c) => {
   const reelId = c.req.param('id');
   const userId = currentUserId(c);
   const database = db(c.env);
+  await ensureNewTables(c.env);
   const reel = await queryOne<LegacyReelRow>(
     database,
     'SELECT * FROM nuri.reels WHERE id = ? LIMIT 1',
     [reelId],
   );
-  if (!reel) throw notFound('Reel topilmadi');
+  if (!reel) {
+    const catalog = await queryOne<{ id: ID }>(
+      database,
+      'SELECT id FROM g2_reel_catalog WHERE id = ? LIMIT 1',
+      [reelId],
+    );
+    if (!catalog) throw notFound('Reel topilmadi');
+    const commentId = newId();
+    await execute(
+      database,
+      'INSERT INTO g2_reel_comments (id, reel_id, user_id, body, created_at) VALUES (?, ?, ?, ?, ?)',
+      [commentId, reelId, String(userId), body, nowDb()],
+    );
+    const users = await loadLegacyUsers(database, [String(userId)]);
+    const comment: Comment = {
+      id: commentId,
+      postId: String(reelId),
+      userId: String(userId),
+      body,
+      createdAt: new Date().toISOString(),
+      user: users.get(String(userId)),
+    };
+    return c.json(comment);
+  }
   const commentId = await insertLegacy(database, 'reel_comments', {
     reel_id: String(reelId),
     post_id: String(reelId),

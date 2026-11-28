@@ -58,6 +58,7 @@ interface AppState {
   posts: Post[];
   stories: Story[];
   reels: Reel[];
+  reelsCursor: string | null;
   notifications: AppNotification[];
   theme: Theme;
   searchQuery: string;
@@ -92,6 +93,7 @@ const initialState: AppState = {
   posts: [],
   stories: [],
   reels: [],
+  reelsCursor: null,
   notifications: [],
   theme: initialTheme(),
   searchQuery: '',
@@ -135,6 +137,10 @@ interface AppContextValue extends AppState {
   markStoryViewed(id: ID): void;
   toggleReelLike(id: ID): Promise<void>;
   createReel(input: { videoUrl: string; caption: string; music?: string }): Promise<void>;
+  /** Cheksiz aralash reels lenti: keyingi sahifani qo'shadi. */
+  loadMoreReels(): Promise<boolean>;
+  /** Yangi random tartib bilan lentani boshidan qayta yuklaydi. */
+  refreshReels(): Promise<void>;
   loadReelComments(id: ID): Promise<Comment[]>;
   addReelComment(id: ID, body: string): Promise<Comment>;
   markNotificationsRead(ids?: ID[]): Promise<void>;
@@ -159,6 +165,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const selectedChatRef = useRef<ID | null>(state.selectedChatId);
   const typingTimers = useRef<Record<string, number>>({});
   const legacyCheckRef = useRef(false);
+  const reelsCursorRef = useRef<string | null>(null);
+  const reelsLoadingRef = useRef(false);
 
   const patch = useCallback((partial: Partial<AppState>) => {
     setState((current) => ({ ...current, ...partial }));
@@ -181,6 +189,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [state.selectedChatId]);
 
   useEffect(() => {
+    reelsCursorRef.current = state.reelsCursor;
+  }, [state.reelsCursor]);
+
+  useEffect(() => {
     document.documentElement.dataset.theme = state.theme;
     try {
       localStorage.setItem(THEME_KEY, state.theme);
@@ -197,7 +209,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if ('user' in object && object.user) ids.add(object.user.id);
         if ('actor' in object && object.actor) ids.add(object.actor.id);
       });
-      const missing = [...ids].filter((id) => !users[id]);
+      const missing = [...ids].filter((id) => id && /^\d+$/.test(id) && !users[id]);
       if (!missing.length) return users;
       const loaded = await Promise.allSettled(missing.map((id) => api.users.get(id)));
       return mergeUsers(
@@ -223,12 +235,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const loadAll = useCallback(async () => {
     patch({ loading: true });
     try {
-      const [user, chats, posts, stories, reels, notifications] = await Promise.all([
+      const [user, chats, posts, stories, reelsPage, notifications] = await Promise.all([
         api.users.me(),
         api.chats.list(),
         api.posts.list(undefined, 30),
         api.stories.list(),
-        api.reels.list(undefined, 20),
+        api.reels.discover(undefined, 8),
         api.notifications.list(),
       ]);
 
@@ -240,7 +252,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
           chat.lastMessage?.sender,
         ]);
       });
-      users = await expandUsers(users, [...posts.items, ...stories, ...reels.items, ...notifications]);
+      users = await expandUsers(users, [
+        ...posts.items,
+        ...stories,
+        ...reelsPage.items,
+        ...notifications,
+      ]);
 
       const withUsers = <T extends { user?: User; userId: ID }>(item: T): T => {
         const found = users[item.userId];
@@ -253,7 +270,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
         chats,
         posts: posts.items.map(withUsers),
         stories: stories.map(withUsers),
-        reels: reels.items.map(withUsers),
+        reels: reelsPage.items.map(withUsers),
+        reelsCursor: reelsPage.nextCursor,
         notifications: notifications.map((notification) => ({
           ...notification,
           actor: notification.actor ?? users[notification.actorId],
@@ -491,6 +509,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           posts: [],
           stories: [],
           reels: [],
+          reelsCursor: null,
           notifications: [],
         }));
       },
@@ -789,6 +808,40 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const reel = await api.reels.create(input);
         patch({ reels: [reel, ...state.reels] });
         toast('Reel nashr qilindi 🎬', 'success');
+      },
+
+      async loadMoreReels() {
+        if (reelsLoadingRef.current) return false;
+        reelsLoadingRef.current = true;
+        try {
+          const page = await api.reels.discover(reelsCursorRef.current, 6);
+          if (!page.items.length && !page.nextCursor) return false;
+          setState((current) => ({
+            ...current,
+            reels: [...current.reels, ...page.items],
+            reelsCursor: page.nextCursor,
+          }));
+          return page.items.length > 0;
+        } catch (error) {
+          toast(error instanceof Error ? error.message : 'Reels yuklab bo\'lmadi', 'error');
+          return false;
+        } finally {
+          reelsLoadingRef.current = false;
+        }
+      },
+
+      async refreshReels() {
+        if (reelsLoadingRef.current) return;
+        reelsLoadingRef.current = true;
+        try {
+          const page = await api.reels.discover(undefined, 8);
+          reelsCursorRef.current = page.nextCursor;
+          patch({ reels: page.items, reelsCursor: page.nextCursor });
+        } catch (error) {
+          toast(error instanceof Error ? error.message : 'Reels yangilanmadi', 'error');
+        } finally {
+          reelsLoadingRef.current = false;
+        }
       },
 
       async loadReelComments(id) {

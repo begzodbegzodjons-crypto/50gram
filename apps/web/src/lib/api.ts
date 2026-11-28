@@ -312,6 +312,8 @@ export interface ApiClient {
   };
   reels: {
     list(cursor?: string | null, limit?: number): Promise<Page<Reel>>;
+    /** Ochiq platformalar + lokal yuklashlar aralash, har safar boshqacha tartib. */
+    discover(cursor?: string | null, limit?: number): Promise<Page<Reel>>;
     create(input: { videoUrl: string; caption: string; music?: string }): Promise<Reel>;
     like(id: ID): Promise<{ liked: boolean; likesCount: number }>;
     comments(id: ID): Promise<Comment[]>;
@@ -554,6 +556,16 @@ export const api: ApiClient = {
       params.set('limit', String(limit));
       return call(
         () => request(`${API_ROUTES.reels}?${params.toString()}`),
+        () => demo.reels.list(cursor, limit),
+      );
+    },
+
+    discover: (cursor, limit = 8) => {
+      const params = new URLSearchParams();
+      if (cursor) params.set('cursor', cursor);
+      params.set('limit', String(limit));
+      return call(
+        () => request(`${API_ROUTES.reelsDiscover}?${params.toString()}`),
         () => demo.reels.list(cursor, limit),
       );
     },

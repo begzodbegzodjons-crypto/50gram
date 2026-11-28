@@ -393,7 +393,11 @@ export async function createG2Notification(
 }
 
 /** R2 obyektini xavfsiz kalit bilan beradi. Eski `/media/<key>` URLlari ham ishlaydi. */
-export async function serveMedia(env: Env, rawKey: string): Promise<Response> {
+export async function serveMedia(
+  env: Env,
+  rawKey: string,
+  request?: Request,
+): Promise<Response> {
   const errorResponse = (code: string, message: string, status: number): Response =>
     new Response(JSON.stringify({ error: { code, message } }), {
       status,
@@ -419,17 +423,82 @@ export async function serveMedia(env: Env, rawKey: string): Promise<Response> {
     return errorResponse('NOT_FOUND', 'Fayl topilmadi', 404);
   }
 
+  const isHead = request?.method === 'HEAD';
+  const rangeHeader = request?.headers.get('range') ?? '';
+  const rangeMatch = /^bytes=(\d*)-(\d*)$/.exec(rangeHeader.trim());
+
+  if (isHead) {
+    const object = await env.MEDIA.head(key);
+    if (!object) return errorResponse('NOT_FOUND', 'Fayl topilmadi', 404);
+    return new Response(null, {
+      status: 200,
+      headers: new Headers({
+        'Content-Type': object.httpMetadata?.contentType ?? 'application/octet-stream',
+        'Cache-Control': 'public, max-age=31536000, immutable',
+        'Content-Length': String(object.size),
+        'Accept-Ranges': 'bytes',
+        ETag: object.httpEtag,
+        'X-Content-Type-Options': 'nosniff',
+      }),
+    });
+  }
+
+  const commonHeaders: Record<string, string> = {
+    'Cache-Control': 'public, max-age=31536000, immutable',
+    'Accept-Ranges': 'bytes',
+    'X-Content-Type-Options': 'nosniff',
+  };
+
+  if (rangeMatch) {
+    const [, rawStart = '', rawEnd = ''] = rangeMatch;
+    if (!rawStart && !rawEnd) return errorResponse('BAD_REQUEST', 'Noto\'g\'ri range', 416);
+    const head = await env.MEDIA.head(key);
+    if (!head) return errorResponse('NOT_FOUND', 'Fayl topilmadi', 404);
+    const size = head.size;
+    const parsedStart = rawStart ? Number(rawStart) : Math.max(0, size - Number(rawEnd || 0));
+    const parsedEnd = rawEnd
+      ? Number(rawEnd)
+      : rawStart
+        ? size - 1
+        : size - 1;
+    if (
+      !Number.isInteger(parsedStart) ||
+      !Number.isInteger(parsedEnd) ||
+      parsedStart < 0 ||
+      parsedStart >= size ||
+      parsedEnd < parsedStart
+    ) {
+      return new Response(null, {
+        status: 416,
+        headers: { ...commonHeaders, 'Content-Range': `bytes */${size}` },
+      });
+    }
+    const start = parsedStart;
+    const end = Math.min(parsedEnd, size - 1);
+    const object = await env.MEDIA.get(key, { range: { offset: start, length: end - start + 1 } });
+    if (!object) return errorResponse('NOT_FOUND', 'Fayl topilmadi', 404);
+    return new Response(object.body, {
+      status: 206,
+      headers: new Headers({
+        ...commonHeaders,
+        'Content-Type': object.httpMetadata?.contentType ?? 'application/octet-stream',
+        'Content-Length': String(end - start + 1),
+        'Content-Range': `bytes ${start}-${end}/${size}`,
+        ETag: object.httpEtag,
+      }),
+    });
+  }
+
   const object = await env.MEDIA.get(key);
   if (!object) return errorResponse('NOT_FOUND', 'Fayl topilmadi', 404);
 
   return new Response(object.body, {
     status: 200,
     headers: new Headers({
+      ...commonHeaders,
       'Content-Type': object.httpMetadata?.contentType ?? 'application/octet-stream',
-      'Cache-Control': 'public, max-age=31536000, immutable',
       'Content-Length': String(object.size),
       ETag: object.httpEtag,
-      'X-Content-Type-Options': 'nosniff',
     }),
   });
 }
