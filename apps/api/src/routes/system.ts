@@ -108,20 +108,18 @@ const NEW_TABLE_DDL: readonly string[] = [
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
 ];
 
-let schemaBootstrap: Promise<void> | null = null;
+let schemaReady = false;
 
-/** Bir marta (isolate bo'yicha) chaqiriladi; xatolik bo'lsa keyingi so'rovda qayta uriniladi. */
-export function ensureNewTables(env: Env): Promise<void> {
-  if (!schemaBootstrap) {
-    schemaBootstrap = (async () => {
-      const database = db(env);
-      for (const ddl of NEW_TABLE_DDL) await execute(database, ddl);
-    })().catch((error: unknown) => {
-      schemaBootstrap = null;
-      throw error;
-    });
-  }
-  return schemaBootstrap;
+/**
+ * Har so'rov o'z promise'ini yaratadi: Cloudflare Workers'da boshqa so'rovda
+ * yaratilgan promise'ni kutish xatolik beradi. DDL idempotent bo'lgani uchun
+ * faqat tugallanganlik belgisini kesh qilamiz.
+ */
+export async function ensureNewTables(env: Env): Promise<void> {
+  if (schemaReady) return;
+  const database = db(env);
+  for (const ddl of NEW_TABLE_DDL) await execute(database, ddl);
+  schemaReady = true;
 }
 
 interface CatalogSeed {
@@ -218,44 +216,38 @@ const REEL_CATALOG_SEED: readonly CatalogSeed[] = [
   },
 ];
 
-let catalogBootstrap: Promise<void> | null = null;
+let catalogReady = false;
 
-/** Katalog faqat bir marta to'ldiriladi; INSERT IGNORE mavjud qatorlarni o'zgartirmaydi. */
-export function ensureReelCatalog(env: Env): Promise<void> {
-  if (!catalogBootstrap) {
-    catalogBootstrap = (async () => {
-      await ensureNewTables(env);
-      const database = db(env);
-      for (const item of REEL_CATALOG_SEED) {
-        await execute(
-          database,
-          `INSERT IGNORE INTO g2_reel_catalog
-             (id, source, source_id, video_url, page_url, poster_url, caption,
-              author_name, music, weight, likes_count, views_count, created_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-          [
-            item.id,
-            item.source,
-            item.sourceId,
-            item.videoUrl,
-            item.pageUrl,
-            item.posterUrl,
-            item.caption,
-            item.authorName,
-            item.music,
-            item.weight,
-            item.likes,
-            item.views,
-            nowDb(),
-          ],
-        );
-      }
-    })().catch((error: unknown) => {
-      catalogBootstrap = null;
-      throw error;
-    });
+/** INSERT IGNORE mavjud qatorlarni o'zgartirmaydi; so'rovlararo promise keshlanmaydi. */
+export async function ensureReelCatalog(env: Env): Promise<void> {
+  if (catalogReady) return;
+  await ensureNewTables(env);
+  const database = db(env);
+  for (const item of REEL_CATALOG_SEED) {
+    await execute(
+      database,
+      `INSERT IGNORE INTO g2_reel_catalog
+         (id, source, source_id, video_url, page_url, poster_url, caption,
+          author_name, music, weight, likes_count, views_count, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        item.id,
+        item.source,
+        item.sourceId,
+        item.videoUrl,
+        item.pageUrl,
+        item.posterUrl,
+        item.caption,
+        item.authorName,
+        item.music,
+        item.weight,
+        item.likes,
+        item.views,
+        nowDb(),
+      ],
+    );
   }
-  return catalogBootstrap;
+  catalogReady = true;
 }
 
 /** Eski `nuri.users` qatorini shared `User` DTO ga aylantiradi. */
