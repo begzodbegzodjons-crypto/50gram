@@ -184,6 +184,93 @@ export async function loadLegacyMessages(
     }));
 }
 
+/**
+ * Suhbatlar ro'yxati uchun eski xabarlarni ham bitta so'rovda olamiz.
+ * `chatDto` dagi har bir suhbat uchun alohida so'rov Workers subrequest
+ * chekloviga tushib qoladi; bu yerda faqat oxirgi xabarlar qaytariladi.
+ */
+export async function loadLegacyLastMessages(
+  database: Database,
+  chats: LegacyChatRow[],
+): Promise<Map<string, LegacyMessageRow>> {
+  const result = new Map<string, LegacyMessageRow>();
+  const pairs = chats
+    .map((chat) => ({ newId: stringId(chat.id), oldId: legacyChatId(chat) }))
+    .filter((pair): pair is { newId: string; oldId: string } => Boolean(pair.oldId));
+  if (!pairs.length) return result;
+
+  try {
+    const userMap = await legacyUserMap(database);
+    const oldIds = [...new Set(pairs.map((pair) => pair.oldId))];
+    const newIds = [...new Set(pairs.map((pair) => pair.newId))];
+
+    // Ko'chirilgan xabarlarni suhbat bo'yicha filtrlaymiz (faqat o'qish).
+    const migratedByChat = new Map<string, Set<string>>();
+    try {
+      const placeholders = newIds.map(() => '?').join(', ');
+      const copied = await queryAll<{ conversation_id: ID; mig_old_id: number | string | null }>(
+        database,
+        `SELECT conversation_id, mig_old_id FROM nuri.messages
+          WHERE conversation_id IN (${placeholders}) AND mig_old_id IS NOT NULL`,
+        newIds,
+      );
+      for (const row of copied) {
+        const chatId = stringId(row.conversation_id);
+        if (!migratedByChat.has(chatId)) migratedByChat.set(chatId, new Set());
+        migratedByChat.get(chatId)!.add(String(row.mig_old_id).replace(/\D/g, ''));
+      }
+    } catch {
+      // eski ustun bo'lmasa faqat o'qish davom etadi
+    }
+
+    const placeholders = oldIds.map(() => '?').join(', ');
+    const rows = await queryAll<LegacyRawMessage>(
+      database,
+      `SELECT id, chat_id, sender_id, kind, body, meta, created_at, edited
+         FROM (
+           SELECT id, chat_id, sender_id, kind, body, meta, created_at, edited,
+                  ROW_NUMBER() OVER (PARTITION BY chat_id ORDER BY id DESC) AS rn
+             FROM \`${LEGACY_SCHEMA}\`.messages
+            WHERE chat_id IN (${placeholders}) AND (deleted IS NULL OR deleted = 0)
+         ) t WHERE rn <= 3`,
+      oldIds,
+    );
+    const byOldChat = new Map<string, LegacyRawMessage[]>();
+    for (const row of rows) {
+      const oldId = String(row.chat_id);
+      if (!byOldChat.has(oldId)) byOldChat.set(oldId, []);
+      byOldChat.get(oldId)!.push(row);
+    }
+
+    const emptyMigrated = new Set<string>();
+    for (const pair of pairs) {
+      const candidates = byOldChat.get(pair.oldId) ?? [];
+      const migrated = migratedByChat.get(pair.newId) ?? emptyMigrated;
+      const row = candidates.find(
+        (item) => !migrated.has(String(item.id).replace(/\D/g, '')),
+      );
+      if (!row) continue;
+      result.set(pair.newId, {
+        id: `old_${stringId(row.id)}`,
+        conversation_id: pair.newId,
+        sender_id: userMap.get(stringId(row.sender_id)) ?? userMap.get('__placeholder__') ?? '',
+        ciphertext: legacyPreview(row.body, row.meta),
+        iv: '',
+        is_encrypted: 0,
+        msg_type: mapLegacyKind(row.kind),
+        media_url: legacyMediaUrl(row.meta),
+        reply_to_id: null,
+        reactions_json: '{}',
+        created_at: row.created_at ? new Date(Number(row.created_at)).toISOString() : null,
+        edited_at: row.edited ? new Date(Number(row.edited)).toISOString() : null,
+      });
+    }
+  } catch {
+    // Eski sxema mavjud bo'lmasa yangi xabarlar bilan ishlayveramiz.
+  }
+  return result;
+}
+
 /** Eski xabarlarning umumiy soni (suhbat ro'yxati uchun). */
 export async function countLegacyMessages(
   database: Database,

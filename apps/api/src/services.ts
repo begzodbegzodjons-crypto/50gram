@@ -29,7 +29,7 @@ import type {
   UserRow,
 } from './types';
 import { newId, nowDb, parseReactionCounts, toBool, toIso, toNumber } from './utils';
-import { loadLegacyMessages } from './legacy';
+import { loadLegacyLastMessages, loadLegacyMessages } from './legacy';
 
 /** Eski sxemadagi xom foydalanuvchi qatorini yangi UserRow ko'rinishiga o'tkazadi. */
 export function toUserRow(row: LegacyUserRow): UserRow {
@@ -216,6 +216,138 @@ export interface ChatDtoOptions {
   includeKey?: boolean;
 }
 
+interface ChatMemberUserRow extends LegacyUserRow {
+  cm_chat_id: ID;
+}
+
+/**
+ * Suhbatlar ro'yxati bir necha so'rov bilan yig'iladi. Ilgari har bir suhbat
+ * uchun 6-7 ta alohida DB so'rov yuborilgani uchun katta hisoblarda Workers
+ * subrequest limiti to'lib, `/api/chats` 500 qaytarar edi. Natijada realtime
+ * ulanish ham boshlanmasdi va xabar/qo'ng'iroq boshqa tomonga yetib bormasdi.
+ */
+export async function chatDtos(
+  database: Database,
+  rows: LegacyChatRow[],
+  viewerId: ID,
+  memberships?: Map<ID, LegacyChatMemberRow | null | undefined>,
+  options: ChatDtoOptions = {},
+): Promise<Chat[]> {
+  if (rows.length === 0) return [];
+  const chatIds = rows.map((row) => stringId(row.id));
+  const placeholders = chatIds.map(() => '?').join(', ');
+
+  const [unreadRows, newLastRows, memberRows, legacyLast] = await Promise.all([
+    queryAll<{ conversation_id: ID; c: number | string }>(
+      database,
+      `SELECT m.conversation_id, COUNT(*) AS c
+         FROM nuri.messages m
+        INNER JOIN nuri.conversation_members cm
+           ON cm.conversation_id = m.conversation_id AND cm.user_id = ?
+        WHERE m.sender_id <> ?
+          AND CAST(m.id AS UNSIGNED) > CAST(COALESCE(cm.last_read_message_id, 0) AS UNSIGNED)
+        GROUP BY m.conversation_id`,
+      [viewerId, viewerId],
+    ),
+    (async () => {
+      const select = await legacyMessageSelect(database);
+      return queryAll<LegacyMessageRow>(
+        database,
+        `SELECT ${select} FROM (
+           SELECT ${select}, ROW_NUMBER() OVER (PARTITION BY conversation_id ORDER BY id DESC) AS rn
+             FROM nuri.messages WHERE conversation_id IN (${placeholders})
+         ) t WHERE rn = 1`,
+        chatIds,
+      );
+    })(),
+    queryAll<ChatMemberUserRow>(
+      database,
+      `SELECT cm.conversation_id AS cm_chat_id, u.*
+         FROM nuri.conversation_members cm
+        INNER JOIN nuri.users u ON u.id = cm.user_id
+        WHERE cm.conversation_id IN (${placeholders})
+        ORDER BY cm.conversation_id, u.id`,
+      chatIds,
+    ),
+    loadLegacyLastMessages(database, rows),
+  ]);
+
+  const unreadByChat = new Map(
+    unreadRows.map((row) => [stringId(row.conversation_id), Number(row.c) || 0]),
+  );
+  const newLastByChat = new Map<string, LegacyMessageRow>();
+  for (const row of newLastRows) {
+    const chatId = stringId(row.conversation_id);
+    if (!newLastByChat.has(chatId)) newLastByChat.set(chatId, row);
+  }
+
+  const chatMembers = new Map<string, LegacyUserRow[]>();
+  const users = new Map<ID, User>();
+  for (const row of memberRows) {
+    const chatId = stringId(row.cm_chat_id);
+    if (!chatMembers.has(chatId)) chatMembers.set(chatId, []);
+    chatMembers.get(chatId)!.push(row);
+    users.set(stringId(row.id), userDto(row));
+  }
+  const senderIds = [
+    ...newLastRows.map((row) => stringId(row.sender_id)),
+    ...[...legacyLast.values()].map((row) => stringId(row.sender_id)),
+  ];
+  if (senderIds.length > 0) {
+    const senders = await loadUsers(database, senderIds);
+    for (const [id, user] of senders) users.set(id, user);
+  }
+
+  const result: Chat[] = [];
+  for (const row of rows) {
+    const chatId = stringId(row.id);
+    const includeKey = options.includeKey !== false && Boolean(memberships?.get(chatId));
+    const legacyKey = includeKey && row.key_hex ? String(row.key_hex) : null;
+
+    let lastMessage: Message | null = null;
+    const newLast = newLastByChat.get(chatId) ?? null;
+    if (newLast) {
+      lastMessage = await messageDto(database, newLast, { users, legacyKey, includeReply: false });
+    }
+    const oldLast = legacyLast.get(chatId) ?? null;
+    if (oldLast) {
+      const legacyTime = Date.parse(toIso(oldLast.created_at) ?? '') || 0;
+      const newTime = newLast ? Date.parse(toIso(newLast.created_at) ?? '') || 0 : 0;
+      if (!lastMessage || legacyTime > newTime) {
+        lastMessage = await messageDto(database, oldLast, { users, legacyKey, includeReply: false });
+      }
+    }
+
+    const members = chatMembers.get(chatId) ?? [];
+    const chat: Chat = {
+      id: chatId,
+      type: mapChatType(row.type),
+      title: row.title ?? null,
+      avatarUrl: row.avatar_url ?? null,
+      ownerId: row.owner_id === null || row.owner_id === undefined ? null : stringId(row.owner_id),
+      memberCount:
+        row.subscriber_count !== null && row.subscriber_count !== undefined
+          ? toNumber(row.subscriber_count)
+          : members.length,
+      lastMessage,
+      unreadCount: unreadByChat.get(chatId) ?? 0,
+      pinned: false,
+      createdAt: toIso(row.created_at) ?? new Date(0).toISOString(),
+      updatedAt: toIso(row.last_message_at ?? row.created_at) ?? new Date(0).toISOString(),
+    };
+    if (legacyKey) chat.encryptionKey = legacyKey;
+
+    if (chat.type === 'direct') {
+      const peerRow = members.find((item) => stringId(item.id) !== viewerId);
+      if (peerRow) chat.peer = { ...userDto(peerRow), phone: '' };
+    } else {
+      chat.members = members.map((item) => ({ ...userDto(item), phone: '' }));
+    }
+    result.push(chat);
+  }
+  return result;
+}
+
 export async function chatDto(
   database: Database,
   row: LegacyChatRow,
@@ -224,82 +356,11 @@ export async function chatDto(
   options: ChatDtoOptions = {},
 ): Promise<Chat> {
   const chatId = stringId(row.id);
-  const memberCount =
-    row.subscriber_count !== null && row.subscriber_count !== undefined
-      ? toNumber(row.subscriber_count)
-      : await count(database, 'SELECT COUNT(*) AS c FROM nuri.conversation_members WHERE conversation_id = ?', [chatId]);
-  const unreadCount = await count(
-    database,
-    `SELECT COUNT(*) AS c FROM nuri.messages m
-     WHERE m.conversation_id = ? AND m.sender_id <> ?
-       AND CAST(m.id AS UNSIGNED) > CAST(COALESCE((
-         SELECT cm.last_read_message_id FROM nuri.conversation_members cm
-         WHERE cm.conversation_id = m.conversation_id AND cm.user_id = ? LIMIT 1
-       ), 0) AS UNSIGNED)`,
-    [chatId, viewerId, viewerId],
-  );
-
-  const includeKey = options.includeKey !== false && !!member;
-  const legacyKey = includeKey && row.key_hex ? row.key_hex : null;
-  const select = await legacyMessageSelect(database);
-  const lastRow = await queryOne<LegacyMessageRow>(
-    database,
-    `SELECT ${select} FROM nuri.messages WHERE conversation_id = ? ORDER BY id DESC LIMIT 1`,
-    [chatId],
-  );
-  let lastMessage = lastRow
-    ? await messageDto(database, lastRow, { legacyKey, includeReply: false })
-    : null;
-  // Migratsiya ba'zi eski xabarlarni ko'chirmagan — ularni faqat o'qish orqali ko'rsatamiz.
-  try {
-    const older = await loadLegacyMessages(database, row, { limit: 1 });
-    const legacyRow = older[0];
-    if (legacyRow) {
-      const legacyTime = Date.parse(toIso(legacyRow.created_at) ?? '') || 0;
-      const newTime = lastRow ? Date.parse(toIso(lastRow.created_at) ?? '') || 0 : 0;
-      if (legacyTime > newTime) {
-        lastMessage = await messageDto(database, legacyRow, { includeReply: false });
-      }
-    }
-  } catch {
-    /* eski sxema bo'lmasa yangi xabarlarga ta'sir qilmaydi */
-  }
-
-  const chat: Chat = {
-    id: chatId,
-    type: mapChatType(row.type),
-    title: row.title ?? null,
-    avatarUrl: row.avatar_url ?? null,
-    ownerId: row.owner_id === null || row.owner_id === undefined ? null : stringId(row.owner_id),
-    memberCount,
-    lastMessage,
-    unreadCount,
-    pinned: false,
-    createdAt: toIso(row.created_at) ?? new Date(0).toISOString(),
-    updatedAt: toIso(row.last_message_at ?? row.created_at) ?? new Date(0).toISOString(),
-  };
-  if (legacyKey) chat.encryptionKey = String(legacyKey);
-
-  if (chat.type === 'direct') {
-    const peerRow = await queryOne<LegacyUserRow>(
-      database,
-      `SELECT u.* FROM nuri.users u
-       INNER JOIN nuri.conversation_members cm ON cm.user_id = u.id
-       WHERE cm.conversation_id = ? AND cm.user_id <> ? LIMIT 1`,
-      [chatId, viewerId],
-    );
-    if (peerRow) chat.peer = { ...userDto(peerRow), phone: '' };
-  } else {
-    const memberRows = await queryAll<LegacyUserRow>(
-      database,
-      `SELECT u.* FROM nuri.users u
-       INNER JOIN nuri.conversation_members cm ON cm.user_id = u.id
-       WHERE cm.conversation_id = ? ORDER BY u.id ASC LIMIT 100`,
-      [chatId],
-    );
-    chat.members = memberRows.map((item) => ({ ...userDto(item), phone: '' }));
-  }
-  return chat;
+  const membership = new Map<ID, LegacyChatMemberRow | null | undefined>();
+  if (member) membership.set(chatId, member);
+  const chats = await chatDtos(database, [row], viewerId, membership, options);
+  if (!chats[0]) throw new Error('Chat not found');
+  return chats[0];
 }
 
 export async function postDto(database: Database, row: PostRow, viewerId: ID): Promise<Post> {

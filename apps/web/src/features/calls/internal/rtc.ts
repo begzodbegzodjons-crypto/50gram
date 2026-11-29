@@ -24,6 +24,8 @@ import { getTurnIceServers } from './turn';
 
 const DEFAULT_STUN = 'stun:stun.l.google.com:19302';
 const RING_TIMEOUT_MS = 25_000;
+/** Signal buferidan qaytib kelgan eski takliflar yangi qo'ng'iroqni "band" qilib qo'ymasligi uchun. */
+const SIGNAL_FRESH_MS = 60_000;
 const OFFER_RESEND_MS = 6_000;
 const CREATE_OFFER_RETRY_MS = 800;
 const WATCH_INTERVAL_MS = 2_500;
@@ -335,6 +337,11 @@ class WebRtcCallController implements CallController {
       if (pc.connectionState === 'connected') {
         this.clearTimer(this.disconnectTimer);
         this.disconnectTimer = null;
+        // Kamera/mikrofon yo'q bo'lsa ontrack kelmaydi — ulanish o'rnashganida
+        // qo'ng'iroqni "davom etyapti" holatiga o'tkazamiz.
+        if (this.getState().status === 'connecting') {
+          this.dispatch({ type: 'ACTIVE', remoteStream: this.remoteMerged ?? null });
+        }
       } else if (pc.connectionState === 'disconnected') {
         this.clearTimer(this.disconnectTimer);
         this.disconnectTimer = this.later(() => {
@@ -685,6 +692,13 @@ class WebRtcCallController implements CallController {
   handleEnvelope(envelope: SignalEnvelope): void {
     if (this.disposed) return;
     if (envelope.from === this.identity.deviceId || envelope.from === this.identity.userId) return;
+    // Qayta ulanishda kechikkan eski SDP/ICE paketlari tirik qo'ng'iroq sifatida qabul qilinmaydi.
+    if (
+      (envelope.kind === 'offer' || envelope.kind === 'answer' || envelope.kind === 'ice') &&
+      Date.now() - envelope.createdAt > SIGNAL_FRESH_MS
+    ) {
+      return;
+    }
 
     switch (envelope.kind) {
       case 'offer':
@@ -725,6 +739,12 @@ class WebRtcCallController implements CallController {
 
     const status = this.getState().status;
     if (status === 'ringing' || status === 'connecting' || status === 'active') {
+      // Bir xil qo'ng'iroq taklifining qayta yuborilishi (ICE/offer watch)
+      // ikkinchi mustaqil qo'ng'iroq emas — "band" deb rad qilmaymiz.
+      if (this.pending?.peerId === envelope.from || this.target === envelope.from) {
+        if (status === 'ringing' && this.pending) this.pending.sdp = offer.sdp;
+        return;
+      }
       this.send('leave', SIGNAL_TOPIC.call(envelope.from), envelope.from, { busy: true });
       this.closeConnection();
       this.dispatch({ type: 'BUSY' });

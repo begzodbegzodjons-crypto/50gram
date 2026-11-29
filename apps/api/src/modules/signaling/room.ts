@@ -56,6 +56,8 @@ interface StoredSignal {
 
 const CALL_BUFFER_PREFIX = 'signal:';
 const CALL_BUFFER_TTL_MS = 10 * 60 * 1000;
+/** Faqat so'nggi daqiqadagi takliflar qayta ulangan qurilmaga yetkaziladi. */
+const SIGNAL_REPLAY_WINDOW_MS = 60_000;
 const MAX_SIGNALS_PER_TOPIC = 60;
 const BUFFERED_KINDS = new Set<string>(['offer', 'answer', 'ice']);
 
@@ -376,7 +378,7 @@ export class SignalRoom {
     const expired: string[] = [];
     for (const [key, value] of entries) {
       const stored = asStoredSignal(value);
-      if (!stored || stored.expiresAt <= now) {
+      if (!stored || stored.expiresAt <= now || now - stored.createdAt > SIGNAL_REPLAY_WINDOW_MS) {
         expired.push(key);
         continue;
       }

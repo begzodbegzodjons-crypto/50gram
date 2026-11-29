@@ -9,6 +9,7 @@ import { badRequest, forbidden, notFound } from '../errors';
 import { publish } from '../realtime';
 import {
   chatDto,
+  chatDtos,
   createNotification,
   getLegacyUserRow,
   legacyMessageSelect,
@@ -189,9 +190,10 @@ chatRoutes.get('/chats', async (c) => {
     [userId, userId],
   );
   const blocked = new Set((await loadBlockedIds(database, userId)).map(String));
-  const chats = await Promise.all(
-    rows.map((row) => chatDto(database, row, userId, asMember(stringId(row.id), userId))),
+  const memberships = new Map(
+    rows.map((row) => [stringId(row.id), asMember(stringId(row.id), userId)]),
   );
+  const chats = await chatDtos(database, rows, userId, memberships);
   return c.json(chats.filter((chat) => !chat.peer || !blocked.has(String(chat.peer.id))));
 });
 
