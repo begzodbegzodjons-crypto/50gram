@@ -9,6 +9,7 @@ import { AppProvider, useApp } from '@/store/AppContext';
 import { AuthPage } from '@/screens/AuthPage';
 import { ChannelsView } from '@/screens/ChannelsView';
 import { ChatsView } from '@/screens/ChatsView';
+import { ContactsView } from '@/screens/ContactsView';
 import { FeedView } from '@/screens/FeedView';
 import { LiveView } from '@/screens/LiveView';
 import { NotificationsView } from '@/screens/NotificationsView';
@@ -37,6 +38,7 @@ export default function App() {
               <Route path="/" element={guarded('Chatlar', <ChatsView />)} />
               <Route path="/chats" element={guarded('Chatlar', <ChatsView />)} />
               <Route path="/chats/:id" element={guarded('Chatlar', <ChatsView />)} />
+              <Route path="/contacts" element={guarded('Kontaktlar', <ContactsView />)} />
               <Route path="/feed" element={guarded('Lenta', <FeedView />)} />
               <Route path="/reels" element={guarded('Reels', <ReelsView />)} />
               <Route path="/stories" element={guarded('Hikoyalar', <StoriesView />)} />

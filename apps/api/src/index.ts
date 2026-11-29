@@ -7,10 +7,12 @@ import { handleError } from './errors';
 import { serveLegacyMedia } from './legacy';
 import { isValidDeviceId } from './modules/signaling';
 import { authRoutes } from './routes/auth';
+import { blockRoutes } from './routes/blocks';
 import { chatRoutes } from './routes/chats';
 import { feedRoutes } from './routes/feed';
 import { liveRoutes } from './routes/live';
 import { notificationRoutes } from './routes/notifications';
+import { pushRoutes } from './routes/push';
 import { systemRoutes, serveMedia } from './routes/system';
 import { uploadRoutes } from './routes/uploads';
 import { userRoutes } from './routes/users';
@@ -81,6 +83,7 @@ const PUBLIC_API_PATHS = [
   /^\/api\/calls\/turn$/,
   /^\/api\/dbdiag$/,
   /^\/api\/media\//,
+  /^\/api\/push\/public-key$/,
 ];
 app.use('/api/*', async (c, next) => {
   // Jonli efirlar ro'yxati eski ilovada ham ochiq edi; yozish hali ham himoyalangan.
@@ -99,6 +102,8 @@ app.route('/api', chatRoutes);
 app.route('/api', feedRoutes);
 app.route('/api', liveRoutes);
 app.route('/api', notificationRoutes);
+app.route('/api', blockRoutes);
+app.route('/api', pushRoutes);
 app.route('/api', uploadRoutes);
 app.route('/api', systemRoutes);
 
@@ -112,6 +117,26 @@ app.on(['GET', 'HEAD'], '/api/media/:key{.+}', (c) =>
 app.on(['GET', 'HEAD'], '/media/:key{.+}', (c) =>
   serveMedia(c.env, c.req.param('key'), c.req.raw),
 );
+
+/**
+ * Durable Object WebSocket qabul qilishi uchun ko'tarilish (Upgrade) sarlavhalari
+ * asl so'rov bilan birga uzatilishi shart. Aks holda DO 101 qaytara olmaydi.
+ */
+function forwardWebSocketHandshake(url: string, incoming: Request): Request {
+  const headers = new Headers();
+  for (const name of [
+    'upgrade',
+    'connection',
+    'sec-websocket-key',
+    'sec-websocket-version',
+    'sec-websocket-extensions',
+    'sec-websocket-protocol',
+  ]) {
+    const value = incoming.headers.get(name);
+    if (value) headers.set(name, value);
+  }
+  return new Request(url, { method: 'GET', headers });
+}
 
 /** WebSocket ulanishi: token tekshiriladi, so'ngra Durable Object ga uzatiladi. */
 app.get('/ws', async (c) => {
@@ -134,7 +159,7 @@ app.get('/ws', async (c) => {
   const url = new URL('https://realtime/connect');
   url.searchParams.set('userId', String(claims.sub));
   url.searchParams.set('chatIds', chatIds.join(','));
-  return stub.fetch(url.toString());
+  return stub.fetch(forwardWebSocketHandshake(url.toString(), c.req.raw));
 });
 
 /** Signal WebSocket: access token tekshiriladi, so'ngra alohida SignalRoom ga uzatiladi. */
@@ -154,7 +179,7 @@ app.get('/signal', async (c) => {
   const url = new URL('https://signal/connect');
   url.searchParams.set('userId', String(claims.sub));
   url.searchParams.set('deviceId', deviceId);
-  return stub.fetch(url.toString());
+  return stub.fetch(forwardWebSocketHandshake(url.toString(), c.req.raw));
 });
 
 export default {

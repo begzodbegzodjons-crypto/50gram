@@ -140,9 +140,30 @@ interface CatalogSeed {
 /**
  * O'zbekiston uchun ommaviy platformalardagi qisqa videolar katalogi.
  * Faqat ochiq embed havolalari saqlanadi; video fayllar R2 ga ko'chirilmaydi.
- * Instagram/Facebook uchun rasmiy embed havolasi bo'lsa, shu ro'yxatga
- * `source: 'instagram'|'facebook'` bilan qator qo'shish kifoya.
+ * Instagram reellari Instagramning o'z `/embed/` havolasi bilan ko'rsatiladi.
  */
+function instagramSeed(
+  code: string,
+  author: string,
+  caption: string,
+  views: number,
+): CatalogSeed {
+  return {
+    id: `ig_${code}`,
+    source: 'instagram',
+    sourceId: code,
+    videoUrl: `https://www.instagram.com/reel/${code}/embed/`,
+    pageUrl: `https://www.instagram.com/reel/${code}/`,
+    posterUrl: '',
+    caption,
+    authorName: `@${author}`,
+    music: 'Instagram Reels',
+    weight: Math.min(180, 118 + Math.round(views / 100000)),
+    likes: Math.round(views / 18),
+    views,
+  };
+}
+
 const REEL_CATALOG_SEED: readonly CatalogSeed[] = [
   {
     id: 'yt_I2_7vGvTjRM',
@@ -214,6 +235,43 @@ const REEL_CATALOG_SEED: readonly CatalogSeed[] = [
     likes: 2400,
     views: 96000,
   },
+
+  // Instagram: ochiq trend reellari (#uzbekistan, #toshkent, #uzbekcha, #samarkand).
+  instagramSeed('Dfk0KTVtbuB', 'alo__karimova', 'Juda kuchli duo, shaxsan o‘zimda natijasini ko‘rganman 🥰 #uzbekistan', 6300000),
+  instagramSeed('DgNn9xxNk2b', 'surat__yusupoff', 'OU 🇺🇿 #sport #uzbekistan', 3800000),
+  instagramSeed('DaaKK_NCZm0', 'cometouzbekistan', 'Uzbekistan 🇺🇿', 382000),
+  instagramSeed('DdyefUDOzE9', 'nikkiworl', 'Uzbekistan 🇺🇿 — Hidden Beauty of the Silk Road ✨', 103000),
+  instagramSeed('DH7dyLHBlfx', 'johnfilmic', 'Welcome to Uzbekistan 🇺🇿 #uzbekistan', 39700),
+  instagramSeed('CkvzDNrgcck', 'feel.uzbekistan', 'Welcome to UZBEKISTAN ❤️ #samarkand #bukhara #tashkent', 586000),
+  instagramSeed('DPysEIyiHDS', 'w140_s500l', '#Uzbekistan #Tashkent #CarLovers #LuxuryCars 🇺🇿', 2500000),
+
+  instagramSeed('DW9xwDbDmky', 'bro__fozil', 'Toshkent sity 😍🥰', 118000),
+  instagramSeed('DV1NbqviLMT', 'toshkentimda', 'Toshkentdagi 6 top lokasiya: Tashkent City, Eco park, Botanika, O‘rda, Seoul Mun, Magic City', 394000),
+  instagramSeed('Ddoy1O0shFN', 'muzaffarxonk', 'Toshkent stors #citylife #toshkent', 15100),
+  instagramSeed('DR4eZvNDACN', 'mirzoidoff', 'Tashkent City 🌆', 2100000),
+  instagramSeed('DctoMBBKTUF', 'cometouzbekistan', 'Need for speed in Tashkent ⚡️', 631000),
+  instagramSeed('DOp6ERdjC7t', 'uzb_travel', 'Toshkent metropoliteni — yer osti san’at galereyasi 🚇', 26700),
+  instagramSeed('DNTLIJlKAUV', 'stories.uzbekistan', 'Uzbekistan | Tashkent | TV-Tower 🎥', 1300000),
+
+  instagramSeed('DUszIzMiLIj', 'kulgu.original', 'Oxirigacha ko‘ramiz 😂🤣 #kulgu #uzbekcha', 998000),
+  instagramSeed('Dc8qg0SMF2L', 'salikh_prod', 'O‘zimizni “Uzbekcha” sevgi yaxshiroq aaa..😂🙌🏻', 1500000),
+  instagramSeed('DOfzC4PDCjZ', 'uzbekcha_kino', '#rek #filmparcha #uzbekcha #kinohayotdan', 818000),
+  instagramSeed('DNYIJJLIEnk', 'kulgu.original', 'Oxirigacha ko‘ramiz 😂🤣 #kulgu #uzbek', 638000),
+  instagramSeed('DVtYvmaiMKi', 'mayya_turkmenka_', 'Sizdanam shu hayollar o‘tgan bo‘lsa, komentda kutaman 😂', 464000),
+  instagramSeed('DLcjvL4oJyU', 'kulgu.original', 'Oxirigacha ko‘ramiz 😂🤣 #kulgili #uzbekcha', 2200000),
+  instagramSeed('Dd1dZh7s8Wx', 'jumaev.ai', 'Yaxshilik javobsiz qolmaydi 1-Qism #ai #uzbekcha #aivideo', 4100000),
+  instagramSeed('DdsqLC4hPvN', 'uzbekonaai', 'Qo‘llari band, yordamchi ham topildi… lekin akasining javobi kutilmagan bo‘ldi! 😂', 90800),
+  instagramSeed('DdD0ZbyNFMT', 'nico_zxen', 'Banan janob Olmaga katta vazifa berdi 🍌🏢 #kulgili', 164000),
+
+  instagramSeed('DKpQACPK3iy', 'cometouzbekistan', 'Samarkand 😍 Registon', 277000),
+  instagramSeed('Dd9q19niDGN', '__tujamo__', 'Hello world, come to Samarkand 😍 #samarkand', 1600000),
+  instagramSeed('DWbCQ_xMzcf', 'marakand_estate', 'Samarkand, Bulvar 🌿😍 #Samarqand', 2100000),
+  instagramSeed('DYFzYn1o7-t', 'a.jurayefff', 'Imom al-Buxoriy, Samarqand, O‘zbekiston 🇺🇿', 2400000),
+  instagramSeed('DXi5KjiNvgo', 'juliatheglobe', 'How to spend 2 days in Samarkand, Uzbekistan? 🇺🇿', 92600),
+
+  instagramSeed('DRME2hICF_G', 'auraofuzbekistan', '18 Noyabr — O‘zbekiston Davlat bayrog‘i kuni 🇺🇿', 94700),
+  instagramSeed('DZeOneAswd6', 'uzb_travel', 'GO UZBEKISTAN! Bu yerda afsonalar tug‘iladi ⚽️🔥 🇺🇿', 145000),
+  instagramSeed('DZ6dqulszuH', 'm.s1tora', 'Ozbekiston ♥️🇺🇿 #capcut #instagramreels', 263000),
 ];
 
 let catalogReady = false;
@@ -223,30 +281,33 @@ export async function ensureReelCatalog(env: Env): Promise<void> {
   if (catalogReady) return;
   await ensureNewTables(env);
   const database = db(env);
-  for (const item of REEL_CATALOG_SEED) {
-    await execute(
-      database,
-      `INSERT IGNORE INTO g2_reel_catalog
-         (id, source, source_id, video_url, page_url, poster_url, caption,
-          author_name, music, weight, likes_count, views_count, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        item.id,
-        item.source,
-        item.sourceId,
-        item.videoUrl,
-        item.pageUrl,
-        item.posterUrl,
-        item.caption,
-        item.authorName,
-        item.music,
-        item.weight,
-        item.likes,
-        item.views,
-        nowDb(),
-      ],
-    );
-  }
+  // Barcha qatorlari bitta so'rovda kiritiladi — Workers subrequest limiti tejaladi.
+  const rows = REEL_CATALOG_SEED.map(
+    () => '(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+  ).join(', ');
+  const params = REEL_CATALOG_SEED.flatMap((item) => [
+    item.id,
+    item.source,
+    item.sourceId,
+    item.videoUrl,
+    item.pageUrl,
+    item.posterUrl,
+    item.caption,
+    item.authorName,
+    item.music,
+    item.weight,
+    item.likes,
+    item.views,
+    nowDb(),
+  ]);
+  await execute(
+    database,
+    `INSERT IGNORE INTO g2_reel_catalog
+       (id, source, source_id, video_url, page_url, poster_url, caption,
+        author_name, music, weight, likes_count, views_count, created_at)
+     VALUES ${rows}`,
+    params,
+  );
   catalogReady = true;
 }
 

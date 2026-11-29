@@ -61,7 +61,8 @@ export function ReelsView() {
   const loadingRef = useRef(false);
   const pendingIndex = useRef<number | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [muted, setMuted] = useState(true);
+  // Reels doim ovoz bilan ochiladi; foydalanuvchi ixtiyoriy ravishda o'chirishi mumkin.
+  const [muted, setMuted] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [commentsId, setCommentsId] = useState<ID | null>(null);
@@ -105,6 +106,26 @@ export function ReelsView() {
     },
     [loadMore, reels.length, scrollToIndex],
   );
+
+  // Har safar bo'limga kirganda lentani yangi tartibda qayta ochamiz.
+  const enteredRef = useRef(false);
+  useEffect(() => {
+    if (enteredRef.current) return;
+    enteredRef.current = true;
+    void refreshReels();
+  }, [refreshReels]);
+
+  // Brauzer autoplay-ni bloklagan bo'lsa, ilk tegishda ovoz bilan davom etamiz.
+  useEffect(() => {
+    const unlock = () => {
+      const video = videoRefs.current[activeIndex];
+      if (!video) return;
+      video.muted = false;
+      void video.play().catch(() => undefined);
+    };
+    window.addEventListener('pointerdown', unlock, { once: true });
+    return () => window.removeEventListener('pointerdown', unlock);
+  }, [activeIndex]);
 
   // Yangi sahifa kelganda kutib turgan o'ringa o'tamiz — lenta hech tugamaydi.
   useEffect(() => {

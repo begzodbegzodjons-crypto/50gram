@@ -1422,6 +1422,33 @@ button.chip:hover {
   color: var(--muted-2);
 }
 
+.contact-item {
+  cursor: default;
+  align-items: flex-start;
+}
+
+.contact-item:hover {
+  background: transparent;
+}
+
+.contact-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.forward-list {
+  max-height: 46vh;
+  overflow-y: auto;
+  margin-top: 12px;
+}
+
+.older-messages {
+  display: flex;
+  justify-content: center;
+  padding: 10px 0;
+}
+
 .chat-item {
   display: flex;
   align-items: center;

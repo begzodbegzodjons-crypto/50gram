@@ -1,7 +1,9 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
-import type { ChatType, ID, Message } from '@50gram/shared';
+import type { ChatType, ID, Message, User } from '@50gram/shared';
 import { currentUserId } from '../auth';
+import { isBlockedEither, loadBlockedIds } from '../blocks';
+import { markMessageDeleted, loadDeletedMessageIds } from '../messageStates';
 import { db, execute, insertId, queryAll, queryOne, stringId, type Database, type SqlParam } from '../db';
 import { badRequest, forbidden, notFound } from '../errors';
 import { publish } from '../realtime';
@@ -65,6 +67,51 @@ async function chatMembers(database: Database, chatId: ID): Promise<ID[]> {
     [chatId],
   );
   return rows.map((row) => stringId(row.user_id));
+}
+
+/** Bloklangan foydalanuvchi bilan shaxsiy suhbatni o'qish/yozishni taqiqlaydi. */
+async function assertDirectNotBlocked(
+  database: Database,
+  chat: LegacyChatRow,
+  userId: ID,
+): Promise<void> {
+  if (chat.type !== 'direct') return;
+  const peerId = (await chatMembers(database, stringId(chat.id))).find((id) => id !== String(userId));
+  if (peerId && (await isBlockedEither(database, userId, peerId))) {
+    throw forbidden('Bloklangan foydalanuvchi bilan yozishib bo\'lmaydi');
+  }
+}
+
+/** Javob xabarlarini bitta so'rovda yuklaydi (har bir xabar uchun alohida emas). */
+async function loadReplyMessages(
+  database: Database,
+  rows: LegacyMessageRow[],
+  users: Map<string, User>,
+  legacyKey: string | null,
+): Promise<Map<string, Message>> {
+  const ids = [...new Set(
+    rows
+      .flatMap((row) => [row.reply_to_id, row.reply_to])
+      .filter((value): value is string | number => value !== null && value !== undefined && value !== ''),
+  )].map(String);
+  const result = new Map<string, Message>();
+  if (!ids.length) return result;
+  const select = await legacyMessageSelect(database);
+  const placeholders = ids.map(() => '?').join(', ');
+  const replyRows = await queryAll<LegacyMessageRow>(
+    database,
+    `SELECT ${select} FROM nuri.messages WHERE id IN (${placeholders})`,
+    ids,
+  );
+  const replyUsers = await loadUsers(database, replyRows.map((row) => stringId(row.sender_id)));
+  const allUsers = new Map([...users, ...replyUsers]);
+  for (const row of replyRows) {
+    result.set(
+      stringId(row.id),
+      await messageDto(database, row, { users: allUsers, legacyKey, includeReply: false }),
+    );
+  }
+  return result;
 }
 
 async function getMessageRow(database: Database, messageId: ID): Promise<LegacyMessageRow> {
@@ -141,10 +188,11 @@ chatRoutes.get('/chats', async (c) => {
      ORDER BY c.last_message_at DESC, c.id DESC LIMIT 200`,
     [userId, userId],
   );
+  const blocked = new Set((await loadBlockedIds(database, userId)).map(String));
   const chats = await Promise.all(
     rows.map((row) => chatDto(database, row, userId, asMember(stringId(row.id), userId))),
   );
-  return c.json(chats);
+  return c.json(chats.filter((chat) => !chat.peer || !blocked.has(String(chat.peer.id))));
 });
 
 chatRoutes.post('/chats', async (c) => {
@@ -172,6 +220,9 @@ chatRoutes.post('/chats', async (c) => {
     const peerId = requestedIds[0];
     const peer = await getLegacyUserRow(database, peerId);
     if (!peer) throw notFound('Foydalanuvchi topilmadi');
+    if (await isBlockedEither(database, userId, peerId)) {
+      throw forbidden('Bloklangan foydalanuvchi bilan yozishib bo\'lmaydi');
+    }
     const existing = await queryOne<LegacyChatRow>(
       database,
       `SELECT c.* FROM nuri.conversations c
@@ -269,16 +320,25 @@ chatRoutes.get('/chats/:id/messages', async (c) => {
   const chatId = requirePositiveId(c.req.param('id'), 'chatId');
   const database = db(c.env);
   const chat = await requireReadableChat(database, chatId, userId);
+  await assertDirectNotBlocked(database, chat, userId);
   const limit = parseLimit(c.req.query('limit'), 300, 300);
   const before = c.req.query('before');
   // Eski xabarlar `old_<id>` ko'rinishida keladi; ular yangi xabarlardan oldinroq.
   const legacyCursor = before?.startsWith('old_') ? before.slice(4).replace(/\D/g, '') : '';
   const params: SqlParam[] = [chatId];
   let beforeCondition = '';
+  let beforeTime: number | null = null;
   if (before && !legacyCursor) {
     const beforeId = requirePositiveId(before, 'before');
     beforeCondition = ' AND CAST(id AS UNSIGNED) < CAST(? AS UNSIGNED)';
     params.push(beforeId);
+    const cursorRow = await queryOne<{ created_at: unknown }>(
+      database,
+      'SELECT created_at FROM nuri.messages WHERE id = ? LIMIT 1',
+      [beforeId],
+    );
+    const cursorTime = cursorRow ? dbTimeToMs(cursorRow.created_at) : Number.NaN;
+    if (Number.isFinite(cursorTime)) beforeTime = cursorTime;
   }
   const select = await legacyMessageSelect(database);
   let rows: LegacyMessageRow[] = legacyCursor
@@ -292,13 +352,20 @@ chatRoutes.get('/chats/:id/messages', async (c) => {
   // Eski ilovadan to'liq ko'chmagan xabarlarni faqat o'qish orqali qo'shamiz.
   let legacyRows: LegacyMessageRow[] = [];
   try {
-    legacyRows = await loadLegacyMessages(database, chat, { limit, before });
+    legacyRows = await loadLegacyMessages(database, chat, { limit, before, beforeTime });
   } catch {
     /* eski sxema mavjud bo'lmasa yangi xabarlarga ta'sir qilmaydi */
   }
   const timeOf = (row: LegacyMessageRow) => Date.parse(toIso(row.created_at) ?? '') || 0;
   rows = [...rows, ...legacyRows].sort((a, b) => timeOf(a) - timeOf(b)).slice(-limit);
-  const ids = rows.flatMap((row) => [stringId(row.sender_id), ...(row.reply_to_id ? [stringId(row.reply_to_id)] : [])]);
+  const deleted = await loadDeletedMessageIds(database, userId, rows.map((row) => stringId(row.id)));
+  rows = rows.filter((row) => !deleted.has(stringId(row.id)));
+  const ids = rows.flatMap((row) => [
+    stringId(row.sender_id),
+    ...[row.reply_to_id, row.reply_to]
+      .filter((value): value is string | number => value !== null && value !== undefined && value !== '')
+      .map(String),
+  ]);
   const users = await loadUsers(database, ids);
   const isMember = await queryOne<{ present: number }>(
     database,
@@ -306,8 +373,15 @@ chatRoutes.get('/chats/:id/messages', async (c) => {
     [chatId, userId],
   );
   const legacyKey = isMember && chat.key_hex ? chat.key_hex : null;
+  const replies = await loadReplyMessages(database, rows, users, legacyKey);
   const messages: Message[] = await Promise.all(
-    rows.map((row) => messageDto(database, row, { users, legacyKey, includeReply: false })),
+    rows.map(async (row) => {
+      const message = await messageDto(database, row, { users, legacyKey, includeReply: false });
+      const replyId = stringId(row.reply_to_id ?? row.reply_to ?? '');
+      const quoted = replyId ? replies.get(replyId) : undefined;
+      if (quoted) message.replyMessage = quoted;
+      return message;
+    }),
   );
   return c.json(messages);
 });
@@ -334,6 +408,9 @@ chatRoutes.post('/chats/:id/messages', async (c) => {
   const chatId = requirePositiveId(c.req.param('id'), 'chatId');
   const database = db(c.env);
   await requireMembership(database, chatId, userId);
+  const currentChat = await getChatRow(database, chatId);
+  if (!currentChat) throw notFound('Suhbat topilmadi');
+  await assertDirectNotBlocked(database, currentChat, userId);
   const replyColumn = await legacyReplyColumn(database);
   let replyTo: ID | null = null;
   if (input.replyTo) {
@@ -358,7 +435,7 @@ chatRoutes.post('/chats/:id/messages', async (c) => {
         chatId,
         userId,
         body,
-        input.iv ?? null,
+        input.iv ?? '',
         input.isEncrypted ? 1 : 0,
         input.kind,
         input.mediaUrl ?? null,
@@ -366,7 +443,8 @@ chatRoutes.post('/chats/:id/messages', async (c) => {
         createdAt,
       ],
     );
-  } catch {
+  } catch (error) {
+    console.error('Message insert failed', error);
     messageId = null;
   }
   if (!messageId) {
@@ -400,6 +478,7 @@ chatRoutes.post('/chats/:id/messages', async (c) => {
       [chatId, userId, ...mentions],
     );
     for (const user of mentioned) {
+      if (await isBlockedEither(database, userId, stringId(user.id))) continue;
       await createNotification(c.env, database, {
         userId: stringId(user.id),
         actorId: userId,
@@ -410,7 +489,7 @@ chatRoutes.post('/chats/:id/messages', async (c) => {
     }
   } else if (chatRow && mapChatType(chatRow.type) === 'direct') {
     const peerId = members.find((id) => id !== userId);
-    if (peerId) {
+    if (peerId && !(await isBlockedEither(database, userId, peerId))) {
       await createNotification(c.env, database, {
         userId: peerId,
         actorId: userId,
@@ -460,7 +539,7 @@ chatRoutes.patch('/messages/:id', async (c) => {
       'UPDATE nuri.messages SET ciphertext = ?, iv = ?, is_encrypted = ?, edited_at = ? WHERE id = ?',
       [
         input.body,
-        input.iv === undefined ? message.iv ?? null : input.iv,
+        input.iv === undefined ? message.iv ?? '' : input.iv ?? '',
         encrypted ? 1 : 0,
         nowDb(),
         messageId,
@@ -482,23 +561,29 @@ chatRoutes.patch('/messages/:id', async (c) => {
 
 chatRoutes.delete('/messages/:id', async (c) => {
   const userId = currentUserId(c);
-  const messageId = requirePositiveId(c.req.param('id'), 'messageId');
+  const rawId = c.req.param('id');
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(rawId)) throw badRequest('Noto\'g\'ri xabar ID');
+  const messageId = rawId;
   const database = db(c.env);
-  const message = await getMessageRow(database, messageId);
-  const chatId = stringId(message.conversation_id);
-  const chat = await getChatRow(database, chatId);
-  const isAuthor = stringId(message.sender_id) === userId;
-  const isOwner = !!chat && mapChatType(chat.type) !== 'direct' && stringId(chat.owner_id) === userId;
-  if (!isAuthor && !isOwner) throw forbidden('Xabarni o\'chirishga ruxsat yo\'q');
+  const message = /^\d+$/.test(messageId) ? await getMessageRow(database, messageId) : null;
+  const chatId = message ? stringId(message.conversation_id) : null;
+  const chat = chatId ? await getChatRow(database, chatId) : null;
+  if (message) {
+    const isAuthor = stringId(message.sender_id) === userId;
+    const isOwner = !!chat && mapChatType(chat.type) !== 'direct' && stringId(chat.owner_id) === userId;
+    if (!isAuthor && !isOwner) throw forbidden('Xabarni o\'chirishga ruxsat yo\'q');
+  }
 
-  // Faqat foydalanuvchi so'ragan bitta xabar o'chiriladi (eskilariga tegilmaydi).
-  await execute(database, 'DELETE FROM nuri.messages WHERE id = ?', [messageId]);
-  const members = await chatMembers(database, chatId);
-  await publish(
-    c.env,
-    { type: 'message.deleted', chatId, messageId },
-    { chatId, userIds: members },
-  );
+  // Asl qator saqlanadi; faqat ko'ruvchi uchun o'chirilgan deb belgilanadi.
+  await markMessageDeleted(database, userId, messageId);
+  if (chatId) {
+    const members = await chatMembers(database, chatId);
+    await publish(
+      c.env,
+      { type: 'message.deleted', chatId, messageId },
+      { chatId, userIds: [userId] },
+    );
+  }
   return c.json({ ok: true });
 });
 

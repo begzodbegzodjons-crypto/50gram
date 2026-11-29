@@ -51,6 +51,7 @@ type LegacyMessage = Message & {
   legacyIv?: string;
   legacyEncrypted?: boolean;
   legacyKey?: string;
+  replyMessage?: LegacyMessage;
 };
 type ChatWithKey = Chat & { encryptionKey?: string };
 
@@ -63,21 +64,31 @@ function rememberChatKey(chat: Chat): void {
 }
 
 /** Eski shifrlangan xabarni ochadi; qolgan maydonlarni o'zgarishsiz saqlaydi. */
-export async function decodeLegacyMessage(message: Message): Promise<Message> {
+export async function decodeLegacyMessage(message: Message, depth = 0): Promise<Message> {
   const legacy = message as LegacyMessage;
-  if (!legacy.legacyEncrypted || !legacy.legacyIv || !message.body) return message;
-  const chatId = String(message.chatId || '');
-  // Xabardagi kalit yo'q bo'lsa, suhbat kalitini ishlatamiz; ikkisi ham mos
-  // kelmasa eski qurilma kaliti sinab ko'riladi (eski ilova bilan bir xil tartib).
-  const keyMaterial = legacy.legacyKey || chatKeys.get(chatId) || null;
-  const body = await decryptLegacyMessageWithFallback(
-    message.body,
-    legacy.legacyIv,
-    chatId,
-    keyMaterial,
-  );
-  // Ikki marta ochilmasligi uchun eski belgini o'chiramiz.
-  return { ...message, body, legacyEncrypted: false } as Message;
+  const decoded: LegacyMessage = { ...legacy };
+
+  if (legacy.legacyEncrypted && legacy.legacyIv && message.body) {
+    const chatId = String(message.chatId || '');
+    // Xabardagi kalit yo'q bo'lsa, suhbat kalitini ishlatamiz; ikkisi ham mos
+    // kelmasa eski qurilma kaliti sinab ko'riladi (eski ilova bilan bir xil tartib).
+    const keyMaterial = legacy.legacyKey || chatKeys.get(chatId) || null;
+    decoded.body = await decryptLegacyMessageWithFallback(
+      message.body,
+      legacy.legacyIv,
+      chatId,
+      keyMaterial,
+    );
+    // Ikki marta ochilmasligi uchun eski belgini o'chiramiz.
+    decoded.legacyEncrypted = false;
+  }
+
+  // Javob qilingan xabar ham shifrlangan bo'lishi mumkin; uni ham ochamiz.
+  if (legacy.replyMessage && depth < 2) {
+    decoded.replyMessage = (await decodeLegacyMessage(legacy.replyMessage, depth + 1)) as LegacyMessage;
+  }
+
+  return decoded as Message;
 }
 
 let forceDemo = demoOnlyInDev;
@@ -237,13 +248,18 @@ async function request<T>(path: string, init: RequestInit = {}, retry = true): P
   return (await response.json()) as T;
 }
 
-/** Try the real API; on network failure switch globally to demo mode. */
+/**
+ * Faqat mahalliy dev serverda demo rejimiga o'tamiz. Production'da bitta
+ * vaqtinchalik 500 ham butun ilovani demo ma'lumotlarga o'tkazib yubormasligi
+ * kerak — aks holda haqiqiy xabarlar/xatlar yo'q bo'lib ko'rinadi.
+ */
 async function call<T>(
   remote: () => Promise<unknown>,
   fallback: () => Promise<T>,
   fallbackOn404 = false,
 ): Promise<T> {
   if (forceDemo) return fallback();
+  if (!demoOnlyInDev) return (await remote()) as T;
   try {
     return (await remote()) as T;
   } catch (error) {
@@ -276,11 +292,17 @@ export interface ApiClient {
     me(): Promise<User>;
     updateMe(patch: Partial<Pick<User, 'displayName' | 'username' | 'bio' | 'avatarUrl'>>): Promise<User>;
     search(q: string): Promise<User[]>;
+    directory(cursor?: string | null, limit?: number): Promise<Page<User>>;
     get(id: ID): Promise<User>;
     follow(id: ID, following: boolean): Promise<{ following: boolean }>;
     isFollowing(id: ID): Promise<boolean>;
     /** Profil statistikasi — faqat serverdagi haqiqiy obunalar. */
     stats(id: ID): Promise<{ followers: number; following: number }>;
+  };
+  blocks: {
+    list(): Promise<{ ids: ID[] }>;
+    get(id: ID): Promise<{ blocked: boolean }>;
+    set(id: ID, blocked: boolean): Promise<{ blocked: boolean }>;
   };
   chats: {
     list(): Promise<Chat[]>;
@@ -313,7 +335,7 @@ export interface ApiClient {
   reels: {
     list(cursor?: string | null, limit?: number): Promise<Page<Reel>>;
     /** Ochiq platformalar + lokal yuklashlar aralash, har safar boshqacha tartib. */
-    discover(cursor?: string | null, limit?: number): Promise<Page<Reel>>;
+    discover(cursor?: string | null, limit?: number, avoid?: string | null): Promise<Page<Reel>>;
     create(input: { videoUrl: string; caption: string; music?: string }): Promise<Reel>;
     like(id: ID): Promise<{ liked: boolean; likesCount: number }>;
     comments(id: ID): Promise<Comment[]>;
@@ -322,6 +344,15 @@ export interface ApiClient {
   notifications: {
     list(): Promise<AppNotification[]>;
     read(ids?: ID[]): Promise<{ ok: true }>;
+  };
+  push: {
+    publicKey(): Promise<{ publicKey: string | null }>;
+    subscribe(input: {
+      endpoint: string;
+      keys: { p256dh: string; auth: string };
+      deviceId?: string;
+    }): Promise<{ ok: true }>;
+    unsubscribe(endpoint: string): Promise<{ ok: true }>;
   };
   uploads: {
     upload(file: File): Promise<UploadResult>;
@@ -373,6 +404,15 @@ export const api: ApiClient = {
         () => demo.users.search(q),
       ),
 
+    directory: async (cursor, limit = 30) => {
+      const params = new URLSearchParams({ limit: String(limit) });
+      if (cursor) params.set('cursor', cursor);
+      return call(
+        () => request(`${API_ROUTES.users}/directory?${params}`),
+        async () => ({ items: [] as User[], nextCursor: null }),
+      );
+    },
+
     get: (id) =>
       call(
         () => request(`${API_ROUTES.users}/${encodeURIComponent(id)}`),
@@ -402,6 +442,29 @@ export const api: ApiClient = {
       call(
         () => request(`/api/users/${encodeURIComponent(id)}/stats`),
         () => Promise.resolve({ followers: 0, following: 0 }),
+      ),
+  },
+
+  blocks: {
+    list: () =>
+      call(
+        () => request('/api/blocks'),
+        async () => ({ ids: [] as ID[] }),
+      ),
+
+    get: (id) =>
+      call(
+        () => request(`/api/blocks/${encodeURIComponent(id)}`),
+        async () => ({ blocked: false }),
+      ),
+
+    set: (id, blocked) =>
+      call(
+        () =>
+          request(`/api/blocks/${encodeURIComponent(id)}`, {
+            method: blocked ? 'POST' : 'DELETE',
+          }),
+        async () => ({ blocked }),
       ),
   },
 
@@ -444,7 +507,7 @@ export const api: ApiClient = {
         () => request(`${API_ROUTES.messages(chatId)}?${params.toString()}`),
         () => demo.messages.list(chatId, before, limit),
       );
-      return Promise.all(messages.map(decodeLegacyMessage));
+      return Promise.all(messages.map((message) => decodeLegacyMessage(message)));
     },
 
     send: async (chatId, input) => {
@@ -560,9 +623,10 @@ export const api: ApiClient = {
       );
     },
 
-    discover: (cursor, limit = 8) => {
+    discover: (cursor, limit = 8, avoid) => {
       const params = new URLSearchParams();
       if (cursor) params.set('cursor', cursor);
+      if (avoid) params.set('avoid', avoid);
       params.set('limit', String(limit));
       return call(
         () => request(`${API_ROUTES.reelsDiscover}?${params.toString()}`),
@@ -605,6 +669,26 @@ export const api: ApiClient = {
       call(
         () => request(`${API_ROUTES.notifications}/read`, postJson({ ids })),
         () => demo.notifications.read(ids),
+      ),
+  },
+
+  push: {
+    publicKey: () =>
+      call(
+        () => request('/api/push/public-key'),
+        async () => ({ publicKey: null }),
+      ),
+
+    subscribe: (input) =>
+      call(
+        () => request('/api/push/subscribe', postJson(input)),
+        async () => ({ ok: true as const }),
+      ),
+
+    unsubscribe: (endpoint) =>
+      call(
+        () => request('/api/push/unsubscribe', postJson({ endpoint })),
+        async () => ({ ok: true as const }),
       ),
   },
 

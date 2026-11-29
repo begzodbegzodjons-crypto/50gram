@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { BadgeCheck, CalendarDays, Heart, MessageSquare, Pencil, UserMinus, UserPlus } from 'lucide-react';
+import { BadgeCheck, Ban, BellRing, CalendarDays, Heart, MessageSquare, Pencil, UserMinus, UserPlus, Video } from 'lucide-react';
 import type { Post, User } from '@50gram/shared';
 import { api } from '@/lib/api';
 import { useApp } from '@/store/AppContext';
 import { formatCompactNumber } from '@/lib/format';
 import { MEDIA_LIBRARY } from '@/lib/media';
+import { enableCallNotifications, type PushStatus } from '@/lib/push';
+import { calls } from '@/runtime';
 import { Avatar, EmptyState, Modal, Spinner } from '@/components/common';
 
 export function ProfileView() {
@@ -20,6 +22,9 @@ export function ProfileView() {
   const [saving, setSaving] = useState(false);
   const [busy, setBusy] = useState(false);
   const [stats, setStats] = useState({ followers: 0, following: 0 });
+  const [pushStatus, setPushStatus] = useState<PushStatus | null>(null);
+  const [pushBusy, setPushBusy] = useState(false);
+  const [blocked, setBlocked] = useState(false);
 
   const profile = id ? other ?? users[id] ?? null : user;
 
@@ -27,12 +32,15 @@ export function ProfileView() {
     if (!id) return;
     let cancelled = false;
     setOther(null);
-    void Promise.all([api.users.get(id), api.users.isFollowing(id)]).then(([loadedUser, isFollow]) => {
-      if (!cancelled) {
-        setOther(loadedUser);
-        setFollowingLocal(isFollow);
-      }
-    });
+    void Promise.all([api.users.get(id), api.users.isFollowing(id), api.blocks.get(id)]).then(
+      ([loadedUser, isFollow, blockState]) => {
+        if (!cancelled) {
+          setOther(loadedUser);
+          setFollowingLocal(isFollow);
+          setBlocked(blockState.blocked);
+        }
+      },
+    );
     return () => {
       cancelled = true;
     };
@@ -107,6 +115,50 @@ export function ProfileView() {
     }
   };
 
+  const startVideoCall = async () => {
+    if (!profile || blocked) return;
+    try {
+      await calls.startCall(profile.id, 'video');
+    } catch (error) {
+      toast(error instanceof Error ? error.message : "Qo'ng'iroq boshlanmadi", 'error');
+    }
+  };
+
+  const toggleBlock = async () => {
+    if (!profile || busy) return;
+    setBusy(true);
+    try {
+      const result = await api.blocks.set(profile.id, !blocked);
+      setBlocked(result.blocked);
+      toast(result.blocked ? 'Foydalanuvchi bloklandi' : 'Foydalanuvchi blokdan chiqarildi');
+    } catch (error) {
+      toast(error instanceof Error ? error.message : 'Bloklash amalga oshmadi', 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const turnOnCallAlerts = async () => {
+    setPushBusy(true);
+    try {
+      const status = await enableCallNotifications();
+      setPushStatus(status);
+      const messages: Record<PushStatus, string> = {
+        enabled: 'Qo‘ng‘iroq bildirishnomalari yoqildi',
+        unsupported: 'Bu brauzer bildirishnomalarni qo‘llab-quvvatlamaydi',
+        denied: 'Bildirishnomalarga ruxsat berilmadi',
+        unconfigured: 'Push xizmati hali sozlanmagan',
+        failed: 'Obuna yaratilmadi, qayta urinib ko‘ring',
+      };
+      toast(messages[status], status === 'enabled' ? 'success' : 'error');
+    } catch (error) {
+      setPushStatus('failed');
+      toast(error instanceof Error ? error.message : 'Bildirishnoma yoqilmadi', 'error');
+    } finally {
+      setPushBusy(false);
+    }
+  };
+
   return (
     <div className="profile-page">
       <div className="profile-cover" />
@@ -115,9 +167,15 @@ export function ProfileView() {
         <Avatar src={profile.avatarUrl} name={profile.displayName} size="xxl" online={profile.online} />
         <div className="profile-actions">
           {isMine ? (
-            <button type="button" className="btn btn-primary" onClick={() => setEditOpen(true)}>
-              <Pencil size={15} /> Profilni tahrirlash
-            </button>
+            <>
+              <button type="button" className="btn btn-primary" onClick={() => setEditOpen(true)}>
+                <Pencil size={15} /> Profilni tahrirlash
+              </button>
+              <button type="button" className="btn" onClick={() => void turnOnCallAlerts()} disabled={pushBusy}>
+                <BellRing size={15} />
+                {pushStatus === 'enabled' ? 'Qo‘ng‘iroq bildirishnomasi yoqilgan' : 'Qo‘ng‘iroq bildirishnomasi'}
+              </button>
+            </>
           ) : (
             <>
               <button
@@ -129,8 +187,14 @@ export function ProfileView() {
                 {following ? <UserMinus size={15} /> : <UserPlus size={15} />}
                 {following ? 'Obunadan chiqish' : 'Obuna bo\'lish'}
               </button>
-              <button type="button" className="btn" onClick={() => void openChat()}>
+              <button type="button" className="btn" onClick={() => void openChat()} disabled={blocked}>
                 <MessageSquare size={15} /> Xabar
+              </button>
+              <button type="button" className="btn" onClick={() => void startVideoCall()} disabled={blocked}>
+                <Video size={15} /> Video qo‘ng‘iroq
+              </button>
+              <button type="button" className="btn" onClick={() => void toggleBlock()} disabled={busy}>
+                <Ban size={15} /> {blocked ? 'Blokdan chiqarish' : 'Bloklash'}
               </button>
             </>
           )}

@@ -13,6 +13,7 @@ import {
   Reply,
   Search,
   Send,
+  Share2,
   Smile,
   Square,
   Trash2,
@@ -26,6 +27,7 @@ import { useApp } from '@/store/AppContext';
 import { formatClock, formatDateLabel, formatDuration, formatRelativeTime } from '@/lib/format';
 import { Avatar, ConfirmDialog, EmptyState, IconButton, Modal } from './common';
 import { EmojiPicker } from './EmojiPicker';
+import { ForwardModal } from './ForwardModal';
 
 interface ChatWindowProps {
   chat: Chat;
@@ -48,11 +50,13 @@ export function ChatWindow({ chat, onBack }: ChatWindowProps) {
     messages,
     typing,
     loadMessages,
+    loadOlderMessages,
     sendMessage,
     editMessage,
     deleteMessage,
     reactMessage,
     sendTyping,
+    markRead,
     toast,
   } = useApp();
   const navigate = useNavigate();
@@ -69,6 +73,9 @@ export function ChatWindow({ chat, onBack }: ChatWindowProps) {
   const [chatSearch, setChatSearch] = useState<string | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<Message | null>(null);
+  const [forwardFor, setForwardFor] = useState<Message | null>(null);
+  const [olderLoading, setOlderLoading] = useState(false);
+  const [olderExhausted, setOlderExhausted] = useState(false);
   const [captureState, setCaptureState] = useState(() => capture.getState());
 
   const list = messages[chat.id] ?? [];
@@ -77,13 +84,33 @@ export function ChatWindow({ chat, onBack }: ChatWindowProps) {
     : list;
 
   useEffect(() => {
+    setOlderExhausted(false);
     void loadMessages(chat.id);
   }, [chat.id, loadMessages]);
+
+  const loadOlder = async () => {
+    const first = list[0];
+    if (!first || olderLoading) return;
+    setOlderLoading(true);
+    try {
+      const loaded = await loadOlderMessages(chat.id, first.id);
+      if (loaded === 0) setOlderExhausted(true);
+    } catch {
+      setOlderExhausted(true);
+    } finally {
+      setOlderLoading(false);
+    }
+  };
 
   useEffect(() => {
     const element = scrollRef.current;
     if (element) element.scrollTop = element.scrollHeight;
   }, [list.length, chat.id]);
+
+  useEffect(() => {
+    const latest = list[list.length - 1];
+    if (latest) void markRead(chat.id, latest.id).catch(() => undefined);
+  }, [chat.id, list.length, markRead]);
 
   useEffect(() => capture.onState(setCaptureState), []);
 
@@ -253,7 +280,15 @@ export function ChatWindow({ chat, onBack }: ChatWindowProps) {
 
       <div className="messages-scroll" ref={scrollRef}>
         {filtered.length ? (
-          filtered.map((message, index) => {
+          <>
+          {!chatSearch && list.length >= 50 && !olderExhausted ? (
+            <div className="older-messages">
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => void loadOlder()} disabled={olderLoading}>
+                {olderLoading ? 'Yuklanmoqda…' : 'Eski xabarlarni yuklash'}
+              </button>
+            </div>
+          ) : null}
+          {filtered.map((message, index) => {
             const mine = message.senderId === user?.id;
             const previous = filtered[index - 1];
             const showDate =
@@ -277,6 +312,7 @@ export function ChatWindow({ chat, onBack }: ChatWindowProps) {
                   <div className="message-group">
                     <div
                       className={`message-bubble ${message.kind === 'image' || message.kind === 'video' ? 'image-bubble' : ''}`}
+                      onClick={() => openActions(message, 'reply')}
                       onContextMenu={(event) => {
                         event.preventDefault();
                         setMenuFor(message.id);
@@ -335,6 +371,9 @@ export function ChatWindow({ chat, onBack }: ChatWindowProps) {
                       <IconButton label="Javob berish" small onClick={() => openActions(message, 'reply')}>
                         <Reply size={14} />
                       </IconButton>
+                      <IconButton label="Ulashish" small onClick={() => setForwardFor(message)}>
+                        <Share2 size={14} />
+                      </IconButton>
                       {mine ? (
                         <IconButton label="Tahrirlash" small onClick={() => openActions(message, 'edit')}>
                           <Pencil size={13} />
@@ -356,6 +395,7 @@ export function ChatWindow({ chat, onBack }: ChatWindowProps) {
                       {menuFor === message.id ? (
                         <div className="popover popover-menu" style={{ right: 0, bottom: '110%' }}>
                           <button type="button" onClick={() => openActions(message, 'reply')}><Reply size={14} /> Javob berish</button>
+                          <button type="button" onClick={() => { setMenuFor(null); setForwardFor(message); }}><Share2 size={14} /> Ulashish</button>
                           <button type="button" onClick={() => openActions(message, 'react')}><Smile size={14} /> Reaksiya</button>
                           {mine ? <button type="button" onClick={() => openActions(message, 'edit')}><Pencil size={14} /> Tahrirlash</button> : null}
                           {mine ? <button type="button" className="danger" onClick={() => { setMenuFor(null); setConfirmDelete(message); }}><Trash2 size={14} /> O'chirish</button> : null}
@@ -366,7 +406,8 @@ export function ChatWindow({ chat, onBack }: ChatWindowProps) {
                 </div>
               </div>
             );
-          })
+          })}
+          </>
         ) : (
           <EmptyState
             icon={<Reply size={26} />}
@@ -482,6 +523,8 @@ export function ChatWindow({ chat, onBack }: ChatWindowProps) {
       >
         <textarea className="textarea" value={editText} onChange={(event) => setEditText(event.target.value)} aria-label="Yangi xabar matni" />
       </Modal>
+
+      <ForwardModal message={forwardFor} onClose={() => setForwardFor(null)} />
 
       <ConfirmDialog
         open={confirmDelete !== null}

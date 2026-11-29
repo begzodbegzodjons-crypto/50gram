@@ -20,6 +20,9 @@ export interface Env {
   ALLOW_DEMO_OTP?: string;
   MEDIA_PUBLIC_BASE_URL?: string;
   INTERNAL_SECRET?: string;
+  /** Web Push (VAPID): ochiq kalit brauzerga, yopiq kalit faqat Worker ga. */
+  VAPID_PUBLIC_KEY?: string;
+  VAPID_PRIVATE_KEY?: string;
   REALTIME: DurableObjectNamespace;
   SIGNAL: DurableObjectNamespace;
   MEDIA: R2Bucket;

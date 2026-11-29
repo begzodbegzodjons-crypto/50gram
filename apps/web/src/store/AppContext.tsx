@@ -68,6 +68,24 @@ interface AppState {
 }
 
 const THEME_KEY = '50gram-theme';
+const LAST_REEL_KEY = '50gram-last-reel';
+
+function lastReelId(): string | null {
+  try {
+    return sessionStorage.getItem(LAST_REEL_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function rememberReel(reel: Reel | undefined): void {
+  try {
+    if (reel) sessionStorage.setItem(LAST_REEL_KEY, reel.id);
+  } catch {
+    /* ignore */
+  }
+}
+
 const uid = (prefix: string) =>
   `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 
@@ -118,6 +136,7 @@ interface AppContextValue extends AppState {
   loadAll(): Promise<void>;
   selectChat(id: ID | null): void;
   loadMessages(chatId: ID): Promise<void>;
+  loadOlderMessages(chatId: ID, before: ID): Promise<number>;
   sendMessage(
     chatId: ID,
     input: { kind: MessageKind; body?: string; mediaUrl?: string; replyTo?: ID },
@@ -232,6 +251,37 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
+  /** Eski yozishmalarni varaqalab oldinga qo'shadi (duplikatlar qo'shilmaydi). */
+  const loadOlderMessages = useCallback(async (chatId: ID, before: ID) => {
+    const older = await api.messages.list(chatId, before, 50);
+    setState((current) => {
+      const existing = current.messages[chatId] ?? [];
+      const known = new Set(existing.map((message) => String(message.id)));
+      const fresh = older.filter((message) => !known.has(String(message.id)));
+      return {
+        ...current,
+        messages: { ...current.messages, [chatId]: [...fresh, ...existing] },
+        users: mergeUsers(current.users, older.map((message) => message.sender)),
+      };
+    });
+    return older.length;
+  }, []);
+
+  /** O'qilgan belgisini faqat foydalanuvchi ko'rgan suhbatda yangilaydi. */
+  const markRead = useCallback(async (chatId: ID, messageId?: ID) => {
+    await api.chats.read(chatId, messageId);
+    setState((current) => {
+      const chat = current.chats.find((item) => item.id === chatId);
+      if (!chat || chat.unreadCount === 0) return current;
+      return {
+        ...current,
+        chats: current.chats.map((item) =>
+          item.id === chatId ? { ...item, unreadCount: 0 } : item,
+        ),
+      };
+    });
+  }, []);
+
   const loadAll = useCallback(async () => {
     patch({ loading: true });
     try {
@@ -240,7 +290,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         api.chats.list(),
         api.posts.list(undefined, 30),
         api.stories.list(),
-        api.reels.discover(undefined, 8),
+        api.reels.discover(undefined, 8, lastReelId()),
         api.notifications.list(),
       ]);
 
@@ -278,6 +328,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         })),
         loading: false,
       });
+      rememberReel(reelsPage.items[0]);
     } catch (error) {
       patch({ loading: false });
       toast(error instanceof Error ? error.message : 'Ma\'lumotlarni yuklab bo\'lmadi', 'error');
@@ -522,6 +573,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       },
 
       loadMessages,
+      loadOlderMessages,
 
       async sendMessage(chatId, input) {
         const me = state.user;
@@ -680,15 +732,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         return chat;
       },
 
-      async markRead(chatId, messageId) {
-        await api.chats.read(chatId, messageId);
-        setState((current) => ({
-          ...current,
-          chats: current.chats.map((chat) =>
-            chat.id === chatId ? { ...chat, unreadCount: 0 } : chat,
-          ),
-        }));
-      },
+      markRead,
 
       sendTyping(chatId, typing) {
         void api.chats.typing(chatId, typing).catch(() => undefined);
@@ -834,9 +878,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if (reelsLoadingRef.current) return;
         reelsLoadingRef.current = true;
         try {
-          const page = await api.reels.discover(undefined, 8);
+          const page = await api.reels.discover(undefined, 8, lastReelId());
           reelsCursorRef.current = page.nextCursor;
           patch({ reels: page.items, reelsCursor: page.nextCursor });
+          rememberReel(page.items[0]);
         } catch (error) {
           toast(error instanceof Error ? error.message : 'Reels yangilanmadi', 'error');
         } finally {
@@ -957,7 +1002,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         toast('Demo ma\'lumotlari qayta tiklandi', 'success');
       },
     }),
-    [state, patch, toast, dismissToast, loadAll, loadMessages, expandUsers],
+    [state, patch, toast, dismissToast, loadAll, loadMessages, loadOlderMessages, markRead, expandUsers],
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

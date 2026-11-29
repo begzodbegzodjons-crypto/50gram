@@ -3,6 +3,9 @@
  * Faqat marshrutlash ma'lumotlari va opaque konvertlar bilan ishlaydi.
  */
 import type { ID, SignalEnvelope } from '@50gram/shared';
+import { isBlockedEither } from '../../blocks';
+import { db } from '../../db';
+import { notifyCallInvite } from '../../push';
 import type { Env } from '../../types';
 import {
   internalSecret,
@@ -261,12 +264,36 @@ export class SignalRoom {
     options: RouteOptions = {},
   ): Promise<void> {
     const attachment = sender ? attachmentOf(sender) : null;
+    if (envelope.kind === 'offer' && envelope.topic.startsWith('call:')) {
+      const callerId = attachment?.userId ?? options.ownerUserId;
+      const calleeId = envelope.topic.slice('call:'.length);
+      if (callerId && isValidId(calleeId) && await isBlockedEither(db(this.env), callerId, calleeId)) {
+        try {
+          sender?.send(JSON.stringify({
+            id: `${envelope.id}-blocked`,
+            topic: envelope.topic,
+            from: calleeId,
+            to: envelope.from,
+            kind: 'leave',
+            payload: { blocked: true },
+            createdAt: Date.now(),
+          }));
+        } catch {
+          /* ulanish yopilgan */
+        }
+        return;
+      }
+    }
     if (envelope.kind === 'relay') {
       await this.persistRelay(envelope, attachment?.userId ?? options.ownerUserId ?? '');
     } else if (envelope.kind === 'ack') {
       await this.removeRelay(envelope, attachment, readRelayId(envelope as unknown), options.internal === true);
     } else if (BUFFERED_KINDS.has(envelope.kind) && envelope.topic.startsWith('call:')) {
       await this.persistSignal(envelope);
+      if (envelope.kind === 'offer') {
+        // Signal xabarini kechiktirmaslik uchun push foneda yuboriladi.
+        this.state.waitUntil(this.notifyCallOffer(envelope).catch(() => undefined));
+      }
     }
     if (envelope.kind === 'ping' && sender) {
       const pong: SignalEnvelope = {
@@ -287,6 +314,18 @@ export class SignalRoom {
     }
     // Yuboruvchi qurilma har doim chiqarib tashlanadi (echo bo'lmasligi uchun).
     this.broadcast(envelope, options.excludeDeviceId ?? envelope.from, options.excludeUserId);
+  }
+
+  /** Bir qo'ng'iroq uchun takroriy offer lardan faqat bitta push yuboriladi. */
+  private async notifyCallOffer(envelope: SignalEnvelope): Promise<void> {
+    const calleeId = envelope.topic.slice('call:'.length);
+    if (!isValidId(calleeId)) return;
+    const key = `push:call:${envelope.topic}:${envelope.from}`;
+    const now = Date.now();
+    const previous = await this.state.storage.get<number>(key);
+    if (previous && now - previous < 30_000) return;
+    await this.state.storage.put(key, now);
+    await notifyCallInvite(this.env, calleeId);
   }
 
   private async persistSignal(envelope: SignalEnvelope): Promise<void> {

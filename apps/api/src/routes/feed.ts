@@ -361,26 +361,47 @@ function applyReelSource(reel: Reel, rawUrl: string): Reel {
   return { ...reel, source: 'local', videoUrl: url };
 }
 
-/** Embed katalogidagi layk/izoh holati faqat yangi `g2_*` jadvallarida saqlanadi. */
-async function catalogReelStats(
+interface CatalogStats {
+  likedByMe: boolean;
+  commentsCount: number;
+}
+
+/**
+ * Barcha katalog reellari statistikasi ikkita so'rovda olinadi: har bir reel
+ * uchun alohida so'rov Workers subrequest limitini tezda to'ldirib qo'yadi.
+ */
+async function loadCatalogStats(
   database: Database,
-  reelId: ID,
   viewerId: ID,
-  baseLikes: number,
-): Promise<{ likesCount: number; commentsCount: number; likedByMe: boolean }> {
-  const row = await queryOne<{ state: string | null }>(
+  ids: ID[],
+): Promise<Map<string, CatalogStats>> {
+  const stats = new Map<string, CatalogStats>();
+  for (const id of ids) stats.set(String(id), { likedByMe: false, commentsCount: 0 });
+  if (!ids.length) return stats;
+
+  const placeholders = ids.map(() => '?').join(', ');
+  const reactions = await queryAll<{ entity_id: ID; state: string | null }>(
     database,
-    'SELECT state FROM g2_reactions WHERE user_id = ? AND entity_type = ? AND entity_id = ? LIMIT 1',
-    [String(viewerId), 'reel_like', String(reelId)],
+    `SELECT entity_id, state FROM g2_reactions
+      WHERE user_id = ? AND entity_type = 'reel_like' AND entity_id IN (${placeholders})`,
+    [String(viewerId), ...ids.map(String)],
   );
-  const likedByMe = row?.state === 'on';
-  const likesCount = Math.max(0, baseLikes + (likedByMe ? 1 : row?.state === 'off' ? -1 : 0));
-  const commentsCount = await count(
+  for (const row of reactions) {
+    const current = stats.get(String(row.entity_id));
+    if (current) current.likedByMe = row.state === 'on';
+  }
+
+  const comments = await queryAll<{ reel_id: ID; c: number | string }>(
     database,
-    'SELECT COUNT(*) AS c FROM g2_reel_comments WHERE reel_id = ?',
-    [String(reelId)],
+    `SELECT reel_id, COUNT(*) AS c FROM g2_reel_comments
+      WHERE reel_id IN (${placeholders}) GROUP BY reel_id`,
+    ids.map(String),
   );
-  return { likesCount, commentsCount, likedByMe };
+  for (const row of comments) {
+    const current = stats.get(String(row.reel_id));
+    if (current) current.commentsCount = toNumber(row.c);
+  }
+  return stats;
 }
 
 async function toReel(database: Database, row: LegacyReelRow, viewerId: ID): Promise<Reel> {
@@ -412,16 +433,14 @@ async function toReel(database: Database, row: LegacyReelRow, viewerId: ID): Pro
   );
 }
 
-async function toCatalogReel(
-  database: Database,
+function toCatalogReel(
   row: G2ReelCatalogRow,
-  viewerId: ID,
-): Promise<Reel> {
-  const stats = await catalogReelStats(
-    database,
-    row.id,
-    viewerId,
-    toNumber(row.likes_count),
+  baseStats: CatalogStats | undefined,
+): Reel {
+  const likedByMe = baseStats?.likedByMe ?? false;
+  const likesCount = Math.max(
+    0,
+    toNumber(row.likes_count) + (likedByMe ? 1 : 0),
   );
   return {
     id: String(row.id),
@@ -429,10 +448,10 @@ async function toCatalogReel(
     videoUrl: row.video_url,
     caption: row.caption,
     music: row.music ?? null,
-    likesCount: stats.likesCount,
-    commentsCount: stats.commentsCount,
+    likesCount,
+    commentsCount: baseStats?.commentsCount ?? 0,
     viewsCount: toNumber(row.views_count),
-    likedByMe: stats.likedByMe,
+    likedByMe,
     createdAt: toIso(row.created_at) ?? new Date(0).toISOString(),
     source: (['youtube', 'instagram', 'facebook'].includes(row.source)
       ? row.source
@@ -496,6 +515,8 @@ feedRoutes.get('/reels/discover', async (c) => {
   const database = db(c.env);
   const limit = parseLimit(c.req.query('limit'), 8, 20);
   const cursor = parseDiscoverCursor(c.req.query('cursor'));
+  // Oldingi birinchi reelni keyingi ochilishda takror bermaslik uchun.
+  const avoid = c.req.query('avoid') ?? '';
   await ensureReelCatalog(c.env);
 
   const catalogRows = await queryAll<G2ReelCatalogRow>(
@@ -508,11 +529,20 @@ feedRoutes.get('/reels/discover', async (c) => {
       WHERE COALESCE(video_url, '') <> ''
       ORDER BY created_at DESC, id DESC LIMIT 100`,
   );
+  const catalogStats = await loadCatalogStats(
+    database,
+    viewerId,
+    catalogRows.map((row) => row.id),
+  );
   const [catalog, local] = await Promise.all([
-    Promise.all(catalogRows.map((row) => toCatalogReel(database, row, viewerId))),
+    Promise.all(
+      catalogRows.map((row) => toCatalogReel(row, catalogStats.get(String(row.id)))),
+    ),
     Promise.all(localRows.map((row) => toReel(database, row, viewerId))),
   ]);
-  const pool = [...catalog, ...local].sort((a, b) => shuffleScore(cursor.s, a) - shuffleScore(cursor.s, b));
+  const ranked = (reel: Reel): number =>
+    shuffleScore(cursor.s, reel) + (avoid && reel.id === avoid ? 1e9 : 0);
+  const pool = [...catalog, ...local].sort((a, b) => ranked(a) - ranked(b));
   if (!pool.length) return c.json({ items: [], nextCursor: null } satisfies Page<Reel>);
 
   // Bir sahifada takroriy video chiqmasligi uchun katalog hajmidan oshirmaymiz.
@@ -549,6 +579,7 @@ function toStory(row: G2StoryRow, user?: Story['user']): Story {
 feedRoutes.get('/feed/posts', async (c) => {
   const viewerId = currentUserId(c);
   const database = db(c.env);
+  await ensureNewTables(c.env);
   const limit = parseLimit(c.req.query('limit'));
   const extra = cursorSql('p', decodeCursor(c.req.query('cursor')));
   const rows = await queryAll<LegacyPostRow>(

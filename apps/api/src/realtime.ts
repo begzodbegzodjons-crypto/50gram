@@ -67,12 +67,15 @@ export class RealtimeRoom {
       const chatIds = (url.searchParams.get('chatIds') || '')
         .split(',')
         .map((id) => id.trim())
-        .filter((id) => id.length > 0);
+        .filter((id) => id.length > 0)
+        .slice(0, 500);
 
       const pair = new WebSocketPair();
       const client = pair[0];
       const server = pair[1];
-      const tags: string[] = [userId, ...chatIds.map((id) => `chat:${id}`)];
+      // Hibernatable WebSocket da eng ko'pi 10 ta tag bo'ladi. Faqat bir nechta
+      // mashhur chat taglarini qo'yamiz; qolganlar attachment orqali filtrlanadi.
+      const tags: string[] = [userId, ...chatIds.slice(0, 8).map((id) => `chat:${id}`)];
       this.state.acceptWebSocket(server, tags);
       server.serializeAttachment({ userId, chatIds } satisfies SocketAttachment);
 
@@ -127,6 +130,11 @@ export class RealtimeRoom {
     }
     if (options.chatId) {
       for (const ws of this.state.getWebSockets(`chat:${options.chatId}`)) sockets.add(ws);
+      // 10 tag cheklovi tufayli barcha chatlar tagda bo'lmaydi.
+      for (const ws of this.state.getWebSockets()) {
+        const attachment = attachmentOf(ws);
+        if (attachment?.chatIds.includes(options.chatId)) sockets.add(ws);
+      }
     }
     if (!options.userIds?.length && !options.chatId) {
       for (const ws of this.state.getWebSockets()) sockets.add(ws);
@@ -166,9 +174,16 @@ export class RealtimeRoom {
       return;
     }
 
-    // subscribe / unsubscribe: taglar ulanish boshida qo'yilgan, shuning uchun
-    // faqat tasdiqlovchi ping yuboriladi (mijoz qayta ulanishi shart emas).
+    // Yangi chatga yozishda obunani attachmentda yangilaymiz: xabarlarning
+    // yetib kelishi taglarga emas, shu ro'yxatga qarab ham tekshiriladi.
+    if (parsed.type === 'subscribe' && !attachment.chatIds.includes(parsed.chatId)) {
+      if (attachment.chatIds.length >= 500) return;
+      attachment.chatIds.push(parsed.chatId);
+    } else if (parsed.type === 'unsubscribe') {
+      attachment.chatIds = attachment.chatIds.filter((id) => id !== parsed.chatId);
+    }
     try {
+      ws.serializeAttachment(attachment satisfies SocketAttachment);
       ws.send(JSON.stringify({ type: 'ping' } satisfies RealtimeEvent));
     } catch {
       // ulanish yopilgan

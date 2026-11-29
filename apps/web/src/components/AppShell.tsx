@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Bell,
+  ContactRound,
   Home,
   Images,
   LogOut,
@@ -32,6 +33,7 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { to: '/', label: 'Chatlar', icon: MessageCircle, end: true },
+  { to: '/contacts', label: 'Kontaktlar', icon: ContactRound },
   { to: '/feed', label: 'Lenta', icon: Home },
   { to: '/reels', label: 'Reels', icon: PlayCircle },
   { to: '/stories', label: 'Hikoyalar', icon: Images },
@@ -42,13 +44,9 @@ const NAV_ITEMS: NavItem[] = [
 ];
 
 /** Mobil pastki navigatsiyada qisqa, bir qatorga sig'adigan nomlar. */
-const MOBILE_ITEMS = [
-  { ...NAV_ITEMS[0]!, label: 'Chatlar' },
-  { ...NAV_ITEMS[1]!, label: 'Lenta' },
-  { ...NAV_ITEMS[2]!, label: 'Reels' },
-  { ...NAV_ITEMS[5]!, label: 'Efir' },
-  { ...NAV_ITEMS[7]!, label: 'Profil' },
-];
+const MOBILE_ITEMS = ['/', '/contacts', '/reels', '/live', '/profile']
+  .map((path) => NAV_ITEMS.find((item) => item.to === path))
+  .filter((item): item is NavItem => Boolean(item));
 
 export function AppShell() {
   const { pathname } = useLocation();
@@ -73,6 +71,7 @@ export function AppShell() {
 
   const titleForPath = () => {
     if (pathname.startsWith('/chats')) return 'Chatlar';
+    if (pathname.startsWith('/contacts')) return 'Kontaktlar';
     if (pathname === '/feed') return 'Lenta';
     if (pathname === '/reels') return 'Reels';
     if (pathname === '/stories') return 'Hikoyalar';
@@ -84,6 +83,7 @@ export function AppShell() {
   };
   const subtitleForPath = () => {
     if (pathname.startsWith('/chats')) return 'Suhbatlaringiz bir joyda';
+    if (pathname.startsWith('/contacts')) return "Odamlarni ism yoki telefon bo'yicha toping";
     if (pathname === '/feed') return "Do'stlaringizning yangiliklari";
     if (pathname === '/reels') return 'Qisqa videolar, katta taassurot';
     if (pathname === '/stories') return "24 soat ichida yo'qoladi";

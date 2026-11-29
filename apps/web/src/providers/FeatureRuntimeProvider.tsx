@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import type { ID, MediaAttachment, Message } from '@50gram/shared';
 import { featureBus } from '@/core/event-bus';
+import { enableCallNotifications } from '@/lib/push';
 import { engine, startRuntime, stopRuntime } from '@/runtime';
 import { useApp } from '@/store/AppContext';
 
@@ -42,10 +43,16 @@ export function FeatureRuntimeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!user || booted.current) return;
     booted.current = true;
-    void startRuntime(user).catch((error: unknown) => {
-      booted.current = false;
-      toast(error instanceof Error ? error.message : "Xatolik yuz berdi", 'error');
-    });
+    void startRuntime(user)
+      .then(() => {
+        // Yopiq ilova paytida kiruvchi qo'ng'iroqni ko'rsatish uchun obuna.
+        // Ruxsat berilmagan bo'lsa, profildagi tugma bilan qayta yoqish mumkin.
+        void enableCallNotifications().catch(() => undefined);
+      })
+      .catch((error: unknown) => {
+        booted.current = false;
+        toast(error instanceof Error ? error.message : "Xatolik yuz berdi", 'error');
+      });
     return () => {
       stopRuntime();
       booted.current = false;

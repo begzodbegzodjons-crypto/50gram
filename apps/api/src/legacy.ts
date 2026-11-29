@@ -113,6 +113,8 @@ export interface LegacyMessageQuery {
   limit: number;
   /** `old_<id>` ko'rinishidagi eski xarabalar uchun sahifalash. */
   before?: ID | null;
+  /** Oxirgi ko'rsatilgan xabardan oldingi vaqt (ms) — aralash sahifalash uchun. */
+  beforeTime?: number | null;
 }
 
 /**
@@ -135,6 +137,10 @@ export async function loadLegacyMessages(
   if (beforeId) {
     condition = ' AND CAST(id AS UNSIGNED) < CAST(? AS UNSIGNED)';
     params.push(beforeId);
+  }
+  if (Number.isFinite(options.beforeTime ?? Number.NaN)) {
+    condition += ' AND CAST(created_at AS UNSIGNED) < CAST(? AS UNSIGNED)';
+    params.push(Math.trunc(options.beforeTime as number));
   }
   params.push(Math.min(1000, options.limit * 2));
   const rows = await queryAll<LegacyRawMessage>(

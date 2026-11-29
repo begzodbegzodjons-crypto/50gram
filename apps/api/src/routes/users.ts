@@ -121,6 +121,24 @@ userRoutes.get('/users/search', async (c) => {
   return c.json(rows.map((row) => publicUser(userDto(row), viewerId)));
 });
 
+/** Kontaktlar bo'limida barcha ro'yxatdan o'tgan foydalanuvchilarni varaqalash. */
+userRoutes.get('/users/directory', async (c) => {
+  const viewerId = currentUserId(c);
+  const limit = Math.min(50, Math.max(1, Number(c.req.query('limit') ?? 30) || 30));
+  const offset = Math.min(100000, Math.max(0, Number(c.req.query('cursor') ?? 0) || 0));
+  const database = db(c.env);
+  const rows = await queryAll<LegacyUserRow>(
+    database,
+    `SELECT * FROM nuri.users WHERE id <> ? ORDER BY id DESC LIMIT ? OFFSET ?`,
+    [viewerId, limit + 1, offset],
+  );
+  const items = rows.slice(0, limit).map((row) => publicUser(userDto(row), viewerId));
+  return c.json({
+    items,
+    nextCursor: rows.length > limit ? String(offset + limit) : null,
+  });
+});
+
 userRoutes.get('/users/:id', async (c) => {
   const viewerId = currentUserId(c);
   const userId = requirePositiveId(c.req.param('id'), 'userId');
