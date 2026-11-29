@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Plus, Radio } from 'lucide-react';
-import type { LiveRoom } from '@50gram/shared';
+import type { LiveRoom, LiveStreamDto } from '@50gram/shared';
 import { featureBus } from '@/core/event-bus';
 import { LiveRoomCard } from '@/features/live';
+import { api } from '@/lib/api';
 import { engine, live } from '@/runtime';
 import { useApp } from '@/store/AppContext';
 
@@ -11,12 +12,13 @@ export function ChannelsView() {
   const navigate = useNavigate();
   const { user, toast } = useApp();
   const [rooms, setRooms] = useState<LiveRoom[]>([]);
+  const [streams, setStreams] = useState<LiveStreamDto[]>([]);
   const [title, setTitle] = useState('');
   const [creating, setCreating] = useState(false);
 
   useEffect(() => {
     let active = true;
-    const load = () => {
+    const loadLocal = () => {
       void engine.listRecords<LiveRoom>({ type: 'live-room' }).then((records) => {
         if (!active) return;
         const unique = new Map<string, LiveRoom>();
@@ -27,24 +29,69 @@ export function ChannelsView() {
         setRooms([...unique.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
       });
     };
-    const unsubscribe = featureBus.on('p2p:ready', load);
-    load();
+    void api.live
+      .list()
+      .then((result) => {
+        if (active) setStreams(result.streams);
+      })
+      .catch(() => {
+        if (active) setStreams([]);
+      });
+    const unsubscribe = featureBus.on('p2p:ready', loadLocal);
+    loadLocal();
     return () => {
       active = false;
       unsubscribe();
     };
   }, []);
 
+  const backendRooms: LiveRoom[] = streams.map((stream) => ({
+    id: stream.id,
+    title: stream.title || stream.category || 'Jonli efir',
+    channelId: stream.conversationId ?? stream.id,
+    hostId: stream.hostId,
+    hostName: stream.host?.displayName || stream.host?.username || 'Boshlovchi',
+    createdAt: stream.createdAt,
+    guestIds: stream.guests.map((guest) => guest.userId),
+    viewerCount: stream.viewerCount,
+    live: stream.isActive,
+  }));
+  const allRooms = [...backendRooms, ...rooms].filter(
+    (room, index, list) => list.findIndex((item) => item.id === room.id) === index,
+  );
+
   const create = async () => {
     if (!title.trim() || !user) return;
     setCreating(true);
     try {
+      const created = await api.live.create({ title: title.trim(), category: 'Suhbat' });
       await live.createRoom({
         title: title.trim(),
-        channelId: `channel-${user.id}`,
+        channelId: created.stream.id ? `stream-${created.stream.id}` : `channel-${user.id}`,
         withCamera: true,
         withMic: true,
       });
+      setStreams((current) => [
+        {
+          id: created.stream.id,
+          hostId: user.id,
+          conversationId: null,
+          title: title.trim(),
+          category: 'Suhbat',
+          coverUrl: '',
+          isActive: true,
+          viewerCount: 1,
+          likesCount: 0,
+          joined: true,
+          guests: [],
+          comments: [],
+          blockedIds: [],
+          createdAt: new Date().toISOString(),
+          host: user,
+          channel: null,
+        },
+        ...current,
+      ]);
       setTitle('');
       toast('Kanal ochildi va efir boshlandi', 'success');
       navigate('/live');
@@ -55,6 +102,17 @@ export function ChannelsView() {
     }
   };
 
+  const join = async (room: LiveRoom) => {
+    const stream = streams.find((item) => item.id === room.id);
+    if (stream) {
+      await api.live.action(stream.id, 'join_viewer');
+      navigate(`/live?channel=${encodeURIComponent(stream.conversationId ?? stream.id)}`);
+      return;
+    }
+    await live.joinRoom(room.id, 'viewer');
+    navigate('/live');
+  };
+
   return (
     <div className="page-container">
       <div className="page-heading">
@@ -62,7 +120,7 @@ export function ChannelsView() {
           <h1>Kanallar</h1>
           <p>Kanal oching va jonli efirga mezbonlik qiling</p>
         </div>
-        <span className="badge"><Radio size={13} /> {rooms.length} kanal</span>
+        <span className="badge"><Radio size={13} /> {allRooms.length} kanal</span>
       </div>
 
       <div className="card channel-create">
@@ -79,19 +137,19 @@ export function ChannelsView() {
         </button>
       </div>
 
-      {rooms.length === 0 ? (
+      {allRooms.length === 0 ? (
         <div className="empty-state">
           <h3>Hali kanal yo'q</h3>
           <p>Birinchi kanalni ochib, jonli efir boshlang.</p>
         </div>
       ) : (
         <div className="live-room-grid">
-          {rooms.map((room) => (
+          {allRooms.map((room) => (
             <LiveRoomCard
               key={room.id}
               room={room}
               onJoin={() => {
-                void live.joinRoom(room.id, 'viewer').then(() => navigate('/live')).catch((error: unknown) => {
+                void join(room).catch((error: unknown) => {
                   toast(error instanceof Error ? error.message : "Efirga qo'shilib bo'lmadi", 'error');
                 });
               }}

@@ -190,24 +190,27 @@ async function ensureFollowsTable(database: Database): Promise<FollowSchema> {
 let followStateReady = false;
 
 /** `unfollow` holati yangi `g2_reactions` da saqlanadi (qator o'chirilmaydi). */
+async function ensureFollowStateTable(database: Database): Promise<void> {
+  if (followStateReady) return;
+  await execute(
+    database,
+    `CREATE TABLE IF NOT EXISTS g2_reactions (
+       id VARCHAR(26) NOT NULL PRIMARY KEY,
+       user_id VARCHAR(32) NOT NULL,
+       entity_type VARCHAR(24) NOT NULL,
+       entity_id VARCHAR(32) NOT NULL,
+       state VARCHAR(8) NOT NULL DEFAULT 'on',
+       emoji VARCHAR(32) NULL,
+       created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+       UNIQUE KEY uq_g2_reactions_pair (user_id, entity_type, entity_id),
+       KEY idx_g2_reactions_entity (entity_type, entity_id)
+     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+  );
+  followStateReady = true;
+}
+
 async function setFollowState(database: Database, actorId: ID, targetId: ID, active: boolean): Promise<void> {
-  if (!followStateReady) {
-    await execute(
-      database,
-      `CREATE TABLE IF NOT EXISTS g2_reactions (
-         id VARCHAR(26) NOT NULL PRIMARY KEY,
-         user_id VARCHAR(32) NOT NULL,
-         entity_type VARCHAR(24) NOT NULL,
-         entity_id VARCHAR(32) NOT NULL,
-         state VARCHAR(8) NOT NULL DEFAULT 'on',
-         emoji VARCHAR(32) NULL,
-         created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-         UNIQUE KEY uq_g2_reactions_pair (user_id, entity_type, entity_id),
-         KEY idx_g2_reactions_entity (entity_type, entity_id)
-       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
-    );
-    followStateReady = true;
-  }
+  await ensureFollowStateTable(database);
   const state = active ? 'on' : 'off';
   await execute(
     database,
@@ -216,6 +219,32 @@ async function setFollowState(database: Database, actorId: ID, targetId: ID, act
      ON DUPLICATE KEY UPDATE state = ?`,
     [newId(), actorId, targetId, state, nowDb(), state],
   );
+}
+
+/** Obuna holati serverdan o'qiladi; localStorage faqat kesh hisoblanadi. */
+async function getFollowState(database: Database, actorId: ID, targetId: ID): Promise<boolean> {
+  await ensureFollowStateTable(database);
+  const state = await queryOne<{ state: string }>(
+    database,
+    `SELECT state FROM g2_reactions
+      WHERE user_id = ? AND entity_type = 'follow' AND entity_id = ? LIMIT 1`,
+    [actorId, targetId],
+  );
+  if (state) return state.state === 'on';
+  const schema = await ensureFollowsTable(database);
+  const row =
+    schema === 'pair'
+      ? await queryOne<{ active: number | string }>(
+          database,
+          'SELECT active FROM g2_follows WHERE user_id = ? AND target_id = ? LIMIT 1',
+          [actorId, targetId],
+        )
+      : await queryOne<{ active: number | string }>(
+          database,
+          'SELECT active FROM g2_follows WHERE follower_id = ? AND following_id = ? LIMIT 1',
+          [actorId, targetId],
+        );
+  return row ? Number(row.active) !== 0 : false;
 }
 
 userRoutes.post('/users/:id/follow', async (c) => {
@@ -268,9 +297,24 @@ userRoutes.delete('/users/:id/follow', async (c) => {
        ON DUPLICATE KEY UPDATE active = 0, created_at = ?`,
       [newId(), actorId, targetId, createdAt, createdAt],
     );
+  } else {
+    // Eski follower/following sxemasida `active` ustuni bo'lsa ham belgilaymiz;
+    // bo'lmasa holat g2_reactions da saqlanadi.
+    await execute(
+      database,
+      'UPDATE g2_follows SET active = 0 WHERE follower_id = ? AND following_id = ?',
+      [actorId, targetId],
+    ).catch(() => undefined);
   }
   await setFollowState(database, actorId, targetId, false);
   return c.json({ following: false });
+});
+
+userRoutes.get('/users/:id/follow', async (c) => {
+  const targetId = requirePositiveId(c.req.param('id'), 'userId');
+  const actorId = currentUserId(c);
+  const following = await getFollowState(db(c.env), actorId, targetId);
+  return c.json({ following });
 });
 
 /** Profildagi obunachi/obuna sonlari — faqat haqiqiy `g2_follows` qatorlaridan. */
@@ -278,14 +322,33 @@ userRoutes.get('/users/:id/stats', async (c) => {
   const userId = requirePositiveId(c.req.param('id'), 'userId');
   const database = db(c.env);
   const schema = await ensureFollowsTable(database);
+  await ensureFollowStateTable(database);
+  // Obunani bekor qilish qatorni o'chirmaydi; g2_reactions.state='off' bo'lgan
+  // juftliklar hisoblanmaydi.
   const sql =
     schema === 'pair'
       ? `SELECT
-           (SELECT COUNT(*) FROM g2_follows WHERE target_id = ? AND active = 1) AS followers,
-           (SELECT COUNT(*) FROM g2_follows WHERE user_id = ? AND active = 1) AS following`
+           (SELECT COUNT(*) FROM g2_follows f WHERE f.target_id = ? AND f.active = 1
+             AND NOT EXISTS (
+               SELECT 1 FROM g2_reactions r WHERE r.user_id = f.user_id
+                 AND r.entity_type = 'follow' AND r.entity_id = f.target_id AND r.state = 'off'
+             )) AS followers,
+           (SELECT COUNT(*) FROM g2_follows f WHERE f.user_id = ? AND f.active = 1
+             AND NOT EXISTS (
+               SELECT 1 FROM g2_reactions r WHERE r.user_id = f.user_id
+                 AND r.entity_type = 'follow' AND r.entity_id = f.target_id AND r.state = 'off'
+             )) AS following`
       : `SELECT
-           (SELECT COUNT(*) FROM g2_follows WHERE following_id = ?) AS followers,
-           (SELECT COUNT(*) FROM g2_follows WHERE follower_id = ?) AS following`;
+           (SELECT COUNT(*) FROM g2_follows f WHERE f.following_id = ?
+             AND NOT EXISTS (
+               SELECT 1 FROM g2_reactions r WHERE r.user_id = f.follower_id
+                 AND r.entity_type = 'follow' AND r.entity_id = f.following_id AND r.state = 'off'
+             )) AS followers,
+           (SELECT COUNT(*) FROM g2_follows f WHERE f.follower_id = ?
+             AND NOT EXISTS (
+               SELECT 1 FROM g2_reactions r WHERE r.user_id = f.follower_id
+                 AND r.entity_type = 'follow' AND r.entity_id = f.following_id AND r.state = 'off'
+             )) AS following`;
   const row = await queryOne<{ followers: number | string; following: number | string }>(
     database,
     sql,

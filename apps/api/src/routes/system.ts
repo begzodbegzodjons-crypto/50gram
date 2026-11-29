@@ -5,7 +5,7 @@
  * Eski `nuri` jadvallariga hech qachon DROP/DELETE/TRUNCATE qilinmaydi —
  * faqat o'qish va yangi qator qo'shish.
  */
-import { Hono } from 'hono';
+import { Hono, type Context } from 'hono';
 import type { AppNotification, ID, NotificationType, User } from '@50gram/shared';
 import { db, execute, queryAll, queryOne, type Database } from '../db';
 import { publish } from '../realtime';
@@ -105,6 +105,15 @@ const NEW_TABLE_DDL: readonly string[] = [
       body TEXT NOT NULL,
       created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
       KEY idx_g2_reel_comments_reel (reel_id, created_at, id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+  /** Hikoya ko'rish holati: faqat yangi qator qo'shish, hech qachon o'chirish yo'q. */
+  `CREATE TABLE IF NOT EXISTS g2_story_views (
+      id VARCHAR(26) NOT NULL PRIMARY KEY,
+      story_id VARCHAR(64) NOT NULL,
+      user_id VARCHAR(32) NOT NULL,
+      created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+      UNIQUE KEY uq_g2_story_views_pair (story_id, user_id),
+      KEY idx_g2_story_views_user (user_id, created_at)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
 ];
 
@@ -692,7 +701,7 @@ systemRoutes.get('/dbdiag', async (c) => {
 });
 
 /** Cloudflare Realtime TURN; muvaffaqiyatsizlikda STUN-only (xizmat to'xtamaydi). */
-systemRoutes.get('/calls/turn', async (c) => {
+const turnHandler = async (c: Context<AppEnv>) => {
   if (turnCache && turnCache.expiresAt > Date.now()) {
     return c.json({
       iceServers: turnCache.iceServers,
@@ -703,4 +712,7 @@ systemRoutes.get('/calls/turn', async (c) => {
   }
   const response = await mintTurnCredentials(c.env as TurnEnv);
   return c.json(response);
-});
+};
+systemRoutes.get('/calls/turn', turnHandler);
+// Ba'zi proxy'lar GET ni bloklaydi — klient fallbacki ham ishlaydi.
+systemRoutes.post('/calls/turn', turnHandler);

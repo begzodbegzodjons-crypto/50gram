@@ -184,6 +184,44 @@ export async function loadLegacyMessages(
     }));
 }
 
+/** Bitta eski xabarni `old_<id>` javob havolasi uchun o'qiydi (faqat SELECT). */
+export async function loadLegacyMessageById(
+  database: Database,
+  rawId: string | number,
+): Promise<LegacyMessageRow | null> {
+  const id = String(rawId).replace(/\D/g, '');
+  if (!id) return null;
+  const raw = await queryOne<LegacyRawMessage>(
+    database,
+    `SELECT id, chat_id, sender_id, kind, body, meta, created_at, edited
+       FROM \`${LEGACY_SCHEMA}\`.messages WHERE id = ? LIMIT 1`,
+    [id],
+  );
+  if (!raw) return null;
+  const chat = await queryOne<{ id: ID }>(
+    database,
+    'SELECT id FROM nuri.conversations WHERE handle = ? LIMIT 1',
+    [`ochat${stringId(raw.chat_id)}`],
+  );
+  if (!chat) return null;
+  const userMap = await legacyUserMap(database);
+  const placeholder = userMap.get('__placeholder__') ?? '';
+  return {
+    id: `old_${stringId(raw.id)}`,
+    conversation_id: stringId(chat.id),
+    sender_id: userMap.get(stringId(raw.sender_id)) ?? placeholder,
+    ciphertext: legacyPreview(raw.body, raw.meta),
+    iv: '',
+    is_encrypted: 0,
+    msg_type: mapLegacyKind(raw.kind),
+    media_url: legacyMediaUrl(raw.meta),
+    reply_to_id: null,
+    reactions_json: '{}',
+    created_at: raw.created_at ? new Date(Number(raw.created_at)).toISOString() : null,
+    edited_at: raw.edited ? new Date(Number(raw.edited)).toISOString() : null,
+  };
+}
+
 /**
  * Suhbatlar ro'yxati uchun eski xabarlarni ham bitta so'rovda olamiz.
  * `chatDto` dagi har bir suhbat uchun alohida so'rov Workers subrequest

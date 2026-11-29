@@ -153,7 +153,7 @@ interface AppContextValue extends AppState {
   loadComments(postId: ID): Promise<Comment[]>;
   addComment(postId: ID, body: string): Promise<Comment>;
   createStory(input: { mediaUrl: string; kind: MediaKind; caption?: string }): Promise<void>;
-  markStoryViewed(id: ID): void;
+  markStoryViewed(id: ID): Promise<void>;
   toggleReelLike(id: ID): Promise<void>;
   createReel(input: { videoUrl: string; caption: string; music?: string }): Promise<void>;
   /** Cheksiz aralash reels lenti: keyingi sahifani qo'shadi. */
@@ -657,7 +657,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
           },
         }));
         try {
-          const saved = await api.messages.update(id, body);
+          const saved = await api.messages.update(
+            id,
+            body,
+            found.chatId,
+            Boolean(found.message.legacyIv || found.message.legacyEncrypted),
+          );
           setState((current) => ({
             ...current,
             messages: {
@@ -810,7 +815,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         toast('Hikoya qo\'shildi ✨', 'success');
       },
 
-      markStoryViewed(id) {
+      async markStoryViewed(id) {
         setState((current) => {
           const story = current.stories.find((item) => item.id === id);
           if (!story || story.viewedByMe) return current;
@@ -821,6 +826,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
             ),
           };
         });
+        try {
+          await api.stories.view(id);
+        } catch {
+          // Ko'rish holati keyingi qayta yuklashda serverdan tiklanadi.
+        }
       },
 
       async toggleReelLike(id) {

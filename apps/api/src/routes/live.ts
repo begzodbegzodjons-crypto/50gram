@@ -9,6 +9,7 @@ import { Hono } from 'hono';
 import { z } from 'zod';
 import type { Chat, ID, User } from '@50gram/shared';
 import { verifyToken } from '../auth';
+import { isBlockedEither, loadBlockedIds, setBlocked } from '../blocks';
 import { db, execute, insertId, queryAll, queryOne, stringId, type Database } from '../db';
 import { badRequest, forbidden, notFound } from '../errors';
 import { chatDto, loadUsers, userDto } from '../services';
@@ -140,18 +141,21 @@ async function loadState(
   return result;
 }
 
-async function loadBlockedIds(database: Database, blockerId: ID): Promise<string[]> {
-  const [legacy, overlay] = await Promise.all([
+async function loadLiveBlockedIds(database: Database, blockerId: ID): Promise<string[]> {
+  const [legacy, main, overlay] = await Promise.all([
     queryAll<BlockRow>(
       database,
       'SELECT blocked_id FROM nuri.blocks WHERE blocker_id = ? LIMIT 500',
       [blockerId],
     ),
+    loadBlockedIds(database, blockerId),
     loadState(database, 'block', [blockerId]),
   ]);
-  const ids = legacy.map((row) => stringId(row.blocked_id));
-  // override bo'yicha qo'yib yuborilganlar (unblock) ham, yangi bloklar ham qo'llaniladi.
-  return [...new Set(ids.filter((id) => overlay.get(id) !== 'off'))];
+  const ids = new Set<string>([...legacy.map((row) => stringId(row.blocked_id)), ...main]);
+  // Efir override'i ham, asosiy bloklash ham qo'llaniladi; hech narsa o'chirilmaydi.
+  for (const id of ids) if (overlay.get(id) === 'off') ids.delete(id);
+  for (const [id, state] of overlay) if (state === 'on') ids.add(id);
+  return [...ids];
 }
 
 export const liveRoutes = new Hono<AppEnv>();
@@ -195,7 +199,7 @@ liveRoutes.get('/live', async (c) => {
     allComments.map((comment) => comment.authorId),
   );
   const hidden = await loadState(database, 'comment', allComments.map((comment) => comment.id));
-  const blockedByMe = viewerId ? await loadBlockedIds(database, viewerId) : [];
+  const blockedByMe = viewerId ? await loadLiveBlockedIds(database, viewerId) : [];
   const viewerStates = viewerId
     ? await loadState(
         database,
@@ -463,13 +467,16 @@ liveRoutes.patch('/live', async (c) => {
       if (stringId(stream.host_id) !== userId) throw forbidden('Faqat efir boshlovchisi bloklashi mumkin');
       const target = input.blockUserId ?? '';
       if (!/^\d+$/.test(target) || target === userId) throw badRequest('Noto\'g\'ri foydalanuvchi');
+      const blocking = input.action === 'block_user';
       await execute(
         database,
         `INSERT INTO g2_live_state (id, user_id, entity_type, entity_id, state, created_at)
          VALUES (?, ?, 'block', ?, ?, ?)
          ON DUPLICATE KEY UPDATE state = VALUES(state)`,
-        [`b_${userId}_${target}`, userId, target, input.action === 'block_user' ? 'on' : 'off', nowDb()],
+        [`b_${userId}_${target}`, userId, target, blocking ? 'on' : 'off', nowDb()],
       );
+      // Asosiy bloklash ro'yxati ham yangilanadi (qator o'chirilmaydi, state o'zgaradi).
+      await setBlocked(database, userId, target, blocking);
       break;
     }
 
@@ -492,12 +499,15 @@ async function isBlocked(database: Database, stream: LiveStreamRow, userId: ID):
   const overlay = state.get(userId);
   if (overlay === 'on') return true;
   if (overlay === 'off') return false;
-  const row = await queryOne<{ present: number }>(
-    database,
-    'SELECT 1 AS present FROM nuri.blocks WHERE blocker_id = ? AND blocked_id = ? LIMIT 1',
-    [hostId, userId],
-  );
-  return !!row;
+  const [legacy, main] = await Promise.all([
+    queryOne<{ present: number }>(
+      database,
+      'SELECT 1 AS present FROM nuri.blocks WHERE blocker_id = ? AND blocked_id = ? LIMIT 1',
+      [hostId, userId],
+    ),
+    isBlockedEither(database, hostId, userId),
+  ]);
+  return Boolean(legacy) || main;
 }
 
 /** Foydalanuvchi DTO sifatida qaytarish uchun (tests va clients uchun). */

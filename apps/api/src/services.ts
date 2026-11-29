@@ -7,6 +7,7 @@ import type {
   Message,
   MessageKind,
   NotificationType,
+  Reaction,
   Post,
   Reel,
   Story,
@@ -30,6 +31,7 @@ import type {
 } from './types';
 import { newId, nowDb, parseReactionCounts, toBool, toIso, toNumber } from './utils';
 import { loadLegacyLastMessages, loadLegacyMessages } from './legacy';
+import { loadMessageReactions } from './reactions';
 
 /** Eski sxemadagi xom foydalanuvchi qatorini yangi UserRow ko'rinishiga o'tkazadi. */
 export function toUserRow(row: LegacyUserRow): UserRow {
@@ -149,13 +151,24 @@ export interface MessageDtoOptions {
   includeReply?: boolean;
   users?: Map<ID, User>;
   legacyKey?: string | null;
+  /** Xabar bo'yicha oldindan o'qilgan haqiqiy reaksiyalar (bitta so'rovda). */
+  reactions?: Reaction[];
 }
 
-/** Eski xabardagi emoji->count xaritasi frontend hisobi uchun takrorlanadi. */
-function reactionList(row: LegacyMessageRow): Message['reactions'] {
-  const result: Message['reactions'] = [];
+/**
+ * Haqiqiy foydalanuvchi reaksiyalari bilan eski hisobni birlashtiradi.
+ * Eski qatorlarda foydalanuvchi ID si yo'q, shuning uchun ularning qoldig'i
+ * `userId = emoji` ko'rinishida ko'rsatiladi va ikki marta hisoblanmaydi.
+ */
+function reactionList(row: LegacyMessageRow, active: Reaction[] = []): Message['reactions'] {
+  const result: Message['reactions'] = [...active];
+  const realCounts = new Map<string, number>();
+  for (const reaction of active) {
+    realCounts.set(reaction.emoji, (realCounts.get(reaction.emoji) ?? 0) + 1);
+  }
   for (const { emoji, count } of parseReactionCounts(row.reactions_json)) {
-    for (let index = 0; index < Math.min(count, 100); index++) {
+    const legacyCount = Math.max(0, count - (realCounts.get(emoji) ?? 0));
+    for (let index = 0; index < Math.min(legacyCount, 100); index++) {
       result.push({ userId: emoji, emoji });
     }
   }
@@ -183,7 +196,7 @@ export async function messageDto(
     replyTo,
     createdAt: toIso(row.created_at) ?? new Date(0).toISOString(),
     editedAt: toIso(row.edited_at),
-    reactions: reactionList(row),
+    reactions: reactionList(row, options.reactions),
     sender: users.get(stringId(row.sender_id)),
   };
   if (row.iv !== null && row.iv !== undefined) message.legacyIv = String(row.iv);
@@ -209,7 +222,12 @@ export async function loadMessage(
     [messageId],
   );
   if (!row) return null;
-  return messageDto(database, row, { includeReply: options.includeReply, legacyKey: options.legacyKey });
+  const reactions = await loadMessageReactions(database, [stringId(row.id)]);
+  return messageDto(database, row, {
+    includeReply: options.includeReply,
+    legacyKey: options.legacyKey,
+    reactions: reactions.get(stringId(row.id)),
+  });
 }
 
 export interface ChatDtoOptions {
@@ -297,6 +315,11 @@ export async function chatDtos(
     const senders = await loadUsers(database, senderIds);
     for (const [id, user] of senders) users.set(id, user);
   }
+  const lastMessageIds = [
+    ...newLastRows.map((row) => stringId(row.id)),
+    ...[...legacyLast.values()].map((row) => stringId(row.id)),
+  ];
+  const reactionsByMessage = await loadMessageReactions(database, lastMessageIds);
 
   const result: Chat[] = [];
   for (const row of rows) {
@@ -307,14 +330,24 @@ export async function chatDtos(
     let lastMessage: Message | null = null;
     const newLast = newLastByChat.get(chatId) ?? null;
     if (newLast) {
-      lastMessage = await messageDto(database, newLast, { users, legacyKey, includeReply: false });
+      lastMessage = await messageDto(database, newLast, {
+        users,
+        legacyKey,
+        includeReply: false,
+        reactions: reactionsByMessage.get(stringId(newLast.id)),
+      });
     }
     const oldLast = legacyLast.get(chatId) ?? null;
     if (oldLast) {
       const legacyTime = Date.parse(toIso(oldLast.created_at) ?? '') || 0;
       const newTime = newLast ? Date.parse(toIso(newLast.created_at) ?? '') || 0 : 0;
       if (!lastMessage || legacyTime > newTime) {
-        lastMessage = await messageDto(database, oldLast, { users, legacyKey, includeReply: false });
+        lastMessage = await messageDto(database, oldLast, {
+          users,
+          legacyKey,
+          includeReply: false,
+          reactions: reactionsByMessage.get(stringId(oldLast.id)),
+        });
       }
     }
 

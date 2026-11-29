@@ -145,29 +145,35 @@ export function CallOverlay({ feature }: CallOverlayProps) {
   useEffect(() => {
     const element = remoteMediaRef.current;
     if (!element || !state.remoteStream) return;
-    if (element.srcObject !== state.remoteStream) {
+    const streamChanged = element.srcObject !== state.remoteStream;
+    if (streamChanged) {
       element.srcObject = state.remoteStream;
       feature.setRemotePlaying(false);
     }
-    element.muted = true;
+    if (!feature.getState().remotePlaying) element.muted = true;
     const onPlaying = () => {
       element.muted = false;
       feature.setRemotePlaying(true);
     };
     const unlock = () => {
       unlockRef.current = null;
-      void element.play().then(onPlaying).catch(() => undefined);
+      void element.play().then(onPlaying).catch(() => {
+        // Ba'zi mobil brauzerlar faqat foydalanuvchi ishorasidan keyin ijro etadi.
+        element.addEventListener('click', unlock, { once: true });
+        window.addEventListener('pointerdown', unlock, { once: true });
+        window.addEventListener('touchend', unlock, { once: true });
+      });
     };
+    const onReady = () => unlock();
     element.addEventListener('playing', onPlaying);
+    element.addEventListener('loadedmetadata', onReady);
+    element.addEventListener('canplay', onReady);
     unlockRef.current = unlock;
-    void element.play().then(onPlaying).catch(() => {
-      // Ba'zi mobil brauzerlar faqat foydalanuvchi ishorasidan keyin ijro etadi.
-      element.addEventListener('click', unlock, { once: true });
-      window.addEventListener('pointerdown', unlock, { once: true });
-      window.addEventListener('touchend', unlock, { once: true });
-    });
+    unlock();
     return () => {
       element.removeEventListener('playing', onPlaying);
+      element.removeEventListener('loadedmetadata', onReady);
+      element.removeEventListener('canplay', onReady);
       element.removeEventListener('click', unlock);
       window.removeEventListener('pointerdown', unlock);
       window.removeEventListener('touchend', unlock);

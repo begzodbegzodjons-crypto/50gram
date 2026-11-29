@@ -255,10 +255,5 @@ export const API_ROUTES = {
   reel: (id: ID) => `/api/reels/${id}`,
   notifications: '/api/notifications',
   uploads: '/api/uploads',
-  uploadInit: '/api/uploads/init',
-  uploadPart: (uploadId: string, partNumber: number) => `/api/uploads/${uploadId}/parts/${partNumber}`,
-  uploadParts: (uploadId: string) => `/api/uploads/${uploadId}/parts`,
-  uploadComplete: (uploadId: string) => `/api/uploads/${uploadId}/complete`,
-  uploadAbort: (uploadId: string) => `/api/uploads/${uploadId}/abort`,
   live: '/api/live',
 } as const;

@@ -560,7 +560,7 @@ feedRoutes.get('/reels/discover', async (c) => {
   return c.json({ items, nextCursor } satisfies Page<Reel>);
 });
 
-function toStory(row: G2StoryRow, user?: Story['user']): Story {
+function toStory(row: G2StoryRow, user?: Story['user'], viewedByMe = false): Story {
   return {
     id: String(row.id),
     userId: String(row.user_id),
@@ -568,7 +568,7 @@ function toStory(row: G2StoryRow, user?: Story['user']): Story {
     kind: row.kind === 'video' ? 'video' : 'image',
     caption: row.caption,
     expiresAt: toIso(row.expires_at) ?? new Date(0).toISOString(),
-    viewedByMe: false,
+    viewedByMe,
     createdAt: toIso(row.created_at) ?? new Date(0).toISOString(),
     user,
   };
@@ -754,6 +754,7 @@ feedRoutes.post('/posts/:id/comments', async (c) => {
 /* ------------------------------ hikoyalar ------------------------------ */
 
 feedRoutes.get('/stories', async (c) => {
+  const viewerId = currentUserId(c);
   const database = db(c.env);
   await ensureNewTables(c.env);
   const rows = await queryAll<G2StoryRow>(
@@ -762,7 +763,41 @@ feedRoutes.get('/stories', async (c) => {
     [nowDb()],
   );
   const users = await loadLegacyUsers(database, rows.map((row) => String(row.user_id)));
-  return c.json(rows.map((row) => toStory(row, users.get(String(row.user_id)))));
+  const storyIds = rows.map((row) => String(row.id));
+  const viewed = new Set<string>();
+  if (storyIds.length) {
+    const placeholders = storyIds.map(() => '?').join(', ');
+    const viewRows = await queryAll<{ story_id: ID }>(
+      database,
+      `SELECT story_id FROM g2_story_views WHERE user_id = ? AND story_id IN (${placeholders})`,
+      [viewerId, ...storyIds],
+    );
+    for (const row of viewRows) viewed.add(String(row.story_id));
+  }
+  return c.json(
+    rows.map((row) => toStory(row, users.get(String(row.user_id)), viewed.has(String(row.id)))),
+  );
+});
+
+feedRoutes.post('/stories/:id/view', async (c) => {
+  const storyId = c.req.param('id');
+  if (!storyId) throw notFound('Hikoya topilmadi');
+  const viewerId = currentUserId(c);
+  const database = db(c.env);
+  await ensureNewTables(c.env);
+  const story = await queryOne<{ id: ID }>(
+    database,
+    'SELECT id FROM g2_stories WHERE id = ? LIMIT 1',
+    [storyId],
+  );
+  if (!story) throw notFound('Hikoya topilmadi');
+  await execute(
+    database,
+    `INSERT IGNORE INTO g2_story_views (id, story_id, user_id, created_at)
+     VALUES (?, ?, ?, ?)`,
+    [newId(), storyId, viewerId, nowDb()],
+  );
+  return c.json({ ok: true });
 });
 
 feedRoutes.post('/stories', async (c) => {

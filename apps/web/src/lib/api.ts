@@ -11,6 +11,7 @@ import {
   type ChatType,
   type Comment,
   type ID,
+  type LiveStreamDto,
   type MediaItem,
   type MediaKind,
   type Message,
@@ -279,6 +280,11 @@ const postJson = (body: unknown): RequestInit => ({
   body: JSON.stringify(body),
 });
 
+const patchJson = (body: unknown): RequestInit => ({
+  method: 'PATCH',
+  body: JSON.stringify(body),
+});
+
 export interface ApiClient {
   health(): Promise<{ status: string; version: string; time: string }>;
   /** Eski `nuri_session` cookie'sidan yangi sessiya olish. */
@@ -316,7 +322,7 @@ export interface ApiClient {
       chatId: ID,
       input: { kind: MessageKind; body?: string; mediaUrl?: string; replyTo?: ID },
     ): Promise<Message>;
-    update(id: ID, body: string): Promise<Message>;
+    update(id: ID, body: string, chatId?: ID, wasEncrypted?: boolean): Promise<Message>;
     remove(id: ID): Promise<{ ok: true }>;
     react(id: ID, emoji: string): Promise<Message>;
   };
@@ -331,6 +337,7 @@ export interface ApiClient {
   stories: {
     list(): Promise<Story[]>;
     create(input: { mediaUrl: string; kind: MediaKind; caption?: string }): Promise<Story>;
+    view(id: ID): Promise<{ ok: true }>;
   };
   reels: {
     list(cursor?: string | null, limit?: number): Promise<Page<Reel>>;
@@ -356,6 +363,37 @@ export interface ApiClient {
   };
   uploads: {
     upload(file: File): Promise<UploadResult>;
+  };
+  live: {
+    list(includeEnded?: boolean): Promise<{ streams: LiveStreamDto[] }>;
+    create(input: {
+      title: string;
+      category?: string;
+      conversationId?: string;
+      coverUrl?: string;
+    }): Promise<{ ok: true; stream: { id: string } }>;
+    action(
+      streamId: string,
+      action:
+        | 'like'
+        | 'join_viewer'
+        | 'leave_viewer'
+        | 'comment'
+        | 'gift'
+        | 'add_guest'
+        | 'remove_guest'
+        | 'toggle_guest_mute'
+        | 'delete_comment'
+        | 'block_user'
+        | 'unblock_user'
+        | 'end',
+      extra?: {
+        content?: string;
+        guestUserId?: string;
+        commentId?: string;
+        blockUserId?: string;
+      },
+    ): Promise<{ ok: true }>;
   };
 }
 
@@ -432,11 +470,18 @@ export const api: ApiClient = {
       return response;
     },
 
-    isFollowing: (id) =>
-      call(
-        () => Promise.resolve(readFollowing().includes(id)),
-        () => demo.users.isFollowing(id),
-      ),
+    isFollowing: async (id) => {
+      const state = await call<{ following: boolean }>(
+        () => request(`/api/users/${encodeURIComponent(id)}/follow`),
+        () => Promise.resolve({ following: readFollowing().includes(id) }),
+      );
+      const following = state.following;
+      const current = readFollowing();
+      writeFollowing(
+        following ? [...new Set([...current, id])] : current.filter((item) => item !== id),
+      );
+      return following;
+    },
 
     stats: (id) =>
       call(
@@ -472,7 +517,12 @@ export const api: ApiClient = {
     list: async () => {
       const chats = await call<Chat[]>(() => request(API_ROUTES.chats), demo.chats.list);
       chats.forEach(rememberChatKey);
-      return chats;
+      // Suhbatlar ro'yxatidagi oxirgi xabar ham eski sxemada shifrlangan bo'lishi mumkin.
+      return Promise.all(
+        chats.map(async (chat) =>
+          chat.lastMessage ? { ...chat, lastMessage: await decodeLegacyMessage(chat.lastMessage) } : chat,
+        ),
+      );
     },
 
     create: async (input) => {
@@ -541,11 +591,25 @@ export const api: ApiClient = {
       return saved;
     },
 
-    update: (id, body) =>
-      call(
-        () => request(API_ROUTES.message(id), { method: 'PATCH', body: JSON.stringify({ body }) }),
+    update: async (id, body, chatId?, wasEncrypted = false) => {
+      let payload: Record<string, unknown> = { body };
+      if (wasEncrypted && chatId) {
+        const key = chatKeys.get(String(chatId));
+        if (key) {
+          try {
+            const encrypted = await encryptLegacyMessage(body, key, String(chatId));
+            payload = { body: encrypted.ciphertext, iv: encrypted.iv, isEncrypted: true };
+          } catch {
+            // Web Crypto mavjud bo'lmasa, eski xatti-harakat saqlanadi.
+          }
+        }
+      }
+      const saved = await call<Message>(
+        () => request(API_ROUTES.message(id), { method: 'PATCH', body: JSON.stringify(payload) }),
         () => demo.messages.update(id, body),
-      ),
+      );
+      return decodeLegacyMessage(saved);
+    },
 
     remove: (id) =>
       call(
@@ -553,11 +617,13 @@ export const api: ApiClient = {
         () => demo.messages.remove(id),
       ),
 
-    react: (id, emoji) =>
-      call(
+    react: async (id, emoji) => {
+      const saved = await call<Message>(
         () => request(API_ROUTES.reactions(id), postJson({ emoji })),
         () => demo.messages.react(id, emoji),
-      ),
+      );
+      return decodeLegacyMessage(saved);
+    },
   },
 
   posts: {
@@ -609,6 +675,12 @@ export const api: ApiClient = {
       call(
         () => request(API_ROUTES.stories, postJson(input)),
         () => demo.stories.create(input),
+      ),
+
+    view: (id) =>
+      call(
+        () => request(`${API_ROUTES.stories}/${encodeURIComponent(id)}/view`, postJson({})),
+        () => Promise.resolve({ ok: true as const }),
       ),
   },
 
@@ -701,5 +773,25 @@ export const api: ApiClient = {
         () => demo.uploads.upload(file),
       );
     },
+  },
+
+  live: {
+    list: (includeEnded = false) =>
+      call<{ streams: LiveStreamDto[] }>(
+        () => request(`${API_ROUTES.live}${includeEnded ? '?includeEnded=1' : ''}`),
+        () => Promise.resolve({ streams: [] }),
+      ),
+
+    create: (input) =>
+      call(
+        () => request(API_ROUTES.live, postJson(input)),
+        () => Promise.resolve({ ok: true as const, stream: { id: '' } }),
+      ),
+
+    action: (streamId, action, extra = {}) =>
+      call(
+        () => request(API_ROUTES.live, patchJson({ streamId, action, ...extra })),
+        () => Promise.resolve({ ok: true as const }),
+      ),
   },
 };

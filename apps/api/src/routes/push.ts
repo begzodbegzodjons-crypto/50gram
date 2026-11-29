@@ -2,6 +2,7 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import { currentUserId } from '../auth';
+import { badRequest } from '../errors';
 import type { AppEnv } from '../types';
 import { parseJson } from '../utils';
 import {
@@ -28,7 +29,7 @@ const subscriptionSchema = z.object({
 pushRoutes.post('/push/subscribe', async (c) => {
   const input = await parseJson(c.req.raw, subscriptionSchema);
   const endpoint = new URL(input.endpoint);
-  if (endpoint.protocol !== 'https:') throw new Error('Faqat HTTPS push endpointi qabul qilinadi');
+  if (endpoint.protocol !== 'https:') throw badRequest('Faqat HTTPS push endpointi qabul qilinadi');
   await savePushSubscription(c.env, {
     userId: currentUserId(c),
     deviceId: input.deviceId,

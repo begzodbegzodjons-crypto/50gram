@@ -8,8 +8,18 @@ class FakeMergedStream {
   addTrack(track: MediaStreamTrack): void {
     if (!this.tracks.includes(track)) this.tracks.push(track);
   }
+  removeTrack(track: MediaStreamTrack): void {
+    const index = this.tracks.indexOf(track);
+    if (index >= 0) this.tracks.splice(index, 1);
+  }
   getTracks(): MediaStreamTrack[] {
     return [...this.tracks];
+  }
+  getAudioTracks(): MediaStreamTrack[] {
+    return this.tracks.filter((track) => track.kind === 'audio');
+  }
+  getVideoTracks(): MediaStreamTrack[] {
+    return this.tracks.filter((track) => track.kind === 'video');
   }
 }
 
@@ -223,6 +233,12 @@ describe('WebRTC call controller', () => {
     h.controller.handleEnvelope(envelope('answer', 'dev-me', { sdp: { type: 'answer', sdp: 'v=0 answer' } }));
     await Promise.resolve();
     await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
     expect(FakePc.last?.candidates).toHaveLength(1);
 
     const stream = (globalThis as { __streams?: FakeStream[] }).__streams?.[0];
@@ -275,5 +291,73 @@ describe('WebRTC call controller', () => {
       video: false,
     });
     expect(parseSdpDirections(null)).toEqual({ audio: true, video: true });
+  });
+
+  it('reads remote SDP directions from the sender perspective', () => {
+    expect(
+      parseSdpDirections('m=audio 9 RTP\r\na=sendonly\r\nm=video 11 RTP\r\na=recvonly\r\n', 'send'),
+    ).toEqual({ audio: true, video: false });
+  });
+
+  it('answers a renegotiation offer during an active call', async () => {
+    const h = harness();
+    await h.controller.startCall('peer-1', 'video');
+    h.controller.handleEnvelope(
+      envelope('answer', 'dev-me', { sdp: { type: 'answer', sdp: 'v=0\r\na=ice-ufrag:old\r\nm=audio 9 RTP\r\na=sendrecv\r\n' } }),
+    );
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    const answersBefore = h.sent.filter((item) => item.kind === 'answer').length;
+    h.controller.handleEnvelope({
+      ...offerEnvelope('dev-other', 'dev-me', 'video'),
+      id: 'renegotiation-1',
+      payload: { sdp: { type: 'offer', sdp: 'v=0\r\na=ice-ufrag:new\r\nm=audio 9 RTP\r\na=sendrecv\r\n' }, callKind: 'video' },
+    });
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(h.sent.filter((item) => item.kind === 'answer').length).toBe(answersBefore + 1);
+    expect(h.state().status).toBe('connecting');
+  });
+
+  it('waits for the matching ICE generation before applying candidates', async () => {
+    const h = harness();
+    await h.controller.startCall('peer-1', 'audio');
+    h.controller.handleEnvelope(
+      envelope('ice', 'dev-me', {
+        candidate: { candidate: 'candidate:old 1 udp 1 127.0.0.1 1 typ host', usernameFragment: 'old' },
+      }),
+    );
+    expect(FakePc.last?.candidates).toHaveLength(0);
+    h.controller.handleEnvelope(
+      envelope('answer', 'dev-me', { sdp: { type: 'answer', sdp: 'v=0\r\na=ice-ufrag:new\r\nm=audio 9 RTP\r\na=sendrecv\r\n' } }),
+    );
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(FakePc.last?.candidates).toHaveLength(0);
+    h.controller.handleEnvelope({
+      ...envelope('ice', 'dev-me', {
+        candidate: { candidate: 'candidate:new 1 udp 1 127.0.0.1 1 typ host', usernameFragment: 'new' },
+      }),
+      id: 'ice-new',
+    });
+    expect(FakePc.last?.candidates).toHaveLength(1);
   });
 });

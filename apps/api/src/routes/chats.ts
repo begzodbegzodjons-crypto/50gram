@@ -32,13 +32,13 @@ import {
   nowDb,
   parseJson,
   parseLimit,
-  parseReactionCounts,
   randomHex,
   requirePositiveId,
   toBool,
   toIso,
 } from '../utils';
-import { loadLegacyMessages } from '../legacy';
+import { loadLegacyMessageById, loadLegacyMessages } from '../legacy';
+import { loadMessageReactions, toggleMessageReaction } from '../reactions';
 
 const EDIT_WINDOW_MS = 15 * 60 * 1000;
 
@@ -106,10 +106,29 @@ async function loadReplyMessages(
   );
   const replyUsers = await loadUsers(database, replyRows.map((row) => stringId(row.sender_id)));
   const allUsers = new Map([...users, ...replyUsers]);
+  const reactions = await loadMessageReactions(
+    database,
+    replyRows.map((row) => stringId(row.id)),
+  );
   for (const row of replyRows) {
     result.set(
       stringId(row.id),
-      await messageDto(database, row, { users: allUsers, legacyKey, includeReply: false }),
+      await messageDto(database, row, {
+        users: allUsers,
+        legacyKey,
+        includeReply: false,
+        reactions: reactions.get(stringId(row.id)),
+      }),
+    );
+  }
+  // Eski xabarga javob berilganda nuri.messages da mos qator bo'lmaydi.
+  for (const id of ids) {
+    if (result.has(id)) continue;
+    const legacy = await loadLegacyMessageById(database, id);
+    if (!legacy) continue;
+    result.set(
+      id,
+      await messageDto(database, legacy, { users: allUsers, legacyKey, includeReply: false }),
     );
   }
   return result;
@@ -146,14 +165,6 @@ async function findInsertedMessageId(
     [chatId, senderId, body, createdAt],
   );
   return row ? stringId(row.id) : null;
-}
-
-/** Eski `reactions_json` (emoji -> son) ni yangilaydi. */
-function addReaction(raw: unknown, emoji: string): string {
-  const counts: Record<string, number> = {};
-  for (const item of parseReactionCounts(raw)) counts[item.emoji] = item.count;
-  counts[emoji] = (counts[emoji] ?? 0) + 1;
-  return JSON.stringify(counts);
 }
 
 let hiddenColumnPromise: Promise<'conversation_id' | 'chat_id'> | null = null;
@@ -376,9 +387,18 @@ chatRoutes.get('/chats/:id/messages', async (c) => {
   );
   const legacyKey = isMember && chat.key_hex ? chat.key_hex : null;
   const replies = await loadReplyMessages(database, rows, users, legacyKey);
+  const reactions = await loadMessageReactions(
+    database,
+    rows.map((row) => stringId(row.id)),
+  );
   const messages: Message[] = await Promise.all(
     rows.map(async (row) => {
-      const message = await messageDto(database, row, { users, legacyKey, includeReply: false });
+      const message = await messageDto(database, row, {
+        users,
+        legacyKey,
+        includeReply: false,
+        reactions: reactions.get(stringId(row.id)),
+      });
       const replyId = stringId(row.reply_to_id ?? row.reply_to ?? '');
       const quoted = replyId ? replies.get(replyId) : undefined;
       if (quoted) message.replyMessage = quoted;
@@ -416,13 +436,23 @@ chatRoutes.post('/chats/:id/messages', async (c) => {
   const replyColumn = await legacyReplyColumn(database);
   let replyTo: ID | null = null;
   if (input.replyTo) {
-    replyTo = requirePositiveId(input.replyTo, 'replyTo');
+    // Eski xabarlar UI da `old_<id>` ko'rinishida keladi; ularning haqiqiy
+    // ID sini nuri.messages ga javob havolasi sifatida yozamiz.
+    const legacyId = input.replyTo.startsWith('old_')
+      ? input.replyTo.slice(4).replace(/\D/g, '')
+      : '';
+    replyTo = requirePositiveId(legacyId || input.replyTo, 'replyTo');
     const reply = await queryOne<{ id: ID }>(
       database,
       `SELECT id FROM nuri.messages WHERE id = ? AND conversation_id = ? LIMIT 1`,
       [replyTo, chatId],
     );
-    if (!reply) throw badRequest('Javob qilinayotgan xabar bu suhbatda yo\'q');
+    let valid = Boolean(reply);
+    if (!valid && legacyId) {
+      const legacy = await loadLegacyMessageById(database, legacyId);
+      valid = Boolean(legacy && stringId(legacy.conversation_id) === chatId);
+    }
+    if (!valid) throw badRequest('Javob qilinayotgan xabar bu suhbatda yo\'q');
   }
 
   const createdAt = nowDb();
@@ -524,10 +554,7 @@ chatRoutes.patch('/messages/:id', async (c) => {
 
   if (input.reaction !== undefined) {
     await requireMembership(database, chatId, userId);
-    await execute(database, 'UPDATE nuri.messages SET reactions_json = ? WHERE id = ?', [
-      addReaction(message.reactions_json, input.reaction),
-      messageId,
-    ]);
+    await toggleMessageReaction(database, stringId(message.id), userId, input.reaction);
   } else {
     if (input.body === undefined) throw badRequest('body yoki reaction kerak');
     if (stringId(message.sender_id) !== userId) throw forbidden('Faqat o\'z xabaringizni o\'zgartira olaysiz');
@@ -601,10 +628,7 @@ chatRoutes.post('/messages/:id/reactions', async (c) => {
   const chatId = stringId(message.conversation_id);
   await requireMembership(database, chatId, userId);
 
-  await execute(database, 'UPDATE nuri.messages SET reactions_json = ? WHERE id = ?', [
-    addReaction(message.reactions_json, emoji),
-    messageId,
-  ]);
+  await toggleMessageReaction(database, stringId(message.id), userId, emoji);
   const chatRow = await getChatRow(database, chatId);
   const updated = await loadMessage(database, messageId, { legacyKey: chatRow?.key_hex ?? null });
   if (!updated) throw notFound();

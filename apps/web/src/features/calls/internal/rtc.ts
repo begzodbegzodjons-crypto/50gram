@@ -53,6 +53,8 @@ export interface CallController {
 
 interface PendingOffer {
   peerId: ID;
+  peerUserId: ID | null;
+  peerDevice: string | null;
   peerName: string;
   kind: CallKind;
   sdp: RTCSessionDescriptionInit;
@@ -83,7 +85,7 @@ function asRecord(value: unknown): Record<string, unknown> | null {
 }
 
 function isForSelf(to: string | undefined, identity: Identity): boolean {
-  return !to || to === identity.userId || to === identity.deviceId;
+  return to === identity.userId || to === identity.deviceId;
 }
 
 function readKind(value: unknown): CallKind {
@@ -97,7 +99,12 @@ function parseSdp(value: unknown, type: 'offer' | 'answer'): RTCSessionDescripti
   return { type, sdp: record.sdp };
 }
 
-function parseOffer(payload: unknown): { sdp: RTCSessionDescriptionInit; kind: CallKind; fromName: string } | null {
+function parseOffer(payload: unknown): {
+  sdp: RTCSessionDescriptionInit;
+  kind: CallKind;
+  fromName: string;
+  fromUserId: string | null;
+} | null {
   const record = asRecord(payload);
   if (!record) return null;
   const sdp = parseSdp(record.sdp, 'offer');
@@ -106,6 +113,7 @@ function parseOffer(payload: unknown): { sdp: RTCSessionDescriptionInit; kind: C
     sdp,
     kind: readKind(record.callKind),
     fromName: typeof record.fromName === 'string' ? record.fromName : '',
+    fromUserId: typeof record.fromUserId === 'string' ? record.fromUserId : null,
   };
 }
 
@@ -135,8 +143,15 @@ function parseCandidate(payload: unknown): RTCIceCandidateInit | null {
   };
 }
 
-/** SDP dagi m-line yo'nalishlari (RFC 3264: ko'rsatilmasa sendrecv). */
-export function parseSdpDirections(sdp: string | undefined | null): MediaFlags {
+/**
+ * SDP yo'nalishi har doim SDP egasining nuqtai nazaridan yoziladi.
+ * `send`: "bu tomon yuboradimi?" (masofaviy SDP uchun to'g'ri).
+ * `receive`: "bu tomon oladimi?" (eski chaqiruvlar uchun saqlangan).
+ */
+export function parseSdpDirections(
+  sdp: string | undefined | null,
+  perspective: 'send' | 'receive' = 'receive',
+): MediaFlags {
   if (!sdp) return { audio: true, video: true };
   const result: MediaFlags = { audio: false, video: false };
   const declared: MediaFlags = { audio: false, video: false };
@@ -151,14 +166,23 @@ export function parseSdpDirections(sdp: string | undefined | null): MediaFlags {
     const direction = /^a=(sendrecv|sendonly|recvonly|inactive)\b/.exec(line);
     if (!direction) continue;
     declared[current] = true;
-    const receive = direction[1] === 'sendrecv' || direction[1] === 'recvonly';
-    if (current === 'audio') result.audio = receive;
-    else result.video = receive;
+    const active =
+      perspective === 'send'
+        ? direction[1] === 'sendrecv' || direction[1] === 'sendonly'
+        : direction[1] === 'sendrecv' || direction[1] === 'recvonly';
+    if (current === 'audio') result.audio = active;
+    else result.video = active;
   }
   // RFC 3264: m-line da yo'nalish ko'rsatilmasa sendrecv hisoblanadi.
   if (!declared.audio) result.audio = true;
   if (!declared.video && /\bm=video\b/.test(sdp)) result.video = true;
   return result;
+}
+
+function sdpUfrag(sdp: string | undefined | null): string | null {
+  if (!sdp) return null;
+  const match = /^a=ice-ufrag:(\S+)/m.exec(sdp);
+  return match ? match[1] : null;
 }
 
 function errorMessage(error: unknown, fallback: string): string {
@@ -180,8 +204,11 @@ class WebRtcCallController implements CallController {
   private remoteMerged: MediaStream | null = null;
   private target: ID | null = null;
   private targetTopic: string | null = null;
+  private peerUserId: ID | null = null;
+  private peerDevice: string | null = null;
   private pending: PendingOffer | null = null;
   private queuedCandidates: RTCIceCandidateInit[] = [];
+  private seenSignals = new Set<string>();
   private ringTimer: ReturnType<typeof setTimeout> | null = null;
   private offerTimer: ReturnType<typeof setTimeout> | null = null;
   private watchTimer: ReturnType<typeof setInterval> | null = null;
@@ -191,7 +218,11 @@ class WebRtcCallController implements CallController {
   private disposed = false;
   private isCaller = false;
   private lastOffer: RTCSessionDescriptionInit | null = null;
-  private answerDirs: MediaFlags | null = null;
+  private lastHandledOfferSdp: string | null = null;
+  private lastHandledAnswerSdp: string | null = null;
+  private remoteSends: MediaFlags | null = null;
+  private remoteUfrag: string | null = null;
+  private localUfrag: string | null = null;
   private peerMediaAt: number | null = null;
   private peerMediaFlags: MediaFlags | null = null;
   private zeroAudioWindows = 0;
@@ -210,6 +241,16 @@ class WebRtcCallController implements CallController {
     if (!this.disposed) this.dispatchAction(action);
   }
 
+  private isPeerId(from: string): boolean {
+    return (
+      from === this.peerDevice ||
+      (this.peerUserId !== null && from === this.peerUserId) ||
+      from === this.target ||
+      from === this.pending?.peerDevice ||
+      from === this.pending?.peerUserId
+    );
+  }
+
   private later(fn: () => void, ms: number): ReturnType<typeof setTimeout> {
     const timer = setTimeout(() => {
       this.timers.delete(timer);
@@ -221,13 +262,17 @@ class WebRtcCallController implements CallController {
 
   /** Signal yuborish muvaffaqiyatsizligi qo'ng'iroqni o'ldirmasligi kerak. */
   private send(kind: SignalKind, topic: string, to: ID, payload: unknown): void {
+    const payloadWithSender =
+      payload && typeof payload === 'object'
+        ? { ...(payload as Record<string, unknown>), fromUserId: this.identity.userId }
+        : payload;
     const envelope: SignalEnvelope = {
       id: envelopeId(),
       topic,
       from: this.identity.deviceId,
       to,
       kind,
-      payload,
+      payload: payloadWithSender,
       ttlMs: 30_000,
       createdAt: Date.now(),
     };
@@ -276,8 +321,14 @@ class WebRtcCallController implements CallController {
     this.pending = null;
     this.target = null;
     this.targetTopic = null;
+    this.peerUserId = null;
+    this.peerDevice = null;
     this.lastOffer = null;
-    this.answerDirs = null;
+    this.lastHandledOfferSdp = null;
+    this.lastHandledAnswerSdp = null;
+    this.remoteSends = null;
+    this.remoteUfrag = null;
+    this.localUfrag = null;
     this.peerMediaAt = null;
     this.peerMediaFlags = null;
     this.zeroAudioWindows = 0;
@@ -305,29 +356,29 @@ class WebRtcCallController implements CallController {
     pc.ontrack = (event) => {
       if (this.pc !== pc) return;
       const track = event.track;
-      // Asosiy tuzatish: audio va video alohida ontrack larda, turli stream
-      // obyektlari bilan kelsa ham BITTA stream saqlanadi.
-      const stream =
-        event.streams[0] ??
-        this.remoteMerged ??
-        (typeof MediaStream !== 'undefined' ? new MediaStream() : null);
-      if (!stream) return;
-      let changed = this.remoteMerged !== stream;
-      if (this.remoteMerged && this.remoteMerged !== stream) {
-        // Birinchi treck streams[0] bilan kelgan bo'lsa, keyingi treklarni
-        // shu stream ga qo'shib, bitta obyekt saqlaymiz.
-        for (const existing of this.remoteMerged.getTracks()) {
-          if (!stream.getTracks().includes(existing) && typeof stream.addTrack === 'function') {
-            stream.addTrack(existing);
-            changed = true;
-          }
-        }
+      // Audio va video turli `event.streams[0]` obyektlarida kelsa ham UI
+      // faqat bitta barqaror streamni ko'rsatadi. Track identifikatori stream
+      // obyektida emas, trackning o'zida saqlanadi.
+      if (!this.remoteMerged) {
+        this.remoteMerged =
+          typeof MediaStream !== 'undefined' ? new MediaStream() : (event.streams[0] ?? null);
       }
+      const stream = this.remoteMerged;
+      if (!stream) return;
+      let changed = false;
       if (!stream.getTracks().includes(track) && typeof stream.addTrack === 'function') {
         stream.addTrack(track);
         changed = true;
       }
-      this.remoteMerged = stream;
+      if (typeof track.addEventListener === 'function') {
+        track.addEventListener('ended', () => {
+          if (this.pc !== pc || !this.remoteMerged) return;
+          if (typeof this.remoteMerged.removeTrack === 'function' && this.remoteMerged.getTracks().includes(track)) {
+            this.remoteMerged.removeTrack(track);
+          }
+          this.dispatch({ type: 'ACTIVE', remoteStream: this.remoteMerged });
+        });
+      }
       if (changed || this.getState().status !== 'active') {
         this.dispatch({ type: 'ACTIVE', remoteStream: stream });
       }
@@ -362,59 +413,85 @@ class WebRtcCallController implements CallController {
   private async acquireStream(kind: CallKind): Promise<MediaStream | null> {
     const devices = navigator.mediaDevices;
     if (!devices || typeof devices.getUserMedia !== 'function') return null;
-    for (let attempt = 0; attempt < 3; attempt += 1) {
+    // getUserMedia atomik: kamera ishlamasa mikrofon ham yo'qoladi.
+    // Shuning uchun avval audio+video, keyin faqat audio, keyin faqat video sinab ko'ramiz.
+    const attempts: MediaStreamConstraints[] =
+      kind === 'video'
+        ? [{ audio: true, video: true }, { audio: true }, { video: true }]
+        : [{ audio: true }];
+    let lastError: unknown = null;
+    let fallback: MediaStream | null = null;
+    const merged = typeof MediaStream !== 'undefined' ? new MediaStream() : null;
+    for (const constraints of attempts) {
       try {
-        return await devices.getUserMedia({ audio: true, video: kind === 'video' });
+        const stream = await devices.getUserMedia(constraints);
+        fallback ??= stream;
+        for (const track of stream.getTracks()) merged?.addTrack(track);
+        if (kind !== 'video' || merged?.getVideoTracks().length) break;
       } catch (error) {
-        if (attempt === 2) {
-          this.dispatch({
-            type: 'MEDIA_NOTE',
-            note: errorMessage(error, 'Kamera/mikrofon ochilmadi, faqat tinglaysiz'),
-          });
-          return null;
-        }
-        await new Promise<void>((resolve) => this.later(resolve, 1200));
+        lastError = error;
       }
     }
-    return null;
+    if (!merged) {
+      if (!fallback) {
+        this.dispatch({
+          type: 'MEDIA_NOTE',
+          note: errorMessage(lastError, 'Kamera/mikrofon ochilmadi, faqat tinglaysiz'),
+        });
+      }
+      return fallback;
+    }
+    if (!merged.getTracks().length) {
+      this.dispatch({
+        type: 'MEDIA_NOTE',
+        note: errorMessage(lastError, 'Kamera/mikrofon ochilmadi, faqat tinglaysiz'),
+      });
+      return null;
+    }
+    return merged;
   }
 
   private attachTracks(pc: RTCPeerConnection, stream: MediaStream | null, kind: CallKind): void {
     if (stream) {
       for (const track of stream.getTracks()) pc.addTrack(track, stream);
-      return;
     }
-    // Mahalliy media yo'q: m-line larni saqlab qolish uchun recvonly qo'yamiz.
-    const addTransceiver = (pc as unknown as {
-      addTransceiver?: (kind: 'audio' | 'video', init: { direction: 'recvonly' }) => unknown;
-    }).addTransceiver;
-    if (typeof addTransceiver !== 'function') return;
-    addTransceiver.call(pc, 'audio', { direction: 'recvonly' });
-    if (kind === 'video') addTransceiver.call(pc, 'video', { direction: 'recvonly' });
+    const addRecv = (mediaKind: 'audio' | 'video'): void => {
+      const addTransceiver = (pc as unknown as {
+        addTransceiver?: (kind: 'audio' | 'video', init: { direction: 'recvonly' }) => unknown;
+      }).addTransceiver;
+      if (typeof addTransceiver === 'function') {
+        addTransceiver.call(pc, mediaKind, { direction: 'recvonly' });
+      }
+    };
+    if (!stream?.getAudioTracks().length) addRecv('audio');
+    if (kind === 'video' && !stream?.getVideoTracks().length) addRecv('video');
   }
 
-  /** Kech kelgan mediani mavjud recvonly transceiver ga joylaydi. */
-  private addLocalTracks(stream: MediaStream): boolean {
+  /** Kech kelgan mediani mavjud transceiver ga joylaydi; takror addTrack qilmaydi. */
+  private async addLocalTracks(stream: MediaStream): Promise<boolean> {
     const pc = this.pc;
-    if (!pc) return false;
+    if (!pc || pc.signalingState === 'closed') return false;
     let dirty = false;
+    const senders = typeof pc.getSenders === 'function' ? pc.getSenders() : [];
     const getTransceivers = (pc as unknown as { getTransceivers?: () => RTCRtpTransceiver[] }).getTransceivers;
-    if (typeof getTransceivers === 'function') {
-      for (const track of stream.getTracks()) {
-        const transceiver = getTransceivers.call(pc).find(
-          (item) => item.receiver?.track?.kind === track.kind && (item.direction === 'recvonly' || item.direction === 'inactive'),
-        );
-        if (transceiver && typeof transceiver.sender?.replaceTrack === 'function') {
-          void transceiver.sender.replaceTrack(track);
-          transceiver.direction = 'sendrecv';
-          dirty = true;
-        } else {
-          pc.addTrack(track, stream);
-          dirty = true;
-        }
+    const transceivers = typeof getTransceivers === 'function' ? getTransceivers.call(pc) : [];
+    for (const track of stream.getTracks()) {
+      if (senders.some((sender) => sender.track === track)) continue;
+      const kindSender = senders.find((sender) => sender.track?.kind === track.kind);
+      if (kindSender && typeof kindSender.replaceTrack === 'function') {
+        await kindSender.replaceTrack(track);
+        continue;
       }
-    } else {
-      for (const track of stream.getTracks()) {
+      const transceiver = transceivers.find(
+        (item) =>
+          item.receiver?.track?.kind === track.kind &&
+          (item.direction === 'recvonly' || item.direction === 'inactive'),
+      );
+      if (transceiver && typeof transceiver.sender?.replaceTrack === 'function') {
+        await transceiver.sender.replaceTrack(track);
+        transceiver.direction = 'sendrecv';
+        dirty = true;
+      } else {
         pc.addTrack(track, stream);
         dirty = true;
       }
@@ -423,12 +500,17 @@ class WebRtcCallController implements CallController {
   }
 
   private async flushCandidates(pc: RTCPeerConnection): Promise<void> {
+    this.remoteUfrag = sdpUfrag(pc.remoteDescription?.sdp);
+    this.localUfrag = sdpUfrag(pc.localDescription?.sdp);
     const queued = this.queuedCandidates.splice(0);
     for (const candidate of queued) {
+      if (candidate.usernameFragment && this.remoteUfrag && candidate.usernameFragment !== this.remoteUfrag) {
+        continue; // eski ICE avlodi
+      }
       try {
         await pc.addIceCandidate(candidate);
       } catch {
-        /* eskirgan nomzodlar e'tiborga olinmaydi */
+        /* eskirgan yoki noto'g'ri nomzod */
       }
     }
   }
@@ -450,33 +532,40 @@ class WebRtcCallController implements CallController {
     }, OFFER_RESEND_MS);
   }
 
-  private async createOfferWithRetry(pc: RTCPeerConnection): Promise<RTCSessionDescriptionInit> {
+  private async createOfferWithRetry(
+    pc: RTCPeerConnection,
+    options?: RTCOfferOptions,
+  ): Promise<RTCSessionDescriptionInit> {
     try {
-      return await pc.createOffer();
+      return await pc.createOffer(options);
     } catch (error) {
       if (this.disposed || this.pc !== pc) throw error;
       await new Promise<void>((resolve) => this.later(resolve, CREATE_OFFER_RETRY_MS));
-      return pc.createOffer();
+      return pc.createOffer(options);
     }
   }
 
-  private async sendOffer(pc: RTCPeerConnection, token: number): Promise<void> {
+  private async sendOffer(pc: RTCPeerConnection, token: number, restart = false): Promise<void> {
     if (this.disposed || token !== this.generation || this.pc !== pc || !this.target || !this.targetTopic) return;
-    let offer: RTCSessionDescriptionInit;
     try {
-      offer = await this.createOfferWithRetry(pc);
+      if (pc.signalingState === 'have-remote-offer') {
+        await pc.setRemoteDescription({ type: 'rollback' } as RTCSessionDescriptionInit);
+      }
+      if (pc.signalingState !== 'stable') return;
+      const offer = await this.createOfferWithRetry(pc, restart ? { iceRestart: true } : undefined);
+      if (this.disposed || token !== this.generation || this.pc !== pc) return;
+      await pc.setLocalDescription(offer);
+      this.lastOffer = pc.localDescription ?? offer;
+      this.localUfrag = sdpUfrag(pc.localDescription?.sdp);
+      this.send('offer', this.targetTopic, this.target, {
+        sdp: this.lastOffer,
+        callKind: this.getState().kind,
+        fromName: this.identity.displayName,
+      });
+      this.armOfferWatch();
     } catch {
-      return;
+      this.dispatch({ type: 'MEDIA_NOTE', note: 'Taklif yuborib bo\'lmadi' });
     }
-    if (this.disposed || token !== this.generation || this.pc !== pc) return;
-    await pc.setLocalDescription(offer);
-    this.lastOffer = pc.localDescription ?? offer;
-    this.send('offer', this.targetTopic, this.target, {
-      sdp: this.lastOffer,
-      callKind: this.getState().kind,
-      fromName: this.identity.displayName,
-    });
-    this.armOfferWatch();
   }
 
   private ownMedia(stream: MediaStream | null): MediaFlags {
@@ -492,25 +581,28 @@ class WebRtcCallController implements CallController {
   }
 
   private shouldReceiveKind(kind: 'audio' | 'video'): boolean {
-    if (this.answerDirs && !this.answerDirs[kind]) return false;
+    if (this.remoteSends && !this.remoteSends[kind]) return false;
     return kind !== 'video' || this.getState().kind === 'video';
   }
 
   /** Ovoz baytlari kelmayotgan bo'lsa, cheklangan sonli qayta muzokara. */
   private async recoverMedia(reason: string): Promise<void> {
     const pc = this.pc;
-    if (!pc || !this.target || !this.targetTopic || this.fixBudget <= 0) {
-      if (this.fixBudget <= 0) this.dispatch({ type: 'MEDIA_NOTE', note: reason });
+    if (!pc || !this.target || !this.targetTopic) return;
+    if (this.fixBudget <= 0) {
+      this.dispatch({ type: 'MEDIA_NOTE', note: reason });
       return;
     }
-    if (this.restartBudget > 0) {
+    this.fixBudget -= 1;
+    const restart = this.restartBudget > 0;
+    if (restart) {
       this.restartBudget -= 1;
       const restartIce = (pc as unknown as { restartIce?: () => void }).restartIce;
       if (typeof restartIce === 'function') restartIce.call(pc);
     }
     this.dispatch({ type: 'MEDIA_NOTE', note: 'Ovoz qayta yo\'lga solinyapti…' });
     if (this.isCaller) {
-      await this.sendOffer(pc, this.generation);
+      await this.sendOffer(pc, this.generation, restart);
     } else {
       this.send('restart', this.targetTopic, this.target, { reason });
     }
@@ -525,6 +617,7 @@ class WebRtcCallController implements CallController {
       if (!pc || pc.connectionState !== 'connected' || this.fixBudget <= 0) return;
       void getStats.call(pc).then((report) => {
         if (this.pc !== pc || pc.connectionState !== 'connected') return;
+        if ((pc.signalingState ?? 'stable') !== 'stable') return; // qayta muzokara davom etyapti
         let audioBytes = -1;
         report?.forEach?.((stat: { type?: string; kind?: string; bytesReceived?: number }) => {
           if (stat.type === 'inbound-rtp' && (stat.kind === 'audio' || stat.kind === undefined) && typeof stat.bytesReceived === 'number') {
@@ -533,28 +626,30 @@ class WebRtcCallController implements CallController {
         });
         // Ma'lumot yo'qligi ham "ovoz yo'q" hisoblanadi (v326 tuzatishi).
         const shouldWatch = this.shouldReceiveKind('audio');
-        if (shouldWatch && audioBytes <= 0) this.zeroAudioWindows += 1;
+        const peerMuted = this.peerMediaFlags?.audio === false;
+        if (shouldWatch && !peerMuted && audioBytes <= 0) this.zeroAudioWindows += 1;
         else this.zeroAudioWindows = 0;
 
         if (this.zeroAudioWindows >= WATCH_THRESHOLD) {
           this.zeroAudioWindows = 0;
-          this.fixBudget -= 1;
           void this.recoverMedia('Ovoz kelmayapti');
         }
 
         // SDP yo'nalishi bilan foydalanuvchi xabarining ziddiyati (v326 T3).
         const flags = this.peerMediaFlags;
+        const sends = this.remoteSends;
         if (
           flags &&
+          sends &&
           this.peerMediaAt !== null &&
           Date.now() - this.peerMediaAt > 3_000 &&
-          ((flags.audio && this.answerDirs?.audio === false) || (flags.video && this.answerDirs?.video === false) ||
-            (!flags.audio && this.answerDirs?.audio === true && this.shouldReceiveKind('audio')))
+          ((flags.audio && !sends.audio) ||
+            (flags.video && !sends.video) ||
+            (!flags.audio && sends.audio && this.shouldReceiveKind('audio')))
         ) {
           this.contradictionWindows += 1;
           if (this.contradictionWindows >= WATCH_THRESHOLD) {
             this.contradictionWindows = 0;
-            this.fixBudget -= 1;
             void this.recoverMedia('Media yo\'nalishi mos kelmayapti');
           }
         } else {
@@ -586,6 +681,8 @@ class WebRtcCallController implements CallController {
       this.localStream = stream;
       this.target = peerId;
       this.targetTopic = SIGNAL_TOPIC.call(peerId);
+      this.peerUserId = peerId;
+      this.peerDevice = null;
 
       await this.sendOffer(pc, token);
       if (this.disposed || token !== this.generation) return;
@@ -628,9 +725,12 @@ class WebRtcCallController implements CallController {
       this.localStream = stream;
       this.target = pending.peerId;
       this.targetTopic = pending.replyTopic;
+      this.peerUserId = pending.peerUserId;
+      this.peerDevice = pending.peerDevice ?? pending.peerId;
 
       await pc.setRemoteDescription(pending.sdp);
       if (this.disposed || token !== this.generation) return;
+      this.remoteSends = parseSdpDirections(pc.remoteDescription?.sdp ?? pending.sdp.sdp, 'send');
       await this.flushCandidates(pc);
       const answer = await pc.createAnswer();
       if (this.disposed || token !== this.generation) return;
@@ -667,24 +767,16 @@ class WebRtcCallController implements CallController {
 
   toggleMute(): void {
     const track = this.localStream?.getAudioTracks()[0] ?? null;
-    if (track) {
-      track.enabled = !track.enabled;
-      if (track.enabled && this.pc && this.localStream && this.addLocalTracks(this.localStream)) {
-        void this.sendOffer(this.pc, this.generation);
-      }
-    }
+    // track.enabled o'zgarishi SDP talab qilmaydi; takror addTrack qilish
+    // transceiverni buzadi va ovozni yo'q qiladi.
+    if (track) track.enabled = !track.enabled;
     this.dispatch({ type: 'MUTE', muted: track ? !track.enabled : !this.getState().muted });
     this.notifyPeerMedia();
   }
 
   toggleCamera(): void {
     const track = this.localStream?.getVideoTracks()[0] ?? null;
-    if (track) {
-      track.enabled = !track.enabled;
-      if (track.enabled && this.pc && this.localStream && this.addLocalTracks(this.localStream)) {
-        void this.sendOffer(this.pc, this.generation);
-      }
-    }
+    if (track) track.enabled = !track.enabled;
     this.dispatch({ type: 'CAMERA', cameraOff: track ? !track.enabled : !this.getState().cameraOff });
     this.notifyPeerMedia();
   }
@@ -692,6 +784,12 @@ class WebRtcCallController implements CallController {
   handleEnvelope(envelope: SignalEnvelope): void {
     if (this.disposed) return;
     if (envelope.from === this.identity.deviceId || envelope.from === this.identity.userId) return;
+    if (this.seenSignals.has(envelope.id)) return;
+    this.seenSignals.add(envelope.id);
+    if (this.seenSignals.size > 500) {
+      const oldest = this.seenSignals.values().next().value;
+      if (oldest) this.seenSignals.delete(oldest);
+    }
     // Qayta ulanishda kechikkan eski SDP/ICE paketlari tirik qo'ng'iroq sifatida qabul qilinmaydi.
     if (
       (envelope.kind === 'offer' || envelope.kind === 'answer' || envelope.kind === 'ice') &&
@@ -732,17 +830,71 @@ class WebRtcCallController implements CallController {
     }
   }
 
+  /** Tirik ulanishdagi qayta muzokara/ICE restart taklifini qabul qiladi. */
+  private async handleRenegotiationOffer(
+    envelope: SignalEnvelope,
+    offer: { sdp: RTCSessionDescriptionInit; kind: CallKind },
+  ): Promise<void> {
+    const pc = this.pc;
+    if (!pc || !this.target || !this.targetTopic) return;
+    if (this.peerDevice && !this.isPeerId(envelope.from)) return;
+    if (offer.sdp.sdp && offer.sdp.sdp === this.lastHandledOfferSdp) return;
+    const token = this.generation;
+    try {
+      if (pc.signalingState === 'have-local-offer') {
+        await pc.setRemoteDescription({ type: 'rollback' } as RTCSessionDescriptionInit);
+      }
+      await pc.setRemoteDescription(offer.sdp);
+      if (this.disposed || token !== this.generation || this.pc !== pc) return;
+      this.isCaller = false;
+      this.lastHandledOfferSdp = offer.sdp.sdp ?? null;
+      this.remoteSends = parseSdpDirections(pc.remoteDescription?.sdp ?? offer.sdp.sdp, 'send');
+      await this.flushCandidates(pc);
+      const answer = await pc.createAnswer();
+      if (this.disposed || token !== this.generation || this.pc !== pc) return;
+      await pc.setLocalDescription(answer);
+      this.clearTimer(this.offerTimer);
+      this.offerTimer = null;
+      this.send('answer', this.targetTopic, this.target, {
+        sdp: pc.localDescription ?? answer,
+        callKind: offer.kind,
+        fromName: this.identity.displayName,
+      });
+    } catch {
+      this.dispatch({ type: 'MEDIA_NOTE', note: 'Qayta muzokara bajarilmadi' });
+    }
+  }
+
   private handleOffer(envelope: SignalEnvelope): void {
     if (!isForSelf(envelope.to, this.identity)) return;
     const offer = parseOffer(envelope.payload);
     if (!offer) return;
 
     const status = this.getState().status;
+    const samePeer =
+      this.isPeerId(envelope.from) ||
+      offer.fromUserId !== null && (offer.fromUserId === this.peerUserId || offer.fromUserId === this.target);
+
+    // Mavjud ulanishga kelgan yangi taklif — bu yangi qo'ng'iroq emas, balki
+    // qayta muzokara (ICE restart / kech kelgan media). Rad qilish video va
+    // ovozni muzlatib qo'yadi.
+    if (this.pc?.remoteDescription) {
+      void this.handleRenegotiationOffer(envelope, offer);
+      return;
+    }
+
     if (status === 'ringing' || status === 'connecting' || status === 'active') {
-      // Bir xil qo'ng'iroq taklifining qayta yuborilishi (ICE/offer watch)
-      // ikkinchi mustaqil qo'ng'iroq emas — "band" deb rad qilmaymiz.
-      if (this.pending?.peerId === envelope.from || this.target === envelope.from) {
-        if (status === 'ringing' && this.pending) this.pending.sdp = offer.sdp;
+      if (samePeer) {
+        if (status === 'ringing' && this.pending) {
+          if (offer.sdp.sdp !== this.pending.sdp.sdp) this.pending.sdp = offer.sdp;
+          return;
+        }
+        // Beginlar orasidagi glare: o'z taklifimizni rollback qilib,
+        // kelgan taklifga javob beramiz.
+        if (this.pc) {
+          void this.handleRenegotiationOffer(envelope, offer);
+          return;
+        }
         return;
       }
       this.send('leave', SIGNAL_TOPIC.call(envelope.from), envelope.from, { busy: true });
@@ -753,14 +905,19 @@ class WebRtcCallController implements CallController {
 
     this.closeConnection();
     const token = this.generation;
+    const peerUserId = offer.fromUserId ?? null;
     const pending: PendingOffer = {
-      peerId: envelope.from,
+      peerId: peerUserId ?? envelope.from,
+      peerUserId,
+      peerDevice: envelope.from,
       peerName: offer.fromName,
       kind: offer.kind,
       sdp: offer.sdp,
       replyTopic: SIGNAL_TOPIC.call(envelope.from),
     };
     this.pending = pending;
+    this.peerUserId = peerUserId;
+    this.peerDevice = envelope.from;
     this.dispatch({ type: 'INCOMING', peerId: pending.peerId, kind: pending.kind, peerName: pending.peerName });
 
     this.ringTimer = this.later(() => {
@@ -774,8 +931,12 @@ class WebRtcCallController implements CallController {
   private async handleAnswer(envelope: SignalEnvelope): Promise<void> {
     if (!isForSelf(envelope.to, this.identity)) return;
     if (!this.pc || this.target === null) return;
+    if (this.peerDevice && !this.isPeerId(envelope.from)) return;
     const answer = parseAnswer(envelope.payload);
     if (!answer) return;
+    if (answer.sdp && answer.sdp === this.lastHandledAnswerSdp) return;
+    this.lastHandledAnswerSdp = answer.sdp ?? null;
+    if (!this.peerDevice) this.peerDevice = envelope.from;
     const pc = this.pc;
     const token = this.generation;
     try {
@@ -790,11 +951,14 @@ class WebRtcCallController implements CallController {
         await pc.setRemoteDescription(answer);
       } catch {
         this.dispatch({ type: 'MEDIA_NOTE', note: 'Ulanish javobi qayta ishlendi' });
+        await pc.setRemoteDescription({ type: 'rollback' } as RTCSessionDescriptionInit).catch(() => undefined);
+        this.lastOffer = null;
+        await this.sendOffer(pc, token, true);
         return;
       }
     }
     if (this.disposed || token !== this.generation || this.pc !== pc) return;
-    this.answerDirs = parseSdpDirections(pc.remoteDescription?.sdp ?? answer.sdp);
+    this.remoteSends = parseSdpDirections(pc.remoteDescription?.sdp ?? answer.sdp, 'send');
     this.clearTimer(this.offerTimer);
     this.offerTimer = null;
     await this.flushCandidates(pc);
@@ -802,14 +966,23 @@ class WebRtcCallController implements CallController {
 
   private handleIce(envelope: SignalEnvelope): void {
     if (!isForSelf(envelope.to, this.identity)) return;
+    if (this.peerDevice && !this.isPeerId(envelope.from)) return;
     const candidate = parseCandidate(envelope.payload);
     if (!candidate) return;
     const pc = this.pc;
-    if (!pc || !pc.remoteDescription) {
+    const ufrag = candidate.usernameFragment;
+    if (
+      !pc ||
+      !pc.remoteDescription ||
+      (ufrag && this.remoteUfrag && ufrag !== this.remoteUfrag)
+    ) {
       this.queuedCandidates.push(candidate);
       return;
     }
-    void pc.addIceCandidate(candidate).catch(() => undefined);
+    void pc.addIceCandidate(candidate).catch(() => {
+      // Nomzod javobdan oldin keldi yoki eski avlodga tegishli.
+      this.queuedCandidates.push(candidate);
+    });
   }
 
   private handleLeave(envelope: SignalEnvelope): void {

@@ -108,25 +108,16 @@ export function callReducer(state: CallState, action: CallAction): CallState {
         error: null,
       };
 
-    case 'ACTIVE': {
-      const incoming = action.remoteStream ?? action.stream ?? state.remoteStream;
-      // Masofaviy oqim obyekti barqaror bo'lishi shart: audio va video alohida
-      // ontrack hodisalarida keladi. Eski stream ko'proq treklarga ega bo'lsa,
-      // uni saqlaymiz (aks holda video bilan almashib ovoz yo'qoladi).
-      const remoteStream =
-        state.remoteStream && incoming && state.remoteStream !== incoming
-          ? state.remoteStream.getTracks().length >= incoming.getTracks().length
-            ? state.remoteStream
-            : incoming
-          : (incoming ?? state.remoteStream);
+    case 'ACTIVE':
+      // Masofaviy stream obyekti WebRtcCallController tomonidan boshqariladi:
+      // reducer uni almashtirmaydi, aks holda <video> eski oqimga bog'lanib qoladi.
       return {
         ...state,
         status: 'active',
-        remoteStream,
+        remoteStream: action.remoteStream ?? action.stream ?? state.remoteStream,
         startedAt: state.startedAt ?? action.startedAt ?? Date.now(),
         error: null,
       };
-    }
 
     case 'PEER_MEDIA':
       return { ...state, peerMedia: { audio: action.audio, video: action.video } };
