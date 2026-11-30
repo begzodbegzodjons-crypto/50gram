@@ -615,33 +615,38 @@ async function mintTurnCredentials(env: TurnEnv): Promise<TurnResponse> {
   );
   if (credentials.length === 0) return STUN_ONLY;
 
-  for (const credential of credentials) {
-    for (const prefix of ['v1', 'api/v1'] as const) {
-      try {
-        const url = `https://rtc.live.cloudflare.com/${prefix}/turn/keys/${encodeURIComponent(username)}/credentials/generate-ice-servers`;
-        const response = await fetch(url, {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${credential.trim()}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ ttl: TURN_TTL_SECONDS }),
-        });
-        if (!response.ok) continue;
-        const payload = (await response.json()) as {
-          iceServers?: unknown;
-          data?: { iceServers?: unknown };
-        };
-        const iceServers = asIceServers(payload.iceServers ?? payload.data?.iceServers);
-        if (!iceServers) continue;
-        turnCache = { iceServers, expiresAt: Date.now() + TURN_CACHE_MS };
-        return { iceServers, provider: 'cloudflare', minted: true, ttl: TURN_TTL_SECONDS };
-      } catch {
-        // Keyingi prefix/token bilan qayta urinadi; sirlar hech qayerda yozilmaydi.
-      }
-    }
+  // Token va URL variantlarini ketma-ket sinab ko'rmaymiz: sekin upstream
+  // qo'ng'iroq boshlanishini 4 s gacha ushlab turmasligi kerak.
+  const attempts = credentials.flatMap((credential) =>
+    (['v1', 'api/v1'] as const).map(async (prefix): Promise<TurnIceServer[]> => {
+      const url = `https://rtc.live.cloudflare.com/${prefix}/turn/keys/${encodeURIComponent(username)}/credentials/generate-ice-servers`;
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${credential.trim()}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ ttl: TURN_TTL_SECONDS }),
+        signal: AbortSignal.timeout(1_500),
+      });
+      if (!response.ok) throw new Error('TURN mint failed');
+      const payload = (await response.json()) as {
+        iceServers?: unknown;
+        data?: { iceServers?: unknown };
+      };
+      const iceServers = asIceServers(payload.iceServers ?? payload.data?.iceServers);
+      if (!iceServers) throw new Error('TURN list empty');
+      return iceServers;
+    }),
+  );
+  try {
+    const iceServers = await Promise.any(attempts);
+    turnCache = { iceServers, expiresAt: Date.now() + TURN_CACHE_MS };
+    return { iceServers, provider: 'cloudflare', minted: true, ttl: TURN_TTL_SECONDS };
+  } catch {
+    // Barcha variantlar ishlamasa STUN bilan davom etamiz; sirlar yozilmaydi.
+    return STUN_ONLY;
   }
-  return STUN_ONLY;
 }
 
 /* ------------------------------ dbdiag --------------------------------- */

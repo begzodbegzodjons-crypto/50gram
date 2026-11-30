@@ -28,10 +28,13 @@ const RING_TIMEOUT_MS = 25_000;
 const SIGNAL_FRESH_MS = 60_000;
 const OFFER_RESEND_MS = 6_000;
 const CREATE_OFFER_RETRY_MS = 800;
-const WATCH_INTERVAL_MS = 2_500;
-const WATCH_THRESHOLD = 3;
+const CONNECT_TIMEOUT_MS = 30_000;
+const WATCH_INTERVAL_MS = 1_500;
+const WATCH_THRESHOLD = 2;
 const FIX_BUDGET = 2;
 const RESTART_BUDGET = 3;
+/** Qayta muzokaralar bir-birining ustiga chiqmasligi uchun. */
+const RECOVERY_COOLDOWN_MS = 5_000;
 const DISCONNECT_GRACE_MS = 6_000;
 
 export interface CallControllerDeps {
@@ -111,7 +114,12 @@ function parseOffer(payload: unknown): {
   if (!sdp) return null;
   return {
     sdp,
-    kind: readKind(record.callKind),
+    // Eski takliflarda `callKind` yo'q bo'lishi mumkin: SDP dagi video m-line
+    // ham video qo'ng'iroq belgisidir.
+    kind:
+      readKind(record.callKind) === 'video' || (typeof sdp.sdp === 'string' && /\bm=video\b/.test(sdp.sdp))
+        ? 'video'
+        : 'audio',
     fromName: typeof record.fromName === 'string' ? record.fromName : '',
     fromUserId: typeof record.fromUserId === 'string' ? record.fromUserId : null,
   };
@@ -211,6 +219,7 @@ class WebRtcCallController implements CallController {
   private seenSignals = new Set<string>();
   private ringTimer: ReturnType<typeof setTimeout> | null = null;
   private offerTimer: ReturnType<typeof setTimeout> | null = null;
+  private connectTimer: ReturnType<typeof setTimeout> | null = null;
   private watchTimer: ReturnType<typeof setInterval> | null = null;
   private disconnectTimer: ReturnType<typeof setTimeout> | null = null;
   private timers = new Set<ReturnType<typeof setTimeout>>();
@@ -229,6 +238,10 @@ class WebRtcCallController implements CallController {
   private contradictionWindows = 0;
   private fixBudget = FIX_BUDGET;
   private restartBudget = RESTART_BUDGET;
+  private lastRecoveryAt = 0;
+  private offerKind: CallKind | null = null;
+  private lateMediaPending = false;
+  private answerInFlight = false;
 
   constructor(deps: CallControllerDeps) {
     this.signaling = deps.signaling;
@@ -294,10 +307,27 @@ class WebRtcCallController implements CallController {
     this.clearRingTimer();
     this.clearTimer(this.offerTimer);
     this.offerTimer = null;
+    this.clearTimer(this.connectTimer);
+    this.connectTimer = null;
     this.clearTimer(this.disconnectTimer);
     this.disconnectTimer = null;
     if (this.watchTimer !== null) clearInterval(this.watchTimer);
     this.watchTimer = null;
+  }
+
+  private armConnectTimer(token: number): void {
+    this.clearTimer(this.connectTimer);
+    this.connectTimer = this.later(() => {
+      if (this.disposed || token !== this.generation) return;
+      if (this.getState().status === 'active') return;
+      this.closeConnection();
+      this.dispatch({ type: 'END', error: 'Ulanish vaqti tugadi, qayta urinib ko‘ring' });
+    }, CONNECT_TIMEOUT_MS);
+  }
+
+  private clearConnectTimer(): void {
+    this.clearTimer(this.connectTimer);
+    this.connectTimer = null;
   }
 
   private closeConnection(): void {
@@ -326,6 +356,9 @@ class WebRtcCallController implements CallController {
     this.lastOffer = null;
     this.lastHandledOfferSdp = null;
     this.lastHandledAnswerSdp = null;
+    this.offerKind = null;
+    this.lateMediaPending = false;
+    this.answerInFlight = false;
     this.remoteSends = null;
     this.remoteUfrag = null;
     this.localUfrag = null;
@@ -335,6 +368,7 @@ class WebRtcCallController implements CallController {
     this.contradictionWindows = 0;
     this.fixBudget = FIX_BUDGET;
     this.restartBudget = RESTART_BUDGET;
+    this.lastRecoveryAt = 0;
   }
 
   private async createPeer(): Promise<RTCPeerConnection> {
@@ -380,12 +414,14 @@ class WebRtcCallController implements CallController {
         });
       }
       if (changed || this.getState().status !== 'active') {
+        this.clearConnectTimer();
         this.dispatch({ type: 'ACTIVE', remoteStream: stream });
       }
     };
     pc.onconnectionstatechange = () => {
       if (this.pc !== pc) return;
       if (pc.connectionState === 'connected') {
+        this.clearConnectTimer();
         this.clearTimer(this.disconnectTimer);
         this.disconnectTimer = null;
         // Kamera/mikrofon yo'q bo'lsa ontrack kelmaydi — ulanish o'rnashganida
@@ -448,6 +484,12 @@ class WebRtcCallController implements CallController {
       });
       return null;
     }
+    if (kind === 'video' && !merged.getVideoTracks().length) {
+      this.dispatch({
+        type: 'MEDIA_NOTE',
+        note: errorMessage(lastError, 'Kamera ochilmadi, video yuborilmayapti'),
+      });
+    }
     return merged;
   }
 
@@ -485,18 +527,71 @@ class WebRtcCallController implements CallController {
       const transceiver = transceivers.find(
         (item) =>
           item.receiver?.track?.kind === track.kind &&
-          (item.direction === 'recvonly' || item.direction === 'inactive'),
+          (item.direction === 'recvonly' ||
+            item.direction === 'inactive' ||
+            // Javob bergan tomonning yo'nalishi allaqachon sendonly:
+            // unga yangi taklif yuborish shart emas, faqat track almashtiriladi.
+            item.direction === 'sendonly'),
       );
       if (transceiver && typeof transceiver.sender?.replaceTrack === 'function') {
         await transceiver.sender.replaceTrack(track);
-        transceiver.direction = 'sendrecv';
-        dirty = true;
+        if (transceiver.direction === 'recvonly' || transceiver.direction === 'inactive') {
+          transceiver.direction = 'sendrecv';
+          dirty = true;
+        }
       } else {
         pc.addTrack(track, stream);
         dirty = true;
       }
     }
     return dirty;
+  }
+
+  /**
+   * Taklif yuborgan tomon qayta muzokarani boshlaydi. Javob bergan tomon
+   * faqat signal beradi — aks holda ikki tomon bir vaqtda offer yuborib,
+   * video kadrlari yo'qoladi.
+   */
+  private async negotiateLateMedia(dirty: boolean): Promise<void> {
+    if (!dirty) return;
+    if (this.isCaller) {
+      this.lateMediaPending = true;
+      await this.maybeRenegotiate();
+    } else if (this.target && this.targetTopic) {
+      this.send('restart', this.targetTopic, this.target, { reason: 'media' });
+    }
+  }
+
+  /** Kech kelgan kamera/mikrofon uchun javob kutilgach qayta muzokara qilamiz. */
+  private async maybeRenegotiate(): Promise<void> {
+    const pc = this.pc;
+    if (!pc || !this.lateMediaPending || pc.signalingState !== 'stable') return;
+    this.lateMediaPending = false;
+    await this.sendOffer(pc, this.generation, false, this.getState().kind);
+  }
+
+  /**
+   * Taklif avval yuboriladi; kamera ruxsati keyin kelganda mediani shu
+   * transceiverlarga joylaymiz. Shuning uchun foydalanuvchi kamerani ochishga
+   * ulgurmay qolsa ham qo'ng'iroq kutib turmay boshlanadi.
+   */
+  private async attachLateMedia(kind: CallKind, token: number): Promise<void> {
+    const stream = await this.acquireStream(kind);
+    if (this.disposed || token !== this.generation) {
+      stopStream(stream);
+      return;
+    }
+    const pc = this.pc;
+    if (!pc || !stream) {
+      stopStream(stream);
+      return;
+    }
+    this.localStream = stream;
+    this.dispatch({ type: 'LOCAL_STREAM', stream });
+    const dirty = await this.addLocalTracks(stream);
+    if (this.disposed || token !== this.generation || this.pc !== pc) return;
+    this.notifyPeerMedia();
+    await this.negotiateLateMedia(dirty);
   }
 
   private async flushCandidates(pc: RTCPeerConnection): Promise<void> {
@@ -525,7 +620,7 @@ class WebRtcCallController implements CallController {
       if (state !== 'have-local-offer') return;
       this.send('offer', this.targetTopic, this.target, {
         sdp: this.lastOffer,
-        callKind: this.getState().kind,
+        callKind: this.offerKind ?? this.getState().kind,
         fromName: this.identity.displayName,
       });
       this.armOfferWatch();
@@ -545,13 +640,19 @@ class WebRtcCallController implements CallController {
     }
   }
 
-  private async sendOffer(pc: RTCPeerConnection, token: number, restart = false): Promise<void> {
+  private async sendOffer(
+    pc: RTCPeerConnection,
+    token: number,
+    restart = false,
+    kind: CallKind = this.getState().kind,
+  ): Promise<void> {
     if (this.disposed || token !== this.generation || this.pc !== pc || !this.target || !this.targetTopic) return;
     try {
       if (pc.signalingState === 'have-remote-offer') {
         await pc.setRemoteDescription({ type: 'rollback' } as RTCSessionDescriptionInit);
       }
       if (pc.signalingState !== 'stable') return;
+      this.offerKind = kind;
       const offer = await this.createOfferWithRetry(pc, restart ? { iceRestart: true } : undefined);
       if (this.disposed || token !== this.generation || this.pc !== pc) return;
       await pc.setLocalDescription(offer);
@@ -559,7 +660,7 @@ class WebRtcCallController implements CallController {
       this.localUfrag = sdpUfrag(pc.localDescription?.sdp);
       this.send('offer', this.targetTopic, this.target, {
         sdp: this.lastOffer,
-        callKind: this.getState().kind,
+        callKind: this.offerKind ?? this.getState().kind,
         fromName: this.identity.displayName,
       });
       this.armOfferWatch();
@@ -593,6 +694,9 @@ class WebRtcCallController implements CallController {
       this.dispatch({ type: 'MEDIA_NOTE', note: reason });
       return;
     }
+    const now = Date.now();
+    if (now - this.lastRecoveryAt < RECOVERY_COOLDOWN_MS) return;
+    this.lastRecoveryAt = now;
     this.fixBudget -= 1;
     const restart = this.restartBudget > 0;
     if (restart) {
@@ -670,26 +774,24 @@ class WebRtcCallController implements CallController {
     const token = this.generation;
     this.isCaller = true;
     try {
-      // Maxsus istisno: media olinmasa ham qo'ng'iroq boshlanadi (faqat recvonly).
-      const stream = await this.acquireStream(kind);
-      if (this.disposed || token !== this.generation) {
-        stopStream(stream);
-        return;
-      }
-      const pc = await this.createPeer();
-      this.attachTracks(pc, stream, kind);
-      this.localStream = stream;
       this.target = peerId;
       this.targetTopic = SIGNAL_TOPIC.call(peerId);
       this.peerUserId = peerId;
       this.peerDevice = null;
+      // Holat darrov yangilanadi: taklifdagi `callKind` va UI bir xil bo'ladi.
+      this.dispatch({ type: 'START', peerId, kind, peerName, localStream: null });
 
-      await this.sendOffer(pc, token);
+      // Kamera ruxsati kutib turilmaydi: avval recvonly transceiverlar bilan
+      // taklif yuboriladi, media keyin qo'shilib qayta muzokara qilinadi.
+      const pc = await this.createPeer();
+      if (this.disposed || token !== this.generation) return;
+      this.attachTracks(pc, null, kind);
+      await this.sendOffer(pc, token, false, kind);
       if (this.disposed || token !== this.generation) return;
 
-      this.dispatch({ type: 'START', peerId, kind, peerName, localStream: stream });
-      this.notifyPeerMedia();
       this.armWatchdog();
+      this.armConnectTimer(token);
+      void this.attachLateMedia(kind, token);
     } catch (error) {
       if (this.disposed || token !== this.generation) return;
       this.closeConnection();
@@ -715,19 +817,18 @@ class WebRtcCallController implements CallController {
     const token = this.generation;
     this.isCaller = false;
     try {
-      const stream = await this.acquireStream(pending.kind);
-      if (this.disposed || token !== this.generation) {
-        stopStream(stream);
-        return;
-      }
+      // Avval javob yuboriladi, kamera keyin ulanadi: qo'ng'iroq darrov
+      // ulanishni boshlaydi va video keyinroq qo'shiladi.
       const pc = await this.createPeer();
-      this.attachTracks(pc, stream, pending.kind);
-      this.localStream = stream;
+      if (this.disposed || token !== this.generation) return;
       this.target = pending.peerId;
       this.targetTopic = pending.replyTopic;
       this.peerUserId = pending.peerUserId;
       this.peerDevice = pending.peerDevice ?? pending.peerId;
 
+      // Transceiverlarni taklif qo'yilishidan oldin yaratamiz: ular eski
+      // m-line'larga bog'lanadi, javobga yangi m-line qo'shilib ketmaydi.
+      this.attachTracks(pc, null, pending.kind);
       await pc.setRemoteDescription(pending.sdp);
       if (this.disposed || token !== this.generation) return;
       this.remoteSends = parseSdpDirections(pc.remoteDescription?.sdp ?? pending.sdp.sdp, 'send');
@@ -744,8 +845,9 @@ class WebRtcCallController implements CallController {
         callKind: pending.kind,
         fromName: this.identity.displayName,
       });
-      this.notifyPeerMedia();
       this.armWatchdog();
+      this.armConnectTimer(token);
+      void this.attachLateMedia(pending.kind, token);
     } catch (error) {
       if (this.disposed || token !== this.generation) return;
       this.send('leave', pending.replyTopic, pending.peerId, { failed: true });
@@ -776,9 +878,52 @@ class WebRtcCallController implements CallController {
 
   toggleCamera(): void {
     const track = this.localStream?.getVideoTracks()[0] ?? null;
-    if (track) track.enabled = !track.enabled;
-    this.dispatch({ type: 'CAMERA', cameraOff: track ? !track.enabled : !this.getState().cameraOff });
-    this.notifyPeerMedia();
+    if (track) {
+      track.enabled = !track.enabled;
+      this.dispatch({ type: 'CAMERA', cameraOff: !track.enabled });
+      this.notifyPeerMedia();
+      return;
+    }
+    if (this.getState().kind !== 'video') {
+      this.dispatch({ type: 'CAMERA', cameraOff: !this.getState().cameraOff });
+      return;
+    }
+    // Video qo'ng'iroqda kamera avval ochilmagan bo'lsa, tugmani bosganda
+    // qayta so'raymiz — aks holda UI "kamera o'chiq" deb yolg'on ko'rsatadi.
+    this.dispatch({ type: 'CAMERA', cameraOff: false });
+    this.dispatch({ type: 'MEDIA_NOTE', note: 'Kamera ochilyapti…' });
+    const token = this.generation;
+    void this.navigatorCamera(token);
+  }
+
+  private async navigatorCamera(token: number): Promise<void> {
+    const devices = navigator.mediaDevices;
+    if (!devices || typeof devices.getUserMedia !== 'function') {
+      this.dispatch({ type: 'MEDIA_NOTE', note: 'Kamera ochilmadi, video yuborilmayapti' });
+      return;
+    }
+    try {
+      const video = await devices.getUserMedia({ video: true });
+      if (this.disposed || token !== this.generation) {
+        stopStream(video);
+        return;
+      }
+      const local = this.localStream ?? video;
+      if (local !== video) {
+        for (const track of video.getVideoTracks()) {
+          if (typeof local.addTrack === 'function') local.addTrack(track);
+        }
+      }
+      this.localStream = local;
+      this.dispatch({ type: 'LOCAL_STREAM', stream: local });
+      this.dispatch({ type: 'MEDIA_NOTE', note: null });
+      const dirty = await this.addLocalTracks(local);
+      if (this.disposed || token !== this.generation) return;
+      this.notifyPeerMedia();
+      await this.negotiateLateMedia(dirty);
+    } catch {
+      this.dispatch({ type: 'MEDIA_NOTE', note: 'Kamera ochilmadi, video yuborilmayapti' });
+    }
   }
 
   handleEnvelope(envelope: SignalEnvelope): void {
@@ -819,7 +964,9 @@ class WebRtcCallController implements CallController {
       }
       case 'restart':
         if (!isForSelf(envelope.to, this.identity)) return;
-        if (this.isCaller && this.pc) void this.sendOffer(this.pc, this.generation);
+        if (this.isCaller && this.pc) {
+          void this.sendOffer(this.pc, this.generation, false, this.offerKind ?? this.getState().kind);
+        }
         break;
       case 'leave':
       case 'bye':
@@ -846,7 +993,7 @@ class WebRtcCallController implements CallController {
       }
       await pc.setRemoteDescription(offer.sdp);
       if (this.disposed || token !== this.generation || this.pc !== pc) return;
-      this.isCaller = false;
+      // Rol o'zgarmaydi: aks holda ikki tomon ham ICE restart yubormay qoladi.
       this.lastHandledOfferSdp = offer.sdp.sdp ?? null;
       this.remoteSends = parseSdpDirections(pc.remoteDescription?.sdp ?? offer.sdp.sdp, 'send');
       await this.flushCandidates(pc);
@@ -886,6 +1033,12 @@ class WebRtcCallController implements CallController {
     if (status === 'ringing' || status === 'connecting' || status === 'active') {
       if (samePeer) {
         if (status === 'ringing' && this.pending) {
+          // Taklif qayta yuborilganda turi ham yangilanishi mumkin:
+          // audio sifatida kelgan eski taklif video qo'ng'iroqni yopib qo'ymasin.
+          if (offer.kind !== this.pending.kind) {
+            this.pending.kind = offer.kind;
+            this.dispatch({ type: 'SET_KIND', kind: offer.kind });
+          }
           if (offer.sdp.sdp !== this.pending.sdp.sdp) this.pending.sdp = offer.sdp;
           return;
         }
@@ -930,38 +1083,47 @@ class WebRtcCallController implements CallController {
 
   private async handleAnswer(envelope: SignalEnvelope): Promise<void> {
     if (!isForSelf(envelope.to, this.identity)) return;
-    if (!this.pc || this.target === null) return;
+    const pc = this.pc;
+    if (!pc || this.target === null) return;
     if (this.peerDevice && !this.isPeerId(envelope.from)) return;
     const answer = parseAnswer(envelope.payload);
     if (!answer) return;
     if (answer.sdp && answer.sdp === this.lastHandledAnswerSdp) return;
-    this.lastHandledAnswerSdp = answer.sdp ?? null;
-    if (!this.peerDevice) this.peerDevice = envelope.from;
-    const pc = this.pc;
-    const token = this.generation;
+    if (this.answerInFlight) return;
+    this.answerInFlight = true;
     try {
-      await pc.setRemoteDescription(answer);
-    } catch {
-      // Glare: eski taklif hali ham kuchda — rollback qilib javobni qayta qo'yamiz.
-      const signalingState = (pc as unknown as { signalingState?: string }).signalingState ?? '';
-      if (signalingState !== 'have-local-offer') return;
+      if (!this.peerDevice) this.peerDevice = envelope.from;
+      const token = this.generation;
       try {
-        const rollback = (pc as unknown as { setRemoteDescription: (d: unknown) => Promise<void> }).setRemoteDescription;
-        await rollback.call(pc, { type: 'rollback' });
         await pc.setRemoteDescription(answer);
       } catch {
-        this.dispatch({ type: 'MEDIA_NOTE', note: 'Ulanish javobi qayta ishlendi' });
-        await pc.setRemoteDescription({ type: 'rollback' } as RTCSessionDescriptionInit).catch(() => undefined);
-        this.lastOffer = null;
-        await this.sendOffer(pc, token, true);
-        return;
+        // Glare: eski taklif hali ham kuchda — rollback qilib javobni qayta qo'yamiz.
+        const signalingState = (pc as unknown as { signalingState?: string }).signalingState ?? '';
+        if (signalingState !== 'have-local-offer') return;
+        try {
+          const rollback = (pc as unknown as { setRemoteDescription: (d: unknown) => Promise<void> }).setRemoteDescription;
+          await rollback.call(pc, { type: 'rollback' });
+          await pc.setRemoteDescription(answer);
+        } catch {
+          this.dispatch({ type: 'MEDIA_NOTE', note: 'Ulanish javobi qayta ishlendi' });
+          await pc.setRemoteDescription({ type: 'rollback' } as RTCSessionDescriptionInit).catch(() => undefined);
+          this.lastOffer = null;
+          await this.sendOffer(pc, token, true, this.offerKind ?? this.getState().kind);
+          return;
+        }
       }
+      if (this.disposed || token !== this.generation || this.pc !== pc) return;
+      // Faqat muvaffaqiyatli o'rnatilgan javobni eslab qolamiz: birinchi
+      // urinish xatosi keyingi qayta yuborilgan javobni o'chirib qo'ymasligi kerak.
+      this.lastHandledAnswerSdp = answer.sdp ?? null;
+      this.remoteSends = parseSdpDirections(pc.remoteDescription?.sdp ?? answer.sdp, 'send');
+      this.clearTimer(this.offerTimer);
+      this.offerTimer = null;
+      await this.flushCandidates(pc);
+      await this.maybeRenegotiate();
+    } finally {
+      this.answerInFlight = false;
     }
-    if (this.disposed || token !== this.generation || this.pc !== pc) return;
-    this.remoteSends = parseSdpDirections(pc.remoteDescription?.sdp ?? answer.sdp, 'send');
-    this.clearTimer(this.offerTimer);
-    this.offerTimer = null;
-    await this.flushCandidates(pc);
   }
 
   private handleIce(envelope: SignalEnvelope): void {

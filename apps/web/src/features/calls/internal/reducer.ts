@@ -26,6 +26,8 @@ export type CallAction =
       startedAt?: number;
     }
   | { type: 'CONNECTING'; startedAt?: number }
+  | { type: 'SET_KIND'; kind: CallKind }
+  | { type: 'LOCAL_STREAM'; stream: MediaStream | null }
   | { type: 'ACTIVE'; remoteStream?: MediaStream | null; stream?: MediaStream | null; startedAt?: number }
   | { type: 'PEER_MEDIA'; audio: boolean; video: boolean }
   | { type: 'REMOTE_PLAYING'; playing: boolean }
@@ -107,6 +109,12 @@ export function callReducer(state: CallState, action: CallAction): CallState {
         startedAt: state.startedAt ?? action.startedAt ?? Date.now(),
         error: null,
       };
+
+    case 'SET_KIND':
+      return { ...state, kind: action.kind };
+
+    case 'LOCAL_STREAM':
+      return { ...state, localStream: action.stream };
 
     case 'ACTIVE':
       // Masofaviy stream obyekti WebRtcCallController tomonidan boshqariladi:

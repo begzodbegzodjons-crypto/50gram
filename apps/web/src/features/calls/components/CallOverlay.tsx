@@ -63,6 +63,11 @@ const CALL_CSS = `
 }
 .g50-call-remote { width: 100%; height: 300px; object-fit: cover; display: block; }
 .g50-call-remote.audio-only { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.g50-call-video-wait {
+  position: absolute; inset: 0; z-index: 1; display: grid; place-items: center;
+  padding: 24px; text-align: center; font-size: 13px; color: rgba(226,232,255,.78);
+  pointer-events: none;
+}
 .g50-call-play {
   position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
   z-index: 2; border: 0; border-radius: 999px; padding: 10px 18px;
@@ -203,7 +208,8 @@ export function CallOverlay({ feature }: CallOverlayProps) {
 
   const ringing = state.status === 'ringing';
   const hasRemoteMedia = state.remoteStream !== null;
-  const hasLocalVideo = state.kind === 'video' && state.localStream !== null;
+  const hasRemoteVideo = !!state.remoteStream?.getVideoTracks().length;
+  const hasLocalVideo = state.kind === 'video' && !!state.localStream?.getVideoTracks().length;
   const name = state.peerName.trim() || 'Foydalanuvchi';
   const initial = name.slice(0, 1).toUpperCase();
   const elapsed =
@@ -240,6 +246,9 @@ export function CallOverlay({ feature }: CallOverlayProps) {
               autoPlay
               playsInline
             />
+          )}
+          {state.kind === 'video' && !hasRemoteVideo && (
+            <div className="g50-call-video-wait">Kamera tasviri ulanishini kutyapti…</div>
           )}
           {hasRemoteMedia && !state.remotePlaying && state.status === 'active' && (
             <button

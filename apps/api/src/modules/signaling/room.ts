@@ -59,7 +59,8 @@ const CALL_BUFFER_TTL_MS = 10 * 60 * 1000;
 /** Faqat so'nggi daqiqadagi takliflar qayta ulangan qurilmaga yetkaziladi. */
 const SIGNAL_REPLAY_WINDOW_MS = 60_000;
 const MAX_SIGNALS_PER_TOPIC = 60;
-const BUFFERED_KINDS = new Set<string>(['offer', 'answer', 'ice']);
+/** ICE nomzodlari soni ko'p: ularni saqlamaymiz, offer/answer qayta o'ynash yetarli. */
+const BUFFERED_KINDS = new Set<string>(['offer', 'answer']);
 
 function signalKey(envelope: SignalEnvelope): string {
   return `${CALL_BUFFER_PREFIX}${envelope.topic}:${envelope.from}:${envelope.id}`;
@@ -291,7 +292,8 @@ export class SignalRoom {
     } else if (envelope.kind === 'ack') {
       await this.removeRelay(envelope, attachment, readRelayId(envelope as unknown), options.internal === true);
     } else if (BUFFERED_KINDS.has(envelope.kind) && envelope.topic.startsWith('call:')) {
-      await this.persistSignal(envelope);
+      // Saqlash DO storage da bir necha bosqich; signalni avval yetkazamiz.
+      this.state.waitUntil(this.persistSignal(envelope).catch(() => undefined));
       if (envelope.kind === 'offer') {
         // Signal xabarini kechiktirmaslik uchun push foneda yuboriladi.
         this.state.waitUntil(this.notifyCallOffer(envelope).catch(() => undefined));

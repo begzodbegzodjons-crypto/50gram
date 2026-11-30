@@ -6,6 +6,9 @@ import { API_URL, getTokens, isDemoMode } from '@/lib/api';
 
 const TURN_PATH = '/api/calls/turn';
 const CACHE_TTL_MS = 30 * 60 * 1000;
+/** TURN olinmasa, qisqa vaqt ichida qayta-qayta so'rov yuborilmaydi. */
+const FAILURE_CACHE_MS = 15_000;
+const FETCH_TIMEOUT_MS = 1_500;
 
 interface CachedTurn {
   servers: RTCIceServer[];
@@ -14,6 +17,7 @@ interface CachedTurn {
 
 let cached: CachedTurn | null = null;
 let pending: Promise<RTCIceServer[]> | null = null;
+let failureUntil = 0;
 
 function asRecord(value: unknown): Record<string, unknown> | null {
   if (!value || typeof value !== 'object') return null;
@@ -46,20 +50,24 @@ function authHeaders(): Record<string, string> {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
+function timeoutSignal(): AbortSignal | undefined {
+  return typeof AbortSignal !== 'undefined' && 'timeout' in AbortSignal
+    ? AbortSignal.timeout(FETCH_TIMEOUT_MS)
+    : undefined;
+}
+
 async function fetchTurnServers(): Promise<RTCIceServer[]> {
   const url = `${API_URL}${TURN_PATH}`;
-  // TURN olinib qolsa qo'ng'iroq boshlanmay qolmasligi kerak: 4 s dan keyin STUN.
-  const signal = typeof AbortSignal !== 'undefined' && 'timeout' in AbortSignal
-    ? AbortSignal.timeout(4_000)
-    : undefined;
-  let response = await fetch(url, { method: 'GET', headers: authHeaders(), signal });
+  // TURN olinib qolsa qo'ng'iroq boshlanmay qolmasligi kerak: 1.5 s dan keyin STUN.
+  // Har bir urinish uchun alohida signal — fallback oldingi vaqt byudjetini meros qilib olmaydi.
+  let response = await fetch(url, { method: 'GET', headers: authHeaders(), signal: timeoutSignal() });
   // Migratsiya hujjatida endpoint POST sifatida tasvirlangan: ikki variantni ham qo'llaymiz.
   if (response.status === 404 || response.status === 405) {
     response = await fetch(url, {
       method: 'POST',
       headers: { ...authHeaders(), 'Content-Type': 'application/json' },
       body: '{}',
-      signal,
+      signal: timeoutSignal(),
     });
   }
   if (!response.ok) throw new Error('TURN ma\'lumotlari olinmadi');
@@ -73,14 +81,19 @@ async function fetchTurnServers(): Promise<RTCIceServer[]> {
 /** Qo'ng'iroq boshlanishida chaqiriladi; muvaffaqiyatsizlikda STUN ishlatiladi. */
 export async function getTurnIceServers(): Promise<RTCIceServer[]> {
   if (cached && cached.expiresAt > Date.now()) return cached.servers;
+  if (failureUntil > Date.now()) return [];
   if (isDemoMode() || typeof window === 'undefined' || typeof fetch !== 'function') return [];
   if (!pending) {
     pending = fetchTurnServers()
       .then((servers) => {
         cached = { servers, expiresAt: Date.now() + CACHE_TTL_MS };
+        failureUntil = 0;
         return servers;
       })
-      .catch(() => [])
+      .catch(() => {
+        failureUntil = Date.now() + FAILURE_CACHE_MS;
+        return [];
+      })
       .finally(() => {
         pending = null;
       });

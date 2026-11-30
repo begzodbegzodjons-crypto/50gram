@@ -7,7 +7,7 @@ import { featureBus } from '@/core/event-bus';
 import { createSignalingClient } from '@/core/signaling';
 import { createLocalIdentity, createP2PEngine } from '@/features/p2p';
 import { createCaptureFeature } from '@/features/capture';
-import { createCallsFeature } from '@/features/calls';
+import { createCallsFeature, prewarmCalls } from '@/features/calls';
 import { createLiveFeature } from '@/features/live';
 
 export const signaling = createSignalingClient();
@@ -34,6 +34,7 @@ export async function startRuntime(user: User): Promise<Identity> {
   await engine.start(identity, signaling);
   capture.init({ engine });
   calls.init({ engine, signaling });
+  prewarmCalls();
   live.init({ engine, signaling });
   currentIdentity = identity;
   started = true;

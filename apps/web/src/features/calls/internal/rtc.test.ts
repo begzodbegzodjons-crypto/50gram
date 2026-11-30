@@ -114,6 +114,10 @@ function envelope(kind: SignalEnvelope['kind'], to: string, payload: unknown): S
   return { id: `${kind}-1`, topic: `call:${to}`, from: 'dev-other', to, kind, payload, createdAt: Date.now() };
 }
 
+async function flushMicrotasks(): Promise<void> {
+  for (let i = 0; i < 10; i += 1) await Promise.resolve();
+}
+
 interface Harness {
   controller: CallController;
   sent: SignalEnvelope[];
@@ -180,9 +184,25 @@ describe('WebRTC call controller', () => {
       from: 'dev-me',
       payload: { callKind: 'audio', fromName: 'Men' },
     });
+    // Media ulanishi taklifdan keyin tugaydi (tezkor ulanish uchun).
+    await flushMicrotasks();
     h.controller.toggleMute();
     expect(h.state().muted).toBe(true);
     expect((globalThis as { __streams?: FakeStream[] }).__streams?.[0]?.audio.enabled).toBe(false);
+  });
+
+  it('sends the video call kind in the first offer', async () => {
+    const h = harness();
+    await h.controller.startCall('peer-2', 'video', 'Aziza');
+
+    expect(h.state().status).toBe('connecting');
+    expect(h.state().kind).toBe('video');
+    expect(h.sent[0]).toMatchObject({
+      kind: 'offer',
+      payload: { callKind: 'video', fromName: 'Men' },
+    });
+    await flushMicrotasks();
+    expect(h.state().localStream?.getVideoTracks()).toHaveLength(1);
   });
 
   it('accepts an incoming offer with an answer and becomes active on track', async () => {
@@ -200,6 +220,17 @@ describe('WebRTC call controller', () => {
     FakePc.last?.ontrack?.({ streams: [remote], track: remote.getTracks()[0]! });
     expect(h.state().status).toBe('active');
     expect(h.state().remoteStream).toBe(remote);
+  });
+
+  it('lets the caller renegotiate late media to avoid offer glare', async () => {
+    const h = harness();
+    h.controller.handleEnvelope(offerEnvelope('dev-other', 'dev-me', 'video'));
+    await h.controller.answerCall(true);
+    await flushMicrotasks();
+
+    // Javob bergan tomon o'zi taklif yubormaydi: faqat caller ga signal beradi.
+    expect(h.sent.filter((item) => item.kind === 'offer')).toHaveLength(0);
+    expect(h.sent.some((item) => item.kind === 'restart')).toBe(true);
   });
 
   it('declines an incoming offer and busy-blocks a conflicting call', async () => {

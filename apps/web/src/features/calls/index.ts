@@ -13,8 +13,14 @@ import type {
 import { SIGNAL_TOPIC } from '@50gram/shared';
 import { callReducer, initialCallState, type CallAction } from './internal/reducer';
 import { createCallController, type CallController } from './internal/rtc';
+import { getTurnIceServers } from './internal/turn';
 
 export { CallOverlay } from './components/CallOverlay';
+
+/** TURN ma'lumotlarini qo'ng'iroq boshlanishidan oldin foneda olamiz. */
+export function prewarmCalls(): void {
+  void getTurnIceServers();
+}
 
 export function createCallsFeature(): CallsFeature {
   let state: CallState = initialCallState;
