@@ -182,6 +182,7 @@ const AppContext = createContext<AppContextValue | null>(null);
 export function AppProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AppState>(initialState);
   const selectedChatRef = useRef<ID | null>(state.selectedChatId);
+  const chatsRef = useRef<Chat[]>(state.chats);
   const typingTimers = useRef<Record<string, number>>({});
   const legacyCheckRef = useRef(false);
   const reelsCursorRef = useRef<string | null>(null);
@@ -206,6 +207,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     selectedChatRef.current = state.selectedChatId;
   }, [state.selectedChatId]);
+
+  useEffect(() => {
+    chatsRef.current = state.chats;
+  }, [state.chats]);
 
   useEffect(() => {
     reelsCursorRef.current = state.reelsCursor;
@@ -267,6 +272,44 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return older.length;
   }, []);
 
+  /**
+   * Real-time uzilgan paytda yuborilgan xabarlarni qayta oladi. WS qayta
+   * ulanganda va yangi suhbatdan xabar kelganda chaqiriladi.
+   */
+  const refreshIncoming = useCallback(async () => {
+    try {
+      const chatId = selectedChatRef.current;
+      const [chats, messages] = await Promise.all([
+        api.chats.list(),
+        chatId ? api.messages.list(chatId) : Promise.resolve(null),
+      ]);
+      setState((current) => {
+        let users = mergeUsers(current.users, [
+          ...chats.flatMap((chat) => [chat.peer, ...(chat.members ?? []), chat.lastMessage?.sender]),
+          ...(messages ?? []).map((message) => message.sender),
+        ]);
+        let nextMessages = current.messages;
+        if (chatId && messages) {
+          const byId = new Map(
+            (current.messages[chatId] ?? []).map((message) => [String(message.id), message]),
+          );
+          messages.forEach((message) => byId.set(String(message.id), message));
+          nextMessages = {
+            ...current.messages,
+            [chatId]: [...byId.values()].sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
+          };
+        }
+        users = mergeUsers(
+          users,
+          Object.values(nextMessages).flatMap((list) => list.map((message) => message.sender)),
+        );
+        return { ...current, chats, users, messages: nextMessages };
+      });
+    } catch {
+      // Keyingi qayta ulanish yoki navbatdagi so'rovda yana urinamiz.
+    }
+  }, []);
+
   /** O'qilgan belgisini faqat foydalanuvchi ko'rgan suhbatda yangilaydi. */
   const markRead = useCallback(async (chatId: ID, messageId?: ID) => {
     await api.chats.read(chatId, messageId);
@@ -284,55 +327,69 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const loadAll = useCallback(async () => {
     patch({ loading: true });
-    try {
-      const [user, chats, posts, stories, reelsPage, notifications] = await Promise.all([
-        api.users.me(),
-        api.chats.list(),
-        api.posts.list(undefined, 30),
-        api.stories.list(),
-        api.reels.discover(undefined, 8, lastReelId()),
-        api.notifications.list(),
+    // Bitta bo'lim xatolik bersa ham profil va suhbatlar yuklanishi kerak —
+    // aks holda kiruvchi xabarlar ko'rinmay qoladi.
+    const results = await Promise.allSettled([
+      api.users.me(),
+      api.chats.list(),
+      api.posts.list(undefined, 30),
+      api.stories.list(),
+      api.reels.discover(undefined, 8, lastReelId()),
+      api.notifications.list(),
+    ]);
+    const failed: string[] = [];
+    const take = <T,>(index: number, name: string): T | undefined => {
+      const result = results[index];
+      if (result?.status === 'fulfilled') return result.value as T;
+      failed.push(name);
+      return undefined;
+    };
+    const user = take<User>(0, 'Profil');
+    const chats = take<Chat[]>(1, 'Suhbatlar');
+    const posts = take<Awaited<ReturnType<typeof api.posts.list>>>(2, 'Postlar');
+    const stories = take<Story[]>(3, 'Hikoyalar');
+    const reelsPage = take<Awaited<ReturnType<typeof api.reels.discover>>>(4, 'Reels');
+    const notifications = take<AppNotification[]>(5, 'Bildirishnomalar');
+
+    let users: Record<ID, User> = user ? { [user.id]: user } : {};
+    chats?.forEach((chat) => {
+      users = mergeUsers(users, [
+        chat.peer,
+        ...(chat.members ?? []),
+        chat.lastMessage?.sender,
       ]);
+    });
+    users = await expandUsers(users, [
+      ...(posts?.items ?? []),
+      ...(stories ?? []),
+      ...(reelsPage?.items ?? []),
+      ...(notifications ?? []),
+    ]);
 
-      let users: Record<ID, User> = { [user.id]: user };
-      chats.forEach((chat) => {
-        users = mergeUsers(users, [
-          chat.peer,
-          ...(chat.members ?? []),
-          chat.lastMessage?.sender,
-        ]);
-      });
-      users = await expandUsers(users, [
-        ...posts.items,
-        ...stories,
-        ...reelsPage.items,
-        ...notifications,
-      ]);
+    const withUsers = <T extends { user?: User; userId: ID }>(item: T): T => {
+      const found = users[item.userId];
+      return found && !item.user ? { ...item, user: found } : item;
+    };
 
-      const withUsers = <T extends { user?: User; userId: ID }>(item: T): T => {
-        const found = users[item.userId];
-        return found && !item.user ? { ...item, user: found } : item;
-      };
-
-      patch({
-        user,
-        users,
-        chats,
-        posts: posts.items.map(withUsers),
-        stories: stories.map(withUsers),
-        reels: reelsPage.items.map(withUsers),
-        reelsCursor: reelsPage.nextCursor,
-        notifications: notifications.map((notification) => ({
-          ...notification,
-          actor: notification.actor ?? users[notification.actorId],
-        })),
-        loading: false,
-      });
-      rememberReel(reelsPage.items[0]);
-    } catch (error) {
-      patch({ loading: false });
-      toast(error instanceof Error ? error.message : 'Ma\'lumotlarni yuklab bo\'lmadi', 'error');
-    }
+    patch({
+      ...(user ? { user } : {}),
+      ...(chats ? { chats } : {}),
+      users,
+      ...(posts ? { posts: posts.items.map(withUsers) } : {}),
+      ...(stories ? { stories: stories.map(withUsers) } : {}),
+      ...(reelsPage ? { reels: reelsPage.items.map(withUsers), reelsCursor: reelsPage.nextCursor } : {}),
+      ...(notifications
+        ? {
+            notifications: notifications.map((notification) => ({
+              ...notification,
+              actor: notification.actor ?? users[notification.actorId],
+            })),
+          }
+        : {}),
+      loading: false,
+    });
+    rememberReel(reelsPage?.items[0]);
+    if (failed.length > 0) toast(`${failed.join(', ')} yuklanmadi`, 'error');
   }, [expandUsers, patch, toast]);
 
   // Eski cookie bor-yo'qligini faqat bir marta tekshiramiz: token yo'q bo'lsa,
@@ -399,6 +456,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
                 ),
               };
             });
+            // Suhbat ro'yxatida yo'q (yangi yoki yashirilgan) chatdan xabar
+            // kelsa, uni ko'rsatish uchun ro'yxatni qayta yuklaymiz.
+            if (!mine && !chatsRef.current.some((chat) => chat.id === event.chatId)) {
+              void refreshIncoming();
+            }
             if (!mine && selectedChatRef.current !== event.chatId) {
               toast('Yangi xabar keldi 💬');
             }
@@ -518,19 +580,32 @@ export function AppProvider({ children }: { children: ReactNode }) {
             break;
         }
       };
-      connection = connectRealtime(state.tokens.accessToken, (raw: RealtimeEvent) => {
-        // Eski xabarlar realtime orqali ham ciphertext keladi — darhol ochamiz.
-        if ('message' in raw && raw.message) {
-          void decodeLegacyMessage(raw.message).then((message) => applyEvent({ ...raw, message }));
-          return;
-        }
-        applyEvent(raw);
-      });
+      connection = connectRealtime(
+        state.tokens.accessToken,
+        (raw: RealtimeEvent) => {
+          // Eski xabarlar realtime orqali ham ciphertext keladi — darhol ochamiz.
+          if ('message' in raw && raw.message) {
+            void decodeLegacyMessage(raw.message).then((message) => applyEvent({ ...raw, message }));
+            return;
+          }
+          applyEvent(raw);
+        },
+        () => void refreshIncoming(),
+      );
     } catch {
       connection = null;
     }
     return () => connection?.close();
-  }, [state.tokens, state.user?.id, toast]);
+  }, [refreshIncoming, state.tokens, state.user?.id, toast]);
+
+  // WS o'chib qolgan/publish xatolik bergan hollarda ham xabarlar yetib boradi.
+  useEffect(() => {
+    if (!state.tokens) return;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void refreshIncoming();
+    }, 20_000);
+    return () => window.clearInterval(timer);
+  }, [refreshIncoming, state.tokens?.accessToken]);
 
   const value = useMemo<AppContextValue>(
     () => ({

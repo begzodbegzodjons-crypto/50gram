@@ -1,6 +1,6 @@
 /** WebSocket transport with exponential-backoff reconnect; BroadcastChannel in demo mode. */
 import type { RealtimeCommand, RealtimeEvent } from '@50gram/shared';
-import { isDemoMode, websocketUrl } from './api';
+import { getTokens, isDemoMode, websocketUrl } from './api';
 import { subscribeDemoChannel } from './demo';
 
 export interface RealtimeConnection {
@@ -11,6 +11,7 @@ export interface RealtimeConnection {
 export function connectRealtime(
   token: string | null,
   onEvent: (event: RealtimeEvent) => void,
+  onOpen?: () => void,
 ): RealtimeConnection {
   // Demo mode: translate in-memory BroadcastChannel messages into RealtimeEvent.
   if (isDemoMode()) {
@@ -42,8 +43,16 @@ export function connectRealtime(
 
   function open(): void {
     if (closed || isDemoMode()) return;
+    // Access token yangilanganda `setTokens` faqat localStorage'ga yozadi;
+    // eski token bilan qayta ulanish doimiy 401 ga olib keladi. Har safar
+    // ulanishda eng so'nggi tokenni olamiz.
+    const currentToken = getTokens()?.accessToken ?? token;
+    if (!currentToken) {
+      scheduleReconnect();
+      return;
+    }
     try {
-      socket = new WebSocket(websocketUrl(token!));
+      socket = new WebSocket(websocketUrl(currentToken));
     } catch {
       scheduleReconnect();
       return;
@@ -53,6 +62,8 @@ export function connectRealtime(
       attempt = 0;
       const commands = pending.splice(0);
       commands.forEach((command) => socket?.send(JSON.stringify(command)));
+      // Ulanish uzilgan paytda yuborilgan xabarlarni qayta o'qish.
+      onOpen?.();
     };
 
     socket.onmessage = (event: MessageEvent<string>) => {

@@ -436,11 +436,14 @@ export const api: ApiClient = {
         () => demo.users.updateMe(patch),
       ),
 
-    search: (q) =>
-      call(
-        () => request(`${API_ROUTES.users}/search?q=${encodeURIComponent(q)}`),
-        () => demo.users.search(q),
-      ),
+    search: (q) => {
+      // Barcha qidiruv oynalari `@username` shaklini ham qabul qilishi kerak.
+      const normalized = q.trim().replace(/^@+/, '');
+      return call(
+        () => request(`${API_ROUTES.users}/search?q=${encodeURIComponent(normalized)}`),
+        () => demo.users.search(normalized),
+      );
+    },
 
     directory: async (cursor, limit = 30) => {
       const params = new URLSearchParams({ limit: String(limit) });

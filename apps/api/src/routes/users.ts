@@ -91,23 +91,39 @@ function cleanSql(column: string): string {
 }
 
 userRoutes.get('/users/search', async (c) => {
-  const query = (c.req.query('q') ?? '').trim();
+  // `@username` shaklida kiritilgan so'rov ham ishlashi kerak.
+  const query = (c.req.query('q') ?? '').trim().replace(/^@+/, '');
   if (query.length < 2) return c.json([]);
   const viewerId = currentUserId(c);
   const database = db(c.env);
   const normalized = normalizeSearchText(query);
   const like = `%${normalized}%`;
   const digits = query.replace(/\D/g, '');
-  const params: SqlParam[] = [viewerId, like, like, like, like];
-  let phoneCondition = '';
-  if (digits.length >= 4) {
-    phoneCondition =
-      " OR LOCATE(?, REPLACE(REPLACE(REPLACE(COALESCE(phone, ''), '+', ''), ' ', ''), '-', '')) > 0";
-    params.push(digits);
+  // Eski ilovada 8 bilan boshlangan mahalliy raqamlar ham uchraydi.
+  const localDigits = digits.startsWith('8') && digits.length === 10 ? digits.slice(1) : digits;
+  const strippedPhone = "REPLACE(REPLACE(REPLACE(COALESCE(phone, ''), '+', ''), ' ', ''), '-', '')";
+  const phoneCandidates = [...new Set([digits, localDigits])].filter((value) => value.length >= 3);
+
+  // Aniq mosliklar birinchi chiqadi: username, telefon, keyin ism/familiya.
+  const rankParts = [`WHEN ${cleanSql('username')} = ? THEN 0`];
+  const params: SqlParam[] = [normalized];
+  for (const candidate of phoneCandidates) {
+    rankParts.push(`WHEN LOCATE(?, ${strippedPhone}) > 0 THEN 1`);
+    params.push(candidate);
   }
+  rankParts.push(`WHEN ${cleanSql('first_name')} = ? OR ${cleanSql('last_name')} = ? THEN 2`);
+  params.push(normalized, normalized);
+  const relevance = `CASE ${rankParts.join(' ')} ELSE 3 END`;
+
+  params.push(viewerId, like, like, like, like);
+  for (const candidate of phoneCandidates) {
+    params.push(candidate);
+  }
+  const phoneCondition = phoneCandidates.map(() => ` OR LOCATE(?, ${strippedPhone}) > 0`).join('');
+
   const rows = await queryAll<LegacyUserRow>(
     database,
-    `SELECT * FROM nuri.users
+    `SELECT *, ${relevance} AS relevance FROM nuri.users
      WHERE id <> ? AND (
        ${cleanSql('first_name')} LIKE ?
        OR ${cleanSql('last_name')} LIKE ?
@@ -115,7 +131,7 @@ userRoutes.get('/users/search', async (c) => {
        OR CONCAT(${cleanSql('first_name')}, ' ', ${cleanSql('last_name')}) LIKE ?
        ${phoneCondition}
      )
-     ORDER BY id DESC LIMIT 20`,
+     ORDER BY relevance ASC, id DESC LIMIT 50`,
     params,
   );
   return c.json(rows.map((row) => publicUser(userDto(row), viewerId)));

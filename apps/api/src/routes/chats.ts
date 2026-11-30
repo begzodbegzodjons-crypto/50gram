@@ -245,6 +245,19 @@ chatRoutes.post('/chats', async (c) => {
       [userId, peerId],
     );
     if (existing) {
+      // Eski suhbatlarda bir tomonning a'zolik qatori yo'q bo'lishi mumkin.
+      // Hasharni tuzatmasdan faqat etishmayotgan qatorlarni qo'shamiz —
+      // aks holda xabar qarshi tomonga yetkazilmaydi va suhbat ko'rinmaydi.
+      for (const memberId of [userId, peerId]) {
+        await execute(
+          database,
+          `INSERT INTO nuri.conversation_members (conversation_id, user_id, joined_at)
+           SELECT ?, ?, ? WHERE NOT EXISTS (
+             SELECT 1 FROM nuri.conversation_members WHERE conversation_id = ? AND user_id = ?
+           )`,
+          [existing.id, memberId, nowDb(), existing.id, memberId],
+        );
+      }
       return c.json(await chatDto(database, existing, userId, asMember(stringId(existing.id), userId)));
     }
   }
