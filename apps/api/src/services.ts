@@ -498,6 +498,8 @@ export interface CreateNotificationInput {
   type: NotificationType;
   entityId?: ID | null;
   body: string;
+  /** Allaqachon yuklangan actor berilsa, qo'shimcha DB so'rovi qilinmaydi. */
+  actor?: User;
 }
 
 let notificationsReady = false;
@@ -531,20 +533,29 @@ export async function createNotification(
 ): Promise<AppNotification | null> {
   if (input.userId === input.actorId) return null;
   const id = newId();
+  const createdAt = nowDb();
   await ensureNotificationTable(database);
   await queryAll(
     database,
     `INSERT INTO g2_notifications (id, user_id, actor_id, type, entity_id, body, is_read, created_at)
      VALUES (?, ?, ?, ?, ?, ?, 0, ?)`,
-    [id, input.userId, input.actorId, input.type, input.entityId ?? null, input.body, nowDb()],
+    [id, input.userId, input.actorId, input.type, input.entityId ?? null, input.body, createdAt],
   );
-  const row = await queryOne<NotificationRow>(
-    database,
-    'SELECT * FROM g2_notifications WHERE id = ? LIMIT 1',
-    [id],
+  // Yozilgan qatorni qayta o'qish va actor uchun alohida so'rov yuborish
+  // xabar yetkazishni sekinlashtirar edi — DTO ni qo'limizdagi ma'lumotdan yasaymiz.
+  const notification = notificationDto(
+    {
+      id,
+      user_id: input.userId,
+      actor_id: input.actorId,
+      type: input.type,
+      entity_id: input.entityId ?? null,
+      body: input.body,
+      is_read: 0,
+      created_at: createdAt,
+    },
+    input.actor ?? (await getUser(database, input.actorId)) ?? undefined,
   );
-  if (!row) return null;
-  const notification = notificationDto(row, (await getUser(database, input.actorId)) ?? undefined);
   await publish(env, { type: 'notification.new', notification }, { userIds: [input.userId] });
   return notification;
 }

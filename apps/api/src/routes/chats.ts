@@ -1,4 +1,4 @@
-import { Hono } from 'hono';
+import { Hono, type Context } from 'hono';
 import { z } from 'zod';
 import type { ChatType, ID, Message, User } from '@50gram/shared';
 import { currentUserId } from '../auth';
@@ -44,6 +44,16 @@ import { loadLegacyMessageById, loadLegacyMessages } from '../legacy';
 import { loadMessageReactions, toggleMessageReaction } from '../reactions';
 
 const EDIT_WINDOW_MS = 15 * 60 * 1000;
+
+/**
+ * Fonga yuborilgan ish so'rov tugagandan keyin ham ishlashi kerak.
+ * `waitUntil` bo'lmasa Worker promise'ni bekor qilishi mumkin.
+ */
+function deferTask(context: Context<AppEnv>, task: Promise<unknown>): void {
+  const promise = task.catch((error) => console.error('Background task failed', error));
+  const waitUntil = context.executionCtx?.waitUntil;
+  if (typeof waitUntil === 'function') waitUntil.call(context.executionCtx, promise);
+}
 
 export const chatRoutes = new Hono<AppEnv>();
 async function getChatRow(database: Database, chatId: ID): Promise<LegacyChatRow | null> {
@@ -508,10 +518,6 @@ chatRoutes.post('/chats/:id/messages', async (c) => {
   const userId = currentUserId(c);
   const chatId = requirePositiveId(c.req.param('id'), 'chatId');
   const database = db(c.env);
-  await requireMembership(database, chatId, userId);
-  const currentChat = await getChatRow(database, chatId);
-  if (!currentChat) throw notFound('Suhbat topilmadi');
-  await assertDirectNotBlocked(database, currentChat, userId);
   const replyColumn = await legacyReplyColumn(database);
   let replyTo: ID | null = null;
   if (input.replyTo) {
@@ -535,6 +541,22 @@ chatRoutes.post('/chats/:id/messages', async (c) => {
   }
 
   const createdAt = nowDb();
+  // Mustaqil o'qishlar parallel: TiDB serverless da har bir so'rov alohida RTT.
+  // Ilgari ular ketma-ket kutib, xabar yuborishni 4 soniyaga cho'zardi.
+  const [chatRow, members, senderUsers] = await Promise.all([
+    getChatRow(database, chatId),
+    chatMembers(database, chatId),
+    loadUsers(database, [userId]),
+    ensureNewTables(c.env),
+  ]);
+  if (!chatRow) throw notFound('Suhbat topilmadi');
+  if (!members.includes(userId)) throw forbidden('Suhbat a\'zosi emassiz');
+  const isDirect = mapChatType(chatRow.type) === 'direct';
+  const peerId = isDirect ? members.find((id) => id !== userId) : undefined;
+  const blockedPeer = peerId ? await isBlockedEither(database, userId, peerId) : false;
+  if (peerId && blockedPeer) throw forbidden('Bloklangan foydalanuvchi bilan yozishib bo\'lmaydi');
+  const legacyKey = chatRow.key_hex ? String(chatRow.key_hex) : null;
+
   let messageId: ID | null = null;
   try {
     messageId = await insertId(
@@ -562,39 +584,63 @@ chatRoutes.post('/chats/:id/messages', async (c) => {
     messageId = await findInsertedMessageId(database, chatId, userId, body, createdAt);
   }
   if (!messageId) throw new Error('Message insert failed');
-  await execute(
+
+  // Yozilgan qatorni qayta o'qimaymiz: DTO ni qo'limizdagi ma'lumotlardan yasaymiz.
+  const message = await messageDto(
     database,
-    'UPDATE nuri.conversations SET last_message_preview = ?, last_message_at = ? WHERE id = ?',
-    [body.slice(0, 500), createdAt, chatId],
+    {
+      id: messageId,
+      conversation_id: chatId,
+      sender_id: userId,
+      ciphertext: body,
+      iv: input.iv ?? '',
+      is_encrypted: input.isEncrypted ? 1 : 0,
+      msg_type: input.kind,
+      media_url: input.mediaUrl ?? null,
+      reply_to_id: replyTo,
+      reactions_json: '{}',
+      created_at: createdAt,
+      edited_at: null,
+    } as unknown as LegacyMessageRow,
+    { users: senderUsers, legacyKey, includeReply: false },
   );
 
-  const chatRow = await getChatRow(database, chatId);
-  const message = await loadMessage(database, messageId, { legacyKey: chatRow?.key_hex ?? null });
-  if (!message) throw new Error('Message insert failed');
-  const members = await chatMembers(database, chatId);
-  const isDirect = Boolean(chatRow && mapChatType(chatRow.type) === 'direct');
   // Birinchi haqiqiy xabardan keyin suhbat ikki tomonda ham ko'rinadi va
-  // suhbatdoshlar kontaktlarga qo'shiladi. Yashirilgan holatlar saqlanadi.
-  await ensureNewTables(c.env);
-  for (const memberId of members) {
-    await setChatState(database, chatId, memberId, 'active', 'first-message');
+  // suhbatdoshlar kontaktlarga qo'shiladi. Barcha yozishlar parallel bajariladi.
+  const writeTasks: Promise<unknown>[] = [
+    execute(
+      database,
+      'UPDATE nuri.conversations SET last_message_preview = ?, last_message_at = ? WHERE id = ?',
+      [body.slice(0, 500), createdAt, chatId],
+    ),
+    ...members.map((memberId) =>
+      setChatState(database, chatId, memberId, 'active', 'first-message'),
+    ),
+  ];
+  if (isDirect && peerId) {
+    writeTasks.push(setContact(database, userId, peerId), setContact(database, peerId, userId));
   }
-  if (isDirect) {
-    const peerId = members.find((id) => id !== userId);
-    if (peerId) {
-      await setContact(database, userId, peerId);
-      await setContact(database, peerId, userId);
-    }
-  }
-  await publish(
-    c.env,
-    { type: 'message.new', chatId, message },
-    { chatId, userIds: members, excludeUserId: userId },
+  const quotedTask = replyTo
+    ? loadMessage(database, replyTo, { includeReply: false, legacyKey })
+    : Promise.resolve(null);
+  const [quoted] = await Promise.all([quotedTask, ...writeTasks]);
+  if (quoted) message.replyMessage = quoted;
+
+  // WS hodisasi ham foneda: foydalanuvchi javobni kutmasdan xabarni oladi.
+  deferTask(
+    c,
+    publish(
+      c.env,
+      { type: 'message.new', chatId, message },
+      { chatId, userIds: members, excludeUserId: userId },
+    ),
   );
 
   // Bildirishnomalar: direct suhbatda qarshi tomonga, guruhlarda @mention lariga.
   // Xuddi shu oluvchilarga ilova yopiq bo'lsa ham Web Push yuboriladi.
   const pushRecipients = new Set<ID>();
+  const notificationTasks: Promise<unknown>[] = [];
+  const actor = message.sender ?? senderUsers.get(userId);
   const mentions = [...body.matchAll(/@([A-Za-z0-9_]+)/g)].map((match) => match[1].toLowerCase());
   if (mentions.length > 0) {
     const mentioned = await queryAll<LegacyUserRow>(
@@ -607,27 +653,30 @@ chatRoutes.post('/chats/:id/messages', async (c) => {
     for (const user of mentioned) {
       if (await isBlockedEither(database, userId, stringId(user.id))) continue;
       pushRecipients.add(stringId(user.id));
-      await createNotification(c.env, database, {
-        userId: stringId(user.id),
-        actorId: userId,
-        type: 'mention',
-        entityId: messageId,
-        body: `Sizni esladi: ${body.slice(0, 120)}`,
-      });
+      notificationTasks.push(
+        createNotification(c.env, database, {
+          userId: stringId(user.id),
+          actorId: userId,
+          actor,
+          type: 'mention',
+          entityId: messageId,
+          body: `Sizni esladi: ${body.slice(0, 120)}`,
+        }),
+      );
     }
-  } else if (isDirect) {
-    const peerId = members.find((id) => id !== userId);
-    if (peerId && !(await isBlockedEither(database, userId, peerId))) {
-      pushRecipients.add(peerId);
-      await createNotification(c.env, database, {
+  } else if (isDirect && peerId && !blockedPeer) {
+    pushRecipients.add(peerId);
+    notificationTasks.push(
+      createNotification(c.env, database, {
         userId: peerId,
         actorId: userId,
+        actor,
         type: 'message',
         entityId: messageId,
         body: body.slice(0, 120) || 'Yangi media xabar',
-      });
-    }
-  } else {
+      }),
+    );
+  } else if (!isDirect) {
     // Guruhlarda @mention bo'lmasa ham yangi xabar barcha a'zolarga yetadi.
     for (const memberId of members) {
       if (memberId === userId || (await isBlockedEither(database, userId, memberId))) continue;
@@ -635,20 +684,23 @@ chatRoutes.post('/chats/:id/messages', async (c) => {
     }
   }
 
+  for (const task of notificationTasks) deferTask(c, task);
   if (pushRecipients.size > 0) {
     const senderName = message.sender?.displayName || '50gram';
     const preview = message.kind === 'text' && !message.legacyEncrypted
       ? body.slice(0, 140)
       : 'Yangi media xabar';
-    const pushTask = notifyPushUsers(c.env, [...pushRecipients], {
-      kind: 'message',
-      title: isDirect ? senderName : `${senderName} · ${chatRow?.title || 'Guruh'}`,
-      body: preview || 'Yangi xabar',
-      url: `/chats/${chatId}`,
-      chatId,
-      tag: `50gram-message-${chatId}`,
-    }).catch(() => 0);
-    if (typeof c.executionCtx?.waitUntil === 'function') c.executionCtx.waitUntil(pushTask);
+    deferTask(
+      c,
+      notifyPushUsers(c.env, [...pushRecipients], {
+        kind: 'message',
+        title: isDirect ? senderName : `${senderName} · ${chatRow.title || 'Guruh'}`,
+        body: preview || 'Yangi xabar',
+        url: `/chats/${chatId}`,
+        chatId,
+        tag: `50gram-message-${chatId}`,
+      }),
+    );
   }
   return c.json(message);
 });

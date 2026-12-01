@@ -437,23 +437,47 @@ export function AppProvider({ children }: { children: ReactNode }) {
                 ? list.filter((m) => !m.id.startsWith('tmp-') || m.senderId !== event.message.senderId)
                 : list;
               if (withoutTemp.some((m) => m.id === event.message.id)) return current;
+              const users = event.message.sender
+                ? mergeUsers(current.users, [event.message.sender])
+                : current.users;
+              const known = current.chats.some((chat) => chat.id === event.chatId);
+              let chats = current.chats.map((chat) =>
+                chat.id === event.chatId
+                  ? {
+                      ...chat,
+                      lastMessage: event.message,
+                      updatedAt: event.message.createdAt,
+                      unreadCount:
+                        mine || selectedChatRef.current === event.chatId
+                          ? chat.unreadCount
+                          : chat.unreadCount + 1,
+                    }
+                  : chat,
+              );
+              // Yangi suhbatdan birinchi xabar kelganda serverdan qayta yuklashni
+              // kutmasdan ham uni ro'yxat tepasida ko'rsatamiz.
+              if (!known && !mine && event.message.sender && event.message.sender.id !== state.user?.id) {
+                const placeholder: Chat = {
+                  id: event.chatId,
+                  type: 'direct',
+                  title: null,
+                  avatarUrl: null,
+                  ownerId: null,
+                  memberCount: 2,
+                  lastMessage: event.message,
+                  unreadCount: 1,
+                  pinned: false,
+                  createdAt: event.message.createdAt,
+                  updatedAt: event.message.createdAt,
+                  peer: event.message.sender,
+                };
+                chats = [placeholder, ...current.chats];
+              }
               return {
                 ...current,
                 messages: { ...current.messages, [event.chatId]: [...withoutTemp, event.message] },
-                users: event.message.sender ? mergeUsers(current.users, [event.message.sender]) : current.users,
-                chats: current.chats.map((chat) =>
-                  chat.id === event.chatId
-                    ? {
-                        ...chat,
-                        lastMessage: event.message,
-                        updatedAt: event.message.createdAt,
-                        unreadCount:
-                          mine || selectedChatRef.current === event.chatId
-                            ? chat.unreadCount
-                            : chat.unreadCount + 1,
-                      }
-                    : chat,
-                ),
+                users,
+                chats,
               };
             });
             // Suhbat ro'yxatida yo'q (yangi yoki yashirilgan) chatdan xabar

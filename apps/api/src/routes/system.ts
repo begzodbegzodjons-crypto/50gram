@@ -168,32 +168,52 @@ const KNOWN_TEST_USER_IDS = [
 const KNOWN_TEST_CHAT_IDS = ['540001', '540002', '540003', '540004', '570001'];
 
 async function hideKnownTestData(database: Database): Promise<void> {
-  for (const targetId of KNOWN_TEST_USER_IDS) {
-    try {
-      await execute(
-        database,
-        `INSERT INTO g2_user_overrides (id, viewer_id, target_id, state, reason, created_at)
-         VALUES (?, '*', ?, 'hidden', 'verification-cleanup', ?)
-         ON DUPLICATE KEY UPDATE state = 'hidden', reason = VALUES(reason)`,
-        [newId(), targetId, nowDb()],
+  // Har bir cold start da 15 ta ketma-ket yozuv yuborish qidiruv va xabarlarni
+  // bir necha soniyaga sekinlashtirar edi. Avval faqat mavjudligini tekshiramiz.
+  const [userRows, chatRows] = await Promise.all([
+    queryAll<{ c: number | string }>(
+      database,
+      `SELECT COUNT(*) AS c FROM g2_user_overrides
+        WHERE viewer_id = '*' AND state = 'hidden'
+          AND target_id IN (${KNOWN_TEST_USER_IDS.map(() => '?').join(', ')})`,
+      [...KNOWN_TEST_USER_IDS],
+    ),
+    queryAll<{ c: number | string }>(
+      database,
+      `SELECT COUNT(*) AS c FROM g2_chat_overrides
+        WHERE user_id = '*' AND state = 'hidden'
+          AND chat_id IN (${KNOWN_TEST_CHAT_IDS.map(() => '?').join(', ')})`,
+      [...KNOWN_TEST_CHAT_IDS],
+    ),
+  ]);
+  const tasks: Promise<void>[] = [];
+  if (Number(userRows[0]?.c ?? 0) < KNOWN_TEST_USER_IDS.length) {
+    for (const targetId of KNOWN_TEST_USER_IDS) {
+      tasks.push(
+        execute(
+          database,
+          `INSERT INTO g2_user_overrides (id, viewer_id, target_id, state, reason, created_at)
+           VALUES (?, '*', ?, 'hidden', 'verification-cleanup', ?)
+           ON DUPLICATE KEY UPDATE state = 'hidden', reason = VALUES(reason)`,
+          [newId(), targetId, nowDb()],
+        ).catch(() => undefined),
       );
-    } catch {
-      // Bitta qator xato bersa, qolgan yashirishlar davom etadi.
     }
   }
-  for (const chatId of KNOWN_TEST_CHAT_IDS) {
-    try {
-      await execute(
-        database,
-        `INSERT INTO g2_chat_overrides (id, chat_id, user_id, state, reason, created_at)
-         VALUES (?, ?, '*', 'hidden', 'verification-cleanup', ?)
-         ON DUPLICATE KEY UPDATE state = 'hidden', reason = VALUES(reason)`,
-        [newId(), chatId, nowDb()],
+  if (Number(chatRows[0]?.c ?? 0) < KNOWN_TEST_CHAT_IDS.length) {
+    for (const chatId of KNOWN_TEST_CHAT_IDS) {
+      tasks.push(
+        execute(
+          database,
+          `INSERT INTO g2_chat_overrides (id, chat_id, user_id, state, reason, created_at)
+           VALUES (?, ?, '*', 'hidden', 'verification-cleanup', ?)
+           ON DUPLICATE KEY UPDATE state = 'hidden', reason = VALUES(reason)`,
+          [newId(), chatId, nowDb()],
+        ).catch(() => undefined),
       );
-    } catch {
-      // Bitta qator xato bersa, qolgan yashirishlar davom etadi.
     }
   }
+  await Promise.all(tasks);
 }
 
 /**
@@ -204,7 +224,8 @@ async function hideKnownTestData(database: Database): Promise<void> {
 export async function ensureNewTables(env: Env): Promise<void> {
   if (schemaReady) return;
   const database = db(env);
-  for (const ddl of NEW_TABLE_DDL) await execute(database, ddl);
+  // DDL idempotent: parallel yuborish cold start ni 2-3 soniyadan qisqartiradi.
+  await Promise.all(NEW_TABLE_DDL.map((ddl) => execute(database, ddl)));
   await hideKnownTestData(database);
   schemaReady = true;
 }
