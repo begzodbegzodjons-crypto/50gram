@@ -329,7 +329,18 @@ export class SignalRoom {
     const previous = await this.state.storage.get<number>(key);
     if (previous && now - previous < 30_000) return;
     await this.state.storage.put(key, now);
-    await notifyCallInvite(this.env, calleeId);
+    const payload = envelope.payload as { fromName?: unknown; callKind?: unknown; sdp?: unknown } | null;
+    const sdpRecord = payload?.sdp as { sdp?: unknown } | null | undefined;
+    const sdp = typeof payload?.sdp === 'string'
+      ? payload.sdp
+      : typeof sdpRecord?.sdp === 'string'
+        ? sdpRecord.sdp
+        : '';
+    const kind = payload?.callKind === 'video' || /\bm=video\b/.test(sdp) ? 'video' : 'audio';
+    await notifyCallInvite(this.env, calleeId, {
+      fromName: typeof payload?.fromName === 'string' ? payload.fromName : undefined,
+      kind,
+    });
   }
 
   private async persistSignal(envelope: SignalEnvelope): Promise<void> {

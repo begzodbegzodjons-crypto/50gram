@@ -144,7 +144,7 @@ export function ProfileView() {
       const status = await enableCallNotifications();
       setPushStatus(status);
       const messages: Record<PushStatus, string> = {
-        enabled: 'Qo‘ng‘iroq bildirishnomalari yoqildi',
+        enabled: 'Xabar va qo‘ng‘iroq bildirishnomalari yoqildi',
         unsupported: 'Bu brauzer bildirishnomalarni qo‘llab-quvvatlamaydi',
         denied: 'Bildirishnomalarga ruxsat berilmadi',
         unconfigured: 'Push xizmati hali sozlanmagan',
@@ -173,7 +173,7 @@ export function ProfileView() {
               </button>
               <button type="button" className="btn" onClick={() => void turnOnCallAlerts()} disabled={pushBusy}>
                 <BellRing size={15} />
-                {pushStatus === 'enabled' ? 'Qo‘ng‘iroq bildirishnomasi yoqilgan' : 'Qo‘ng‘iroq bildirishnomasi'}
+                {pushStatus === 'enabled' ? 'Bildirishnomalar yoqilgan' : 'Xabar va qo‘ng‘iroq bildirishnomasi'}
               </button>
             </>
           ) : (

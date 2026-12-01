@@ -6,7 +6,9 @@ import { isBlockedEither, loadBlockedIds } from '../blocks';
 import { markMessageDeleted, loadDeletedMessageIds } from '../messageStates';
 import { db, execute, insertId, queryAll, queryOne, stringId, type Database, type SqlParam } from '../db';
 import { badRequest, forbidden, notFound } from '../errors';
+import { notifyPushUsers } from '../push';
 import { publish } from '../realtime';
+import { ensureNewTables } from './system';
 import {
   chatDto,
   chatDtos,
@@ -29,6 +31,7 @@ import type {
 import {
   dbTimeToMs,
   isUrlOrPath,
+  newId,
   nowDb,
   parseJson,
   parseLimit,
@@ -184,10 +187,44 @@ async function hiddenConversationColumn(database: Database): Promise<'conversati
   return hiddenColumnPromise;
 }
 
+/** Suhbatning ko'rinish holati: hech qachon eski qatorni o'chirmaydi. */
+async function setChatState(
+  database: Database,
+  chatId: ID,
+  userId: ID,
+  state: 'hidden' | 'pending' | 'active',
+  reason: string,
+): Promise<void> {
+  await execute(
+    database,
+    `INSERT INTO g2_chat_overrides (id, chat_id, user_id, state, reason, created_at)
+     VALUES (?, ?, ?, ?, ?, ?)
+     ON DUPLICATE KEY UPDATE
+       state = IF(state = 'hidden', state, VALUES(state)),
+       reason = IF(state = 'hidden', reason, VALUES(reason)),
+       created_at = VALUES(created_at)`,
+    [newId(), String(chatId), String(userId), state, reason, nowDb()],
+  );
+}
+
+/** Izlab topib yozishilgan foydalanuvchi kontakt sifatida saqlanadi. */
+async function setContact(database: Database, ownerId: ID, targetId: ID): Promise<void> {
+  await execute(
+    database,
+    `INSERT INTO g2_user_overrides (id, viewer_id, target_id, state, reason, created_at)
+     VALUES (?, ?, ?, 'contact', 'first-direct-message', ?)
+     ON DUPLICATE KEY UPDATE
+       state = IF(state = 'hidden', state, VALUES(state)),
+       created_at = VALUES(created_at)`,
+    [newId(), String(ownerId), String(targetId), nowDb()],
+  );
+}
+
 chatRoutes.get('/chats', async (c) => {
   const userId = currentUserId(c);
   const database = db(c.env);
   const hiddenColumn = await hiddenConversationColumn(database);
+  await ensureNewTables(c.env);
   const rows = await queryAll<LegacyChatRow>(
     database,
     `SELECT c.* FROM nuri.conversations c
@@ -197,8 +234,20 @@ chatRoutes.get('/chats', async (c) => {
          SELECT 1 FROM nuri.hidden_conversations h
          WHERE h.${hiddenColumn} = c.id AND h.user_id = ?
        )
+       AND NOT EXISTS (
+         SELECT 1 FROM g2_chat_overrides v
+         WHERE v.chat_id = c.id AND (v.user_id = ? OR v.user_id = '*') AND v.state IN ('hidden', 'pending')
+       )
+       AND (
+         NOT (c.type = 'direct' OR c.type = '0' OR c.type = 0 OR c.type IS NULL)
+         OR EXISTS (SELECT 1 FROM nuri.messages m WHERE m.conversation_id = c.id)
+         OR EXISTS (
+           SELECT 1 FROM g2_chat_overrides a
+           WHERE a.chat_id = c.id AND (a.user_id = ? OR a.user_id = '*') AND a.state = 'active'
+         )
+       )
      ORDER BY c.last_message_at DESC, c.id DESC LIMIT 200`,
-    [userId, userId],
+    [userId, userId, userId, userId],
   );
   const blocked = new Set((await loadBlockedIds(database, userId)).map(String));
   const memberships = new Map(
@@ -258,6 +307,8 @@ chatRoutes.post('/chats', async (c) => {
           [existing.id, memberId, nowDb(), existing.id, memberId],
         );
       }
+      await ensureNewTables(c.env);
+      await setChatState(database, stringId(existing.id), userId, 'active', 'chat-opened');
       return c.json(await chatDto(database, existing, userId, asMember(stringId(existing.id), userId)));
     }
   }
@@ -304,6 +355,17 @@ chatRoutes.post('/chats', async (c) => {
       [chatId, memberId, createdAt],
     );
   }
+  await ensureNewTables(c.env);
+  for (const memberId of [userId, ...requestedIds]) {
+    // Bo'sh direct chat qarshi tomonda ko'rinmaydi; birinchi xabarda faollashadi.
+    await setChatState(
+      database,
+      chatId,
+      memberId,
+      input.type === 'direct' ? 'pending' : 'active',
+      'chat-created',
+    );
+  }
 
   if (input.type !== 'direct') {
     const welcome = 'Suhbat yaratildi';
@@ -324,7 +386,11 @@ chatRoutes.post('/chats', async (c) => {
   const row = await getChatRow(database, chatId);
   if (!row) throw new Error('Chat insert failed');
   const chat = await chatDto(database, row, userId, asMember(chatId, userId));
-  await publish(c.env, { type: 'chat.updated', chat }, { userIds: [userId, ...requestedIds], chatId });
+  // Bo'sh direct chat faqat uni ochgan foydalanuvchiga ko'rinadi.
+  await publish(c.env, { type: 'chat.updated', chat }, {
+    userIds: input.type === 'direct' ? [userId] : [userId, ...requestedIds],
+    chatId,
+  });
   return c.json(chat);
 });
 
@@ -506,6 +572,20 @@ chatRoutes.post('/chats/:id/messages', async (c) => {
   const message = await loadMessage(database, messageId, { legacyKey: chatRow?.key_hex ?? null });
   if (!message) throw new Error('Message insert failed');
   const members = await chatMembers(database, chatId);
+  const isDirect = Boolean(chatRow && mapChatType(chatRow.type) === 'direct');
+  // Birinchi haqiqiy xabardan keyin suhbat ikki tomonda ham ko'rinadi va
+  // suhbatdoshlar kontaktlarga qo'shiladi. Yashirilgan holatlar saqlanadi.
+  await ensureNewTables(c.env);
+  for (const memberId of members) {
+    await setChatState(database, chatId, memberId, 'active', 'first-message');
+  }
+  if (isDirect) {
+    const peerId = members.find((id) => id !== userId);
+    if (peerId) {
+      await setContact(database, userId, peerId);
+      await setContact(database, peerId, userId);
+    }
+  }
   await publish(
     c.env,
     { type: 'message.new', chatId, message },
@@ -513,6 +593,8 @@ chatRoutes.post('/chats/:id/messages', async (c) => {
   );
 
   // Bildirishnomalar: direct suhbatda qarshi tomonga, guruhlarda @mention lariga.
+  // Xuddi shu oluvchilarga ilova yopiq bo'lsa ham Web Push yuboriladi.
+  const pushRecipients = new Set<ID>();
   const mentions = [...body.matchAll(/@([A-Za-z0-9_]+)/g)].map((match) => match[1].toLowerCase());
   if (mentions.length > 0) {
     const mentioned = await queryAll<LegacyUserRow>(
@@ -524,6 +606,7 @@ chatRoutes.post('/chats/:id/messages', async (c) => {
     );
     for (const user of mentioned) {
       if (await isBlockedEither(database, userId, stringId(user.id))) continue;
+      pushRecipients.add(stringId(user.id));
       await createNotification(c.env, database, {
         userId: stringId(user.id),
         actorId: userId,
@@ -532,9 +615,10 @@ chatRoutes.post('/chats/:id/messages', async (c) => {
         body: `Sizni esladi: ${body.slice(0, 120)}`,
       });
     }
-  } else if (chatRow && mapChatType(chatRow.type) === 'direct') {
+  } else if (isDirect) {
     const peerId = members.find((id) => id !== userId);
     if (peerId && !(await isBlockedEither(database, userId, peerId))) {
+      pushRecipients.add(peerId);
       await createNotification(c.env, database, {
         userId: peerId,
         actorId: userId,
@@ -543,6 +627,28 @@ chatRoutes.post('/chats/:id/messages', async (c) => {
         body: body.slice(0, 120) || 'Yangi media xabar',
       });
     }
+  } else {
+    // Guruhlarda @mention bo'lmasa ham yangi xabar barcha a'zolarga yetadi.
+    for (const memberId of members) {
+      if (memberId === userId || (await isBlockedEither(database, userId, memberId))) continue;
+      pushRecipients.add(memberId);
+    }
+  }
+
+  if (pushRecipients.size > 0) {
+    const senderName = message.sender?.displayName || '50gram';
+    const preview = message.kind === 'text' && !message.legacyEncrypted
+      ? body.slice(0, 140)
+      : 'Yangi media xabar';
+    const pushTask = notifyPushUsers(c.env, [...pushRecipients], {
+      kind: 'message',
+      title: isDirect ? senderName : `${senderName} · ${chatRow?.title || 'Guruh'}`,
+      body: preview || 'Yangi xabar',
+      url: `/chats/${chatId}`,
+      chatId,
+      tag: `50gram-message-${chatId}`,
+    }).catch(() => 0);
+    if (typeof c.executionCtx?.waitUntil === 'function') c.executionCtx.waitUntil(pushTask);
   }
   return c.json(message);
 });

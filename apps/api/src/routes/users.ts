@@ -5,6 +5,7 @@ import { currentUserId } from '../auth';
 import { db, execute, queryAll, queryOne, type Database, type SqlParam } from '../db';
 import { conflict, notFound } from '../errors';
 import { createNotification, getLegacyUserRow, userDto } from '../services';
+import { ensureNewTables } from './system';
 import type { AppEnv, LegacyUserRow } from '../types';
 import { isUrlOrPath, newId, nowDb, parseJson, requirePositiveId } from '../utils';
 
@@ -101,21 +102,28 @@ userRoutes.get('/users/search', async (c) => {
   const digits = query.replace(/\D/g, '');
   // Eski ilovada 8 bilan boshlangan mahalliy raqamlar ham uchraydi.
   const localDigits = digits.startsWith('8') && digits.length === 10 ? digits.slice(1) : digits;
-  const strippedPhone = "REPLACE(REPLACE(REPLACE(COALESCE(phone, ''), '+', ''), ' ', ''), '-', '')";
-  const phoneCandidates = [...new Set([digits, localDigits])].filter((value) => value.length >= 3);
+  const strippedPhone = "REPLACE(REPLACE(REPLACE(COALESCE(u.phone, ''), '+', ''), ' ', ''), '-', '')";
+  // Telefon qidiruvi faqat raqam ko'rinishidagi so'rovlarda ishlaydi; aks holda
+  // `ui_test_v311` kabi username ichidagi 3 raqam tasodifiy mos keladi.
+  const phoneLike = digits.length >= 6 && /^[+\d][\d\s()-]*$/.test(query);
+  const phoneCandidates = phoneLike
+    ? [...new Set([digits, localDigits])].filter((value) => value.length >= 6)
+    : [];
 
   // Aniq mosliklar birinchi chiqadi: username, telefon, keyin ism/familiya.
-  const rankParts = [`WHEN ${cleanSql('username')} = ? THEN 0`];
+  const rankParts = [`WHEN ${cleanSql('u.username')} = ? THEN 0`];
   const params: SqlParam[] = [normalized];
   for (const candidate of phoneCandidates) {
     rankParts.push(`WHEN LOCATE(?, ${strippedPhone}) > 0 THEN 1`);
     params.push(candidate);
   }
-  rankParts.push(`WHEN ${cleanSql('first_name')} = ? OR ${cleanSql('last_name')} = ? THEN 2`);
+  rankParts.push(`WHEN ${cleanSql('u.first_name')} = ? OR ${cleanSql('u.last_name')} = ? THEN 2`);
   params.push(normalized, normalized);
   const relevance = `CASE ${rankParts.join(' ')} ELSE 3 END`;
 
-  params.push(viewerId, like, like, like, like);
+  // Yashirilgan (masalan, test) profillar qidiruvda ham chiqmasligi kerak.
+  await ensureNewTables(c.env);
+  params.push(viewerId, viewerId, like, like, like, like);
   for (const candidate of phoneCandidates) {
     params.push(candidate);
   }
@@ -123,30 +131,60 @@ userRoutes.get('/users/search', async (c) => {
 
   const rows = await queryAll<LegacyUserRow>(
     database,
-    `SELECT *, ${relevance} AS relevance FROM nuri.users
-     WHERE id <> ? AND (
-       ${cleanSql('first_name')} LIKE ?
-       OR ${cleanSql('last_name')} LIKE ?
-       OR ${cleanSql('username')} LIKE ?
-       OR CONCAT(${cleanSql('first_name')}, ' ', ${cleanSql('last_name')}) LIKE ?
-       ${phoneCondition}
-     )
-     ORDER BY relevance ASC, id DESC LIMIT 50`,
+    `SELECT u.*, ${relevance} AS relevance FROM nuri.users u
+     WHERE u.id <> ?
+       AND NOT EXISTS (
+         SELECT 1 FROM g2_user_overrides h
+         WHERE (h.viewer_id = ? OR h.viewer_id = '*') AND h.target_id = u.id AND h.state = 'hidden'
+       )
+       AND (
+         ${cleanSql('u.first_name')} LIKE ?
+         OR ${cleanSql('u.last_name')} LIKE ?
+         OR ${cleanSql('u.username')} LIKE ?
+         OR CONCAT(${cleanSql('u.first_name')}, ' ', ${cleanSql('u.last_name')}) LIKE ?
+         ${phoneCondition}
+       )
+     ORDER BY relevance ASC, u.id DESC LIMIT 50`,
     params,
   );
   return c.json(rows.map((row) => publicUser(userDto(row), viewerId)));
 });
 
-/** Kontaktlar bo'limida barcha ro'yxatdan o'tgan foydalanuvchilarni varaqalash. */
+/**
+ * Kontaktlar bo'limi: faqat izlab topib yozishilgan yoki haqiqiy xabari bor
+ * suhbatdoshlar. Ro'yxatdan o'tgan hamma foydalanuvchilar ko'rsatilmaydi.
+ */
 userRoutes.get('/users/directory', async (c) => {
   const viewerId = currentUserId(c);
   const limit = Math.min(50, Math.max(1, Number(c.req.query('limit') ?? 30) || 30));
   const offset = Math.min(100000, Math.max(0, Number(c.req.query('cursor') ?? 0) || 0));
   const database = db(c.env);
+  await ensureNewTables(c.env);
   const rows = await queryAll<LegacyUserRow>(
     database,
-    `SELECT * FROM nuri.users WHERE id <> ? ORDER BY id DESC LIMIT ? OFFSET ?`,
-    [viewerId, limit + 1, offset],
+    `SELECT u.* FROM nuri.users u
+     WHERE u.id <> ?
+       AND NOT EXISTS (
+         SELECT 1 FROM g2_user_overrides h
+         WHERE (h.viewer_id = ? OR h.viewer_id = '*') AND h.target_id = u.id AND h.state = 'hidden'
+       )
+       AND (
+         EXISTS (
+           SELECT 1 FROM g2_user_overrides contact
+           WHERE contact.viewer_id = ? AND contact.target_id = u.id AND contact.state = 'contact'
+         )
+         OR EXISTS (
+           SELECT 1 FROM nuri.conversations c
+           JOIN nuri.conversation_members m1
+             ON m1.conversation_id = c.id AND m1.user_id = ?
+           JOIN nuri.conversation_members m2
+             ON m2.conversation_id = c.id AND m2.user_id = u.id
+           WHERE (c.type = 'direct' OR c.type = '0' OR c.type = 0 OR c.type IS NULL)
+             AND EXISTS (SELECT 1 FROM nuri.messages msg WHERE msg.conversation_id = c.id)
+         )
+       )
+     ORDER BY u.id DESC LIMIT ? OFFSET ?`,
+    [viewerId, viewerId, viewerId, viewerId, limit + 1, offset],
   );
   const items = rows.slice(0, limit).map((row) => publicUser(userDto(row), viewerId));
   return c.json({

@@ -1,4 +1,4 @@
-/* 50gram minimal service worker: faqat kiruvchi qo'ng'iroq bildirishnomasi. */
+/* 50gram service worker: ilova yopiq bo'lganda qo'ng'iroq va xabar bildirishnomasi. */
 self.addEventListener('install', () => {
   self.skipWaiting();
 });
@@ -16,21 +16,32 @@ self.addEventListener('push', (event) => {
       incoming = { body: event.data.text() };
     }
   }
-  const title = incoming.title || 'Kiruvchi video qo‘ng‘iroq';
-  const body = incoming.body || 'Qo‘ng‘iroqni qabul qilish uchun 50gramni oching.';
+  const isCall = incoming.kind === 'call' || (!incoming.kind && /qo.?ng.?iroq/i.test(incoming.title || ''));
+  const title = incoming.title || (isCall ? 'Kiruvchi video qo‘ng‘iroq' : 'Yangi xabar');
+  const body = incoming.body || (isCall ? 'Qo‘ng‘iroqni qabul qilish uchun 50gramni oching.' : '50gramni ochib xabarni o‘qing.');
   event.waitUntil(
     self.registration.showNotification(title, {
       body,
       icon: '/icon.svg',
       badge: '/icon.svg',
-      tag: '50gram-incoming-call',
+      tag: incoming.tag || (isCall ? '50gram-incoming-call' : `50gram-message-${incoming.chatId || 'chat'}`),
       renotify: true,
-      requireInteraction: true,
-      data: { url: incoming.url || '/chats/' },
-      actions: [
-        { action: 'open', title: 'Qabul qilish' },
-        { action: 'dismiss', title: 'Rad etish' },
-      ],
+      requireInteraction: isCall,
+      vibrate: isCall ? [200, 100, 200] : [100],
+      data: {
+        url: incoming.url || '/chats/',
+        kind: isCall ? 'call' : 'message',
+        chatId: incoming.chatId || null,
+      },
+      actions: isCall
+        ? [
+            { action: 'open', title: 'Qabul qilish' },
+            { action: 'dismiss', title: 'Rad etish' },
+          ]
+        : [
+            { action: 'open', title: 'Ochish' },
+            { action: 'dismiss', title: 'Yopish' },
+          ],
     }),
   );
 });

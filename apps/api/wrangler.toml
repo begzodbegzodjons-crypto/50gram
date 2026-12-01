@@ -57,3 +57,6 @@ preview_bucket_name = "50gram-files"
 #   npx wrangler secret put TURN_CREDENTIAL     # TURN API token
 #   npx wrangler secret put CF_API_TOKEN        # zaxira token
 #   npx wrangler secret put MEDIA_PUBLIC_BASE_URL # ixtiyoriy (eski binding)
+# Web Push: yopiq ilovaga xabar/qo'ng'iroq bildirishnomasi yuborish uchun juftlik.
+#   npx wrangler secret put VAPID_PUBLIC_KEY   # 65 baytlik P-256 nuqtasi (base64url)
+#   npx wrangler secret put VAPID_PRIVATE_KEY  # 32 baytlik P-256 kaliti (base64url)

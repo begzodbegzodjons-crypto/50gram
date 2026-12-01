@@ -500,6 +500,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
             }));
             break;
           case 'chat.updated':
+            // Qarshi tomon bo'sh direct chat ochganda u bizning ro'yxatga
+            // qo'shilib qolmasligi kerak (faqat xabardan keyin ko'rinadi).
+            if (event.chat.type === 'direct' && !event.chat.lastMessage) break;
             setState((current) => ({
               ...current,
               chats: current.chats.some((c) => c.id === event.chat.id)

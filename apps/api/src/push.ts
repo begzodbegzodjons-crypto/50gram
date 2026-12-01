@@ -3,7 +3,8 @@
  *
  * Faqat yangi `g2_push_subscriptions` jadvali yaratiladi va foydalanuvchi
  * o'zi obunani qo'shadi/o'chiradi. Eski `nuri` jadvallariga hech qanday
- * o'zgartirish kiritilmaydi.
+ * o'zgartirish kiritilmaydi. Xabarlar ham, qo'ng'iroqlar ham shifrlangan
+ * payload bilan yuboriladi — service worker ularni ajrata oladi.
  */
 import type { ID } from '@50gram/shared';
 import { db, execute, queryAll, type Database } from './db';
@@ -12,10 +13,20 @@ import { base64UrlDecode, base64UrlEncode, newId, nowDb } from './utils';
 
 interface PushSubscriptionRow {
   user_id: ID;
+  device_id: string | null;
   endpoint: string;
   p256dh: string;
   auth: string;
   disabled: number | boolean;
+}
+
+export interface PushNotice {
+  kind: 'call' | 'message';
+  title: string;
+  body: string;
+  url: string;
+  chatId?: ID;
+  tag?: string;
 }
 
 const CREATE_PUSH_TABLE = `CREATE TABLE IF NOT EXISTS g2_push_subscriptions (
@@ -40,7 +51,8 @@ async function ensurePushTables(env: Env): Promise<void> {
 }
 
 export function pushPublicKey(env: Env): string | null {
-  return env.VAPID_PUBLIC_KEY || null;
+  // Yarim sozlangan Worker brauzerga noto'g'ri ishonch bermasligi kerak.
+  return pushConfigured(env) ? env.VAPID_PUBLIC_KEY ?? null : null;
 }
 
 export function pushConfigured(env: Env): boolean {
@@ -90,31 +102,6 @@ export async function disablePushSubscription(
   );
 }
 
-function encodeDerLength(length: number): number[] {
-  if (length < 128) return [length];
-  const bytes: number[] = [];
-  let rest = length;
-  while (rest > 0) {
-    bytes.unshift(rest & 0xff);
-    rest >>= 8;
-  }
-  return [0x80 | bytes.length, ...bytes];
-}
-
-/** WebCrypto P1363 (r||s) imzosini JWT uchun ASN.1 DER ga aylantiradi. */
-function signatureToDer(signature: Uint8Array): Uint8Array {
-  const integer = (value: Uint8Array): number[] => {
-    const trimmed = value.slice(0, 32);
-    let start = 0;
-    while (start < trimmed.length - 1 && trimmed[start] === 0) start++;
-    let bytes = [...trimmed.slice(start)];
-    if ((bytes[0] ?? 0) & 0x80) bytes = [0, ...bytes];
-    return [0x02, ...encodeDerLength(bytes.length), ...bytes];
-  };
-  const body = [...integer(signature.slice(0, 32)), ...integer(signature.slice(32))];
-  return new Uint8Array([0x30, ...encodeDerLength(body.length), ...body]);
-}
-
 async function vapidAuthorization(env: Env, endpoint: string): Promise<string> {
   const header = base64UrlEncode(JSON.stringify({ typ: 'JWT', alg: 'ES256' }));
   const audience = new URL(endpoint).origin;
@@ -126,54 +113,163 @@ async function vapidAuthorization(env: Env, endpoint: string): Promise<string> {
     }),
   );
   const unsigned = `${header}.${payload}`;
+  const publicPoint = base64UrlDecode(env.VAPID_PUBLIC_KEY!);
+  if (publicPoint.length !== 65 || publicPoint[0] !== 4) {
+    throw new Error('VAPID ochiq kaliti noto‘g‘ri formatda');
+  }
+  // Xom yopiq kalitni ba'zi WebCrypto versiyalari qabul qilmaydi; JWK ishonchli.
   const key = await crypto.subtle.importKey(
-    'raw',
-    base64UrlDecode(env.VAPID_PRIVATE_KEY!),
+    'jwk',
+    {
+      kty: 'EC',
+      crv: 'P-256',
+      d: env.VAPID_PRIVATE_KEY!,
+      x: base64UrlEncode(publicPoint.slice(1, 33)),
+      y: base64UrlEncode(publicPoint.slice(33, 65)),
+    },
     { name: 'ECDSA', namedCurve: 'P-256' },
     false,
     ['sign'],
   );
-  const raw = new Uint8Array(
+  // WebCrypto ECDSA allaqachon JOSE ES256 talab qiladigan P1363 (r||s) shaklida.
+  const signature = new Uint8Array(
     await crypto.subtle.sign(
       { name: 'ECDSA', hash: 'SHA-256' },
       key,
       new TextEncoder().encode(unsigned),
     ),
   );
-  return `${unsigned}.${base64UrlEncode(signatureToDer(raw))}`;
+  return `${unsigned}.${base64UrlEncode(signature)}`;
+}
+
+function concatenate(...parts: Uint8Array[]): Uint8Array {
+  const result = new Uint8Array(parts.reduce((total, part) => total + part.length, 0));
+  let offset = 0;
+  for (const part of parts) {
+    result.set(part, offset);
+    offset += part.length;
+  }
+  return result;
+}
+
+async function hkdf(
+  ikm: Uint8Array,
+  salt: Uint8Array,
+  info: Uint8Array,
+  length: number,
+): Promise<Uint8Array> {
+  const key = await crypto.subtle.importKey('raw', ikm as BufferSource, 'HKDF', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits(
+    { name: 'HKDF', hash: 'SHA-256', salt: salt as BufferSource, info: info as BufferSource },
+    key,
+    length * 8,
+  );
+  return new Uint8Array(bits);
 }
 
 /**
- * Qo'ng'iroq paytida brauzer yopiq bo'lsa ham OS bildirishnomasi yuboriladi.
- * Payload shifrlanmaydi: SW faqat "kiruvchi qo'ng'iroq" xabarini ko'rsatadi,
- * haqiqiy WebRTC muzokarasi ilova ochilganda signal orqali davom etadi.
+ * RFC 8291 (aes128gcm): obuna kalitlari bilan kichik JSON payloadni shifrlaydi.
+ * Shifrlamasdan yuborilgan push faqat standart matnni ko'rsatadi.
  */
-export async function notifyCallInvite(env: Env, calleeId: ID): Promise<number> {
-  if (!pushConfigured(env)) return 0;
+export async function encryptPushPayload(
+  subscription: Pick<PushSubscriptionRow, 'p256dh' | 'auth'>,
+  payload: unknown,
+): Promise<Uint8Array> {
+  const uaPublic = base64UrlDecode(subscription.p256dh);
+  const authSecret = base64UrlDecode(subscription.auth);
+  const ephemeral = await crypto.subtle.generateKey(
+    { name: 'ECDH', namedCurve: 'P-256' },
+    true,
+    ['deriveBits'],
+  );
+  const asPublic = new Uint8Array(await crypto.subtle.exportKey('raw', ephemeral.publicKey));
+  const subscriberKey = await crypto.subtle.importKey(
+    'raw',
+    uaPublic as BufferSource,
+    { name: 'ECDH', namedCurve: 'P-256' },
+    false,
+    [],
+  );
+  const sharedSecret = new Uint8Array(
+    await crypto.subtle.deriveBits({ name: 'ECDH', public: subscriberKey }, ephemeral.privateKey, 256),
+  );
+
+  const info = concatenate(new TextEncoder().encode('WebPush: info\0'), uaPublic, asPublic);
+  const pushKey = await hkdf(sharedSecret, authSecret, info, 32);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const cek = await hkdf(
+    pushKey,
+    salt,
+    new TextEncoder().encode('Content-Encoding: aes128gcm\0'),
+    16,
+  );
+  const nonce = await hkdf(
+    pushKey,
+    salt,
+    new TextEncoder().encode('Content-Encoding: nonce\0'),
+    12,
+  );
+
+  const plaintext = new TextEncoder().encode(JSON.stringify(payload));
+  const cipherKey = await crypto.subtle.importKey('raw', cek as BufferSource, 'AES-GCM', false, ['encrypt']);
+  const encrypted = new Uint8Array(
+    await crypto.subtle.encrypt(
+      { name: 'AES-GCM', iv: nonce as BufferSource, tagLength: 128 },
+      cipherKey,
+      plaintext as BufferSource,
+    ),
+  );
+  // Oxirgi 0x02 bayti aes128gcm yozuvining tugash belgisidir.
+  const record = concatenate(encrypted, new Uint8Array([0x02]));
+  const header = new Uint8Array(16 + 4 + 1 + asPublic.length);
+  header.set(salt, 0);
+  const recordSize = 4096;
+  header.set(
+    [(recordSize >>> 24) & 0xff, (recordSize >>> 16) & 0xff, (recordSize >>> 8) & 0xff, recordSize & 0xff],
+    16,
+  );
+  header[20] = asPublic.length;
+  header.set(asPublic, 21);
+  return concatenate(header, record);
+}
+
+/** Qo'ng'iroq yoki xabar: bitta obunaga bitta shifrlangan push. */
+export async function notifyPushUsers(
+  env: Env,
+  userIds: ID[],
+  notice: PushNotice,
+): Promise<number> {
+  if (!pushConfigured(env) || !userIds.length) return 0;
   await ensurePushTables(env);
+  const ids = [...new Set(userIds.map(String))];
+  const placeholders = ids.map(() => '?').join(', ');
   const subscriptions = await queryAll<PushSubscriptionRow>(
     db(env),
-    `SELECT user_id, endpoint, p256dh, auth, disabled FROM g2_push_subscriptions
-      WHERE user_id = ? AND disabled = 0`,
-    [String(calleeId)],
+    `SELECT user_id, device_id, endpoint, p256dh, auth, disabled FROM g2_push_subscriptions
+      WHERE user_id IN (${placeholders}) AND disabled = 0`,
+    ids,
   );
   if (!subscriptions.length) return 0;
 
+  const isCall = notice.kind === 'call';
   let sent = 0;
   await Promise.all(
     subscriptions.map(async (subscription) => {
       try {
+        // AES-GCM kaliti har bir obunaning o'z kalitiga bog'liq.
+        const encrypted = await encryptPushPayload(subscription, notice);
         const authorization = await vapidAuthorization(env, subscription.endpoint);
         const response = await fetch(subscription.endpoint, {
           method: 'POST',
           headers: {
             Authorization: `vapid t=${authorization},k=${env.VAPID_PUBLIC_KEY}`,
-            'Crypto-Key': `p256ecdsa=${env.VAPID_PUBLIC_KEY}`,
             'Content-Type': 'application/octet-stream',
-            TTL: '60',
-            Urgency: 'high',
-            Topic: 'call-invite',
+            'Content-Encoding': 'aes128gcm',
+            TTL: isCall ? '60' : '300',
+            Urgency: isCall ? 'high' : 'normal',
+            Topic: notice.tag ?? (isCall ? 'call-invite' : `message-${notice.chatId ?? 'chat'}`),
           },
+          body: encrypted as BodyInit,
         });
         if (response.status >= 200 && response.status < 300) sent++;
         else if (response.status === 404 || response.status === 410) {
@@ -181,7 +277,7 @@ export async function notifyCallInvite(env: Env, calleeId: ID): Promise<number> 
           await execute(
             db(env),
             'UPDATE g2_push_subscriptions SET disabled = 1 WHERE user_id = ? AND endpoint = ?',
-            [String(calleeId), subscription.endpoint],
+            [String(subscription.user_id), subscription.endpoint],
           );
         }
       } catch {
@@ -190,4 +286,22 @@ export async function notifyCallInvite(env: Env, calleeId: ID): Promise<number> 
     }),
   );
   return sent;
+}
+
+/** Ilova yopiq bo'lganda ham kiruvchi qo'ng'iroq OS bildirishnomasi chiqadi. */
+export async function notifyCallInvite(
+  env: Env,
+  calleeId: ID,
+  options: { fromName?: string; kind?: 'audio' | 'video' } = {},
+): Promise<number> {
+  const kind = options.kind === 'audio' ? 'audio' : 'video';
+  const title = kind === 'video' ? 'Kiruvchi video qo‘ng‘iroq' : 'Kiruvchi ovozli qo‘ng‘iroq';
+  const name = options.fromName?.trim();
+  return notifyPushUsers(env, [calleeId], {
+    kind: 'call',
+    title,
+    body: name ? `${name} qo‘ng‘iroq qilyapti. Qabul qilish uchun 50gramni oching.` : 'Qo‘ng‘iroqni qabul qilish uchun 50gramni oching.',
+    url: '/chats/',
+    tag: '50gram-incoming-call',
+  });
 }

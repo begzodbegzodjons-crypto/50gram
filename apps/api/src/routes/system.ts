@@ -115,9 +115,86 @@ const NEW_TABLE_DDL: readonly string[] = [
       UNIQUE KEY uq_g2_story_views_pair (story_id, user_id),
       KEY idx_g2_story_views_user (user_id, created_at)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+  /**
+   * Foydalanuvchilar katalogi avtomatik ko'rsatilmasligi uchun ko'rinish holati.
+   * `hidden` — test profilni yashirish, `contact` — izlab topib yozishilgan.
+   */
+  `CREATE TABLE IF NOT EXISTS g2_user_overrides (
+      id VARCHAR(32) NOT NULL PRIMARY KEY,
+      viewer_id VARCHAR(32) NOT NULL,
+      target_id VARCHAR(32) NOT NULL,
+      state VARCHAR(16) NOT NULL,
+      reason VARCHAR(64) NULL,
+      created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+      UNIQUE KEY uq_g2_user_overrides_pair (viewer_id, target_id),
+      KEY idx_g2_user_overrides_target (target_id, state)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+  /**
+   * Bo'sh/test suhbatlar barchaga ko'rinib qolmasligi uchun overlay.
+   * Eski `nuri` suhbatlari va xabarlariga hech qanday o'zgartirish kiritilmaydi.
+   */
+  `CREATE TABLE IF NOT EXISTS g2_chat_overrides (
+      id VARCHAR(32) NOT NULL PRIMARY KEY,
+      chat_id VARCHAR(32) NOT NULL,
+      user_id VARCHAR(32) NOT NULL,
+      state VARCHAR(16) NOT NULL,
+      reason VARCHAR(64) NULL,
+      created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+      UNIQUE KEY uq_g2_chat_overrides_pair (chat_id, user_id),
+      KEY idx_g2_chat_overrides_user_state (user_id, state),
+      KEY idx_g2_chat_overrides_chat (chat_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
 ];
 
 let schemaReady = false;
+
+/**
+ * Tekshiruvlar paytida yaratilgan profil va suhbatlar. Hech qanday `nuri` qatori
+ * o'chirilmaydi — faqat barcha ko'ruvchilar uchun yashirish holati yoziladi.
+ * `viewer_id = '*'` barcha foydalanuvchilarga taalluqlidir.
+ */
+const KNOWN_TEST_USER_IDS = [
+  '1',
+  '24',
+  '38',
+  '979841',
+  '1008962',
+  '1131',
+  '1132',
+  '1133',
+  '1134',
+  '1135',
+];
+const KNOWN_TEST_CHAT_IDS = ['540001', '540002', '540003', '540004', '570001'];
+
+async function hideKnownTestData(database: Database): Promise<void> {
+  for (const targetId of KNOWN_TEST_USER_IDS) {
+    try {
+      await execute(
+        database,
+        `INSERT INTO g2_user_overrides (id, viewer_id, target_id, state, reason, created_at)
+         VALUES (?, '*', ?, 'hidden', 'verification-cleanup', ?)
+         ON DUPLICATE KEY UPDATE state = 'hidden', reason = VALUES(reason)`,
+        [newId(), targetId, nowDb()],
+      );
+    } catch {
+      // Bitta qator xato bersa, qolgan yashirishlar davom etadi.
+    }
+  }
+  for (const chatId of KNOWN_TEST_CHAT_IDS) {
+    try {
+      await execute(
+        database,
+        `INSERT INTO g2_chat_overrides (id, chat_id, user_id, state, reason, created_at)
+         VALUES (?, ?, '*', 'hidden', 'verification-cleanup', ?)
+         ON DUPLICATE KEY UPDATE state = 'hidden', reason = VALUES(reason)`,
+        [newId(), chatId, nowDb()],
+      );
+    } catch {
+      // Bitta qator xato bersa, qolgan yashirishlar davom etadi.
+    }
+  }
+}
 
 /**
  * Har so'rov o'z promise'ini yaratadi: Cloudflare Workers'da boshqa so'rovda
@@ -128,6 +205,7 @@ export async function ensureNewTables(env: Env): Promise<void> {
   if (schemaReady) return;
   const database = db(env);
   for (const ddl of NEW_TABLE_DDL) await execute(database, ddl);
+  await hideKnownTestData(database);
   schemaReady = true;
 }
 
@@ -671,6 +749,8 @@ const G2_DIAG_TABLES = [
   'g2_follows',
   'g2_reel_catalog',
   'g2_reel_comments',
+  'g2_user_overrides',
+  'g2_chat_overrides',
 ] as const;
 
 export const systemRoutes = new Hono<AppEnv>();

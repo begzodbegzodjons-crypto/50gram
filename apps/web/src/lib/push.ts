@@ -1,6 +1,8 @@
-/** Ilova yopiq bo'lganda kiruvchi qo'ng'iroq bildirishnomasi (Web Push). */
+/** Ilova yopiq bo'lganda xabar va qo'ng'iroq bildirishnomasi (Web Push). */
 import { api } from '@/lib/api';
 import { getIdentity } from '@/runtime';
+
+const VAPID_CACHE_KEY = '50gram-push-vapid';
 
 function base64UrlToUint8Array(value: string): Uint8Array<ArrayBuffer> {
   const normalized = value.replace(/-/g, '+').replace(/_/g, '/');
@@ -31,7 +33,13 @@ export async function enableCallNotifications(): Promise<PushStatus> {
   const registration = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
   await navigator.serviceWorker.ready;
   const applicationServerKey = base64UrlToUint8Array(publicKey).buffer;
-  const subscription = await registration.pushManager.subscribe({
+  let subscription = await registration.pushManager.getSubscription();
+  // Kalit almashganda eski obuna ishlamaydi: qayta obuna bo'lamiz.
+  if (subscription && localStorage.getItem(VAPID_CACHE_KEY) !== publicKey) {
+    await subscription.unsubscribe();
+    subscription = null;
+  }
+  subscription ??= await registration.pushManager.subscribe({
     userVisibleOnly: true,
     applicationServerKey,
   });
@@ -42,5 +50,9 @@ export async function enableCallNotifications(): Promise<PushStatus> {
     keys: { p256dh: json.keys.p256dh, auth: json.keys.auth },
     deviceId: getIdentity()?.deviceId,
   });
+  localStorage.setItem(VAPID_CACHE_KEY, publicKey);
   return 'enabled';
 }
+
+/** Eski nom saqlanmoqda, lekin obuna endi xabarlar uchun ham ishlatiladi. */
+export const enablePushNotifications = enableCallNotifications;

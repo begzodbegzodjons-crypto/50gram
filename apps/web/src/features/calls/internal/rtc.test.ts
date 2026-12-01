@@ -40,12 +40,14 @@ class FakeStream {
 
 class FakePc {
   static last: FakePc | null = null;
+  static nextTransceivers: Array<{ direction: string; receiver: { track: { kind: string } }; sender: { replaceTrack: ReturnType<typeof vi.fn> } }> | null = null;
   localDescription: { type: string; sdp: string } | null = null;
   remoteDescription: { type: string; sdp: string } | null = null;
   connectionState = 'new';
   signalingState = 'stable';
   readonly stats: Array<{ type: string; kind: string; bytesReceived: number }> = [];
   readonly restarts: number[] = [];
+  readonly transceivers = FakePc.nextTransceivers ?? [];
   async getStats(): Promise<unknown> {
     return {
       forEach: (callback: (stat: unknown) => void) => {
@@ -63,6 +65,10 @@ class FakePc {
   readonly candidates: unknown[] = [];
   constructor(_config: RTCConfiguration) {
     FakePc.last = this;
+    FakePc.nextTransceivers = null;
+  }
+  getTransceivers(): unknown {
+    return this.transceivers;
   }
   addTrack(track: MediaStreamTrack): void {
     this.added.push(track.kind);
@@ -231,6 +237,28 @@ describe('WebRTC call controller', () => {
     // Javob bergan tomon o'zi taklif yubormaydi: faqat caller ga signal beradi.
     expect(h.sent.filter((item) => item.kind === 'offer')).toHaveLength(0);
     expect(h.sent.some((item) => item.kind === 'restart')).toBe(true);
+  });
+
+  it('keeps answer transceivers sendrecv so media flows both ways', async () => {
+    const audio = {
+      direction: 'recvonly',
+      receiver: { track: { kind: 'audio' } },
+      sender: { replaceTrack: vi.fn() },
+    };
+    FakePc.nextTransceivers = [audio];
+    const h = harness();
+    h.controller.handleEnvelope({
+      ...offerEnvelope('dev-other', 'dev-me', 'video'),
+      payload: {
+        sdp: {
+          type: 'offer',
+          sdp: 'm=audio 9 RTP\r\na=sendrecv\r\nm=video 11 RTP\r\na=sendrecv\r\n',
+        },
+        callKind: 'video',
+      },
+    });
+    await h.controller.answerCall(true);
+    expect(audio.direction).toBe('sendrecv');
   });
 
   it('declines an incoming offer and busy-blocks a conflicting call', async () => {

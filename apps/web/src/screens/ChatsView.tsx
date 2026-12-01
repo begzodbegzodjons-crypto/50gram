@@ -78,6 +78,9 @@ export function ChatsView() {
     () =>
       [...chats]
         .filter((chat) => {
+          // Bo'sh direct chatlar ro'yxatda ko'rinmasin: ular faqat izlab
+          // topilganda ochiladi va birinchi xabardan keyin saqlanadi.
+          if (chat.type === 'direct' && !chat.lastMessage) return false;
           if (!query) return true;
           const name = chat.peer?.displayName ?? chat.title ?? '';
           return (

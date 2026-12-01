@@ -138,7 +138,13 @@ npx wrangler secret put SMS_WEBHOOK_URL   --config apps/api/wrangler.toml
 npx wrangler secret put SMS_WEBHOOK_TOKEN --config apps/api/wrangler.toml
 npx wrangler secret put MEDIA_PUBLIC_BASE_URL --config apps/api/wrangler.toml
 npx wrangler secret put INTERNAL_SECRET        --config apps/api/wrangler.toml
+npx wrangler secret put VAPID_PUBLIC_KEY       --config apps/api/wrangler.toml
+npx wrangler secret put VAPID_PRIVATE_KEY      --config apps/api/wrangler.toml
 ```
+
+`VAPID_PUBLIC_KEY` — 65 baytlik P-256 ochiq nuqta, `VAPID_PRIVATE_KEY` — 32 baytlik yopiq kalit;
+ikkalasi ham base64url shaklida bo‘lishi kerak. Ikkalasi birga o‘rnatilmasa, `/api/push/public-key`
+`null` qaytaradi va brauzer obuna yaratmaydi.
 
 `INTERNAL_SECRET` Worker → Durable Object `/publish` chaqiruvini himoya qiladi (`x-internal-secret` headeri).
 Agar u o‘rnatilmasa, kod `JWT_SECRET` ga murojaat qiladi — lekin alohida qiymat tavsiya etiladi

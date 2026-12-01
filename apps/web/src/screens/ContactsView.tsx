@@ -14,9 +14,6 @@ export function ContactsView() {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<User[]>([]);
   const [searching, setSearching] = useState(false);
-  const [directory, setDirectory] = useState<User[]>([]);
-  const [directoryCursor, setDirectoryCursor] = useState<string | null>(null);
-  const [loadingDirectory, setLoadingDirectory] = useState(false);
   const [blockedIds, setBlockedIds] = useState<Set<string>>(new Set());
 
   const recent = useMemo(() => {
@@ -58,33 +55,6 @@ export function ContactsView() {
       window.clearTimeout(timer);
     };
   }, [text, user?.id]);
-
-  const loadDirectory = async (cursor: string | null, append: boolean) => {
-    setLoadingDirectory(true);
-    try {
-      const page = await api.users.directory(cursor, 30);
-      setDirectory((current) => (append ? [...current, ...page.items] : page.items));
-      setDirectoryCursor(page.nextCursor);
-    } catch {
-      if (!append) {
-        setDirectory([]);
-        setDirectoryCursor(null);
-      }
-    } finally {
-      setLoadingDirectory(false);
-    }
-  };
-
-  useEffect(() => {
-    if (text.length >= 2) return;
-    let cancelled = false;
-    void api.users.directory(null, 30).then((page) => {
-      if (cancelled) return;
-      setDirectory(page.items);
-      setDirectoryCursor(page.nextCursor);
-    }).catch(() => undefined);
-    return () => { cancelled = true; };
-  }, [text.length >= 2]);
 
   useEffect(() => {
     void api.blocks.list().then(({ ids }) => setBlockedIds(new Set(ids.map(String)))).catch(() => undefined);
@@ -161,9 +131,7 @@ export function ContactsView() {
     </div>
   );
 
-  const shown = text.length >= 2
-    ? results
-    : [...recent, ...directory.filter((item) => !recent.some((peer) => peer.id === item.id))];
+  const shown = text.length >= 2 ? results : recent;
 
   return (
     <div className="chats-page">
@@ -198,26 +166,14 @@ export function ContactsView() {
             </>
           ) : (
             <>
-              <div className="list-section-label">
-                Barcha ro'yxatdan o'tganlar {loadingDirectory ? '· yuklanmoqda…' : ''}
-              </div>
-              {shown.length ? shown.map(renderContact) : !loadingDirectory ? (
+              <div className="list-section-label">Suhbatdoshlar</div>
+              {shown.length ? shown.map(renderContact) : (
                 <EmptyState
                   icon={<SearchX size={20} />}
-                  title="Hali foydalanuvchi yo'q"
+                  title="Hali kontakt yo'q"
                   description="Ism, familiya yoki telefon raqami bo'yicha odam toping va unga xabar yozing."
                 />
-              ) : null}
-              {directoryCursor ? (
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-block"
-                  onClick={() => void loadDirectory(directoryCursor, true)}
-                  disabled={loadingDirectory}
-                >
-                  Yana ko'rsatish
-                </button>
-              ) : null}
+              )}
             </>
           )}
         </div>
