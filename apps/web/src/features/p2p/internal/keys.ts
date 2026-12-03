@@ -157,12 +157,19 @@ async function scopeKeyId(raw: Uint8Array): Promise<string> {
   return bytesToBase64Url(digest.subarray(0, 16));
 }
 
-export async function getOrCreateDeviceId(): Promise<string> {
+/**
+ * Qurilma identifikatori HAR BIR AKKAUNT uchun alohida bo'lishi shart.
+ * Ilgari bitta brauzerda barcha akkauntlar bir xil deviceId olardi va signaling
+ * `from === deviceId` bo'lgan xabarlarni o'ziga tegishli deb hisoblab tashlab
+ * yuborardi — natijada bitta brauzerdagi ikkinchi akkauntga qo'ng'iroq yetmasdi.
+ */
+export async function getOrCreateDeviceId(userId: string): Promise<string> {
   const storage = localCache();
-  const existing = storage?.getItem(DEVICE_ID_KEY);
+  const key = `${DEVICE_ID_KEY}:${userId}`;
+  const existing = storage?.getItem(key);
   if (existing) return existing;
   const deviceId = randomId();
-  storage?.setItem(DEVICE_ID_KEY, deviceId);
+  storage?.setItem(key, deviceId);
   return deviceId;
 }
 
@@ -222,7 +229,7 @@ export async function createLocalIdentity(input: {
   displayName: string;
   avatarUrl?: string | null;
 }): Promise<Identity> {
-  const deviceId = await getOrCreateDeviceId();
+  const deviceId = await getOrCreateDeviceId(input.userId);
   const material = await ensureStoredIdentity({
     userId: input.userId,
     deviceId,

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { BadgeCheck, Ban, MessageCircle, SearchX, Video } from 'lucide-react';
+import { BadgeCheck, Ban, MessageCircle, SearchX, UserCheck, UserPlus, Video } from 'lucide-react';
 import type { User } from '@50gram/shared';
 import { api } from '@/lib/api';
 import { calls } from '@/runtime';
@@ -15,17 +15,20 @@ export function ContactsView() {
   const [results, setResults] = useState<User[]>([]);
   const [searching, setSearching] = useState(false);
   const [blockedIds, setBlockedIds] = useState<Set<string>>(new Set());
+  const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
+  const [savedContacts, setSavedContacts] = useState<User[]>([]);
 
   const recent = useMemo(() => {
     const peers = new Map<string, User>();
+    for (const contact of savedContacts) peers.set(contact.id, contact);
     for (const chat of chats) {
       const peer = chat.peer ?? (chat.type === 'direct'
         ? users[chat.members?.find((member) => member.id !== user?.id)?.id ?? '']
         : undefined);
       if (peer && peer.id !== user?.id) peers.set(peer.id, peer);
     }
-    return [...peers.values()].slice(0, 30);
-  }, [chats, users, user?.id]);
+    return [...peers.values()].slice(0, 60);
+  }, [chats, savedContacts, users, user?.id]);
 
   const text = query.trim();
 
@@ -58,6 +61,13 @@ export function ContactsView() {
 
   useEffect(() => {
     void api.blocks.list().then(({ ids }) => setBlockedIds(new Set(ids.map(String)))).catch(() => undefined);
+    void api.users
+      .directory(null, 50)
+      .then((page) => {
+        setSavedContacts(page.items);
+        setSavedIds(new Set(page.items.map((item) => String(item.id))));
+      })
+      .catch(() => undefined);
   }, []);
 
   const toggleBlock = async (peer: User) => {
@@ -73,6 +83,26 @@ export function ContactsView() {
       toast(blocked ? `${peer.displayName} blokdan chiqarildi` : `${peer.displayName} bloklandi`);
     } catch (error) {
       toast(error instanceof Error ? error.message : 'Bloklash amalga oshmadi', 'error');
+    }
+  };
+
+  const toggleSaved = async (peer: User) => {
+    const saved = savedIds.has(String(peer.id));
+    try {
+      if (saved) await api.users.removeContact(peer.id);
+      else await api.users.saveContact(peer.id);
+      setSavedIds((current) => {
+        const next = new Set(current);
+        if (saved) next.delete(String(peer.id));
+        else next.add(String(peer.id));
+        return next;
+      });
+      setSavedContacts((current) =>
+        saved ? current.filter((item) => item.id !== peer.id) : [peer, ...current.filter((item) => item.id !== peer.id)],
+      );
+      toast(saved ? `${peer.displayName} kontaktlardan olib tashlandi` : `${peer.displayName} kontaktlarga saqlandi`);
+    } catch (error) {
+      toast(error instanceof Error ? error.message : 'Kontakt saqlanmadi', 'error');
     }
   };
 
@@ -119,6 +149,13 @@ export function ContactsView() {
             disabled={blockedIds.has(String(peer.id))}
           >
             <Video size={16} />
+          </IconButton>
+          <IconButton
+            label={savedIds.has(String(peer.id)) ? `${peer.displayName} ni kontaktlardan olib tashlash` : `${peer.displayName} ni kontaktlarga saqlash`}
+            active={savedIds.has(String(peer.id))}
+            onClick={() => void toggleSaved(peer)}
+          >
+            {savedIds.has(String(peer.id)) ? <UserCheck size={16} /> : <UserPlus size={16} />}
           </IconButton>
           <IconButton
             label={blockedIds.has(String(peer.id)) ? `${peer.displayName} ni blokdan chiqarish` : `${peer.displayName} ni bloklash`}

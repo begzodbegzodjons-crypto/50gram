@@ -35,8 +35,8 @@ export function createLiveFeature(): LiveFeature {
     async createRoom(input) {
       return requireMesh().createRoom(input);
     },
-    async joinRoom(roomId, role = 'viewer') {
-      await requireMesh().joinRoom(roomId, role);
+    async joinRoom(roomId, role = 'viewer', roomHint) {
+      await requireMesh().joinRoom(roomId, role, roomHint);
     },
     async inviteGuest(peerId) {
       await requireMesh().inviteGuest(peerId);

@@ -285,6 +285,12 @@ const patchJson = (body: unknown): RequestInit => ({
   body: JSON.stringify(body),
 });
 
+export interface ChatSettings {
+  muted: boolean;
+  pinned: boolean;
+  archived: boolean;
+}
+
 export interface ApiClient {
   health(): Promise<{ status: string; version: string; time: string }>;
   /** Eski `nuri_session` cookie'sidan yangi sessiya olish. */
@@ -300,6 +306,8 @@ export interface ApiClient {
     search(q: string): Promise<User[]>;
     directory(cursor?: string | null, limit?: number): Promise<Page<User>>;
     get(id: ID): Promise<User>;
+    saveContact(id: ID): Promise<{ saved: true }>;
+    removeContact(id: ID): Promise<{ saved: false }>;
     follow(id: ID, following: boolean): Promise<{ following: boolean }>;
     isFollowing(id: ID): Promise<boolean>;
     /** Profil statistikasi — faqat serverdagi haqiqiy obunalar. */
@@ -315,6 +323,14 @@ export interface ApiClient {
     create(input: { type: ChatType; title?: string; memberIds: ID[] }): Promise<Chat>;
     read(chatId: ID, messageId?: ID): Promise<{ ok: true }>;
     typing(chatId: ID, typing: boolean): Promise<{ ok: true }>;
+    settings(chatId: ID): Promise<ChatSettings>;
+    updateSettings(chatId: ID, patch: Partial<ChatSettings>): Promise<ChatSettings>;
+    update(
+      chatId: ID,
+      patch: { title?: string; avatarUrl?: string | null; isPublic?: boolean; category?: string; handle?: string },
+    ): Promise<Chat>;
+    addMembers(chatId: ID, memberIds: ID[]): Promise<Chat>;
+    hide(chatId: ID): Promise<{ ok: true }>;
   };
   messages: {
     list(chatId: ID, before?: ID, limit?: number): Promise<Message[]>;
@@ -460,6 +476,24 @@ export const api: ApiClient = {
         () => demo.users.get(id),
       ),
 
+    saveContact: (id) =>
+      call(
+        () =>
+          request(`${API_ROUTES.users}/${encodeURIComponent(id)}/contact`, {
+            method: 'POST',
+          }),
+        async () => ({ saved: true as const }),
+      ),
+
+    removeContact: (id) =>
+      call(
+        () =>
+          request(`${API_ROUTES.users}/${encodeURIComponent(id)}/contact`, {
+            method: 'DELETE',
+          }),
+        async () => ({ saved: false as const }),
+      ),
+
     follow: async (id, following) => {
       const response = await call(
         () =>
@@ -548,6 +582,59 @@ export const api: ApiClient = {
         () =>
           request(`${API_ROUTES.chats}/${encodeURIComponent(chatId)}/typing`, postJson({ typing })),
         () => demo.chats.typing(chatId, typing),
+      ),
+
+    settings: (chatId) =>
+      call(
+        () => request(`${API_ROUTES.chats}/${encodeURIComponent(chatId)}/settings`),
+        async () => ({ muted: false, pinned: false, archived: false }),
+      ),
+
+    updateSettings: (chatId, patch) =>
+      call(
+        () =>
+          request(`${API_ROUTES.chats}/${encodeURIComponent(chatId)}/settings`, {
+            method: 'PATCH',
+            body: JSON.stringify(patch),
+          }),
+        async () => ({ muted: false, pinned: false, archived: false, ...patch }),
+      ),
+
+    update: async (chatId, patch) => {
+      const chat = await call<Chat>(
+        () =>
+          request(`${API_ROUTES.chats}/${encodeURIComponent(chatId)}`, {
+            method: 'PATCH',
+            body: JSON.stringify(patch),
+          }),
+        async () => {
+          const found = (await demo.chats.list()).find((item) => item.id === chatId);
+          if (!found) throw new Error('Suhbat topilmadi');
+          return { ...found, ...patch } as Chat;
+        },
+      );
+      rememberChatKey(chat);
+      return chat;
+    },
+
+    addMembers: async (chatId, memberIds) => {
+      const chat = await call<Chat>(
+        () =>
+          request(`${API_ROUTES.chats}/${encodeURIComponent(chatId)}/members`, postJson({ memberIds })),
+        async () => {
+          const found = (await demo.chats.list()).find((item) => item.id === chatId);
+          if (!found) throw new Error('Suhbat topilmadi');
+          return found;
+        },
+      );
+      rememberChatKey(chat);
+      return chat;
+    },
+
+    hide: (chatId) =>
+      call(
+        () => request(`${API_ROUTES.chats}/${encodeURIComponent(chatId)}`, { method: 'DELETE' }),
+        async () => ({ ok: true as const }),
       ),
   },
 

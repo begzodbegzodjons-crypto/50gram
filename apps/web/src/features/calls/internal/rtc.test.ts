@@ -48,6 +48,12 @@ class FakePc {
   readonly stats: Array<{ type: string; kind: string; bytesReceived: number }> = [];
   readonly restarts: number[] = [];
   readonly transceivers = FakePc.nextTransceivers ?? [];
+  readonly senders: Array<{
+    track: { kind: string } | null;
+    state: { encodings: Array<Record<string, unknown>>; degradationPreference?: string };
+    getParameters: () => { encodings: Array<Record<string, unknown>>; degradationPreference?: string };
+    setParameters: (next: unknown) => Promise<void>;
+  }> = [];
   async getStats(): Promise<unknown> {
     return {
       forEach: (callback: (stat: unknown) => void) => {
@@ -70,8 +76,27 @@ class FakePc {
   getTransceivers(): unknown {
     return this.transceivers;
   }
-  addTrack(track: MediaStreamTrack): void {
+  getSenders(): unknown {
+    return this.senders;
+  }
+  addTrack(track: { kind: string }): void {
     this.added.push(track.kind);
+    const state: { encodings: Array<Record<string, unknown>>; degradationPreference?: string } = {
+      encodings: [{ active: true }],
+    };
+    this.senders.push({
+      track,
+      state,
+      getParameters: () => ({
+        encodings: state.encodings.map((encoding) => ({ ...encoding })),
+        degradationPreference: state.degradationPreference,
+      }),
+      async setParameters(next) {
+        const params = next as { encodings: Array<Record<string, unknown>>; degradationPreference?: string };
+        state.encodings = params.encodings.map((encoding) => ({ ...encoding }));
+        state.degradationPreference = params.degradationPreference;
+      },
+    });
   }
   async createOffer(): Promise<{ type: 'offer'; sdp: string }> {
     return { type: 'offer', sdp: 'v=0 offer' };
@@ -120,8 +145,8 @@ function envelope(kind: SignalEnvelope['kind'], to: string, payload: unknown): S
   return { id: `${kind}-1`, topic: `call:${to}`, from: 'dev-other', to, kind, payload, createdAt: Date.now() };
 }
 
-async function flushMicrotasks(): Promise<void> {
-  for (let i = 0; i < 10; i += 1) await Promise.resolve();
+async function flushMicrotasks(count = 10): Promise<void> {
+  for (let i = 0; i < count; i += 1) await Promise.resolve();
 }
 
 interface Harness {
@@ -209,6 +234,50 @@ describe('WebRTC call controller', () => {
     });
     await flushMicrotasks();
     expect(h.state().localStream?.getVideoTracks()).toHaveLength(1);
+  });
+
+  it('applies mute/camera state to media that arrives after the user tapped', async () => {
+    let resolveMedia!: (value: MediaStream) => void;
+    const pending = new Promise<MediaStream>((resolve) => {
+      resolveMedia = resolve;
+    });
+    vi.stubGlobal('navigator', {
+      mediaDevices: {
+        getUserMedia: () => pending,
+      },
+    });
+    const h = harness();
+    await h.controller.startCall('peer-1', 'audio');
+    h.controller.toggleMute();
+    expect(h.state().muted).toBe(true);
+
+    const stream = new FakeStream('audio');
+    resolveMedia(stream as unknown as MediaStream);
+    await flushMicrotasks(30);
+
+    expect(h.state().localStream).toBe(stream);
+    expect(stream.audio.enabled).toBe(false);
+    const mediaSignals = h.sent.filter((item) => item.kind === 'media');
+    expect(mediaSignals[mediaSignals.length - 1]?.payload).toMatchObject({ audio: false });
+  });
+
+  it('tunes senders for clear 720p video and high-quality voice', async () => {
+    const h = harness();
+    await h.controller.startCall('peer-1', 'video');
+    await flushMicrotasks(30);
+    const pc = FakePc.last!;
+    const audio = pc.senders.find((sender) => sender.track?.kind === 'audio');
+    const video = pc.senders.find((sender) => sender.track?.kind === 'video');
+    expect(audio?.getParameters().encodings[0]).toMatchObject({
+      maxBitrate: 96_000,
+      priority: 'high',
+    });
+    expect(video?.getParameters().encodings[0]).toMatchObject({
+      maxBitrate: 2_500_000,
+      maxFramerate: 30,
+      priority: 'high',
+    });
+    expect(video?.getParameters().degradationPreference).toBe('balanced');
   });
 
   it('accepts an incoming offer with an answer and becomes active on track', async () => {
@@ -325,7 +394,7 @@ describe('WebRTC call controller', () => {
     expect(h.state().remoteStream?.getTracks()).toHaveLength(2);
   });
 
-  it('renegotiates after three zero-inbound-audio windows', async () => {
+  it('renegotiates after the startup grace and repeated zero-inbound-audio windows', async () => {
     vi.useFakeTimers();
     const h = harness();
     await h.controller.startCall('peer-1', 'audio');
@@ -333,7 +402,7 @@ describe('WebRTC call controller', () => {
     pc.connectionState = 'connected';
     pc.stats.push({ type: 'inbound-rtp', kind: 'audio', bytesReceived: 0 });
     h.controller.handleEnvelope(envelope('answer', 'dev-me', { sdp: { type: 'answer', sdp: 'v=0 answer' } }));
-    await vi.advanceTimersByTimeAsync(7_500);
+    await vi.advanceTimersByTimeAsync(10_500);
     expect(pc.restarts).toHaveLength(1);
     // Qayta muzokara: dastlabki offer + tiklash offer.
     expect(h.sent.filter((item) => item.kind === 'offer').length).toBeGreaterThanOrEqual(2);

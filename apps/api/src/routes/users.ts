@@ -121,22 +121,20 @@ userRoutes.get('/users/search', async (c) => {
   params.push(normalized, normalized);
   const relevance = `CASE ${rankParts.join(' ')} ELSE 3 END`;
 
-  // Yashirilgan (masalan, test) profillar qidiruvda ham chiqmasligi kerak.
   await ensureNewTables(c.env);
-  params.push(viewerId, viewerId, like, like, like, like);
+  params.push(viewerId, like, like, like, like);
   for (const candidate of phoneCandidates) {
     params.push(candidate);
   }
   const phoneCondition = phoneCandidates.map(() => ` OR LOCATE(?, ${strippedPhone}) > 0`).join('');
 
+  // Qidiruvda ko'rinish overlay'i qo'llanmaydi: foydalanuvchi aniq ism,
+  // username yoki telefon bilan istalgan ro'yxatdan o'tgan odamni topa olishi
+  // kerak. Katalog (directory) esa faqat kontakt/suhbatdoshlarni ko'rsatadi.
   const rows = await queryAll<LegacyUserRow>(
     database,
     `SELECT u.*, ${relevance} AS relevance FROM nuri.users u
      WHERE u.id <> ?
-       AND NOT EXISTS (
-         SELECT 1 FROM g2_user_overrides h
-         WHERE (h.viewer_id = ? OR h.viewer_id = '*') AND h.target_id = u.id AND h.state = 'hidden'
-       )
        AND (
          ${cleanSql('u.first_name')} LIKE ?
          OR ${cleanSql('u.last_name')} LIKE ?
@@ -191,6 +189,49 @@ userRoutes.get('/users/directory', async (c) => {
     items,
     nextCursor: rows.length > limit ? String(offset + limit) : null,
   });
+});
+
+/** Kontaktni qo'lda saqlash: yangi overlay qatori, `nuri` ga tegmaydi. */
+async function setSavedContact(
+  database: Database,
+  viewerId: ID,
+  targetId: ID,
+  saved: boolean,
+): Promise<void> {
+  await execute(
+    database,
+    `INSERT INTO g2_user_overrides (id, viewer_id, target_id, state, reason, created_at)
+     VALUES (?, ?, ?, ?, 'manual-contact', ?)
+     ON DUPLICATE KEY UPDATE state = VALUES(state), reason = VALUES(reason), created_at = VALUES(created_at)`,
+    [
+      newId(),
+      String(viewerId),
+      String(targetId),
+      saved ? 'contact' : 'removed',
+      nowDb(),
+    ],
+  );
+}
+
+userRoutes.post('/users/:id/contact', async (c) => {
+  const targetId = requirePositiveId(c.req.param('id'), 'userId');
+  const viewerId = currentUserId(c);
+  if (targetId === viewerId) throw conflict('O\'zingizni kontaktga saqlay olmaysiz');
+  const database = db(c.env);
+  const target = await getLegacyUserRow(database, targetId);
+  if (!target) throw notFound('Foydalanuvchi topilmadi');
+  await ensureNewTables(c.env);
+  await setSavedContact(database, viewerId, targetId, true);
+  return c.json({ saved: true });
+});
+
+userRoutes.delete('/users/:id/contact', async (c) => {
+  const targetId = requirePositiveId(c.req.param('id'), 'userId');
+  const viewerId = currentUserId(c);
+  const database = db(c.env);
+  await ensureNewTables(c.env);
+  await setSavedContact(database, viewerId, targetId, false);
+  return c.json({ saved: false });
 });
 
 userRoutes.get('/users/:id', async (c) => {

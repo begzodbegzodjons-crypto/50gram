@@ -404,6 +404,193 @@ chatRoutes.post('/chats', async (c) => {
   return c.json(chat);
 });
 
+interface ChatSettings {
+  muted: boolean;
+  pinned: boolean;
+  archived: boolean;
+}
+
+async function loadChatSettings(
+  database: Database,
+  chatId: ID,
+  userId: ID,
+): Promise<ChatSettings> {
+  const row = await queryOne<{
+    muted: number | boolean;
+    pinned: number | boolean;
+    archived: number | boolean;
+  }>(
+    database,
+    'SELECT muted, pinned, archived FROM g2_chat_settings WHERE chat_id = ? AND user_id = ? LIMIT 1',
+    [chatId, userId],
+  );
+  return {
+    muted: toBool(row?.muted),
+    pinned: toBool(row?.pinned),
+    archived: toBool(row?.archived),
+  };
+}
+
+async function saveChatSettings(
+  database: Database,
+  chatId: ID,
+  userId: ID,
+  settings: ChatSettings,
+): Promise<void> {
+  await execute(
+    database,
+    `INSERT INTO g2_chat_settings (id, chat_id, user_id, muted, pinned, archived, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?)
+     ON DUPLICATE KEY UPDATE muted = VALUES(muted), pinned = VALUES(pinned), archived = VALUES(archived)`,
+    [
+      newId(),
+      String(chatId),
+      String(userId),
+      settings.muted ? 1 : 0,
+      settings.pinned ? 1 : 0,
+      settings.archived ? 1 : 0,
+      nowDb(),
+    ],
+  );
+}
+
+chatRoutes.get('/chats/:id/settings', async (c) => {
+  const userId = currentUserId(c);
+  const chatId = requirePositiveId(c.req.param('id'), 'chatId');
+  const database = db(c.env);
+  await ensureNewTables(c.env);
+  await requireMembership(database, chatId, userId);
+  return c.json(await loadChatSettings(database, chatId, userId));
+});
+
+chatRoutes.patch('/chats/:id/settings', async (c) => {
+  const userId = currentUserId(c);
+  const chatId = requirePositiveId(c.req.param('id'), 'chatId');
+  const input = await parseJson(
+    c.req.raw,
+    z
+      .object({
+        muted: z.boolean().optional(),
+        pinned: z.boolean().optional(),
+        archived: z.boolean().optional(),
+      })
+      .strict(),
+  );
+  const database = db(c.env);
+  await ensureNewTables(c.env);
+  await requireMembership(database, chatId, userId);
+  const current = await loadChatSettings(database, chatId, userId);
+  const next: ChatSettings = {
+    muted: input.muted ?? current.muted,
+    pinned: input.pinned ?? current.pinned,
+    archived: input.archived ?? current.archived,
+  };
+  await saveChatSettings(database, chatId, userId, next);
+  return c.json(next);
+});
+
+chatRoutes.patch('/chats/:id', async (c) => {
+  const userId = currentUserId(c);
+  const chatId = requirePositiveId(c.req.param('id'), 'chatId');
+  const input = await parseJson(
+    c.req.raw,
+    z
+      .object({
+        title: z.string().trim().min(1).max(200).optional(),
+        avatarUrl: z.string().max(2000).nullable().optional(),
+        isPublic: z.boolean().optional(),
+        category: z.string().max(64).optional(),
+        handle: z.string().max(64).optional(),
+      })
+      .strict(),
+  );
+  const database = db(c.env);
+  const chat = await getChatRow(database, chatId);
+  if (!chat) throw notFound('Suhbat topilmadi');
+  await requireMembership(database, chatId, userId);
+  if (mapChatType(chat.type) === 'direct') throw badRequest('Shaxsiy suhbat nomini o\'zgartirish mumkin emas');
+  if (stringId(chat.owner_id) !== userId) throw forbidden('Faqat kanal egasi sozlamalarni o\'zgartira oladi');
+  await execute(
+    database,
+    `UPDATE nuri.conversations
+        SET title = COALESCE(?, title),
+            avatar_url = ?,
+            is_public = COALESCE(?, is_public),
+            category = COALESCE(?, category),
+            handle = COALESCE(?, handle)
+      WHERE id = ?`,
+    [
+      input.title ?? null,
+      input.avatarUrl === undefined ? chat.avatar_url ?? null : input.avatarUrl,
+      input.isPublic === undefined ? null : input.isPublic ? 1 : 0,
+      input.category ?? null,
+      input.handle ?? null,
+      chatId,
+    ],
+  );
+  const updated = await getChatRow(database, chatId);
+  if (!updated) throw notFound('Suhbat topilmadi');
+  const member = await requireMembership(database, chatId, userId);
+  return c.json(await chatDto(database, updated, userId, member));
+});
+
+chatRoutes.post('/chats/:id/members', async (c) => {
+  const userId = currentUserId(c);
+  const chatId = requirePositiveId(c.req.param('id'), 'chatId');
+  const input = await parseJson(
+    c.req.raw,
+    z.object({ memberIds: z.array(z.string().min(1)).min(1).max(100) }).strict(),
+  );
+  const database = db(c.env);
+  const chat = await getChatRow(database, chatId);
+  if (!chat) throw notFound('Suhbat topilmadi');
+  const member = await requireMembership(database, chatId, userId);
+  if (mapChatType(chat.type) === 'direct') throw badRequest('Shaxsiy suhbatga a\'zo qo\'shilmaydi');
+  if (stringId(chat.owner_id) !== userId) throw forbidden('Faqat kanal egasi a\'zo qo\'sha oladi');
+  const ids = [...new Set(input.memberIds.map((id) => requirePositiveId(id, 'memberId')))];
+  const users = await loadUsers(database, ids);
+  let added = 0;
+  for (const id of ids) {
+    if (!users.has(id)) throw notFound('Foydalanuvchi topilmadi');
+    const existing = await queryOne<{ present: number }>(
+      database,
+      'SELECT 1 AS present FROM nuri.conversation_members WHERE conversation_id = ? AND user_id = ? LIMIT 1',
+      [chatId, id],
+    );
+    if (existing) continue;
+    await execute(
+      database,
+      'INSERT INTO nuri.conversation_members (conversation_id, user_id, joined_at) VALUES (?, ?, ?)',
+      [chatId, id, nowDb()],
+    );
+    added += 1;
+  }
+  if (added > 0) {
+    await execute(
+      database,
+      'UPDATE nuri.conversations SET subscriber_count = COALESCE(subscriber_count, 0) + ? WHERE id = ?',
+      [added, chatId],
+    );
+  }
+  const updated = await getChatRow(database, chatId);
+  if (!updated) throw notFound('Suhbat topilmadi');
+  return c.json(await chatDto(database, updated, userId, member));
+});
+
+/**
+ * Suhbatni o'z ro'yxatidan yashirish. `nuri` qatorlari va xabarlar saqlanadi —
+ * faqat shu foydalanuvchi uchun overlay holati yoziladi.
+ */
+chatRoutes.delete('/chats/:id', async (c) => {
+  const userId = currentUserId(c);
+  const chatId = requirePositiveId(c.req.param('id'), 'chatId');
+  const database = db(c.env);
+  await ensureNewTables(c.env);
+  await requireMembership(database, chatId, userId);
+  await setChatState(database, chatId, userId, 'hidden', 'user-removed');
+  return c.json({ ok: true });
+});
+
 async function requireReadableChat(database: Database, chatId: ID, userId: ID): Promise<LegacyChatRow> {
   const chat = await getChatRow(database, chatId);
   if (!chat) throw notFound('Suhbat topilmadi');
@@ -641,6 +828,14 @@ chatRoutes.post('/chats/:id/messages', async (c) => {
   const pushRecipients = new Set<ID>();
   const notificationTasks: Promise<unknown>[] = [];
   const actor = message.sender ?? senderUsers.get(userId);
+  // Ovozsiz qilingan foydalanuvchilar uchun push va bildirishnoma yuborilmaydi;
+  // realtime WS hodisasi baribir yetib boradi, shuning uchun chat yangilanadi.
+  const mutedRows = await queryAll<{ user_id: ID }>(
+    database,
+    'SELECT user_id FROM g2_chat_settings WHERE chat_id = ? AND muted = 1',
+    [chatId],
+  ).catch(() => [] as Array<{ user_id: ID }>);
+  const mutedIds = new Set(mutedRows.map((row) => stringId(row.user_id)));
   const mentions = [...body.matchAll(/@([A-Za-z0-9_]+)/g)].map((match) => match[1].toLowerCase());
   if (mentions.length > 0) {
     const mentioned = await queryAll<LegacyUserRow>(
@@ -651,8 +846,10 @@ chatRoutes.post('/chats/:id/messages', async (c) => {
       [chatId, userId, ...mentions],
     );
     for (const user of mentioned) {
-      if (await isBlockedEither(database, userId, stringId(user.id))) continue;
-      pushRecipients.add(stringId(user.id));
+      const mentionedId = stringId(user.id);
+      if (mutedIds.has(mentionedId)) continue;
+      if (await isBlockedEither(database, userId, mentionedId)) continue;
+      pushRecipients.add(mentionedId);
       notificationTasks.push(
         createNotification(c.env, database, {
           userId: stringId(user.id),
@@ -665,21 +862,24 @@ chatRoutes.post('/chats/:id/messages', async (c) => {
       );
     }
   } else if (isDirect && peerId && !blockedPeer) {
-    pushRecipients.add(peerId);
-    notificationTasks.push(
-      createNotification(c.env, database, {
-        userId: peerId,
-        actorId: userId,
-        actor,
-        type: 'message',
-        entityId: messageId,
-        body: body.slice(0, 120) || 'Yangi media xabar',
-      }),
-    );
+    if (!mutedIds.has(peerId)) {
+      pushRecipients.add(peerId);
+      notificationTasks.push(
+        createNotification(c.env, database, {
+          userId: peerId,
+          actorId: userId,
+          actor,
+          type: 'message',
+          entityId: messageId,
+          body: body.slice(0, 120) || 'Yangi media xabar',
+        }),
+      );
+    }
   } else if (!isDirect) {
     // Guruhlarda @mention bo'lmasa ham yangi xabar barcha a'zolarga yetadi.
     for (const memberId of members) {
-      if (memberId === userId || (await isBlockedEither(database, userId, memberId))) continue;
+      if (memberId === userId || mutedIds.has(memberId)) continue;
+      if (await isBlockedEither(database, userId, memberId)) continue;
       pushRecipients.add(memberId);
     }
   }

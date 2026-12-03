@@ -37,7 +37,7 @@ function toMessage(record: {
 
 /** Featurelarni foydalanuvchi kirganida ishga tushuradi va ichki xabar oqimini ulaydi. */
 export function FeatureRuntimeProvider({ children }: { children: ReactNode }) {
-  const { user, chats, receiveP2PMessage, toast } = useApp();
+  const { user, chats, receiveP2PMessage, toast, upload, sendMessage } = useApp();
   const booted = useRef(false);
 
   useEffect(() => {
@@ -70,7 +70,10 @@ export function FeatureRuntimeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     return featureBus.on('chat:send-attachment', async ({ chatId, attachment, caption }) => {
       const chat = chats.find((item) => item.id === chatId);
-      if (!chat) return;
+      if (!chat) {
+        toast('Suhbat topilmadi', 'error');
+        return;
+      }
       const kind: Message['kind'] =
         attachment.kind === 'image'
           ? 'image'
@@ -86,17 +89,31 @@ export function FeatureRuntimeProvider({ children }: { children: ReactNode }) {
         voice: '🎙 Ovozli xabar',
         file: '📎 Fayl',
       };
-      const payload: P2PMessagePayload = {
-        text: caption || defaultBody[kind],
-        kind,
-        attachment,
-      };
-      const record = await engine.putRecord({ type: 'message', scope: chatId, payload });
-      const message = toMessage(record);
-      if (message) receiveP2PMessage(chatId, message);
-      toast('Yuborildi', 'success');
+      try {
+        // Feature media'ni faqat qurilma omboriga yozardi va qarshi tomon uni
+        // olmasdi. Endi fayl R2 ga yuklanadi va oddiy xabar sifatida serverga
+        // yuboriladi — shu sabab rasm/video/ovoz hamma qurilmada ko'rinadi.
+        const blob = await engine.getBlob(attachment.ref);
+        if (!blob) throw new Error('Fayl qurilma omboridan topilmadi');
+        const mime = attachment.mime || blob.type || 'application/octet-stream';
+        const extension = mime.split('/')[1]?.split(';')[0] || 'bin';
+        const file = new File(
+          [blob],
+          attachment.name || `media-${Date.now()}.${extension}`,
+          { type: mime },
+        );
+        const stored = await upload(file);
+        await sendMessage(chatId, {
+          kind,
+          body: caption || defaultBody[kind],
+          mediaUrl: stored.url,
+        });
+        toast('Yuborildi', 'success');
+      } catch (error) {
+        toast(error instanceof Error ? error.message : 'Fayl yuborilmadi', 'error');
+      }
     });
-  }, [chats, receiveP2PMessage, toast]);
+  }, [chats, sendMessage, toast, upload]);
 
   return <>{children}</>;
 }

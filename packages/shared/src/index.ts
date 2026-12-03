@@ -70,6 +70,14 @@ export interface Chat {
   lastMessage: Message | null;
   unreadCount: number;
   pinned: boolean;
+  /** Faqat shu foydalanuvchi uchun ovozsiz rejim. */
+  muted?: boolean;
+  /** Arxivlangan suhbatlar asosiy ro'yxatda yashiriladi. */
+  archived?: boolean;
+  /** Kanal/guruh sozlamalari. */
+  isPublic?: boolean;
+  handle?: string | null;
+  category?: string | null;
   createdAt: string;
   updatedAt: string;
   /** direct chat uchun qarshi tomondagi foydalanuvchi */

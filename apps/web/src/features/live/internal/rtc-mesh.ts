@@ -16,6 +16,7 @@ import type {
   Unsubscribe,
 } from '@50gram/shared';
 import { SIGNAL_TOPIC } from '@50gram/shared';
+import { getIceConfiguration } from '@/lib/turn';
 import { initialLiveState, liveReducer, type LiveAction } from './reducer';
 
 const MAX_GUESTS = 6;
@@ -50,8 +51,9 @@ export interface LiveMeshContext {
 export interface LiveMesh {
   getState(): LiveState;
   onState(handler: (state: LiveState) => void): Unsubscribe;
-  createRoom(input: { title: string; channelId?: string; withCamera: boolean; withMic: boolean }): Promise<LiveRoom>;
-  joinRoom(roomId: string, role?: LiveRole): Promise<void>;
+  createRoom(input: { id?: string; title: string; channelId?: string; withCamera: boolean; withMic: boolean }): Promise<LiveRoom>;
+  /** `roomHint` serverdagi efir ma'lumoti — mahalliy nusxa bo'lmasa ham qo'shilishga imkon beradi. */
+  joinRoom(roomId: string, role?: LiveRole, roomHint?: LiveRoom): Promise<void>;
   inviteGuest(peerId: ID): Promise<void>;
   sendChat(text: string): Promise<void>;
   leaveRoom(): void;
@@ -266,11 +268,13 @@ export function createLiveMesh(context: LiveMeshContext): LiveMesh {
     pc.addTransceiver('audio', { direction: 'recvonly' });
   }
 
-  function registerLink(deviceId: string, userId: ID, name: string, role: LiveRole): PeerLink {
+  async function registerLink(deviceId: string, userId: ID, name: string, role: LiveRole): Promise<PeerLink> {
     const existing = links.get(deviceId);
     if (existing) return existing;
 
-    const pc = new RTCPeerConnection({ iceServers: [] });
+    // Qo'ng'iroqlar bilan bir xil STUN/TURN: faqat STUN bilan tor NAT ortidagi
+    // tomoshabin video oqimini ololmay qolardi.
+    const pc = new RTCPeerConnection(await getIceConfiguration());
     const link: PeerLink = { deviceId, userId, name, role, pc, iceQueue: [], remoteStream: null };
     links.set(deviceId, link);
 
@@ -312,7 +316,7 @@ export function createLiveMesh(context: LiveMeshContext): LiveMesh {
   async function createOfferTo(deviceId: string, userId: ID, name: string, role: LiveRole): Promise<void> {
     const currentRoomId = roomId;
     if (!currentRoomId || deviceId === identity.deviceId || links.has(deviceId)) return;
-    const link = registerLink(deviceId, userId, name, role);
+    const link = await registerLink(deviceId, userId, name, role);
     if (selfRole === 'viewer') ensureRecvOnly(link.pc);
     else attachLocalTracks(link.pc);
 
@@ -418,7 +422,7 @@ export function createLiveMesh(context: LiveMeshContext): LiveMesh {
     const peerDevice = readString(data, 'peerId') ?? envelope.from;
     if (!sdp || !peerDevice) return;
 
-    const link = registerLink(
+    const link = await registerLink(
       peerDevice,
       readString(data, 'userId') ?? peerDevice,
       readString(data, 'name') ?? 'Foydalanuvchi',
@@ -572,6 +576,7 @@ export function createLiveMesh(context: LiveMeshContext): LiveMesh {
   });
 
   async function createRoom(input: {
+    id?: string;
     title: string;
     channelId?: string;
     withCamera: boolean;
@@ -594,7 +599,9 @@ export function createLiveMesh(context: LiveMeshContext): LiveMesh {
     }
 
     const room: LiveRoom = {
-      id: makeId(),
+      // Serverdagi efir id'si bilan bir xil bo'lishi shart: tomoshabin shu id
+      // orqali signaling kanaliga qo'shiladi va efirni topadi.
+      id: input.id?.trim() || makeId(),
       title,
       channelId: input.channelId?.trim() || null,
       hostId: identity.userId,
@@ -621,17 +628,19 @@ export function createLiveMesh(context: LiveMeshContext): LiveMesh {
     return room;
   }
 
-  async function joinRoom(id: string, role: LiveRole = 'viewer'): Promise<void> {
+  async function joinRoom(id: string, role: LiveRole = 'viewer', roomHint?: LiveRoom): Promise<void> {
     const nextRole: LiveRole = role === 'host' ? 'guest' : role;
     if (roomId === id && (state.status === 'connecting' || state.status === 'live')) return;
     dispatch({ type: 'connecting', role: nextRole });
 
-    let room: LiveRoom | null = null;
-    try {
-      room = await loadRoom(id);
-    } catch (error) {
-      fail({ type: 'status', status: 'idle' }, error, MESSAGES.joinFailed);
-      return;
+    let room: LiveRoom | null = roomHint ?? null;
+    if (!room) {
+      try {
+        room = await loadRoom(id);
+      } catch (error) {
+        fail({ type: 'status', status: 'idle' }, error, MESSAGES.joinFailed);
+        return;
+      }
     }
     if (!room || !room.live) {
       const message = room ? MESSAGES.roomEnded : MESSAGES.roomNotFound;

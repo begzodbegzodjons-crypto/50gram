@@ -143,45 +143,86 @@ export function CallOverlay({ feature }: CallOverlayProps) {
 
   /**
    * Audio qo'ng'iroqda ham masofaviy media elementi bo'lishi shart: aks holda
-   * kelayotgan audio track hech qaerda ijro etilmaydi. Autoplay bloklanmagan
-   * hollarda avval muted qilib ishga tushiramiz, keyin foydalanuvchi ishorasi
-   * yoki `playing` hodisasi bilan ovozni qaytaramiz.
+   * kelayotgan audio track hech qaerda ijro etilmaydi.
+   *
+   * Avval ovoz bilan ijro etishga urinamiz (desktop va allaqachon ruxsat
+   * berilgan brauzerlarda darhol ishlaydi). Mobil brauzer avtomatik ovozni
+   * bloklasa, muted rejimda ijro etib, "Ovozni yoqish" tugmasini ko'rsatamiz.
+   * Muhimi: `playing` hodisasi muted rejimda ham keladi, shuning uchun uni
+   * "ovoz ishlayapti" deb hisoblamaymiz.
    */
   useEffect(() => {
     const element = remoteMediaRef.current;
     if (!element || !state.remoteStream) return;
-    const streamChanged = element.srcObject !== state.remoteStream;
-    if (streamChanged) {
+    let disposed = false;
+    let mutedFallback = false;
+
+    if (element.srcObject !== state.remoteStream) {
       element.srcObject = state.remoteStream;
       feature.setRemotePlaying(false);
     }
-    if (!feature.getState().remotePlaying) element.muted = true;
-    const onPlaying = () => {
+    element.volume = 1;
+
+    const markPlaying = () => {
+      if (disposed) return;
       element.muted = false;
       feature.setRemotePlaying(true);
-    };
-    const unlock = () => {
       unlockRef.current = null;
-      void element.play().then(onPlaying).catch(() => {
-        // Ba'zi mobil brauzerlar faqat foydalanuvchi ishorasidan keyin ijro etadi.
-        element.addEventListener('click', unlock, { once: true });
-        window.addEventListener('pointerdown', unlock, { once: true });
-        window.addEventListener('touchend', unlock, { once: true });
+    };
+
+    const tryUnmuted = async (): Promise<boolean> => {
+      if (disposed) return false;
+      element.muted = false;
+      try {
+        await element.play();
+      } catch {
+        return false;
+      }
+      if (!disposed) markPlaying();
+      return true;
+    };
+
+    const fallbackMuted = async (): Promise<void> => {
+      if (disposed) return;
+      mutedFallback = true;
+      element.muted = true;
+      try {
+        await element.play();
+      } catch {
+        // Foydalanuvchi ishorasini kutamiz.
+      }
+      if (!disposed) feature.setRemotePlaying(false);
+    };
+
+    const unlock = (): void => {
+      void tryUnmuted().then((ok) => {
+        if (!ok && !disposed) void fallbackMuted();
       });
     };
-    const onReady = () => unlock();
+    unlockRef.current = unlock;
+
+    const onPlaying = () => {
+      if (!mutedFallback && !disposed) markPlaying();
+    };
+    const onReady = () => {
+      if (disposed || mutedFallback) return;
+      void tryUnmuted().then((ok) => {
+        if (!ok && !disposed) void fallbackMuted();
+      });
+    };
+
     element.addEventListener('playing', onPlaying);
     element.addEventListener('loadedmetadata', onReady);
     element.addEventListener('canplay', onReady);
-    unlockRef.current = unlock;
-    unlock();
+    void tryUnmuted().then((ok) => {
+      if (!ok && !disposed) void fallbackMuted();
+    });
+
     return () => {
+      disposed = true;
       element.removeEventListener('playing', onPlaying);
       element.removeEventListener('loadedmetadata', onReady);
       element.removeEventListener('canplay', onReady);
-      element.removeEventListener('click', unlock);
-      window.removeEventListener('pointerdown', unlock);
-      window.removeEventListener('touchend', unlock);
       if (unlockRef.current === unlock) unlockRef.current = null;
     };
   }, [state.remoteStream, feature]);
@@ -250,7 +291,7 @@ export function CallOverlay({ feature }: CallOverlayProps) {
           {state.kind === 'video' && !hasRemoteVideo && (
             <div className="g50-call-video-wait">Kamera tasviri ulanishini kutyapti…</div>
           )}
-          {hasRemoteMedia && !state.remotePlaying && state.status === 'active' && (
+          {hasRemoteMedia && !state.remotePlaying && (
             <button
               type="button"
               className="g50-call-play"

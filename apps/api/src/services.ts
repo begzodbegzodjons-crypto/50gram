@@ -238,6 +238,13 @@ interface ChatMemberUserRow extends LegacyUserRow {
   cm_chat_id: ID;
 }
 
+interface ChatSettingsRow {
+  chat_id: ID;
+  muted: number | boolean;
+  pinned: number | boolean;
+  archived: number | boolean;
+}
+
 /**
  * Suhbatlar ro'yxati bir necha so'rov bilan yig'iladi. Ilgari har bir suhbat
  * uchun 6-7 ta alohida DB so'rov yuborilgani uchun katta hisoblarda Workers
@@ -255,7 +262,7 @@ export async function chatDtos(
   const chatIds = rows.map((row) => stringId(row.id));
   const placeholders = chatIds.map(() => '?').join(', ');
 
-  const [unreadRows, newLastRows, memberRows, legacyLast] = await Promise.all([
+  const [unreadRows, newLastRows, memberRows, legacyLast, settingsRows] = await Promise.all([
     queryAll<{ conversation_id: ID; c: number | string }>(
       database,
       `SELECT m.conversation_id, COUNT(*) AS c
@@ -288,10 +295,19 @@ export async function chatDtos(
       chatIds,
     ),
     loadLegacyLastMessages(database, rows),
+    queryAll<ChatSettingsRow>(
+      database,
+      `SELECT chat_id, muted, pinned, archived FROM g2_chat_settings
+        WHERE user_id = ? AND chat_id IN (${placeholders})`,
+      [viewerId, ...chatIds],
+    ).catch(() => [] as ChatSettingsRow[]),
   ]);
 
   const unreadByChat = new Map(
     unreadRows.map((row) => [stringId(row.conversation_id), Number(row.c) || 0]),
+  );
+  const settingsByChat = new Map(
+    settingsRows.map((row) => [stringId(row.chat_id), row]),
   );
   const newLastByChat = new Map<string, LegacyMessageRow>();
   for (const row of newLastRows) {
@@ -352,6 +368,7 @@ export async function chatDtos(
     }
 
     const members = chatMembers.get(chatId) ?? [];
+    const settings = settingsByChat.get(chatId);
     const chat: Chat = {
       id: chatId,
       type: mapChatType(row.type),
@@ -364,7 +381,12 @@ export async function chatDtos(
           : members.length,
       lastMessage,
       unreadCount: unreadByChat.get(chatId) ?? 0,
-      pinned: false,
+      pinned: toBool(settings?.pinned),
+      muted: toBool(settings?.muted),
+      archived: toBool(settings?.archived),
+      isPublic: toBool(row.is_public),
+      handle: row.handle ?? null,
+      category: row.category ?? null,
       createdAt: toIso(row.created_at) ?? new Date(0).toISOString(),
       updatedAt: toIso(row.last_message_at ?? row.created_at) ?? new Date(0).toISOString(),
     };

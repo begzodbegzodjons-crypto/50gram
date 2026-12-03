@@ -144,6 +144,22 @@ const NEW_TABLE_DDL: readonly string[] = [
       KEY idx_g2_chat_overrides_user_state (user_id, state),
       KEY idx_g2_chat_overrides_chat (chat_id)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+  /**
+   * Foydalanuvchi boshiga suhbat sozlamalari: ovozsiz, qadab qo'yilgan,
+   * arxivlangan. Hech qanday `nuri` qatori o'chirilmaydi yoki o'zgartirilmaydi.
+   */
+  `CREATE TABLE IF NOT EXISTS g2_chat_settings (
+      id VARCHAR(32) NOT NULL PRIMARY KEY,
+      chat_id VARCHAR(32) NOT NULL,
+      user_id VARCHAR(32) NOT NULL,
+      muted TINYINT(1) NOT NULL DEFAULT 0,
+      pinned TINYINT(1) NOT NULL DEFAULT 0,
+      archived TINYINT(1) NOT NULL DEFAULT 0,
+      created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+      updated_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+      UNIQUE KEY uq_g2_chat_settings_pair (chat_id, user_id),
+      KEY idx_g2_chat_settings_user (user_id, archived, pinned)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
 ];
 
 let schemaReady = false;
@@ -772,6 +788,8 @@ const G2_DIAG_TABLES = [
   'g2_reel_comments',
   'g2_user_overrides',
   'g2_chat_overrides',
+  'g2_chat_settings',
+  'g2_live_state',
 ] as const;
 
 export const systemRoutes = new Hono<AppEnv>();

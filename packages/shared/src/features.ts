@@ -227,8 +227,8 @@ export interface LiveState {
 
 export interface LiveFeature {
   init(ctx: { engine: P2PEngine; signaling: SignalingClient }): void;
-  createRoom(input: { title: string; channelId?: string; withCamera: boolean; withMic: boolean }): Promise<LiveRoom>;
-  joinRoom(roomId: string, role?: LiveRole): Promise<void>;
+  createRoom(input: { id?: string; title: string; channelId?: string; withCamera: boolean; withMic: boolean }): Promise<LiveRoom>;
+  joinRoom(roomId: string, role?: LiveRole, roomHint?: LiveRoom): Promise<void>;
   inviteGuest(peerId: ID): Promise<void>;
   sendChat(text: string): Promise<void>;
   leaveRoom(): void;

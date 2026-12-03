@@ -20,9 +20,7 @@ import type {
 } from '@50gram/shared';
 import { SIGNAL_TOPIC } from '@50gram/shared';
 import type { CallAction } from './reducer';
-import { getTurnIceServers } from './turn';
-
-const DEFAULT_STUN = 'stun:stun.l.google.com:19302';
+import { getIceConfiguration } from './turn';
 /** Qo'ng'iroq sifati: 720p/30 fps va aniq ovoz. */
 const VIDEO_CONSTRAINTS: MediaTrackConstraints = {
   width: { ideal: 1280 },
@@ -37,6 +35,13 @@ const AUDIO_CONSTRAINTS: MediaTrackConstraints = {
   channelCount: { ideal: 1 },
   sampleRate: { ideal: 48_000 },
 };
+/**
+ * 720p/30 uchun 1.5 Mbps juda kam — harakatda tasvir xiralashadi. Bu faqat
+ * yuqori chegara: tarmoq imkoni bo'lmasa brauzer o'zi pasaytiradi.
+ */
+const VIDEO_MAX_BITRATE = 2_500_000;
+/** Opus 64 kbps gapiradi, lekin 96 kbps shovqinli muhitda aniqroq eshitiladi. */
+const AUDIO_MAX_BITRATE = 96_000;
 const RING_TIMEOUT_MS = 25_000;
 /** Signal buferidan qaytib kelgan eski takliflar yangi qo'ng'iroqni "band" qilib qo'ymasligi uchun. */
 const SIGNAL_FRESH_MS = 60_000;
@@ -45,6 +50,12 @@ const CREATE_OFFER_RETRY_MS = 800;
 const CONNECT_TIMEOUT_MS = 30_000;
 const WATCH_INTERVAL_MS = 1_500;
 const WATCH_THRESHOLD = 2;
+/**
+ * Ulanish o'rnashgandan keyingi dastlabki soniyalarda audio/video baytlar hali
+ * kelmasligi mumkin. Bu vaqt ichida tiklanish qilinsa, sog'lom qo'ng'iroq
+ * sun'iy ravishda qayta muzokara qilinadi va video bir zumda muzlaydi.
+ */
+const CONNECT_MEDIA_GRACE_MS = 5_000;
 const FIX_BUDGET = 2;
 const RESTART_BUDGET = 3;
 /** Qayta muzokaralar bir-birining ustiga chiqmasligi uchun. */
@@ -89,17 +100,8 @@ function envelopeId(): string {
 }
 
 async function iceServerConfig(): Promise<RTCConfiguration> {
-  const servers: RTCIceServer[] = [{ urls: DEFAULT_STUN }];
-  const custom = import.meta.env.VITE_STUN_URL;
-  if (typeof custom === 'string' && custom.trim()) servers.push({ urls: custom.trim() });
-  servers.push(...(await getTurnIceServers()));
-  return {
-    iceServers: servers,
-    // Dastlabki ICE nomzodlari oldindan tayyorlanadi — ulanish tezlashadi.
-    iceCandidatePoolSize: 4,
-    bundlePolicy: 'max-bundle',
-    rtcpMuxPolicy: 'require',
-  };
+  // Dastlabki ICE nomzodlari oldindan tayyorlanadi — ulanish tezlashadi.
+  return getIceConfiguration();
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
@@ -221,6 +223,21 @@ function stopStream(stream: MediaStream | null): void {
   stream?.getTracks().forEach((track) => track.stop());
 }
 
+/**
+ * Brauzerga trekning maqsadini aytamiz: video — harakat (kadrlar silliqligi),
+ * ovoz — nutq (shovqinni bosish va kechikishni kamaytirish).
+ */
+function applyContentHints(stream: MediaStream | null): void {
+  for (const track of stream?.getTracks() ?? []) {
+    try {
+      if (track.kind === 'video') track.contentHint = 'motion';
+      else if (track.kind === 'audio') track.contentHint = 'speech';
+    } catch {
+      // Eski brauzerlarda contentHint yo'q — muhim emas.
+    }
+  }
+}
+
 class WebRtcCallController implements CallController {
   private readonly signaling: SignalingClient;
   private readonly identity: Identity;
@@ -264,6 +281,8 @@ class WebRtcCallController implements CallController {
   private offerKind: CallKind | null = null;
   private lateMediaPending = false;
   private answerInFlight = false;
+  /** Ulanish o'rnashgan payt: dastlabki media oynasi tiklanishdan himoyalanadi. */
+  private connectedAt = 0;
 
   constructor(deps: CallControllerDeps) {
     this.signaling = deps.signaling;
@@ -386,6 +405,7 @@ class WebRtcCallController implements CallController {
     this.localUfrag = null;
     this.peerMediaAt = null;
     this.peerMediaFlags = null;
+    this.connectedAt = 0;
     this.zeroAudioWindows = 0;
     this.videoBytes = -1;
     this.stalledVideoWindows = 0;
@@ -448,8 +468,12 @@ class WebRtcCallController implements CallController {
         this.clearConnectTimer();
         this.clearTimer(this.disconnectTimer);
         this.disconnectTimer = null;
+        this.connectedAt = Date.now();
         this.videoBytes = -1;
         this.stalledVideoWindows = 0;
+        // Bitrate/framerate parametrlari yakuniy muzokaradan keyin yana
+        // qo'llanadi — ba'zi brauzerlar ularni faqat ulanishda saqlaydi.
+        this.tuneSenders();
         // Kamera/mikrofon yo'q bo'lsa ontrack kelmaydi — ulanish o'rnashganida
         // qo'ng'iroqni "davom etyapti" holatiga o'tkazamiz.
         if (this.getState().status === 'connecting') {
@@ -542,6 +566,19 @@ class WebRtcCallController implements CallController {
   }
 
   /**
+   * Foydalanuvchi media ruxsati kelishidan oldin mikrofon/kamerani o'chirgan
+   * bo'lishi mumkin. Yangi trekni darhol shu holatga keltiramiz — aks holda
+   * UI "o'chirilgan" ko'rsatib turadi, ovoz/kamera esa yuborilaveradi.
+   */
+  private applyLocalPreferences(stream: MediaStream | null): void {
+    if (!stream) return;
+    const state = this.getState();
+    for (const track of stream.getAudioTracks()) track.enabled = !state.muted;
+    for (const track of stream.getVideoTracks()) track.enabled = !state.cameraOff;
+    applyContentHints(stream);
+  }
+
+  /**
    * Javob berishdan oldin transceiverlarni qayta sendrecv ga qaytaramiz:
    * setRemoteDescription ularni track yo'qligi sabab recvonly ga tushirib
    * qo'yadi, natijada javob a=inactive/recvonly bo'lib ovoz va video faqat
@@ -624,15 +661,25 @@ class WebRtcCallController implements CallController {
       const kind = sender.track?.kind;
       if (!kind || typeof sender.getParameters !== 'function' || typeof sender.setParameters !== 'function') continue;
       try {
-        const params = sender.getParameters();
-        const encodings = params.encodings as RTCRtpEncodingParameters[] | undefined;
+        const params = sender.getParameters() as RTCRtpSendParameters & {
+          degradationPreference?: string;
+        };
+        const encodings = params.encodings as
+          | Array<RTCRtpEncodingParameters & { networkPriority?: string }>
+          | undefined;
         if (!Array.isArray(encodings) || !encodings.length) continue;
         params.encodings = encodings.map((encoding) => ({
           ...encoding,
-          maxBitrate: kind === 'video' ? 1_500_000 : 64_000,
+          active: true,
+          maxBitrate: kind === 'video' ? VIDEO_MAX_BITRATE : AUDIO_MAX_BITRATE,
           ...(kind === 'video' ? { maxFramerate: 30 } : {}),
           priority: 'high',
+          // Chrome tarmoq bo'g'ozida aynan shu oqimni birinchi bo'shatadi.
+          networkPriority: 'high',
         }));
+        // "balanced" — tarmoq tor bo'lganda na kadr muzlaydi, na tasvir
+        // butunlay xiralashadi: sifat va silliqlik o'rtasida muvozanat.
+        if (kind === 'video') params.degradationPreference = 'balanced';
         void sender.setParameters(params).catch(() => undefined);
       } catch {
         // Ba'zi brauzerlar encoding parametrlarini qo'llab-quvvatlamaydi.
@@ -665,6 +712,7 @@ class WebRtcCallController implements CallController {
       return;
     }
     this.localStream = stream;
+    this.applyLocalPreferences(stream);
     this.dispatch({ type: 'LOCAL_STREAM', stream });
     const dirty = await this.addLocalTracks(stream);
     if (this.disposed || token !== this.generation || this.pc !== pc) return;
@@ -802,6 +850,10 @@ class WebRtcCallController implements CallController {
       void getStats.call(pc).then((report) => {
         if (this.pc !== pc || pc.connectionState !== 'connected') return;
         if ((pc.signalingState ?? 'stable') !== 'stable') return; // qayta muzokara davom etyapti
+        // Dastlabki media oynasida hali baytlar kelmagan bo'lishi mumkin:
+        // bu yerda tiklanish qilinsa, sog'lom qo'ng'iroq buziladi.
+        if (this.connectedAt === 0) this.connectedAt = Date.now();
+        if (Date.now() - this.connectedAt < CONNECT_MEDIA_GRACE_MS) return;
         let audioBytes = -1;
         let videoBytes = -1;
         report?.forEach?.((stat: { type?: string; kind?: string; bytesReceived?: number }) => {
@@ -1018,6 +1070,7 @@ class WebRtcCallController implements CallController {
         }
       }
       this.localStream = local;
+      this.applyLocalPreferences(local);
       this.dispatch({ type: 'LOCAL_STREAM', stream: local });
       this.dispatch({ type: 'MEDIA_NOTE', note: null });
       const dirty = await this.addLocalTracks(local);
@@ -1257,6 +1310,9 @@ class WebRtcCallController implements CallController {
 
   private handleLeave(envelope: SignalEnvelope): void {
     if (!isForSelf(envelope.to, this.identity)) return;
+    // Boshqa qurilmadan kelgan eski "leave" tirik qo'ng'iroqni yopmasligi kerak.
+    // peerDevice hali noma'lum bo'lsa (masalan, rad etish/busy javobi), qabul qilamiz.
+    if (this.peerDevice && !this.isPeerId(envelope.from)) return;
     const payload = asRecord(envelope.payload);
     this.closeConnection();
     if (payload?.declined === true) this.dispatch({ type: 'DECLINED' });

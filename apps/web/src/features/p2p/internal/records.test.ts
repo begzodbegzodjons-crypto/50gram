@@ -124,9 +124,14 @@ describe('p2p records', () => {
 
     const first = await createLocalIdentity({ userId: '42', displayName: 'Demo' });
     const second = await createLocalIdentity({ userId: '42', displayName: 'Demo' });
-    expect(values.has('50gram-device-id')).toBe(true);
+    expect(values.has('50gram-device-id:42')).toBe(true);
     expect(first.deviceId).toBe(second.deviceId);
     expect(first.publicKeyJwk).toEqual(second.publicKeyJwk);
+
+    // Bir brauzerdagi ikki akkaunt turli deviceId olishi kerak: aks holda
+    // signaling ikkinchi akkauntning qo'ng'iroqlarini o'z-o'zidan tashlab yuboradi.
+    const other = await createLocalIdentity({ userId: '43', displayName: 'Boshqa' });
+    expect(other.deviceId).not.toBe(first.deviceId);
 
     const reused = await createKeyManager({ identity: () => first, publishKeyShare: async () => undefined });
     expect(reused.getIdentityPublicJwk()).toEqual(first.publicKeyJwk);

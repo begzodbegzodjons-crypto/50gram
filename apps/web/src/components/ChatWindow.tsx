@@ -26,6 +26,7 @@ import { calls, capture, engine } from '@/runtime';
 import { useApp } from '@/store/AppContext';
 import { formatClock, formatDateLabel, formatDuration, formatRelativeTime } from '@/lib/format';
 import { Avatar, ConfirmDialog, EmptyState, IconButton, Modal } from './common';
+import { ChatSettingsModal } from './ChatSettingsModal';
 import { EmojiPicker } from './EmojiPicker';
 import { ForwardModal } from './ForwardModal';
 
@@ -76,6 +77,7 @@ export function ChatWindow({ chat, onBack }: ChatWindowProps) {
   const [forwardFor, setForwardFor] = useState<Message | null>(null);
   const [olderLoading, setOlderLoading] = useState(false);
   const [olderExhausted, setOlderExhausted] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [captureState, setCaptureState] = useState(() => capture.getState());
 
   const list = messages[chat.id] ?? [];
@@ -226,7 +228,11 @@ export function ChatWindow({ chat, onBack }: ChatWindowProps) {
         >
           <Search size={18} />
         </IconButton>
-        <IconButton label="Chat haqida" className="chat-header-secondary" onClick={() => toast(`${chatTitle} — ${chat.type === 'direct' ? 'shaxsiy chat' : chat.type === 'group' ? `${chat.memberCount} a'zoli guruh` : 'kanal'}`)}>
+        <IconButton
+          label="Chat sozlamalari"
+          className="chat-header-secondary"
+          onClick={() => setSettingsOpen(true)}
+        >
           <Info size={18} />
         </IconButton>
         {peer ? (
@@ -331,9 +337,23 @@ export function ChatWindow({ chat, onBack }: ChatWindowProps) {
                           compact
                         />
                       ) : message.kind === 'image' && message.mediaUrl ? (
-                        <img src={message.mediaUrl} alt={message.body || 'Rasm'} />
+                        <img src={message.mediaUrl} alt={message.body || 'Rasm'} loading="lazy" />
                       ) : message.kind === 'video' && message.mediaUrl ? (
-                        <video src={message.mediaUrl} controls playsInline />
+                        <video src={message.mediaUrl} controls playsInline preload="metadata" />
+                      ) : message.kind === 'voice' && message.mediaUrl ? (
+                        <span className="message-voice">
+                          <audio src={message.mediaUrl} controls preload="metadata" />
+                        </span>
+                      ) : message.kind === 'file' && message.mediaUrl ? (
+                        <a
+                          className="message-file"
+                          href={message.mediaUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          download
+                        >
+                          📎 {message.body || 'Faylni yuklab olish'}
+                        </a>
                       ) : (
                         <span>{message.body}</span>
                       )}
@@ -523,6 +543,8 @@ export function ChatWindow({ chat, onBack }: ChatWindowProps) {
       >
         <textarea className="textarea" value={editText} onChange={(event) => setEditText(event.target.value)} aria-label="Yangi xabar matni" />
       </Modal>
+
+      <ChatSettingsModal chat={chat} open={settingsOpen} onClose={() => setSettingsOpen(false)} />
 
       <ForwardModal message={forwardFor} onClose={() => setForwardFor(null)} />
 

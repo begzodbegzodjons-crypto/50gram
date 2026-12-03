@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Radio } from 'lucide-react';
+import { Megaphone, Plus, Radio } from 'lucide-react';
 import type { LiveRoom, LiveStreamDto } from '@50gram/shared';
 import { featureBus } from '@/core/event-bus';
 import { LiveRoomCard } from '@/features/live';
@@ -10,11 +10,12 @@ import { useApp } from '@/store/AppContext';
 
 export function ChannelsView() {
   const navigate = useNavigate();
-  const { user, toast } = useApp();
+  const { user, chats, createChat, toast } = useApp();
   const [rooms, setRooms] = useState<LiveRoom[]>([]);
   const [streams, setStreams] = useState<LiveStreamDto[]>([]);
   const [title, setTitle] = useState('');
   const [creating, setCreating] = useState(false);
+  const channels = chats.filter((chat) => chat.type === 'channel');
 
   useEffect(() => {
     let active = true;
@@ -66,6 +67,7 @@ export function ChannelsView() {
     try {
       const created = await api.live.create({ title: title.trim(), category: 'Suhbat' });
       await live.createRoom({
+        id: created.stream.id,
         title: title.trim(),
         channelId: created.stream.id ? `stream-${created.stream.id}` : `channel-${user.id}`,
         withCamera: true,
@@ -106,7 +108,10 @@ export function ChannelsView() {
     const stream = streams.find((item) => item.id === room.id);
     if (stream) {
       await api.live.action(stream.id, 'join_viewer');
-      navigate(`/live?channel=${encodeURIComponent(stream.conversationId ?? stream.id)}`);
+      // Serverdagi efir ma'lumotini hint sifatida beramiz: boshqa qurilmada
+      // mahalliy `live-room` yozuvi bo'lmaydi, lekin signaling kanali bir xil.
+      await live.joinRoom(stream.id, 'viewer', room);
+      navigate(`/live?stream=${encodeURIComponent(stream.id)}`);
       return;
     }
     await live.joinRoom(room.id, 'viewer');

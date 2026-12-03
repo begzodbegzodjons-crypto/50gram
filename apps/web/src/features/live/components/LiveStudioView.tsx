@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { Hash, Mic, PhoneOff, Play, Radio, Send, UserPlus, Users, Video } from 'lucide-react';
-import type { ID, LiveFeature, LiveState, P2PEngine, PeerInfo } from '@50gram/shared';
+import type { ID, LiveFeature, LiveRoom, LiveState, P2PEngine, PeerInfo } from '@50gram/shared';
+import { api } from '@/lib/api';
 import { LiveGuestPanel } from './LiveGuestPanel';
 
 export interface LiveStudioViewProps {
@@ -8,6 +9,8 @@ export interface LiveStudioViewProps {
   engine: P2PEngine;
   title?: string;
   channelId?: string | null;
+  /** Serverdagi efir id'si — sahifa yangilanganda ham efirga qayta ulanadi. */
+  streamId?: string | null;
   className?: string;
 }
 
@@ -112,7 +115,31 @@ function VideoTile({ stream, label, local = false }: VideoTileProps) {
   );
 }
 
-export function LiveStudioView({ feature, engine, title, channelId, className = '' }: LiveStudioViewProps) {
+function toLiveRoom(stream: {
+  id: string;
+  hostId: string;
+  conversationId: string | null;
+  title: string;
+  host?: { displayName?: string; username?: string } | null;
+  createdAt: string;
+  guests: Array<{ userId: string }>;
+  viewerCount: number;
+  isActive: boolean;
+}): LiveRoom {
+  return {
+    id: stream.id,
+    title: stream.title || 'Jonli efir',
+    channelId: stream.conversationId,
+    hostId: stream.hostId,
+    hostName: stream.host?.displayName || stream.host?.username || 'Boshlovchi',
+    createdAt: stream.createdAt,
+    guestIds: stream.guests.map((guest) => guest.userId),
+    viewerCount: stream.viewerCount,
+    live: stream.isActive,
+  };
+}
+
+export function LiveStudioView({ feature, engine, title, channelId, streamId, className = '' }: LiveStudioViewProps) {
   const [state, setState] = useState<LiveState>(() => feature.getState());
   const [peers, setPeers] = useState<PeerInfo[]>(() => engine.peers());
   const [streamTitle, setStreamTitle] = useState(title ?? 'Jonli efir');
@@ -120,12 +147,43 @@ export function LiveStudioView({ feature, engine, title, channelId, className = 
   const [withMic, setWithMic] = useState(true);
   const [chatText, setChatText] = useState('');
   const [busy, setBusy] = useState(false);
+  const [camOn, setCamOn] = useState(true);
+  const [micOn, setMicOn] = useState(true);
+  const joinAttempted = useRef(false);
 
   useEffect(() => feature.onState(setState), [feature]);
+  useEffect(() => {
+    const tracks = state.localStream?.getTracks() ?? [];
+    const video = tracks.find((track) => track.kind === 'video');
+    const audio = tracks.find((track) => track.kind === 'audio');
+    setCamOn(Boolean(video?.enabled));
+    setMicOn(Boolean(audio?.enabled));
+  }, [state.localStream]);
   useEffect(() => {
     setPeers(engine.peers());
     return engine.onPeers(setPeers);
   }, [engine]);
+
+  useEffect(() => {
+    if (!streamId || joinAttempted.current) return;
+    const current = feature.getState();
+    if (current.room?.id === streamId && (current.status === 'live' || current.status === 'connecting')) return;
+    joinAttempted.current = true;
+    let active = true;
+    void api.live
+      .list()
+      .then(async (result) => {
+        if (!active) return;
+        const stream = result.streams.find((item) => item.id === streamId);
+        if (!stream || !stream.isActive) return;
+        await api.live.action(stream.id, 'join_viewer');
+        await feature.joinRoom(stream.id, 'viewer', toLiveRoom(stream));
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [engine, feature, streamId]);
 
   const room = state.room;
   const isActive = state.status === 'live' || state.status === 'connecting';
@@ -168,6 +226,24 @@ export function LiveStudioView({ feature, engine, title, channelId, className = 
     await feature.inviteGuest(peerId);
   };
 
+  const toggleTrack = (kind: 'video' | 'audio'): void => {
+    const tracks = state.localStream?.getTracks().filter((track) => track.kind === kind) ?? [];
+    if (!tracks.length) return;
+    const next = !tracks.every((track) => track.enabled);
+    for (const track of tracks) track.enabled = next;
+    if (kind === 'video') setCamOn(next);
+    else setMicOn(next);
+  };
+
+  const isHost = Boolean(room && room.hostId === engine.self().userId);
+  const leave = async (): Promise<void> => {
+    if (room && isHost) {
+      // Serverdagi efir ham yopilmasa, ro'yxatda "zombie" faol efir qolib ketadi.
+      await api.live.action(room.id, 'end').catch(() => undefined);
+    }
+    feature.leaveRoom();
+  };
+
   return (
     <section className={`live-studio ${className}`.trim()} style={{ ...panelStyle, padding: 20, display: 'grid', gap: 18 }}>
       <header className="live-studio-head" style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
@@ -191,9 +267,9 @@ export function LiveStudioView({ feature, engine, title, channelId, className = 
             <button
               type="button"
               style={{ ...buttonBase, background: 'rgba(244, 63, 94, 0.18)', borderColor: 'rgba(244, 63, 94, 0.45)' }}
-              onClick={() => feature.leaveRoom()}
+              onClick={() => void leave()}
             >
-              <PhoneOff size={16} /> Efirni tugatish
+              <PhoneOff size={16} /> {isHost ? 'Efirni tugatish' : 'Efirdan chiqish'}
             </button>
           ) : (
             <button
@@ -212,6 +288,27 @@ export function LiveStudioView({ feature, engine, title, channelId, className = 
           )}
         </div>
       </header>
+
+      {isActive && state.localStream ? (
+        <div className="live-studio-controls" style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+          <button
+            type="button"
+            className={`chip ${camOn ? 'active' : ''}`}
+            onClick={() => toggleTrack('video')}
+            aria-pressed={camOn}
+          >
+            <Video size={14} /> Kamera {camOn ? 'yoqilgan' : 'o‘chirilgan'}
+          </button>
+          <button
+            type="button"
+            className={`chip ${micOn ? 'active' : ''}`}
+            onClick={() => toggleTrack('audio')}
+            aria-pressed={micOn}
+          >
+            <Mic size={14} /> Mikrofon {micOn ? 'yoqilgan' : 'o‘chirilgan'}
+          </button>
+        </div>
+      ) : null}
 
       {!isActive ? (
         <div className="live-studio-controls" style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'flex-end' }}>
