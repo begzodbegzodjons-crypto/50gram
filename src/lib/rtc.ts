@@ -767,7 +767,7 @@ export async function relaySnapshot() {
 
   const n = relays.length || 1;
   return {
-    relays: relays.map((r) => ({ ...r, lastPing: r.lastPing.toISOString(), createdAt: r.createdAt.toISOString(), lastFailureAt: r.lastFailureAt?.toISOString() ?? null })) as unknown as Relay[],
+    relays: relays.map((r) => ({ ...r, lastPing: r.lastPing.toISOString(), createdAt: (r.createdAt ? new Date(r.createdAt).toISOString() : new Date().toISOString()), lastFailureAt: r.lastFailureAt?.toISOString() ?? null })) as unknown as Relay[],
     sessions: sessions.map((s) => ({
       ...s,
       startedAt: s.startedAt.toISOString(),

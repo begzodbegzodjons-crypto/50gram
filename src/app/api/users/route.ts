@@ -56,7 +56,7 @@ export async function GET(req: Request) {
         body: r.body,
         refId: r.refId,
         read: r.read,
-        createdAt: r.createdAt.toISOString(),
+        createdAt: (r.createdAt ? new Date(r.createdAt).toISOString() : new Date().toISOString()),
       })),
       unread: rows.filter((r) => !r.read).length,
     });

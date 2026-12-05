@@ -109,7 +109,7 @@ export async function GET(req: Request, ctx: Ctx) {
     return Response.json({
       signals: rows
         .filter((r) => r.toUserId === me.id || r.toUserId === null)
-        .map((r) => ({ id: r.id, callId: r.callId, from: r.fromUserId, kind: r.kind, payload: r.payload, at: r.createdAt.toISOString() })),
+        .map((r) => ({ id: r.id, callId: r.callId, from: r.fromUserId, kind: r.kind, payload: r.payload, at: (r.createdAt ? new Date(r.createdAt).toISOString() : new Date().toISOString()) })),
     });
   }
 

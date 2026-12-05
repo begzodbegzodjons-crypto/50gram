@@ -105,7 +105,7 @@ export async function serializeMessages(rows: (typeof messages.$inferSelect)[], 
       blockHeight: r.blockHeight,
       blockHash: r.blockHash,
       reactions: reactionMap.get(r.id) ?? [],
-      createdAt: r.createdAt.toISOString(),
+      createdAt: (r.createdAt ? new Date(r.createdAt).toISOString() : new Date().toISOString()),
     });
   }
   return out;

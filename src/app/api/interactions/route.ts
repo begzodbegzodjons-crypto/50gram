@@ -117,7 +117,7 @@ async function handle(req: Request) {
         body: text,
         likesCount: 0,
         liked: false,
-        createdAt: row!.createdAt.toISOString(),
+        createdAt: (row!.createdAt ? new Date(row!.createdAt).toISOString() : new Date().toISOString()),
         user: { id: user.id, username: user.username, name: user.name, avatarUrl: user.avatarUrl, verified: user.verified, premium: user.premium, status: user.status },
       },
     });

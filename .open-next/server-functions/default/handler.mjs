@@ -24145,7 +24145,7 @@ var require_load_manifest_external = __commonJS({
         return '{"version":4,"routes":{"/_global-error":{"routeType":"page","response":"complete","compute":"static","htmlSize":8891,"experimentalBypassFor":[{"type":"header","key":"next-action"},{"type":"header","key":"content-type","value":"multipart/form-data;.*"}],"initialRevalidateSeconds":false,"srcRoute":"/_global-error","dataRoute":"/_global-error.rsc","allowHeader":["host","x-matched-path","x-prerender-revalidate","x-prerender-revalidate-if-generated","x-next-revalidated-tags","x-next-revalidate-tag-token"]},"/_not-found":{"initialStatus":404,"routeType":"page","response":"complete","compute":"static","htmlSize":10660,"experimentalBypassFor":[{"type":"header","key":"next-action"},{"type":"header","key":"content-type","value":"multipart/form-data;.*"}],"initialRevalidateSeconds":false,"srcRoute":"/_not-found","dataRoute":"/_not-found.rsc","allowHeader":["host","x-matched-path","x-prerender-revalidate","x-prerender-revalidate-if-generated","x-next-revalidated-tags","x-next-revalidate-tag-token"]}},"dynamicRoutes":{},"notFoundRoutes":[],"preview":{"previewModeId":"3de5403dbf63c2633194715832f77e2e","previewModeSigningKey":"026eb07cd832eb3d8986407f3f14be85edbf251a90abddb888a79c13e1c7bed9","previewModeEncryptionKey":"b2990714e996fd10395637c74ff3eae51675068a61f5f396039524a03dc1baf5"}}';
       }
       if (path3.endsWith("/build-manifest.json")) {
-        return '{"pages":{"/_app":[]},"devFiles":[],"polyfillFiles":["static/chunks/0cz1d0mv5g_q7.js"],"lowPriorityFiles":["static/0MPSY3eVRq6I6TrFtM-fO/_buildManifest.js","static/0MPSY3eVRq6I6TrFtM-fO/_ssgManifest.js","static/0MPSY3eVRq6I6TrFtM-fO/_clientMiddlewareManifest.js"],"rootMainFiles":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js","static/chunks/turbopack-2u1d16houkiyo.js"],"rootMainFilesTree":{},"pagesChunkGroupBootstrapParams":{"/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/_not-found/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/_global-error/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/chats/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/console/diagnostics/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/console/media/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/console/mesh/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/contacts/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/feed/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/lenta/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/media/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/mesh/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/people/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/settings/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/shorts/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/u/[username]/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/vault/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/login/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/register/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]}},"chunkLoadingGlobal":"TURBOPACK"}';
+        return '{"pages":{"/_app":[]},"devFiles":[],"polyfillFiles":["static/chunks/0cz1d0mv5g_q7.js"],"lowPriorityFiles":["static/IRy2E9SHMII8oKsyIC35r/_buildManifest.js","static/IRy2E9SHMII8oKsyIC35r/_ssgManifest.js","static/IRy2E9SHMII8oKsyIC35r/_clientMiddlewareManifest.js"],"rootMainFiles":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js","static/chunks/turbopack-2u1d16houkiyo.js"],"rootMainFilesTree":{},"pagesChunkGroupBootstrapParams":{"/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/_not-found/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/_global-error/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/chats/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/console/diagnostics/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/console/media/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/console/mesh/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/contacts/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/feed/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/lenta/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/media/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/mesh/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/people/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/settings/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/shorts/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/u/[username]/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/vault/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/login/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/register/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]}},"chunkLoadingGlobal":"TURBOPACK"}';
       }
       if (path3.endsWith("/app-path-routes-manifest.json")) {
         return '{"/_global-error/page":"/_global-error","/_not-found/page":"/_not-found","/api/auth/route":"/api/auth","/api/blocks/route":"/api/blocks","/api/chats/[chatId]/messages/route":"/api/chats/[chatId]/messages","/api/chats/[chatId]/route":"/api/chats/[chatId]","/api/chats/discover/route":"/api/chats/discover","/api/chats/route":"/api/chats","/api/contacts/route":"/api/contacts","/api/download/apk/route":"/api/download/apk","/api/feed/route":"/api/feed","/api/health/route":"/api/health","/api/interactions/route":"/api/interactions","/api/media/route":"/api/media","/api/mesh/route":"/api/mesh","/api/messages/[id]/route":"/api/messages/[id]","/api/rtc/[action]/route":"/api/rtc/[action]","/api/rtc/live/route":"/api/rtc/live","/api/search/route":"/api/search","/api/settings/route":"/api/settings","/api/users/route":"/api/users","/api/vault/route":"/api/vault","/app/chats/page":"/app/chats","/app/console/diagnostics/page":"/app/console/diagnostics","/app/console/media/page":"/app/console/media","/app/console/mesh/page":"/app/console/mesh","/app/contacts/page":"/app/contacts","/app/feed/page":"/app/feed","/app/lenta/page":"/app/lenta","/app/media/page":"/app/media","/app/mesh/page":"/app/mesh","/app/page":"/app","/app/people/page":"/app/people","/app/settings/page":"/app/settings","/app/shorts/page":"/app/shorts","/app/u/[username]/page":"/app/u/[username]","/app/vault/page":"/app/vault","/login/page":"/login","/page":"/","/register/page":"/register"}';
@@ -72727,7 +72727,7 @@ var require_src_lib_dto_ts_1fl5p4_ac9i8a = __commonJS({
         let h2 = [];
         for (let t2 of e2) {
           let e3 = s2.get(t2.senderId), a3 = t2.replyToId ? n2.get(t2.replyToId) : void 0, r2 = a3 ? s2.get(a3.senderId) : void 0;
-          h2.push({ id: t2.id, chatId: t2.chatId, senderId: t2.senderId, sender: e3 ? o(e3) : null, kind: t2.kind, body: t2.deleted ? null : t2.body, mediaUrl: t2.mediaUrl, replyToId: t2.replyToId, replyPreview: a3 ? { id: a3.id, name: r2?.name ?? "Foydalanuvchi", body: (a3.body ?? a3.kind).slice(0, 90) } : null, forwardedFrom: t2.forwardedFrom, views: t2.views, edited: t2.edited, deleted: t2.deleted, blockHeight: t2.blockHeight, blockHash: t2.blockHash, reactions: c2.get(t2.id) ?? [], createdAt: t2.createdAt.toISOString() });
+          h2.push({ id: t2.id, chatId: t2.chatId, senderId: t2.senderId, sender: e3 ? o(e3) : null, kind: t2.kind, body: t2.deleted ? null : t2.body, mediaUrl: t2.mediaUrl, replyToId: t2.replyToId, replyPreview: a3 ? { id: a3.id, name: r2?.name ?? "Foydalanuvchi", body: (a3.body ?? a3.kind).slice(0, 90) } : null, forwardedFrom: t2.forwardedFrom, views: t2.views, edited: t2.edited, deleted: t2.deleted, blockHeight: t2.blockHeight, blockHash: t2.blockHash, reactions: c2.get(t2.id) ?? [], createdAt: t2.createdAt ? new Date(t2.createdAt).toISOString() : (/* @__PURE__ */ new Date()).toISOString() });
         }
         return h2;
       }
@@ -77354,19 +77354,19 @@ var require_kfynno9m3s5u = __commonJS({
       async function C(e2, t2, a2, k2, y2, I2, b2) {
         let C2 = await g.prepare(e2, t2, { srcPage: k2, multiZoneDraftMode: y2 });
         if (!C2) return t2.statusCode = 400, t2.end("Bad Request"), null == a2.waitUntil || a2.waitUntil.call(a2, Promise.resolve()), null;
-        let { buildId: x, deploymentId: j, params: E, nextConfig: T, parsedUrl: A, isDraftMode: P, prerenderManifest: S, routerServerContext: O, isOnDemandRevalidate: U, revalidateOnlyGenerated: q, resolvedPathname: $, clientReferenceManifest: B, serverActionsManifest: _, previewProps: M } = C2, N = (0, n.f)(k2), D = !!S.routes[$] && (g.isDev || (0, R.f)($, g.cacheOwner, S.routes[$])), z = !!(S.dynamicRoutes[N] || D), G = async () => ((null == O ? void 0 : O.render404) ? await O.render404(e2, t2, A, false) : t2.end("This page could not be found"), null);
-        if (z && !P) {
-          let e3 = S.dynamicRoutes[N];
-          if (e3 && false === e3.fallback && !D) {
+        let { buildId: x, deploymentId: j, params: E, nextConfig: T, parsedUrl: A, isDraftMode: S, prerenderManifest: P, routerServerContext: O, isOnDemandRevalidate: U, revalidateOnlyGenerated: q, resolvedPathname: $, clientReferenceManifest: B, serverActionsManifest: _, previewProps: D } = C2, M = (0, n.f)(k2), N = !!P.routes[$] && (g.isDev || (0, R.f)($, g.cacheOwner, P.routes[$])), z = !!(P.dynamicRoutes[M] || N), G = async () => ((null == O ? void 0 : O.render404) ? await O.render404(e2, t2, A, false) : t2.end("This page could not be found"), null);
+        if (z && !S) {
+          let e3 = P.dynamicRoutes[M];
+          if (e3 && false === e3.fallback && !N) {
             if (T.adapterPath) return await G();
             throw new f.NoFallbackError();
           }
         }
         let H = null;
-        !z || g.isDev || P || (H = "/index" === (H = $) ? "/" : H), _ && B && (0, i.f)({ page: k2, clientReferenceManifest: B, serverActionsManifest: _ });
-        let F = e2.method || "GET", L = (0, o.v)(), K = !!(null == O ? void 0 : O.isWrappedByNextServer), J = !!(0, r.w)(e2, "minimalMode"), Q = (0, r.w)(e2, "incrementalCache") || await g.getIncrementalCache(e2, T, M, S, J);
+        !z || g.isDev || S || (H = "/index" === (H = $) ? "/" : H), _ && B && (0, i.f)({ page: k2, clientReferenceManifest: B, serverActionsManifest: _ });
+        let F = e2.method || "GET", L = (0, o.v)(), K = !!(null == O ? void 0 : O.isWrappedByNextServer), J = !!(0, r.w)(e2, "minimalMode"), Q = (0, r.w)(e2, "incrementalCache") || await g.getIncrementalCache(e2, T, D, P, J);
         null == Q || Q.resetRequestCache(), globalThis.__incrementalCache = Q;
-        let V = { params: E, previewProps: M, renderOpts: { experimental: { authInterrupts: !!T.experimental.authInterrupts, useCacheTimeout: T.experimental.useCacheTimeout, durableUseCacheEntries: !!T.experimental.durableUseCacheEntries }, cacheComponents: !!T.cacheComponents, validationLevel: T.experimental.instantInsights.validationLevel, isDraftMode: P, incrementalCache: Q, hmrRefreshHash: (0, r.w)(e2, "hmrRefreshHash"), cacheLifeProfiles: T.cacheLife, staticPageGenerationTimeout: T.staticPageGenerationTimeout, waitUntil: a2.waitUntil, onClose: (e3) => {
+        let V = { params: E, previewProps: D, renderOpts: { experimental: { authInterrupts: !!T.experimental.authInterrupts, useCacheTimeout: T.experimental.useCacheTimeout, durableUseCacheEntries: !!T.experimental.durableUseCacheEntries }, cacheComponents: !!T.cacheComponents, validationLevel: T.experimental.instantInsights.validationLevel, isDraftMode: S, incrementalCache: Q, hmrRefreshHash: (0, r.w)(e2, "hmrRefreshHash"), cacheLifeProfiles: T.cacheLife, staticPageGenerationTimeout: T.staticPageGenerationTimeout, waitUntil: a2.waitUntil, onClose: (e3) => {
           t2.on("close", e3);
         }, onAfterTaskError: void 0 }, sharedContext: { buildId: x, deploymentId: j } }, W = new l.x(e2), X = new l.e(t2), Y = u.k.fromNodeNextRequest(W, (0, u.t)(t2)), Z = async ({ previousCacheEntry: s2 }) => {
           try {
@@ -77389,16 +77389,16 @@ var require_kfynno9m3s5u = __commonJS({
         }, ee = async (r2) => {
           try {
             var i2, n2;
-            let r3 = await g.handleResponse({ req: e2, nextConfig: T, cacheKey: H, routeKind: s.f.APP_ROUTE, isFallback: false, previewProps: M, prerenderManifest: S, isRoutePPREnabled: false, isOnDemandRevalidate: U, revalidateOnlyGenerated: q, responseGenerator: Z, waitUntil: a2.waitUntil, isMinimalMode: J });
+            let r3 = await g.handleResponse({ req: e2, nextConfig: T, cacheKey: H, routeKind: s.f.APP_ROUTE, isFallback: false, previewProps: D, prerenderManifest: P, isRoutePPREnabled: false, isOnDemandRevalidate: U, revalidateOnlyGenerated: q, responseGenerator: Z, waitUntil: a2.waitUntil, isMinimalMode: J });
             if (null !== r3 && "error" in r3) throw r3.error;
             if (!z) return;
             if ((null == r3 || null == (i2 = r3.value) ? void 0 : i2.kind) !== v.x.APP_ROUTE) throw Error(`Invariant: app-route received invalid cache entry ${null == r3 || null == (n2 = r3.value) ? void 0 : n2.kind}`);
-            J || t2.setHeader("x-nextjs-cache", U ? "REVALIDATED" : r3.isMiss ? "MISS" : r3.isStale ? "STALE" : "HIT"), P && t2.setHeader("Cache-Control", "private, no-cache, no-store, max-age=0, must-revalidate");
+            J || t2.setHeader("x-nextjs-cache", U ? "REVALIDATED" : r3.isMiss ? "MISS" : r3.isStale ? "STALE" : "HIT"), S && t2.setHeader("Cache-Control", "private, no-cache, no-store, max-age=0, must-revalidate");
             let o2 = (0, w.G)(r3.value.headers);
             J && z || o2.delete(m.M), !r3.cacheControl || t2.getHeader("Cache-Control") || o2.get("Cache-Control") || o2.set("Cache-Control", (0, h.f)(r3.cacheControl)), await (0, p.f)(W, X, new Response(r3.value.body, { headers: o2, status: r3.value.status || 200 }));
             return;
           } catch (s2) {
-            if (s2 instanceof f.NoFallbackError || await g.onRequestError(e2, s2, { routerKind: "App Router", routePath: N, routeType: "route", revalidateReason: (0, c.f)({ isStaticGeneration: null !== H, isOnDemandRevalidate: U }) }, false, O), z) throw s2;
+            if (s2 instanceof f.NoFallbackError || await g.onRequestError(e2, s2, { routerKind: "App Router", routePath: M, routeType: "route", revalidateReason: (0, c.f)({ isStaticGeneration: null !== H, isOnDemandRevalidate: U }) }, false, O), z) throw s2;
             if (t2.headersSent) {
               if (r2) {
                 let e3 = s2 instanceof Error ? s2 : Error("Unknown app route error");
@@ -77415,7 +77415,7 @@ var require_kfynno9m3s5u = __commonJS({
               let s2 = L.getRootSpanAttributes();
               if (!s2) return;
               if (s2.get("next.span_type") !== d.q.handleRequest) return console.warn(`Unexpected root span type '${s2.get("next.span_type")}'. Please report this Next.js issue https://github.com/vercel/next.js`);
-              let a3 = s2.get("next.route") || N, i3 = `${F} ${a3}`;
+              let a3 = s2.get("next.route") || M, i3 = `${F} ${a3}`;
               r2.setAttributes({ "next.route": a3, "http.route": a3, "next.span_name": i3 }), r2.updateName(i3), b2 && b2 !== r2 && (b2.setAttribute("http.route", a3), b2.updateName(i3));
             })();
           }
@@ -77467,7 +77467,7 @@ var require_kfynno9m3s5u = __commonJS({
           let e2 = (p.body ?? "").trim();
           if (!e2) return Response.json({ error: "Izoh bo'sh" }, { status: 400 });
           let [o2] = await (0, a.k)(r.comments, { postId: w, userId: c2.id, body: e2 });
-          return await a.r.update(r.posts).set({ commentsCount: s.B`${r.posts.commentsCount} + 1` }).where((0, t.u)(r.posts.id, w)), await (0, n.queueBlock)({ kind: "post", refId: o2.id, payload: { event: "comment", postId: w, len: e2.length } }).catch(() => void 0), (0, l.N)("posts:"), Response.json({ ok: true, comment: { id: o2.id, postId: w, body: e2, likesCount: 0, liked: false, createdAt: o2.createdAt.toISOString(), user: { id: c2.id, username: c2.username, name: c2.name, avatarUrl: c2.avatarUrl, verified: c2.verified, premium: c2.premium, status: c2.status } } });
+          return await a.r.update(r.posts).set({ commentsCount: s.B`${r.posts.commentsCount} + 1` }).where((0, t.u)(r.posts.id, w)), await (0, n.queueBlock)({ kind: "post", refId: o2.id, payload: { event: "comment", postId: w, len: e2.length } }).catch(() => void 0), (0, l.N)("posts:"), Response.json({ ok: true, comment: { id: o2.id, postId: w, body: e2, likesCount: 0, liked: false, createdAt: o2.createdAt ? new Date(o2.createdAt).toISOString() : (/* @__PURE__ */ new Date()).toISOString(), user: { id: c2.id, username: c2.username, name: c2.name, avatarUrl: c2.avatarUrl, verified: c2.verified, premium: c2.premium, status: c2.status } } });
         }
         return "follow" === p.action || "unfollow" === p.action ? await (0, o.i)(c2.id, w) ? Response.json({ error: "Bu foydalanuvchi bilan aloqa bloklangan" }, { status: 403 }) : (await a.r.select().from(r.users).where((0, t.u)(r.users.id, w)).limit(1)).length ? w === c2.id ? Response.json({ error: "O'zingizni kuzata olmaysiz" }, { status: 400 }) : "follow" === p.action ? (await a.r.insert(r.follows).values({ followerId: c2.id, followingId: w }).onDuplicateKeyUpdate({ set: { id: s.B`id` } }), await a.r.insert(r.notifications).values({ userId: w, type: "follow", title: `${c2.name} sizni kuzatmoqda`, body: c2.bio ?? "", refId: c2.id }), await (0, n.queueBlock)({ kind: "profile", refId: `${c2.id}:${w}`, payload: { event: "follow" } }).catch(() => void 0), Response.json({ ok: true, following: true })) : (await a.r.delete(r.follows).where((0, t.b)((0, t.u)(r.follows.followerId, c2.id), (0, t.u)(r.follows.followingId, w))), Response.json({ ok: true, following: false })) : Response.json({ error: "Foydalanuvchi topilmadi" }, { status: 404 }) : "share" === p.action ? (await a.r.update(r.posts).set({ sharesCount: s.B`${r.posts.sharesCount} + 1` }).where((0, t.u)(r.posts.id, w)), Response.json({ ok: true })) : "story_view" === p.action ? (await (0, u.f)(w, c2.id), Response.json({ ok: true })) : "post_view" === p.action ? (await a.r.update(r.posts).set({ views: s.B`${r.posts.views} + 1` }).where((0, t.u)(r.posts.id, w)), Response.json({ ok: true })) : Response.json({ error: "noma'lum action" }, { status: 400 });
       }
@@ -77951,7 +77951,7 @@ var require_hxl3rde58b84 = __commonJS({
     "use strict";
     module.exports = [14743, (e) => {
       "use strict";
-      var t = e.i(47909), a = e.i(74017), r = e.i(96250), s = e.i(59756), i = e.i(61916), n = e.i(74677), o = e.i(69741), l = e.i(16795), d = e.i(87718), c = e.i(95169), u = e.i(47587), p = e.i(66012), m = e.i(70101), h = e.i(26937), y = e.i(10372), w = e.i(93695), f = e.i(9580);
+      var t = e.i(47909), a = e.i(74017), r = e.i(96250), s = e.i(59756), i = e.i(61916), n = e.i(74677), o = e.i(69741), l = e.i(16795), d = e.i(87718), c = e.i(95169), u = e.i(47587), p = e.i(66012), m = e.i(70101), h = e.i(26937), w = e.i(10372), y = e.i(93695), f = e.i(9580);
       e.i(52474);
       var g = e.i(220);
       let S = new t.AppRouteRouteModule({ definition: { kind: a.f.APP_ROUTE, page: "/api/rtc/[action]/route", pathname: "/api/rtc/[action]", filename: "route", bundlePath: "" }, distDir: ".next", relativeProjectDir: "", resolvedPagePath: "[project]/src/app/api/rtc/[action]/route.ts", nextConfigOutput: "standalone", userland: () => e.r(44735), ...{} }), { workAsyncStorage: v, workUnitAsyncStorage: I, serverHooks: R } = S;
@@ -77965,16 +77965,16 @@ var require_hxl3rde58b84 = __commonJS({
       async function M(e2, t2, r2, v2, I2, R2, b2) {
         let M2 = await S.prepare(e2, t2, { srcPage: v2, multiZoneDraftMode: I2 });
         if (!M2) return t2.statusCode = 400, t2.end("Bad Request"), null == r2.waitUntil || r2.waitUntil.call(r2, Promise.resolve()), null;
-        let { buildId: k, deploymentId: A, params: P, nextConfig: j, parsedUrl: x, isDraftMode: T, prerenderManifest: U, routerServerContext: E, isOnDemandRevalidate: C, revalidateOnlyGenerated: O, resolvedPathname: q, clientReferenceManifest: L, serverActionsManifest: N, previewProps: H } = M2, $ = (0, o.f)(v2), B = !!U.routes[q] && (S.isDev || (0, f.f)(q, S.cacheOwner, U.routes[q])), D = !!(U.dynamicRoutes[$] || B), _ = async () => ((null == E ? void 0 : E.render404) ? await E.render404(e2, t2, x, false) : t2.end("This page could not be found"), null);
-        if (D && !T) {
-          let e3 = U.dynamicRoutes[$];
-          if (e3 && false === e3.fallback && !B) {
+        let { buildId: k, deploymentId: A, params: P, nextConfig: j, parsedUrl: x, isDraftMode: T, prerenderManifest: U, routerServerContext: E, isOnDemandRevalidate: C, revalidateOnlyGenerated: O, resolvedPathname: q, clientReferenceManifest: L, serverActionsManifest: N, previewProps: H } = M2, D = (0, o.f)(v2), $ = !!U.routes[q] && (S.isDev || (0, f.f)(q, S.cacheOwner, U.routes[q])), B = !!(U.dynamicRoutes[D] || $), _ = async () => ((null == E ? void 0 : E.render404) ? await E.render404(e2, t2, x, false) : t2.end("This page could not be found"), null);
+        if (B && !T) {
+          let e3 = U.dynamicRoutes[D];
+          if (e3 && false === e3.fallback && !$) {
             if (j.adapterPath) return await _();
-            throw new w.NoFallbackError();
+            throw new y.NoFallbackError();
           }
         }
         let z = null;
-        !D || S.isDev || T || (z = "/index" === (z = q) ? "/" : z), N && L && (0, n.f)({ page: v2, clientReferenceManifest: L, serverActionsManifest: N });
+        !B || S.isDev || T || (z = "/index" === (z = q) ? "/" : z), N && L && (0, n.f)({ page: v2, clientReferenceManifest: L, serverActionsManifest: N });
         let G = e2.method || "GET", F = (0, i.v)(), K = !!(null == E ? void 0 : E.isWrappedByNextServer), J = !!(0, s.w)(e2, "minimalMode"), V = (0, s.w)(e2, "incrementalCache") || await S.getIncrementalCache(e2, j, H, U, J);
         null == V || V.resetRequestCache(), globalThis.__incrementalCache = V;
         let Q = { params: P, previewProps: H, renderOpts: { experimental: { authInterrupts: !!j.experimental.authInterrupts, useCacheTimeout: j.experimental.useCacheTimeout, durableUseCacheEntries: !!j.experimental.durableUseCacheEntries }, cacheComponents: !!j.cacheComponents, validationLevel: j.experimental.instantInsights.validationLevel, isDraftMode: T, incrementalCache: V, hmrRefreshHash: (0, s.w)(e2, "hmrRefreshHash"), cacheLifeProfiles: j.cacheLife, staticPageGenerationTimeout: j.staticPageGenerationTimeout, waitUntil: r2.waitUntil, onClose: (e3) => {
@@ -77987,11 +77987,11 @@ var require_hxl3rde58b84 = __commonJS({
             let i2 = Q.renderOpts.pendingWaitUntil;
             i2 && r2.waitUntil && (r2.waitUntil(i2), i2 = void 0);
             let n2 = Q.renderOpts.collectedTags;
-            if (!D) return await (0, p.f)(W, X, s2, i2), null;
+            if (!B) return await (0, p.f)(W, X, s2, i2), null;
             {
               let e3 = await s2.blob(), t3 = (0, m.S)(s2.headers);
-              n2 && (t3[y.M] = n2), !t3["content-type"] && e3.type && (t3["content-type"] = e3.type);
-              let a3 = void 0 !== Q.renderOpts.collectedRevalidate && !(Q.renderOpts.collectedRevalidate >= y.Q) && Q.renderOpts.collectedRevalidate, r3 = void 0 === Q.renderOpts.collectedExpire || Q.renderOpts.collectedExpire >= y.Q ? false !== a3 && a3 > 0 ? j.expireTime : void 0 : Q.renderOpts.collectedExpire;
+              n2 && (t3[w.M] = n2), !t3["content-type"] && e3.type && (t3["content-type"] = e3.type);
+              let a3 = void 0 !== Q.renderOpts.collectedRevalidate && !(Q.renderOpts.collectedRevalidate >= w.Q) && Q.renderOpts.collectedRevalidate, r3 = void 0 === Q.renderOpts.collectedExpire || Q.renderOpts.collectedExpire >= w.Q ? false !== a3 && a3 > 0 ? j.expireTime : void 0 : Q.renderOpts.collectedExpire;
               return { value: { kind: g.x.APP_ROUTE, status: s2.status, body: Buffer.from(await e3.arrayBuffer()), headers: t3 }, cacheControl: { revalidate: a3, expire: r3 } };
             }
           } catch (t3) {
@@ -78002,14 +78002,14 @@ var require_hxl3rde58b84 = __commonJS({
             var n2, o2;
             let s3 = await S.handleResponse({ req: e2, nextConfig: j, cacheKey: z, routeKind: a.f.APP_ROUTE, isFallback: false, previewProps: H, prerenderManifest: U, isRoutePPREnabled: false, isOnDemandRevalidate: C, revalidateOnlyGenerated: O, responseGenerator: Z, waitUntil: r2.waitUntil, isMinimalMode: J });
             if (null !== s3 && "error" in s3) throw s3.error;
-            if (!D) return;
+            if (!B) return;
             if ((null == s3 || null == (n2 = s3.value) ? void 0 : n2.kind) !== g.x.APP_ROUTE) throw Error(`Invariant: app-route received invalid cache entry ${null == s3 || null == (o2 = s3.value) ? void 0 : o2.kind}`);
             J || t2.setHeader("x-nextjs-cache", C ? "REVALIDATED" : s3.isMiss ? "MISS" : s3.isStale ? "STALE" : "HIT"), T && t2.setHeader("Cache-Control", "private, no-cache, no-store, max-age=0, must-revalidate");
             let i2 = (0, m.G)(s3.value.headers);
-            J && D || i2.delete(y.M), !s3.cacheControl || t2.getHeader("Cache-Control") || i2.get("Cache-Control") || i2.set("Cache-Control", (0, h.f)(s3.cacheControl)), await (0, p.f)(W, X, new Response(s3.value.body, { headers: i2, status: s3.value.status || 200 }));
+            J && B || i2.delete(w.M), !s3.cacheControl || t2.getHeader("Cache-Control") || i2.get("Cache-Control") || i2.set("Cache-Control", (0, h.f)(s3.cacheControl)), await (0, p.f)(W, X, new Response(s3.value.body, { headers: i2, status: s3.value.status || 200 }));
             return;
           } catch (a2) {
-            if (a2 instanceof w.NoFallbackError || await S.onRequestError(e2, a2, { routerKind: "App Router", routePath: $, routeType: "route", revalidateReason: (0, u.f)({ isStaticGeneration: null !== z, isOnDemandRevalidate: C }) }, false, E), D) throw a2;
+            if (a2 instanceof y.NoFallbackError || await S.onRequestError(e2, a2, { routerKind: "App Router", routePath: D, routeType: "route", revalidateReason: (0, u.f)({ isStaticGeneration: null !== z, isOnDemandRevalidate: C }) }, false, E), B) throw a2;
             if (t2.headersSent) {
               if (s2) {
                 let e3 = a2 instanceof Error ? a2 : Error("Unknown app route error");
@@ -78026,7 +78026,7 @@ var require_hxl3rde58b84 = __commonJS({
               let a2 = F.getRootSpanAttributes();
               if (!a2) return;
               if (a2.get("next.span_type") !== c.q.handleRequest) return console.warn(`Unexpected root span type '${a2.get("next.span_type")}'. Please report this Next.js issue https://github.com/vercel/next.js`);
-              let r3 = a2.get("next.route") || $, n3 = `${G} ${r3}`;
+              let r3 = a2.get("next.route") || D, n3 = `${G} ${r3}`;
               s2.setAttributes({ "next.route": r3, "http.route": r3, "next.span_name": n3 }), s2.updateName(n3), b2 && b2 !== s2 && (b2.setAttribute("http.route", r3), b2.updateName(n3));
             })();
           }
@@ -78053,15 +78053,15 @@ var require_hxl3rde58b84 = __commonJS({
             let n3 = (await s.r.select().from(i.rtcSessions).where((0, t.u)(i.rtcSessions.id, a2)).limit(1))[0];
             n3 && n3.relayId !== p3.id && (await s.r.update(i.rtcSessions).set({ relayId: p3.id, relayHistory: [...n3.relayHistory ?? [], `${n3.relayId ?? "none"}->${p3.id}`], reconnects: r.B`${i.rtcSessions.reconnects} + 1` }).where((0, t.u)(i.rtcSessions.id, a2)), await (0, s.k)(i.rtcEvents, { callId: a2, userId: l2.id, type: "switch", payload: { from: n3.relayId, to: p3.id, exclude: e3 } }));
           }
-          let { iceServers: y2, credential: w, hasTurn: f } = await (0, d.U)(p3, l2.id, { relayOnly: n2 });
-          return Response.json({ engine: d.t, iceServers: y2, hasTurn: f, credential: u2 ? w : null, relay: m(p3, u2), relayOnly: n2, admission: c2.admission, matrix: u2 ? c2.matrix : void 0, policy: { audioFirst: true, autoHeal: true, levels: Object.keys(d.S) } });
+          let { iceServers: w2, credential: y, hasTurn: f } = await (0, d.U)(p3, l2.id, { relayOnly: n2 });
+          return Response.json({ engine: d.t, iceServers: w2, hasTurn: f, credential: u2 ? y : null, relay: m(p3, u2), relayOnly: n2, admission: c2.admission, matrix: u2 ? c2.matrix : void 0, policy: { audioFirst: true, autoHeal: true, levels: Object.keys(d.S) } });
         }
         if ("signal" === p2) {
           let e3 = h2.searchParams.get("callId") ?? "", a2 = Number(h2.searchParams.get("since") ?? 0);
           if (!e3) return Response.json({ signals: [] });
           0.05 > Math.random() && (0, d.u)();
           let r2 = await s.r.select().from(i.rtcSignals).where((0, t.b)((0, t.u)(i.rtcSignals.callId, e3), (0, t.H)(i.rtcSignals.id, a2))).orderBy(i.rtcSignals.id).limit(120);
-          return Response.json({ signals: r2.filter((e4) => e4.toUserId === l2.id || null === e4.toUserId).map((e4) => ({ id: e4.id, callId: e4.callId, from: e4.fromUserId, kind: e4.kind, payload: e4.payload, at: e4.createdAt.toISOString() })) });
+          return Response.json({ signals: r2.filter((e4) => e4.toUserId === l2.id || null === e4.toUserId).map((e4) => ({ id: e4.id, callId: e4.callId, from: e4.fromUserId, kind: e4.kind, payload: e4.payload, at: e4.createdAt ? new Date(e4.createdAt).toISOString() : (/* @__PURE__ */ new Date()).toISOString() })) });
         }
         if ("incoming" === p2) {
           await s.r.update(i.rtcSessions).set({ status: "missed", endedAt: /* @__PURE__ */ new Date(), endedReason: "javobsiz qoldi" }).where((0, t.b)((0, t.u)(i.rtcSessions.status, "ringing"), r.B`${i.rtcSessions.startedAt} < ${new Date(Date.now() - 6e4)}`)).catch(() => void 0);
@@ -78087,19 +78087,19 @@ var require_hxl3rde58b84 = __commonJS({
         }
         return Response.json({ error: "noma'lum action" }, { status: 400 });
       }
-      async function y(e2, a2) {
-        let h2 = await (0, n.f)(), y2 = (0, c.m)(h2), { action: w } = await a2.params, f = await p(e2);
-        if ("session" === w) {
+      async function w(e2, a2) {
+        let h2 = await (0, n.f)(), w2 = (0, c.m)(h2), { action: y } = await a2.params, f = await p(e2);
+        if ("session" === y) {
           let e3 = String(f.kind ?? "video");
           if ("start" === f.act) try {
             let a4 = String(f.peerId ?? "");
             if (a4 && a4 !== h2.id && await (0, u.i)(h2.id, a4)) return Response.json({ error: "Bu foydalanuvchi bilan qo'ng'iroq bloklangan" }, { status: 403 });
             let r2 = a4 ? await s.r.select().from(i.users).where((0, t.u)(i.users.id, a4)).limit(1) : [], n3 = await (0, d.V)({ zone: f.zone || void 0 }), c2 = n3.relay, p2 = (await (0, s.k)(i.rtcSessions, { chatId: f.chatId ?? null, kind: a4 && a4 !== h2.id ? e3 : "loopback", callerId: h2.id, calleeId: r2[0]?.id ?? h2.id, status: "ringing", relayId: c2?.id ?? null, relayHistory: c2 ? [c2.id] : [], resyncToken: (0, o.randomToken)(16), policyLevel: "L0", quality: 100 }))[0];
             await (0, s.k)(i.rtcSignals, { callId: p2.id, fromUserId: h2.id, toUserId: r2[0]?.id ?? h2.id, kind: "ring", payload: { callerName: h2.name, kind: e3 } });
-            let w2 = await (0, l.appendBlock)({ kind: "system", refId: p2.id, payload: { event: "rtc.session.started", kind: e3, relay: c2?.id ?? null, admission: n3.admission.state } }).catch(() => null);
-            w2 && await s.r.update(i.rtcSessions).set({ blockHash: w2.hash }).where((0, t.u)(i.rtcSessions.id, p2.id));
+            let y2 = await (0, l.appendBlock)({ kind: "system", refId: p2.id, payload: { event: "rtc.session.started", kind: e3, relay: c2?.id ?? null, admission: n3.admission.state } }).catch(() => null);
+            y2 && await s.r.update(i.rtcSessions).set({ blockHash: y2.hash }).where((0, t.u)(i.rtcSessions.id, p2.id));
             let { iceServers: g, credential: S, hasTurn: v } = await (0, d.U)(c2, h2.id);
-            return Response.json({ callId: p2.id, status: p2.status, resyncToken: p2.resyncToken, relay: m(c2, y2), iceServers: g, hasTurn: v, credential: y2 ? S : null, admission: n3.admission, policy: d.S, block: w2 ? { height: w2.height } : null });
+            return Response.json({ callId: p2.id, status: p2.status, resyncToken: p2.resyncToken, relay: m(c2, w2), iceServers: g, hasTurn: v, credential: w2 ? S : null, admission: n3.admission, policy: d.S, block: y2 ? { height: y2.height } : null });
           } catch (t2) {
             let e4 = [t2?.message ?? String(t2), t2?.cause ? String(t2.cause.sqlMessage ?? t2.cause.message ?? t2.cause) : ""].filter(Boolean).join(" | ");
             return console.error("[50gram][rtc:start]", e4), Response.json({ error: "Qo'ng'iroq boshlanmadi", detail: e4.slice(0, 400) }, { status: 500 });
@@ -78109,7 +78109,7 @@ var require_hxl3rde58b84 = __commonJS({
           if ("accept" === f.act) {
             await s.r.update(i.rtcSessions).set({ status: "active", answeredAt: /* @__PURE__ */ new Date() }).where((0, t.u)(i.rtcSessions.id, a3)), await s.r.insert(i.rtcSignals).values({ callId: a3, fromUserId: h2.id, toUserId: n2.callerId, kind: "accept", payload: {} });
             let e4 = n2.relayId ? (await s.r.select().from(i.turnNodes).where((0, t.u)(i.turnNodes.id, n2.relayId)).limit(1))[0] ?? null : (await (0, d.V)()).relay, { iceServers: r2, credential: o2, hasTurn: l2 } = await (0, d.U)(e4, h2.id);
-            return Response.json({ callId: a3, status: "active", relay: m(e4, y2), iceServers: r2, hasTurn: l2, credential: y2 ? o2 : null, resyncToken: n2.resyncToken });
+            return Response.json({ callId: a3, status: "active", relay: m(e4, w2), iceServers: r2, hasTurn: l2, credential: w2 ? o2 : null, resyncToken: n2.resyncToken });
           }
           if ("reject" === f.act) return await s.r.update(i.rtcSessions).set({ status: "missed", endedAt: /* @__PURE__ */ new Date(), endedReason: "rad etildi" }).where((0, t.u)(i.rtcSessions.id, a3)), await s.r.insert(i.rtcSignals).values({ callId: a3, fromUserId: h2.id, toUserId: n2.callerId, kind: "reject", payload: {} }), Response.json({ callId: a3, status: "missed" });
           if ("reconnect" === f.act) {
@@ -78117,7 +78117,7 @@ var require_hxl3rde58b84 = __commonJS({
             let e4 = await (0, d.V)({ exclude: n2.relayId ? [n2.relayId] : [] });
             await s.r.update(i.rtcSessions).set({ relayId: e4.relay?.id ?? n2.relayId }).where((0, t.u)(i.rtcSessions.id, a3)), await s.r.insert(i.rtcSignals).values({ callId: a3, fromUserId: h2.id, toUserId: n2.callerId === h2.id ? n2.calleeId : n2.callerId, kind: "restart", payload: { reason: "reconnect" } });
             let { iceServers: o2, credential: l2, hasTurn: c2 } = await (0, d.U)(e4.relay, h2.id, { relayOnly: true });
-            return Response.json({ callId: a3, status: "active", relayOnly: true, hasTurn: c2, relay: m(e4.relay, y2), iceServers: o2, credential: y2 ? l2 : null });
+            return Response.json({ callId: a3, status: "active", relayOnly: true, hasTurn: c2, relay: m(e4.relay, w2), iceServers: o2, credential: w2 ? l2 : null });
           }
           if ("end" === f.act) {
             let e4 = f.metrics ?? {};
@@ -78127,31 +78127,31 @@ var require_hxl3rde58b84 = __commonJS({
           }
           return Response.json({ error: "noma'lum act" }, { status: 400 });
         }
-        if ("signal" === w) {
+        if ("signal" === y) {
           let e3 = String(f.callId ?? "");
           if (!e3) return Response.json({ error: "callId kerak" }, { status: 400 });
           let t2 = (await (0, s.k)(i.rtcSignals, { callId: e3, fromUserId: h2.id, toUserId: f.to ?? null, kind: String(f.kind), payload: f.payload ?? {} }))[0];
           return Response.json({ ok: true, id: t2.id });
         }
-        if ("stats" === w) {
+        if ("stats" === y) {
           let e3 = String(f.callId ?? ""), a3 = f.metrics ?? {}, n2 = (await s.r.select().from(i.rtcSessions).where((0, t.u)(i.rtcSessions.id, e3)).limit(1))[0], o2 = (n2?.lastAdvice ?? {}).state ?? null, { state: l2, advice: c2 } = (0, d.L)(o2, a3), u2 = (0, d.G)(a3);
           n2 && (await s.r.update(i.rtcSessions).set({ iceState: a3.iceState ?? n2.iceState, connState: a3.connState ?? n2.connState, candidateType: a3.candidateType ?? n2.candidateType, policyLevel: l2.level, lastAdvice: { state: l2, advice: c2, metrics: a3 }, avgRttMs: Math.round(0.7 * n2.avgRttMs + (a3.rttMs ?? 0) * 0.3), avgLossPct: Math.round((0.7 * n2.avgLossPct + (a3.lossPct ?? 0) * 0.3) * 10) / 10, avgJitterMs: Math.round((0.7 * n2.avgJitterMs + (a3.jitterMs ?? 0) * 0.3) * 10) / 10, peakKbps: Math.max(n2.peakKbps, Math.round(a3.kbps ?? 0)), avgFps: Math.round((0.7 * n2.avgFps + (a3.fps ?? 0) * 0.3) * 10) / 10, freezes: Math.max(n2.freezes, Math.round(a3.freezes ?? 0)), quality: u2, bytesSent: n2.bytesSent + Math.round(Number(f.bytesSent ?? 0)), bytesRecv: n2.bytesRecv + Math.round(Number(f.bytesRecv ?? 0)), heals: n2.heals + +!!c2.escalated + +!!f.healed, restarts: n2.restarts + +!!f.restarted }).where((0, t.u)(i.rtcSessions.id, e3)), n2.relayId && await (0, d.w)(n2.relayId, { rttMs: a3.rttMs, lossPct: a3.lossPct, failed: "failed" === a3.iceState }), ("ok" !== c2.severity || c2.escalated || c2.deescalated) && await s.r.insert(i.rtcEvents).values({ callId: e3, userId: h2.id, type: "L4" === c2.level ? "heal" : "stats", payload: { level: l2.level, advice: c2, metrics: a3, quality: u2 } }));
           let p2 = null;
           if (n2 && c2.relaySwitch && n2.relayId) {
             let o3 = await (0, d.V)({ exclude: [n2.relayId] });
             if (o3.relay && o3.relay.id !== n2.relayId) {
-              let { iceServers: c3, credential: u3, hasTurn: w2 } = await (0, d.U)(o3.relay, h2.id, { relayOnly: "relay" === a3.candidateType });
-              await s.r.update(i.rtcSessions).set({ relayId: o3.relay.id, relayHistory: [...n2.relayHistory ?? [], `${n2.relayId}->${o3.relay.id}`], restarts: r.B`${i.rtcSessions.restarts} + 1` }).where((0, t.u)(i.rtcSessions.id, e3)), await s.r.insert(i.rtcEvents).values({ callId: e3, userId: h2.id, type: "switch", payload: { from: n2.relayId, to: o3.relay.id, level: l2.level } }), p2 = { relay: m(o3.relay, y2), iceServers: c3, credential: y2 ? u3 : null };
+              let { iceServers: c3, credential: u3, hasTurn: y2 } = await (0, d.U)(o3.relay, h2.id, { relayOnly: "relay" === a3.candidateType });
+              await s.r.update(i.rtcSessions).set({ relayId: o3.relay.id, relayHistory: [...n2.relayHistory ?? [], `${n2.relayId}->${o3.relay.id}`], restarts: r.B`${i.rtcSessions.restarts} + 1` }).where((0, t.u)(i.rtcSessions.id, e3)), await s.r.insert(i.rtcEvents).values({ callId: e3, userId: h2.id, type: "switch", payload: { from: n2.relayId, to: o3.relay.id, level: l2.level } }), p2 = { relay: m(o3.relay, w2), iceServers: c3, credential: w2 ? u3 : null };
             }
           }
           return Response.json({ ok: true, advice: c2, quality: u2, level: l2.level, state: l2, relaySwitch: p2, engine: d.t });
         }
-        if ("telemetry" === w) {
+        if ("telemetry" === y) {
           let e3 = String(f.relayId ?? ""), t2 = await (0, d.w)(e3, { rttMs: null != f.rttMs ? Number(f.rttMs) : void 0, lossPct: null != f.lossPct ? Number(f.lossPct) : void 0, failed: true === f.failed });
           return Response.json(t2);
         }
-        if ("turn" === w) {
-          if (!y2) return Response.json({ error: "forbidden" }, { status: 403 });
+        if ("turn" === y) {
+          if (!w2) return Response.json({ error: "forbidden" }, { status: 403 });
           let e3 = String(f.act ?? "rebalance");
           if ("scale" === e3) {
             let e4 = Math.max(0, Math.min(5e5, Number(f.addSessions ?? 250))), t2 = await (0, d.g)(e4), a3 = await (0, d.P)();
@@ -78178,13 +78178,13 @@ var require_hxl3rde58b84 = __commonJS({
           }
           return await (0, d.P)(), Response.json({ ok: true, ...await (0, d.r)() });
         }
-        if ("verify-credential" === w) {
+        if ("verify-credential" === y) {
           let e3 = (0, d.b)(String(f.username ?? ""), String(f.credential ?? ""), f.algorithm ?? "HMAC-SHA1");
           return Response.json(e3);
         }
         return Response.json({ error: "noma'lum action" }, { status: 400 });
       }
-      e.s(["GET", 0, h, "POST", 0, y, "dynamic", 0, "force-dynamic"]);
+      e.s(["GET", 0, h, "POST", 0, w, "dynamic", 0, "force-dynamic"]);
     }];
   }
 });
@@ -79762,170 +79762,170 @@ var require_src_lib_rtc_ts_152y4e2gfle5l = __commonJS({
     "use strict";
     module.exports = [15151, (e) => {
       "use strict";
-      var t = e.i(66680), r = e.i(75225), a = e.i(49129), s = e.i(18899), i = e.i(79371), n = e.i(18916), o = e.i(21991);
+      var t = e.i(66680), a = e.i(75225), r = e.i(49129), s = e.i(18899), i = e.i(79371), n = e.i(18916), o = e.i(21991);
       let l = "MediaGrid/2.5", c = [{ city: "Toshkent", region: "Central Asia", country: "UZ", provider: "cloudflare", zone: "uz-east", rtt: 9 }, { city: "Samarqand", region: "Central Asia", country: "UZ", provider: "cloudflare", zone: "uz-central", rtt: 14 }, { city: "Nukus", region: "Karakalpakstan", country: "UZ", provider: "github", zone: "uz-west", rtt: 26 }, { city: "Farg'ona", region: "Fergana Valley", country: "UZ", provider: "tidb", zone: "uz-east", rtt: 21 }, { city: "Olmaota", region: "Kazakhstan", country: "KZ", provider: "cloudflare", zone: "kz-south", rtt: 33 }, { city: "Frankfurt", region: "EU-Central", country: "DE", provider: "cloudflare", zone: "eu-central", rtt: 58 }, { city: "Dubay", region: "MENA", country: "AE", provider: "github", zone: "mena", rtt: 71 }, { city: "Singapur", region: "APAC-Southeast", country: "SG", provider: "tidb", zone: "apac-se", rtt: 96 }, { city: "Istanbul", region: "TR-West", country: "TR", provider: "cloudflare", zone: "tr-west", rtt: 62 }, { city: "Seul", region: "APAC-North", country: "KR", provider: "tidb", zone: "apac-ne", rtt: 88 }, { city: "London", region: "EU-West", country: "GB", provider: "cloudflare", zone: "eu-west", rtt: 66 }, { city: "Nyu-York", region: "US-East", country: "US", provider: "github", zone: "us-east", rtt: 118 }];
       function u(e2 = "MEDIAGRID_TURN_SECRET") {
         return process.env.TURN_STATIC_AUTH_SECRET ?? process.env[e2] ?? "50gram-mediagrid-dev-secret";
       }
-      function d(e2, r2, a2 = "HMAC-SHA1") {
+      function d(e2, a2, r2 = "HMAC-SHA1") {
         let s2 = e2.split(":");
         if (s2.length < 2) return { valid: false, reason: "format" };
         let i2 = Number(s2[0]);
         if (!Number.isFinite(i2)) return { valid: false, reason: "format" };
         if (i2 < Math.floor(Date.now() / 1e3)) return { valid: false, reason: "expired" };
-        let n2 = (0, t.createHmac)("HMAC-SHA256" === a2 ? "sha256" : "sha1", u()).update(e2).digest("base64");
-        if (n2.length !== r2.length) return { valid: false, reason: "mismatch" };
+        let n2 = (0, t.createHmac)("HMAC-SHA256" === r2 ? "sha256" : "sha1", u()).update(e2).digest("base64");
+        if (n2.length !== a2.length) return { valid: false, reason: "mismatch" };
         let o2 = 0;
-        for (let e3 = 0; e3 < n2.length; e3++) o2 |= n2.charCodeAt(e3) ^ r2.charCodeAt(e3);
+        for (let e3 = 0; e3 < n2.length; e3++) o2 |= n2.charCodeAt(e3) ^ a2.charCodeAt(e3);
         return 0 === o2 ? { valid: true, reason: null, expires: i2, relayId: s2[2] ?? null } : { valid: false, reason: "mismatch" };
       }
       let m = { urls: ["stun:stun.cloudflare.com:3478", "stun:stun.cloudflare.com:443", "stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }, y = null;
       async function h(e2 = 86400) {
-        let t2 = process.env.CF_TURN_KEY_ID, r2 = process.env.CF_TURN_KEY_TOKEN;
-        if (!t2 || !r2) return null;
+        let t2 = process.env.CF_TURN_KEY_ID, a2 = process.env.CF_TURN_KEY_TOKEN;
+        if (!t2 || !a2) return null;
         if (y && Date.now() - y.at < 36e5) return y.servers;
         try {
-          let a2 = await fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${t2}/credentials/generate-ice-servers`, { method: "POST", headers: { Authorization: `Bearer ${r2}`, "Content-Type": "application/json" }, body: JSON.stringify({ ttl: e2 }) });
-          if (!a2.ok) return null;
-          let s2 = await a2.json();
+          let r2 = await fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${t2}/credentials/generate-ice-servers`, { method: "POST", headers: { Authorization: `Bearer ${a2}`, "Content-Type": "application/json" }, body: JSON.stringify({ ttl: e2 }) });
+          if (!r2.ok) return null;
+          let s2 = await r2.json();
           if (!s2.iceServers?.length) return null;
           return y = { at: Date.now(), servers: s2.iceServers }, s2.iceServers;
         } catch {
           return null;
         }
       }
-      async function p(e2, t2, r2 = {}) {
-        let a2 = await h();
-        return a2 ? { iceServers: r2.relayOnly ? a2.filter((e3) => e3.urls.some((e4) => e4.startsWith("turn"))) : [m, ...a2], credential: { provider: "cloudflare-turn", username: a2[1]?.username ?? null }, relayOnly: !!r2.relayOnly, hasTurn: true } : { iceServers: [m], credential: null, relayOnly: false, hasTurn: false };
+      async function p(e2, t2, a2 = {}) {
+        let r2 = await h();
+        return r2 ? { iceServers: a2.relayOnly ? r2.filter((e3) => e3.urls.some((e4) => e4.startsWith("turn"))) : [m, ...r2], credential: { provider: "cloudflare-turn", username: r2[1]?.username ?? null }, relayOnly: !!a2.relayOnly, hasTurn: true } : { iceServers: [m], credential: null, relayOnly: false, hasTurn: false };
       }
       async function f() {
         let e2 = await i.r.select({ c: s.B`count(*)` }).from(n.rtcSessions).where(s.B`${n.rtcSessions.status} in ('ringing','active')`);
         return e2[0]?.c ?? 0;
       }
       async function g() {
-        let e2 = await i.r.select().from(n.networkMeta).where((0, r.u)(n.networkMeta.id, 1)).limit(1);
+        let e2 = await i.r.select().from(n.networkMeta).where((0, a.u)(n.networkMeta.id, 1)).limit(1);
         return e2[0]?.simulatedCalls ?? 0;
       }
-      async function v(e2) {
-        let t2 = await i.r.select().from(n.networkMeta).where((0, r.u)(n.networkMeta.id, 1)).limit(1);
-        t2[0] || await i.r.insert(n.networkMeta).values({ id: 1, simulatedUsers: 0, simulatedCalls: 0 });
-        let a2 = Math.max(0, (t2[0]?.simulatedCalls ?? 0) + e2);
-        return await i.r.update(n.networkMeta).set({ simulatedCalls: a2, updatedAt: /* @__PURE__ */ new Date() }).where((0, r.u)(n.networkMeta.id, 1)), a2;
-      }
       async function w(e2) {
-        let t2 = await f(), s2 = e2 ?? await g(), l2 = t2 + s2, u2 = Math.max(4, Math.ceil(l2 / 100)), d2 = await i.r.select().from(n.turnNodes).orderBy((0, a.M)(n.turnNodes.id)), m2 = [];
+        let t2 = await i.r.select().from(n.networkMeta).where((0, a.u)(n.networkMeta.id, 1)).limit(1);
+        t2[0] || await i.r.insert(n.networkMeta).values({ id: 1, simulatedUsers: 0, simulatedCalls: 0 });
+        let r2 = Math.max(0, (t2[0]?.simulatedCalls ?? 0) + e2);
+        return await i.r.update(n.networkMeta).set({ simulatedCalls: r2, updatedAt: /* @__PURE__ */ new Date() }).where((0, a.u)(n.networkMeta.id, 1)), r2;
+      }
+      async function v(e2) {
+        let t2 = await f(), s2 = e2 ?? await g(), l2 = t2 + s2, u2 = Math.max(4, Math.ceil(l2 / 100)), d2 = await i.r.select().from(n.turnNodes).orderBy((0, r.M)(n.turnNodes.id)), m2 = [];
         for (let e3 = d2.length; e3 < u2; e3++) {
-          let t3 = c[e3 % c.length], r2 = e3 + 1, a2 = `mg-turn-${r2.toString().padStart(2, "0")}`, s3 = t3.city.toLowerCase().replace(/[^a-z]/g, ""), l3 = (function(e4) {
-            let t4 = 2.39996323 * e4, r3 = 0.12 + 0.38 * Math.sqrt((e4 + 1) / 16);
-            return { x: Math.min(0.93, Math.max(0.07, 0.5 + Math.cos(t4) * r3)), y: Math.min(0.9, Math.max(0.1, 0.5 + Math.sin(t4) * r3 * 0.9)) };
-          })(e3), u3 = parseInt((0, o.sha256)(a2).slice(0, 8), 16), d3 = e3 % 3 == 2 ? "turns" : "turn";
-          await i.r.insert(n.turnNodes).values({ id: a2, name: `${t3.city} Relay ${r2.toString().padStart(2, "0")}`, host: `turn-${s3}.mediagrid.50gram.uz`, port: "turns" === d3 ? 5349 : 3478, transport: d3, protocol: e3 % 3 == 0 ? "udp" : e3 % 3 == 1 ? "tcp" : "tls", region: t3.region, city: t3.city, country: t3.country, zone: t3.zone, provider: t3.provider, status: "online", loadPct: 6 + u3 % 24, capacityConcurrent: 420 + u3 % 4 * 60, softLimit: 320 + u3 % 4 * 40, hardLimit: 420 + u3 % 4 * 60, activeSessions: 0, rttMs: t3.rtt + u3 % 7, ewmaRttMs: t3.rtt + u3 % 7, lossPct: u3 % 9 / 10, ewmaLossPct: u3 % 9 / 10, priority: r2 <= 2 ? 100 : 50 - r2 % 5 * 5, score: 100, x: l3.x, y: l3.y }), m2.push(a2);
+          let t3 = c[e3 % c.length], a2 = e3 + 1, r2 = `mg-turn-${a2.toString().padStart(2, "0")}`, s3 = t3.city.toLowerCase().replace(/[^a-z]/g, ""), l3 = (function(e4) {
+            let t4 = 2.39996323 * e4, a3 = 0.12 + 0.38 * Math.sqrt((e4 + 1) / 16);
+            return { x: Math.min(0.93, Math.max(0.07, 0.5 + Math.cos(t4) * a3)), y: Math.min(0.9, Math.max(0.1, 0.5 + Math.sin(t4) * a3 * 0.9)) };
+          })(e3), u3 = parseInt((0, o.sha256)(r2).slice(0, 8), 16), d3 = e3 % 3 == 2 ? "turns" : "turn";
+          await i.r.insert(n.turnNodes).values({ id: r2, name: `${t3.city} Relay ${a2.toString().padStart(2, "0")}`, host: `turn-${s3}.mediagrid.50gram.uz`, port: "turns" === d3 ? 5349 : 3478, transport: d3, protocol: e3 % 3 == 0 ? "udp" : e3 % 3 == 1 ? "tcp" : "tls", region: t3.region, city: t3.city, country: t3.country, zone: t3.zone, provider: t3.provider, status: "online", loadPct: 6 + u3 % 24, capacityConcurrent: 420 + u3 % 4 * 60, softLimit: 320 + u3 % 4 * 40, hardLimit: 420 + u3 % 4 * 60, activeSessions: 0, rttMs: t3.rtt + u3 % 7, ewmaRttMs: t3.rtt + u3 % 7, lossPct: u3 % 9 / 10, ewmaLossPct: u3 % 9 / 10, priority: a2 <= 2 ? 100 : 50 - a2 % 5 * 5, score: 100, x: l3.x, y: l3.y }), m2.push(r2);
         }
-        let y2 = await i.r.select().from(n.turnNodes).orderBy((0, a.M)(n.turnNodes.id)), h2 = y2.length || 1;
+        let y2 = await i.r.select().from(n.turnNodes).orderBy((0, r.M)(n.turnNodes.id)), h2 = y2.length || 1;
         for (let e3 = 0; e3 < y2.length; e3++) {
-          let t3 = y2[e3], a2 = Math.floor(l2 / h2), s3 = e3 === y2.length - 1 ? Math.max(0, l2 - a2 * e3) : a2, o2 = t3.capacityConcurrent ? Math.min(99, s3 / t3.capacityConcurrent * 100) : 0;
-          await i.r.update(n.turnNodes).set({ activeSessions: s3, peakSessions: Math.max(t3.peakSessions, s3), loadPct: Math.round(10 * o2) / 10, lastPing: /* @__PURE__ */ new Date(), status: "draining" === t3.status || o2 > 94 ? "draining" : "online" }).where((0, r.u)(n.turnNodes.id, t3.id));
+          let t3 = y2[e3], r2 = Math.floor(l2 / h2), s3 = e3 === y2.length - 1 ? Math.max(0, l2 - r2 * e3) : r2, o2 = t3.capacityConcurrent ? Math.min(99, s3 / t3.capacityConcurrent * 100) : 0;
+          await i.r.update(n.turnNodes).set({ activeSessions: s3, peakSessions: Math.max(t3.peakSessions, s3), loadPct: Math.round(10 * o2) / 10, lastPing: /* @__PURE__ */ new Date(), status: "draining" === t3.status || o2 > 94 ? "draining" : "online" }).where((0, a.u)(n.turnNodes.id, t3.id));
         }
         return { desired: u2, created: m2, load: l2, simulated: s2, totalRelays: y2.length };
       }
       function S(e2, t2 = {}) {
         if (t2.exclude?.includes(e2.id) || "online" !== e2.status || e2.activeSessions >= e2.hardLimit) return 1 / 0;
-        let r2 = e2.ewmaRttMs || e2.rttMs, a2 = e2.ewmaLossPct || e2.lossPct, s2 = +e2.loadPct + r2 / 3 + 7 * a2 + 18 * e2.failures + e2.rttMs / 8 - e2.priority / 10;
+        let a2 = e2.ewmaRttMs || e2.rttMs, r2 = e2.ewmaLossPct || e2.lossPct, s2 = +e2.loadPct + a2 / 3 + 7 * r2 + 18 * e2.failures + e2.rttMs / 8 - e2.priority / 10;
         return t2.zone && e2.zone === t2.zone && (s2 -= 34), "udp" === e2.protocol && (s2 -= 7), "turns" === e2.transport && (s2 += 4), e2.activeSessions >= e2.softLimit && (s2 += 45), Math.round(10 * s2) / 10;
       }
       async function M(e2) {
-        let t2 = e2.reduce((e3, t3) => e3 + t3.activeSessions, 0), r2 = e2.reduce((e3, t3) => e3 + t3.hardLimit, 0), a2 = Math.max(0, r2 - t2), s2 = e2.length > 0 && e2.every((e3) => e3.activeSessions >= e3.hardLimit), i2 = e2.length > 0 && e2.every((e3) => e3.activeSessions >= e3.softLimit);
-        return { state: s2 ? "provisioning" : i2 ? "hard" : a2 < 0.15 * r2 ? "soft" : "open", headroom: a2, active: t2, capacity: r2 };
+        let t2 = e2.reduce((e3, t3) => e3 + t3.activeSessions, 0), a2 = e2.reduce((e3, t3) => e3 + t3.hardLimit, 0), r2 = Math.max(0, a2 - t2), s2 = e2.length > 0 && e2.every((e3) => e3.activeSessions >= e3.hardLimit), i2 = e2.length > 0 && e2.every((e3) => e3.activeSessions >= e3.softLimit);
+        return { state: s2 ? "provisioning" : i2 ? "hard" : r2 < 0.15 * a2 ? "soft" : "open", headroom: r2, active: t2, capacity: a2 };
       }
       async function k(e2 = {}) {
-        await w().catch(() => null);
-        let t2 = await i.r.select().from(n.turnNodes).orderBy((0, a.M)(n.turnNodes.priority)), o2 = t2.map((t3) => ({ n: t3, score: S(t3, e2) })), l2 = o2.filter((e3) => Number.isFinite(e3.score)).sort((e3, t3) => e3.score - t3.score);
+        await v().catch(() => null);
+        let t2 = await i.r.select().from(n.turnNodes).orderBy((0, r.M)(n.turnNodes.priority)), o2 = t2.map((t3) => ({ n: t3, score: S(t3, e2) })), l2 = o2.filter((e3) => Number.isFinite(e3.score)).sort((e3, t3) => e3.score - t3.score);
         if (0 === l2.length) {
-          let r2 = await f() + await g() + 100;
-          await w(r2).catch(() => null), l2 = (o2 = (t2 = await i.r.select().from(n.turnNodes).orderBy((0, a.M)(n.turnNodes.priority))).map((t3) => ({ n: t3, score: S(t3, e2) }))).filter((e3) => Number.isFinite(e3.score)).sort((e3, t3) => e3.score - t3.score);
+          let a2 = await f() + await g() + 100;
+          await v(a2).catch(() => null), l2 = (o2 = (t2 = await i.r.select().from(n.turnNodes).orderBy((0, r.M)(n.turnNodes.priority))).map((t3) => ({ n: t3, score: S(t3, e2) }))).filter((e3) => Number.isFinite(e3.score)).sort((e3, t3) => e3.score - t3.score);
         }
         let c2 = l2[0] ?? null;
-        return c2 && await i.r.update(n.turnNodes).set({ activeSessions: s.B`${n.turnNodes.activeSessions}`, lastPing: /* @__PURE__ */ new Date() }).where((0, r.u)(n.turnNodes.id, c2.n.id)), { relay: c2?.n ?? null, score: c2?.score ?? -1, admission: await M(t2), matrix: o2.sort((e3, t3) => e3.score - t3.score).slice(0, 6).map((e3) => ({ id: e3.n.id, city: e3.n.city, score: e3.score, eligible: Number.isFinite(e3.score) })) };
+        return c2 && await i.r.update(n.turnNodes).set({ activeSessions: s.B`${n.turnNodes.activeSessions}`, lastPing: /* @__PURE__ */ new Date() }).where((0, a.u)(n.turnNodes.id, c2.n.id)), { relay: c2?.n ?? null, score: c2?.score ?? -1, admission: await M(t2), matrix: o2.sort((e3, t3) => e3.score - t3.score).slice(0, 6).map((e3) => ({ id: e3.n.id, city: e3.n.city, score: e3.score, eligible: Number.isFinite(e3.score) })) };
       }
       async function L(e2, t2) {
-        let a2 = (await i.r.select().from(n.turnNodes).where((0, r.u)(n.turnNodes.id, e2)).limit(1))[0];
-        if (!a2) return { ok: false };
-        let s2 = null != t2.rttMs ? Math.round((0.72 * a2.ewmaRttMs + 0.28 * t2.rttMs) * 10) / 10 : a2.ewmaRttMs, o2 = null != t2.lossPct ? Math.round((0.72 * a2.ewmaLossPct + 0.28 * t2.lossPct) * 100) / 100 : a2.ewmaLossPct, l2 = true === t2.failed || o2 > 22 || s2 > 850, c2 = !l2 && o2 < 1.6 && s2 < 130, u2 = l2 ? a2.failures + 1 : c2 ? 0 : a2.failures, d2 = u2 >= 2 ? "draining" : c2 && "draining" === a2.status ? "online" : a2.status, m2 = S({ ...a2, ewmaRttMs: s2, ewmaLossPct: o2, failures: u2, status: d2 });
-        return await i.r.update(n.turnNodes).set({ ewmaRttMs: s2, ewmaLossPct: o2, rttMs: null != t2.rttMs ? Math.round(t2.rttMs) : a2.rttMs, lossPct: null != t2.lossPct ? Math.round(10 * t2.lossPct) / 10 : a2.lossPct, failures: u2, status: d2, score: Number.isFinite(m2) ? m2 : 999, lastPing: /* @__PURE__ */ new Date(), lastFailureAt: l2 ? /* @__PURE__ */ new Date() : a2.lastFailureAt }).where((0, r.u)(n.turnNodes.id, e2)), { ok: true, ewmaRttMs: s2, ewmaLossPct: o2, failures: u2, status: d2, degraded: l2, recovered: c2 };
+        let r2 = (await i.r.select().from(n.turnNodes).where((0, a.u)(n.turnNodes.id, e2)).limit(1))[0];
+        if (!r2) return { ok: false };
+        let s2 = null != t2.rttMs ? Math.round((0.72 * r2.ewmaRttMs + 0.28 * t2.rttMs) * 10) / 10 : r2.ewmaRttMs, o2 = null != t2.lossPct ? Math.round((0.72 * r2.ewmaLossPct + 0.28 * t2.lossPct) * 100) / 100 : r2.ewmaLossPct, l2 = true === t2.failed || o2 > 22 || s2 > 850, c2 = !l2 && o2 < 1.6 && s2 < 130, u2 = l2 ? r2.failures + 1 : c2 ? 0 : r2.failures, d2 = u2 >= 2 ? "draining" : c2 && "draining" === r2.status ? "online" : r2.status, m2 = S({ ...r2, ewmaRttMs: s2, ewmaLossPct: o2, failures: u2, status: d2 });
+        return await i.r.update(n.turnNodes).set({ ewmaRttMs: s2, ewmaLossPct: o2, rttMs: null != t2.rttMs ? Math.round(t2.rttMs) : r2.rttMs, lossPct: null != t2.lossPct ? Math.round(10 * t2.lossPct) / 10 : r2.lossPct, failures: u2, status: d2, score: Number.isFinite(m2) ? m2 : 999, lastPing: /* @__PURE__ */ new Date(), lastFailureAt: l2 ? /* @__PURE__ */ new Date() : r2.lastFailureAt }).where((0, a.u)(n.turnNodes.id, e2)), { ok: true, ewmaRttMs: s2, ewmaLossPct: o2, failures: u2, status: d2, degraded: l2, recovered: c2 };
       }
       async function A(e2, t2 = "nosozlik") {
-        let a2 = (await i.r.select().from(n.turnNodes).where((0, r.u)(n.turnNodes.id, e2)).limit(1))[0], o2 = await k({ exclude: [e2] }), l2 = o2.relay, c2 = await i.r.select({ id: n.rtcSessions.id, relayHistory: n.rtcSessions.relayHistory }).from(n.rtcSessions).where((0, r.b)((0, r.u)(n.rtcSessions.relayId, e2), s.B`${n.rtcSessions.status} in ('ringing','active')`));
-        for (let t3 of c2) await i.r.update(n.rtcSessions).set({ relayId: l2?.id ?? null, relayHistory: [...t3.relayHistory ?? [], `${e2}->${l2?.id ?? "none"}`], reconnects: s.B`${n.rtcSessions.reconnects} + 1` }).where((0, r.u)(n.rtcSessions.id, t3.id));
-        return a2 && await i.r.update(n.turnNodes).set({ status: "draining", failures: a2.failures + 1, score: 999, lastFailureAt: /* @__PURE__ */ new Date(), activeSessions: 0 }).where((0, r.u)(n.turnNodes.id, e2)), await w().catch(() => null), { from: e2, to: l2?.id ?? null, migrated: c2.length, reason: t2, admission: o2.admission };
+        let r2 = (await i.r.select().from(n.turnNodes).where((0, a.u)(n.turnNodes.id, e2)).limit(1))[0], o2 = await k({ exclude: [e2] }), l2 = o2.relay, c2 = await i.r.select({ id: n.rtcSessions.id, relayHistory: n.rtcSessions.relayHistory }).from(n.rtcSessions).where((0, a.b)((0, a.u)(n.rtcSessions.relayId, e2), s.B`${n.rtcSessions.status} in ('ringing','active')`));
+        for (let t3 of c2) await i.r.update(n.rtcSessions).set({ relayId: l2?.id ?? null, relayHistory: [...t3.relayHistory ?? [], `${e2}->${l2?.id ?? "none"}`], reconnects: s.B`${n.rtcSessions.reconnects} + 1` }).where((0, a.u)(n.rtcSessions.id, t3.id));
+        return r2 && await i.r.update(n.turnNodes).set({ status: "draining", failures: r2.failures + 1, score: 999, lastFailureAt: /* @__PURE__ */ new Date(), activeSessions: 0 }).where((0, a.u)(n.turnNodes.id, e2)), await v().catch(() => null), { from: e2, to: l2?.id ?? null, migrated: c2.length, reason: t2, admission: o2.admission };
       }
       let b = { L0: { name: "Barqaror", video: "1400 kbps \xB7 30fps \xB7 720p", audio: "Opus 48kbps", action: "to'liq sifat" }, L1: { name: "Yumshoq pasaytirish", video: "980 kbps \xB7 24fps", audio: "Opus 48kbps", action: "bitrate 70%" }, L2: { name: "Moslashuv", video: "630 kbps \xB7 18fps \xB7 1.5x downscale", audio: "Opus 40kbps + FEC", action: "video cheklandi" }, L3: { name: "Ovoz ustuvor", video: "280 kbps \xB7 12fps \xB7 2x downscale", audio: "Opus 32kbps + FEC + DTX", action: "audio bandligi kafolatlandi" }, L4: { name: "Faqat ovoz + tiklash", video: "o'chirilgan (40 kbps placeholder)", audio: "Opus 32kbps, ustuvor", action: "ICE restart + relay switch" } }, C = ["L0", "L1", "L2", "L3", "L4"];
       function N(e2, t2) {
-        let r2 = t2.rttMs ?? 0, a2 = t2.lossPct ?? 0, s2 = t2.jitterMs ?? 0, i2 = t2.fps ?? 30, n2 = t2.stalledFrames ?? 0, o2 = "failed" !== t2.iceState && "failed" !== t2.connState;
+        let a2 = t2.rttMs ?? 0, r2 = t2.lossPct ?? 0, s2 = t2.jitterMs ?? 0, i2 = t2.fps ?? 30, n2 = t2.stalledFrames ?? 0, o2 = "failed" !== t2.iceState && "failed" !== t2.connState;
         switch (e2) {
           case "L1":
-            return o2 && a2 < 1 && r2 < 130 && s2 < 30 && i2 >= 24 && 0 === n2;
+            return o2 && r2 < 1 && a2 < 130 && s2 < 30 && i2 >= 24 && 0 === n2;
           case "L2":
-            return o2 && a2 < 2.6 && r2 < 190 && s2 < 55 && i2 >= 18;
+            return o2 && r2 < 2.6 && a2 < 190 && s2 < 55 && i2 >= 18;
           case "L3":
-            return o2 && a2 < 5.5 && r2 < 280 && s2 < 95 && n2 < 3;
+            return o2 && r2 < 5.5 && a2 < 280 && s2 < 95 && n2 < 3;
           case "L4":
-            return o2 && a2 < 9 && r2 < 420 && n2 < 3 && ("connected" === t2.iceState || "connected" === t2.connState);
+            return o2 && r2 < 9 && a2 < 420 && n2 < 3 && ("connected" === t2.iceState || "connected" === t2.connState);
           default:
             return true;
         }
       }
       async function x(e2, t2) {
-        let s2 = (await i.r.select().from(n.rtcSessions).where((0, r.u)(n.rtcSessions.id, e2)).limit(1))[0];
+        let s2 = (await i.r.select().from(n.rtcSessions).where((0, a.u)(n.rtcSessions.id, e2)).limit(1))[0];
         if (!s2 || s2.callerId !== t2 && s2.calleeId !== t2) return null;
-        let o2 = [s2.callerId, s2.calleeId].filter(Boolean), l2 = o2.length ? await i.r.select().from(n.users).where((0, r.y)(n.users.id, o2)) : [], c2 = await i.r.select().from(n.rtcSignals).where((0, r.u)(n.rtcSignals.callId, e2)).orderBy((0, a.A)(n.rtcSignals.id)).limit(60);
+        let o2 = [s2.callerId, s2.calleeId].filter(Boolean), l2 = o2.length ? await i.r.select().from(n.users).where((0, a.y)(n.users.id, o2)) : [], c2 = await i.r.select().from(n.rtcSignals).where((0, a.u)(n.rtcSignals.callId, e2)).orderBy((0, r.A)(n.rtcSignals.id)).limit(60);
         c2.reverse();
-        let u2 = s2.relayId ? (await i.r.select().from(n.turnNodes).where((0, r.u)(n.turnNodes.id, s2.relayId)).limit(1))[0] : null, d2 = Date.now() - s2.startedAt.getTime();
+        let u2 = s2.relayId ? (await i.r.select().from(n.turnNodes).where((0, a.u)(n.turnNodes.id, s2.relayId)).limit(1))[0] : null, d2 = Date.now() - s2.startedAt.getTime();
         return { callId: e2, kind: s2.kind, status: s2.status, policyLevel: s2.policyLevel, relay: u2 ? { id: u2.id, name: u2.name, city: u2.city, score: u2.score } : null, participants: l2.map((e3) => ({ id: e3.id, name: e3.name, username: e3.username, avatarUrl: e3.avatarUrl, role: e3.id === s2.callerId ? "caller" : "callee" })), signals: c2.map((e3) => ({ id: e3.id, from: e3.fromUserId, kind: e3.kind, payload: e3.payload, at: e3.createdAt.toISOString() })), timers: { ringTimeoutMs: 45e3, iceTimeoutMs: 25e3, ageMs: d2, ringExpired: "ringing" === s2.status && d2 > 45e3 }, resync: { token: s2.resyncToken, needOffer: "active" === s2.status && s2.callerId === t2, reconnects: s2.reconnects, relayHistory: s2.relayHistory }, metrics: { quality: s2.quality, rtt: s2.avgRttMs, loss: s2.avgLossPct, jitter: s2.avgJitterMs, fps: s2.avgFps, heals: s2.heals, restarts: s2.restarts, freezes: s2.freezes } };
       }
       async function P(e2) {
-        return (await i.r.select().from(n.rtcSessions).where((0, r.b)(s.B`${n.rtcSessions.callerId} = ${e2} or ${n.rtcSessions.calleeId} = ${e2}`, s.B`${n.rtcSessions.status} in ('ringing','active')`)).orderBy((0, a.A)(n.rtcSessions.startedAt)).limit(3)).map((t2) => ({ callId: t2.id, kind: t2.kind, status: t2.status, peerId: t2.callerId === e2 ? t2.calleeId : t2.callerId, startedAt: t2.startedAt.toISOString() }));
+        return (await i.r.select().from(n.rtcSessions).where((0, a.b)(s.B`${n.rtcSessions.callerId} = ${e2} or ${n.rtcSessions.calleeId} = ${e2}`, s.B`${n.rtcSessions.status} in ('ringing','active')`)).orderBy((0, r.A)(n.rtcSessions.startedAt)).limit(3)).map((t2) => ({ callId: t2.id, kind: t2.kind, status: t2.status, peerId: t2.callerId === e2 ? t2.calleeId : t2.callerId, startedAt: t2.startedAt.toISOString() }));
       }
       async function z() {
         let e2 = new Date(Date.now() - 9e5);
-        await i.r.delete(n.rtcSignals).where((0, r.S)(n.rtcSignals.createdAt, e2)).catch(() => void 0);
+        await i.r.delete(n.rtcSignals).where((0, a.S)(n.rtcSignals.createdAt, e2)).catch(() => void 0);
       }
       async function I(e2) {
-        let r2 = await k(), s2 = await i.r.select().from(n.turnNodes).orderBy((0, a.M)(n.turnNodes.score)), o2 = r2.relay ? (function(e3, r3, a2 = 43200, s3 = "HMAC-SHA1") {
-          let i2 = Math.floor(Date.now() / 1e3) + a2, n2 = `${i2}:${r3.slice(0, 8)}:${e3.id}`, o3 = (0, t.createHmac)("HMAC-SHA256" === s3 ? "sha256" : "sha1", u()).update(n2).digest("base64"), l2 = `${e3.host}:${e3.port}`;
-          return { username: n2, credential: o3, credentialType: "password", algorithm: s3, urls: "turns" === e3.transport ? [`turns:${l2}?transport=${e3.protocol}`] : [`turn:${l2}?transport=udp`, `turn:${l2}?transport=tcp`], expires: i2, ttlSec: a2, relayId: e3.id };
-        })(r2.relay, e2) : null, c2 = o2 ? d(o2.username, o2.credential) : null, m2 = await i.r.select().from(n.rtcSessions).orderBy((0, a.A)(n.rtcSessions.startedAt)).limit(50), y2 = m2.length ? Math.round(m2.reduce((e3, t2) => e3 + t2.quality, 0) / m2.length) : 100, h2 = m2.reduce((e3, t2) => e3 + t2.heals + t2.restarts, 0), p2 = s2.filter((e3) => "online" !== e3.status), f2 = [], g2 = [];
-        process.env.TURN_STATIC_AUTH_SECRET || (f2.push("TURN_STATIC_AUTH_SECRET muhitda o'rnatilmagan \u2014 ishlab chiqarish uchun majburiy"), g2.push("Cloudflare: `wrangler pages secret put TURN_STATIC_AUTH_SECRET`")), p2.length && (f2.push(`${p2.length} relay draining holatida`), g2.push("Nosoz relay'larni failover qiling yoki yangi relay qo'shing (admission avtomatik qiladi)")), "open" !== r2.admission.state && (f2.push(`Admission holati: ${r2.admission.state} (headroom ${r2.admission.headroom})`), g2.push("Relay to'rini kengaytiring \u2014 har 100 parallel qo'ng'iroqqa +1 relay")), y2 < 85 && (f2.push(`O'rtacha sifat ${y2}/100`), g2.push("L2/L3 policy praglarini yumshating yoki mintaqaviy relay qo'shing")), c2 && !c2.valid && f2.push("Mandat tekshiruvi muvaffaqiyatsiz");
-        let v2 = Math.max(0, Math.min(100, Math.round(0.5 * y2 + (100 - Math.min(100, 15 * p2.length)) * 0.2 + ("open" === r2.admission.state ? 30 : 12))));
-        return { engine: l, score: v2, verdict: v2 > 88 ? "A'lo \u2014 muammo yo'q" : v2 > 70 ? "Yaxshi \u2014 kichik sozlamalar mumkin" : "Diqqat talab qiladi", credential: o2 ? { valid: !!c2?.valid, algorithm: o2.algorithm, ttlSec: o2.ttlSec, expires: o2.expires, relayId: o2.relayId, urls: o2.urls, username: o2.username, credential: o2.credential } : null, selectedRelay: r2.relay ? { id: r2.relay.id, name: r2.relay.name, city: r2.relay.city, zone: r2.relay.zone, score: r2.score, ewmaRttMs: r2.relay.ewmaRttMs, ewmaLossPct: r2.relay.ewmaLossPct, protocol: r2.relay.protocol, transport: r2.relay.transport } : null, admission: r2.admission, matrix: r2.matrix, relays: s2.map((e3) => ({ id: e3.id, city: e3.city, zone: e3.zone, status: e3.status, score: e3.score, failures: e3.failures, ewmaRttMs: e3.ewmaRttMs, ewmaLossPct: e3.ewmaLossPct, activeSessions: e3.activeSessions, softLimit: e3.softLimit, hardLimit: e3.hardLimit, peakSessions: e3.peakSessions })), policy: { levels: b, dwellMs: 5e3, escalation: "darhol (bir pog'ona sakrash mumkin)", deescalation: "3 ta yaxshi namuna + 5s dwell", audioFloorKbps: 32, videoFloorKbps: 0 }, history: { sessions: m2.length, avgQuality: y2, heals: h2, avgRtt: m2.length ? Math.round(m2.reduce((e3, t2) => e3 + t2.avgRttMs, 0) / m2.length) : 0 }, issues: f2, fixes: g2, clientChecklist: ["getUserMedia: audio(echoCancellation, noiseSuppression, autoGainControl) + video(720p30)", "Perfect negotiation (polite/impolite) \u2014 glare yo'q", "ICE kandidatlar navbatda saqlanadi (remote SDP'dan oldin kelganlar)", "12s ichida ulanmasa \u2192 iceTransportPolicy: 'relay' (TURN majburiy)", "getStats: freezeCount, totalFreezesDuration, framesDropped, pliCount, jitterBufferDelay", "Policy qo'llash: \u22651.5s oraliq, faqat o'zgarganda (setParameters spami yo'q)", "Audio track hech qachon o'chirilmaydi \u2014 video L4'da o'chadi"] };
+        let a2 = await k(), s2 = await i.r.select().from(n.turnNodes).orderBy((0, r.M)(n.turnNodes.score)), o2 = a2.relay ? (function(e3, a3, r2 = 43200, s3 = "HMAC-SHA1") {
+          let i2 = Math.floor(Date.now() / 1e3) + r2, n2 = `${i2}:${a3.slice(0, 8)}:${e3.id}`, o3 = (0, t.createHmac)("HMAC-SHA256" === s3 ? "sha256" : "sha1", u()).update(n2).digest("base64"), l2 = `${e3.host}:${e3.port}`;
+          return { username: n2, credential: o3, credentialType: "password", algorithm: s3, urls: "turns" === e3.transport ? [`turns:${l2}?transport=${e3.protocol}`] : [`turn:${l2}?transport=udp`, `turn:${l2}?transport=tcp`], expires: i2, ttlSec: r2, relayId: e3.id };
+        })(a2.relay, e2) : null, c2 = o2 ? d(o2.username, o2.credential) : null, m2 = await i.r.select().from(n.rtcSessions).orderBy((0, r.A)(n.rtcSessions.startedAt)).limit(50), y2 = m2.length ? Math.round(m2.reduce((e3, t2) => e3 + t2.quality, 0) / m2.length) : 100, h2 = m2.reduce((e3, t2) => e3 + t2.heals + t2.restarts, 0), p2 = s2.filter((e3) => "online" !== e3.status), f2 = [], g2 = [];
+        process.env.TURN_STATIC_AUTH_SECRET || (f2.push("TURN_STATIC_AUTH_SECRET muhitda o'rnatilmagan \u2014 ishlab chiqarish uchun majburiy"), g2.push("Cloudflare: `wrangler pages secret put TURN_STATIC_AUTH_SECRET`")), p2.length && (f2.push(`${p2.length} relay draining holatida`), g2.push("Nosoz relay'larni failover qiling yoki yangi relay qo'shing (admission avtomatik qiladi)")), "open" !== a2.admission.state && (f2.push(`Admission holati: ${a2.admission.state} (headroom ${a2.admission.headroom})`), g2.push("Relay to'rini kengaytiring \u2014 har 100 parallel qo'ng'iroqqa +1 relay")), y2 < 85 && (f2.push(`O'rtacha sifat ${y2}/100`), g2.push("L2/L3 policy praglarini yumshating yoki mintaqaviy relay qo'shing")), c2 && !c2.valid && f2.push("Mandat tekshiruvi muvaffaqiyatsiz");
+        let w2 = Math.max(0, Math.min(100, Math.round(0.5 * y2 + (100 - Math.min(100, 15 * p2.length)) * 0.2 + ("open" === a2.admission.state ? 30 : 12))));
+        return { engine: l, score: w2, verdict: w2 > 88 ? "A'lo \u2014 muammo yo'q" : w2 > 70 ? "Yaxshi \u2014 kichik sozlamalar mumkin" : "Diqqat talab qiladi", credential: o2 ? { valid: !!c2?.valid, algorithm: o2.algorithm, ttlSec: o2.ttlSec, expires: o2.expires, relayId: o2.relayId, urls: o2.urls, username: o2.username, credential: o2.credential } : null, selectedRelay: a2.relay ? { id: a2.relay.id, name: a2.relay.name, city: a2.relay.city, zone: a2.relay.zone, score: a2.score, ewmaRttMs: a2.relay.ewmaRttMs, ewmaLossPct: a2.relay.ewmaLossPct, protocol: a2.relay.protocol, transport: a2.relay.transport } : null, admission: a2.admission, matrix: a2.matrix, relays: s2.map((e3) => ({ id: e3.id, city: e3.city, zone: e3.zone, status: e3.status, score: e3.score, failures: e3.failures, ewmaRttMs: e3.ewmaRttMs, ewmaLossPct: e3.ewmaLossPct, activeSessions: e3.activeSessions, softLimit: e3.softLimit, hardLimit: e3.hardLimit, peakSessions: e3.peakSessions })), policy: { levels: b, dwellMs: 5e3, escalation: "darhol (bir pog'ona sakrash mumkin)", deescalation: "3 ta yaxshi namuna + 5s dwell", audioFloorKbps: 32, videoFloorKbps: 0 }, history: { sessions: m2.length, avgQuality: y2, heals: h2, avgRtt: m2.length ? Math.round(m2.reduce((e3, t2) => e3 + t2.avgRttMs, 0) / m2.length) : 0 }, issues: f2, fixes: g2, clientChecklist: ["getUserMedia: audio(echoCancellation, noiseSuppression, autoGainControl) + video(720p30)", "Perfect negotiation (polite/impolite) \u2014 glare yo'q", "ICE kandidatlar navbatda saqlanadi (remote SDP'dan oldin kelganlar)", "12s ichida ulanmasa \u2192 iceTransportPolicy: 'relay' (TURN majburiy)", "getStats: freezeCount, totalFreezesDuration, framesDropped, pliCount, jitterBufferDelay", "Policy qo'llash: \u22651.5s oraliq, faqat o'zgarganda (setParameters spami yo'q)", "Audio track hech qachon o'chirilmaydi \u2014 video L4'da o'chadi"] };
       }
       async function R() {
-        let e2 = await i.r.select().from(n.turnNodes).orderBy((0, a.M)(n.turnNodes.id)), t2 = await i.r.select().from(n.rtcSessions).orderBy((0, a.A)(n.rtcSessions.startedAt)).limit(40), r2 = 0, s2 = 0, o2 = 0, c2 = 0, u2 = 0, d2 = { cloudflare: 0, tidb: 0, github: 0 };
-        for (let t3 of e2) r2 += t3.hardLimit, s2 += t3.activeSessions, o2 += t3.ewmaRttMs || t3.rttMs, c2 += t3.ewmaLossPct || t3.lossPct, u2 += t3.score, d2[t3.provider] = (d2[t3.provider] ?? 0) + 1;
+        let e2 = await i.r.select().from(n.turnNodes).orderBy((0, r.M)(n.turnNodes.id)), t2 = await i.r.select().from(n.rtcSessions).orderBy((0, r.A)(n.rtcSessions.startedAt)).limit(40), a2 = 0, s2 = 0, o2 = 0, c2 = 0, u2 = 0, d2 = { cloudflare: 0, tidb: 0, github: 0 };
+        for (let t3 of e2) a2 += t3.hardLimit, s2 += t3.activeSessions, o2 += t3.ewmaRttMs || t3.rttMs, c2 += t3.ewmaLossPct || t3.lossPct, u2 += t3.score, d2[t3.provider] = (d2[t3.provider] ?? 0) + 1;
         let m2 = e2.length || 1;
-        return { relays: e2.map((e3) => ({ ...e3, lastPing: e3.lastPing.toISOString(), createdAt: e3.createdAt.toISOString(), lastFailureAt: e3.lastFailureAt?.toISOString() ?? null })), sessions: t2.map((e3) => ({ ...e3, startedAt: e3.startedAt.toISOString(), answeredAt: e3.answeredAt?.toISOString() ?? null, endedAt: e3.endedAt?.toISOString() ?? null })), summary: { relayCount: e2.length, capacity: r2, active: s2, avgRtt: Math.round(o2 / m2), avgLoss: Math.round(c2 / m2 * 10) / 10, avgScore: Math.round(u2 / m2 * 10) / 10, online: e2.filter((e3) => "online" === e3.status).length, draining: e2.filter((e3) => "draining" === e3.status).length, byProvider: d2, avgQuality: t2.length ? Math.round(t2.reduce((e3, t3) => e3 + t3.quality, 0) / t2.length) : 100, totalHeals: t2.reduce((e3, t3) => e3 + t3.heals, 0), totalRestarts: t2.reduce((e3, t3) => e3 + t3.restarts, 0), totalFreezes: t2.reduce((e3, t3) => e3 + t3.freezes, 0) }, admission: await M(e2), policy: b, engine: l };
+        return { relays: e2.map((e3) => ({ ...e3, lastPing: e3.lastPing.toISOString(), createdAt: e3.createdAt ? new Date(e3.createdAt).toISOString() : (/* @__PURE__ */ new Date()).toISOString(), lastFailureAt: e3.lastFailureAt?.toISOString() ?? null })), sessions: t2.map((e3) => ({ ...e3, startedAt: e3.startedAt.toISOString(), answeredAt: e3.answeredAt?.toISOString() ?? null, endedAt: e3.endedAt?.toISOString() ?? null })), summary: { relayCount: e2.length, capacity: a2, active: s2, avgRtt: Math.round(o2 / m2), avgLoss: Math.round(c2 / m2 * 10) / 10, avgScore: Math.round(u2 / m2 * 10) / 10, online: e2.filter((e3) => "online" === e3.status).length, draining: e2.filter((e3) => "draining" === e3.status).length, byProvider: d2, avgQuality: t2.length ? Math.round(t2.reduce((e3, t3) => e3 + t3.quality, 0) / t2.length) : 100, totalHeals: t2.reduce((e3, t3) => e3 + t3.heals, 0), totalRestarts: t2.reduce((e3, t3) => e3 + t3.restarts, 0), totalFreezes: t2.reduce((e3, t3) => e3 + t3.freezes, 0) }, admission: await M(e2), policy: b, engine: l };
       }
-      e.s(["t", 0, l, "S", 0, b, "s", 0, 100, "g", 0, v, "u", 0, z, "K", 0, I, "P", 0, w, "j", 0, A, "U", 0, p, "W", 0, P, "V", 0, k, "L", 0, function(e2, t2, r2 = Date.now()) {
-        let a2, s2, i2, n2, o2, l2, c2, u2 = e2 ?? { level: "L0", since: r2, goodStreak: 0, at: r2 }, d2 = (a2 = t2.rttMs ?? 0, s2 = t2.lossPct ?? 0, i2 = t2.jitterMs ?? 0, n2 = t2.fps ?? 30, o2 = t2.stalledFrames ?? 0, l2 = t2.trendLoss ?? 0, c2 = t2.trendRtt ?? 0, "failed" === t2.iceState || "failed" === t2.connState || s2 > 12 && a2 > 500 || o2 >= 6 ? "L4" : s2 > 8 || a2 > 350 || i2 > 120 || o2 >= 4 || l2 > 3 && s2 > 5 ? "L3" : s2 > 4 || a2 > 240 || i2 > 70 || n2 < 12 || c2 > 120 && a2 > 180 ? "L2" : s2 > 1.5 || a2 > 160 || i2 > 40 || n2 < 22 ? "L1" : "L0"), m2 = C.indexOf(u2.level), y2 = C.indexOf(d2), h2 = u2.level, p2 = false, f2 = false, g2 = u2.goodStreak;
+      e.s(["t", 0, l, "S", 0, b, "s", 0, 100, "g", 0, w, "u", 0, z, "K", 0, I, "P", 0, v, "j", 0, A, "U", 0, p, "W", 0, P, "V", 0, k, "L", 0, function(e2, t2, a2 = Date.now()) {
+        let r2, s2, i2, n2, o2, l2, c2, u2 = e2 ?? { level: "L0", since: a2, goodStreak: 0, at: a2 }, d2 = (r2 = t2.rttMs ?? 0, s2 = t2.lossPct ?? 0, i2 = t2.jitterMs ?? 0, n2 = t2.fps ?? 30, o2 = t2.stalledFrames ?? 0, l2 = t2.trendLoss ?? 0, c2 = t2.trendRtt ?? 0, "failed" === t2.iceState || "failed" === t2.connState || s2 > 12 && r2 > 500 || o2 >= 6 ? "L4" : s2 > 8 || r2 > 350 || i2 > 120 || o2 >= 4 || l2 > 3 && s2 > 5 ? "L3" : s2 > 4 || r2 > 240 || i2 > 70 || n2 < 12 || c2 > 120 && r2 > 180 ? "L2" : s2 > 1.5 || r2 > 160 || i2 > 40 || n2 < 22 ? "L1" : "L0"), m2 = C.indexOf(u2.level), y2 = C.indexOf(d2), h2 = u2.level, p2 = false, f2 = false, g2 = u2.goodStreak;
         if (y2 > m2) h2 = d2, p2 = true, g2 = 0;
         else if (y2 < m2) {
           let e3 = N(u2.level, t2);
           g2 = e3 ? g2 + 1 : 0;
-          let a3 = r2 - u2.since >= 5e3;
-          e3 && g2 >= 3 && a3 && (h2 = C[Math.max(0, m2 - 1)], f2 = true, g2 = 0);
+          let r3 = a2 - u2.since >= 5e3;
+          e3 && g2 >= 3 && r3 && (h2 = C[Math.max(0, m2 - 1)], f2 = true, g2 = 0);
         } else g2 = N(u2.level, t2) ? g2 + 1 : 0;
-        return { state: { level: h2, since: h2 !== u2.level ? r2 : u2.since, goodStreak: g2, at: r2 }, advice: (function(e3, t3, r3, a3) {
+        return { state: { level: h2, since: h2 !== u2.level ? a2 : u2.since, goodStreak: g2, at: a2 }, advice: (function(e3, t3, a3, r3) {
           let s3 = { maxVideoKbps: 1400, maxFramerate: 30, scaleResolutionDownBy: 1, degradationPreference: "balanced", audioPriority: true, audioOnly: false, iceRestart: false, relaySwitch: false, relayOnly: false, simulcastLayers: 3, preferCodec: "VP8;opus" };
           switch (e3) {
             case "L1":
-              return { ...s3, level: e3, maxVideoKbps: 980, maxFramerate: 24, simulcastLayers: 2, reason: `RTT ${Math.round(t3.rttMs ?? 0)}ms / loss ${(t3.lossPct ?? 0).toFixed(1)}% \u2014 yumshoq pasaytirish`, severity: "warn", escalated: r3, deescalated: a3 };
+              return { ...s3, level: e3, maxVideoKbps: 980, maxFramerate: 24, simulcastLayers: 2, reason: `RTT ${Math.round(t3.rttMs ?? 0)}ms / loss ${(t3.lossPct ?? 0).toFixed(1)}% \u2014 yumshoq pasaytirish`, severity: "warn", escalated: a3, deescalated: r3 };
             case "L2":
-              return { ...s3, level: e3, maxVideoKbps: 630, maxFramerate: 18, scaleResolutionDownBy: 1.5, degradationPreference: "maintain-framerate", preferCodec: "VP8;opus+fec", reason: `loss ${(t3.lossPct ?? 0).toFixed(1)}% / jitter ${Math.round(t3.jitterMs ?? 0)}ms \u2014 video cheklandi, audio FEC yoqildi`, severity: "warn", escalated: r3, deescalated: a3 };
+              return { ...s3, level: e3, maxVideoKbps: 630, maxFramerate: 18, scaleResolutionDownBy: 1.5, degradationPreference: "maintain-framerate", preferCodec: "VP8;opus+fec", reason: `loss ${(t3.lossPct ?? 0).toFixed(1)}% / jitter ${Math.round(t3.jitterMs ?? 0)}ms \u2014 video cheklandi, audio FEC yoqildi`, severity: "warn", escalated: a3, deescalated: r3 };
             case "L3":
-              return { ...s3, level: e3, maxVideoKbps: 280, maxFramerate: 12, scaleResolutionDownBy: 2, degradationPreference: "maintain-framerate", preferCodec: "opus+fec+dtx", reason: `Ovoz ustuvor: loss ${(t3.lossPct ?? 0).toFixed(1)}% / RTT ${Math.round(t3.rttMs ?? 0)}ms \u2014 video 280kbps, audio bandligi kafolatlangan`, severity: "critical", escalated: r3, deescalated: a3 };
+              return { ...s3, level: e3, maxVideoKbps: 280, maxFramerate: 12, scaleResolutionDownBy: 2, degradationPreference: "maintain-framerate", preferCodec: "opus+fec+dtx", reason: `Ovoz ustuvor: loss ${(t3.lossPct ?? 0).toFixed(1)}% / RTT ${Math.round(t3.rttMs ?? 0)}ms \u2014 video 280kbps, audio bandligi kafolatlangan`, severity: "critical", escalated: a3, deescalated: r3 };
             case "L4":
-              return { ...s3, level: e3, maxVideoKbps: 0, maxFramerate: 0, scaleResolutionDownBy: 2, audioOnly: true, iceRestart: true, relaySwitch: true, simulcastLayers: 1, preferCodec: "opus+dtx", reason: `ICE ${t3.iceState ?? "?"}/${t3.connState ?? "?"} \xB7 stalled ${t3.stalledFrames ?? 0} \u2192 faqat ovoz, ICE restart va relay almashtirish`, severity: "critical", escalated: r3, deescalated: a3 };
+              return { ...s3, level: e3, maxVideoKbps: 0, maxFramerate: 0, scaleResolutionDownBy: 2, audioOnly: true, iceRestart: true, relaySwitch: true, simulcastLayers: 1, preferCodec: "opus+dtx", reason: `ICE ${t3.iceState ?? "?"}/${t3.connState ?? "?"} \xB7 stalled ${t3.stalledFrames ?? 0} \u2192 faqat ovoz, ICE restart va relay almashtirish`, severity: "critical", escalated: a3, deescalated: r3 };
             default:
-              return { ...s3, level: "L0", reason: "Kanal barqaror \u2014 to'liq sifat", severity: "ok", escalated: r3, deescalated: a3 };
+              return { ...s3, level: "L0", reason: "Kanal barqaror \u2014 to'liq sifat", severity: "ok", escalated: a3, deescalated: r3 };
           }
         })(h2, t2, p2, f2) };
       }, "G", 0, function(e2) {
@@ -81896,7 +81896,7 @@ var require_mo9m66p6fl = __commonJS({
     "use strict";
     module.exports = [75468, (e) => {
       "use strict";
-      var t = e.i(47909), r = e.i(74017), a = e.i(96250), i = e.i(59756), o = e.i(61916), n = e.i(74677), s = e.i(69741), l = e.i(16795), u = e.i(87718), d = e.i(95169), c = e.i(47587), p = e.i(66012), f = e.i(70101), h = e.i(26937), w = e.i(10372), m = e.i(93695), g = e.i(9580);
+      var t = e.i(47909), r = e.i(74017), a = e.i(96250), i = e.i(59756), o = e.i(61916), n = e.i(74677), s = e.i(69741), l = e.i(16795), u = e.i(87718), d = e.i(95169), c = e.i(47587), p = e.i(66012), f = e.i(70101), w = e.i(26937), h = e.i(10372), m = e.i(93695), g = e.i(9580);
       e.i(52474);
       var R = e.i(220);
       let v = new t.AppRouteRouteModule({ definition: { kind: r.f.APP_ROUTE, page: "/api/users/route", pathname: "/api/users", filename: "route", bundlePath: "" }, distDir: ".next", relativeProjectDir: "", resolvedPagePath: "[project]/src/app/api/users/route.ts", nextConfigOutput: "standalone", userland: () => e.r(52427), ...{} }), { workAsyncStorage: y, workUnitAsyncStorage: x, serverHooks: $ } = v;
@@ -81910,21 +81910,21 @@ var require_mo9m66p6fl = __commonJS({
       async function C(e2, t2, a2, y2, x2, $2, E2) {
         let C2 = await v.prepare(e2, t2, { srcPage: y2, multiZoneDraftMode: x2 });
         if (!C2) return t2.statusCode = 400, t2.end("Bad Request"), null == a2.waitUntil || a2.waitUntil.call(a2, Promise.resolve()), null;
-        let { buildId: P, deploymentId: b, params: I, nextConfig: T, parsedUrl: A, isDraftMode: k, prerenderManifest: S, routerServerContext: O, isOnDemandRevalidate: U, revalidateOnlyGenerated: B, resolvedPathname: j, clientReferenceManifest: _, serverActionsManifest: q, previewProps: M } = C2, D = (0, s.f)(y2), L = !!S.routes[j] && (v.isDev || (0, g.f)(j, v.cacheOwner, S.routes[j])), N = !!(S.dynamicRoutes[D] || L), G = async () => ((null == O ? void 0 : O.render404) ? await O.render404(e2, t2, A, false) : t2.end("This page could not be found"), null);
-        if (N && !k) {
-          let e3 = S.dynamicRoutes[D];
+        let { buildId: I, deploymentId: P, params: b, nextConfig: A, parsedUrl: T, isDraftMode: S, prerenderManifest: k, routerServerContext: O, isOnDemandRevalidate: U, revalidateOnlyGenerated: B, resolvedPathname: j, clientReferenceManifest: _, serverActionsManifest: q, previewProps: D } = C2, M = (0, s.f)(y2), L = !!k.routes[j] && (v.isDev || (0, g.f)(j, v.cacheOwner, k.routes[j])), N = !!(k.dynamicRoutes[M] || L), G = async () => ((null == O ? void 0 : O.render404) ? await O.render404(e2, t2, T, false) : t2.end("This page could not be found"), null);
+        if (N && !S) {
+          let e3 = k.dynamicRoutes[M];
           if (e3 && false === e3.fallback && !L) {
-            if (T.adapterPath) return await G();
+            if (A.adapterPath) return await G();
             throw new m.NoFallbackError();
           }
         }
         let H = null;
-        !N || v.isDev || k || (H = "/index" === (H = j) ? "/" : H), q && _ && (0, n.f)({ page: y2, clientReferenceManifest: _, serverActionsManifest: q });
-        let F = e2.method || "GET", J = (0, o.v)(), K = !!(null == O ? void 0 : O.isWrappedByNextServer), Q = !!(0, i.w)(e2, "minimalMode"), V = (0, i.w)(e2, "incrementalCache") || await v.getIncrementalCache(e2, T, M, S, Q);
+        !N || v.isDev || S || (H = "/index" === (H = j) ? "/" : H), q && _ && (0, n.f)({ page: y2, clientReferenceManifest: _, serverActionsManifest: q });
+        let F = e2.method || "GET", J = (0, o.v)(), K = !!(null == O ? void 0 : O.isWrappedByNextServer), Q = !!(0, i.w)(e2, "minimalMode"), V = (0, i.w)(e2, "incrementalCache") || await v.getIncrementalCache(e2, A, D, k, Q);
         null == V || V.resetRequestCache(), globalThis.__incrementalCache = V;
-        let W = { params: I, previewProps: M, renderOpts: { experimental: { authInterrupts: !!T.experimental.authInterrupts, useCacheTimeout: T.experimental.useCacheTimeout, durableUseCacheEntries: !!T.experimental.durableUseCacheEntries }, cacheComponents: !!T.cacheComponents, validationLevel: T.experimental.instantInsights.validationLevel, isDraftMode: k, incrementalCache: V, hmrRefreshHash: (0, i.w)(e2, "hmrRefreshHash"), cacheLifeProfiles: T.cacheLife, staticPageGenerationTimeout: T.staticPageGenerationTimeout, waitUntil: a2.waitUntil, onClose: (e3) => {
+        let W = { params: b, previewProps: D, renderOpts: { experimental: { authInterrupts: !!A.experimental.authInterrupts, useCacheTimeout: A.experimental.useCacheTimeout, durableUseCacheEntries: !!A.experimental.durableUseCacheEntries }, cacheComponents: !!A.cacheComponents, validationLevel: A.experimental.instantInsights.validationLevel, isDraftMode: S, incrementalCache: V, hmrRefreshHash: (0, i.w)(e2, "hmrRefreshHash"), cacheLifeProfiles: A.cacheLife, staticPageGenerationTimeout: A.staticPageGenerationTimeout, waitUntil: a2.waitUntil, onClose: (e3) => {
           t2.on("close", e3);
-        }, onAfterTaskError: void 0 }, sharedContext: { buildId: P, deploymentId: b } }, z = new l.x(e2), X = new l.e(t2), Y = u.k.fromNodeNextRequest(z, (0, u.t)(t2)), Z = async ({ previousCacheEntry: r2 }) => {
+        }, onAfterTaskError: void 0 }, sharedContext: { buildId: I, deploymentId: P } }, z = new l.x(e2), X = new l.e(t2), Y = u.k.fromNodeNextRequest(z, (0, u.t)(t2)), Z = async ({ previousCacheEntry: r2 }) => {
           try {
             if (!Q && U && B && !r2) return t2.statusCode = 404, t2.setHeader("x-nextjs-cache", "REVALIDATED"), t2.end("This page could not be found"), null;
             let i2 = null === H ? await v.handle(Y, W) : await v.prerender(Y, W);
@@ -81935,8 +81935,8 @@ var require_mo9m66p6fl = __commonJS({
             if (!N) return await (0, p.f)(z, X, i2, o2), null;
             {
               let e3 = await i2.blob(), t3 = (0, f.S)(i2.headers);
-              n2 && (t3[w.M] = n2), !t3["content-type"] && e3.type && (t3["content-type"] = e3.type);
-              let r3 = void 0 !== W.renderOpts.collectedRevalidate && !(W.renderOpts.collectedRevalidate >= w.Q) && W.renderOpts.collectedRevalidate, a3 = void 0 === W.renderOpts.collectedExpire || W.renderOpts.collectedExpire >= w.Q ? false !== r3 && r3 > 0 ? T.expireTime : void 0 : W.renderOpts.collectedExpire;
+              n2 && (t3[h.M] = n2), !t3["content-type"] && e3.type && (t3["content-type"] = e3.type);
+              let r3 = void 0 !== W.renderOpts.collectedRevalidate && !(W.renderOpts.collectedRevalidate >= h.Q) && W.renderOpts.collectedRevalidate, a3 = void 0 === W.renderOpts.collectedExpire || W.renderOpts.collectedExpire >= h.Q ? false !== r3 && r3 > 0 ? A.expireTime : void 0 : W.renderOpts.collectedExpire;
               return { value: { kind: R.x.APP_ROUTE, status: i2.status, body: Buffer.from(await e3.arrayBuffer()), headers: t3 }, cacheControl: { revalidate: r3, expire: a3 } };
             }
           } catch (t3) {
@@ -81945,16 +81945,16 @@ var require_mo9m66p6fl = __commonJS({
         }, ee = async (i2) => {
           try {
             var n2, s2;
-            let i3 = await v.handleResponse({ req: e2, nextConfig: T, cacheKey: H, routeKind: r.f.APP_ROUTE, isFallback: false, previewProps: M, prerenderManifest: S, isRoutePPREnabled: false, isOnDemandRevalidate: U, revalidateOnlyGenerated: B, responseGenerator: Z, waitUntil: a2.waitUntil, isMinimalMode: Q });
+            let i3 = await v.handleResponse({ req: e2, nextConfig: A, cacheKey: H, routeKind: r.f.APP_ROUTE, isFallback: false, previewProps: D, prerenderManifest: k, isRoutePPREnabled: false, isOnDemandRevalidate: U, revalidateOnlyGenerated: B, responseGenerator: Z, waitUntil: a2.waitUntil, isMinimalMode: Q });
             if (null !== i3 && "error" in i3) throw i3.error;
             if (!N) return;
             if ((null == i3 || null == (n2 = i3.value) ? void 0 : n2.kind) !== R.x.APP_ROUTE) throw Error(`Invariant: app-route received invalid cache entry ${null == i3 || null == (s2 = i3.value) ? void 0 : s2.kind}`);
-            Q || t2.setHeader("x-nextjs-cache", U ? "REVALIDATED" : i3.isMiss ? "MISS" : i3.isStale ? "STALE" : "HIT"), k && t2.setHeader("Cache-Control", "private, no-cache, no-store, max-age=0, must-revalidate");
+            Q || t2.setHeader("x-nextjs-cache", U ? "REVALIDATED" : i3.isMiss ? "MISS" : i3.isStale ? "STALE" : "HIT"), S && t2.setHeader("Cache-Control", "private, no-cache, no-store, max-age=0, must-revalidate");
             let o2 = (0, f.G)(i3.value.headers);
-            Q && N || o2.delete(w.M), !i3.cacheControl || t2.getHeader("Cache-Control") || o2.get("Cache-Control") || o2.set("Cache-Control", (0, h.f)(i3.cacheControl)), await (0, p.f)(z, X, new Response(i3.value.body, { headers: o2, status: i3.value.status || 200 }));
+            Q && N || o2.delete(h.M), !i3.cacheControl || t2.getHeader("Cache-Control") || o2.get("Cache-Control") || o2.set("Cache-Control", (0, w.f)(i3.cacheControl)), await (0, p.f)(z, X, new Response(i3.value.body, { headers: o2, status: i3.value.status || 200 }));
             return;
           } catch (r2) {
-            if (r2 instanceof m.NoFallbackError || await v.onRequestError(e2, r2, { routerKind: "App Router", routePath: D, routeType: "route", revalidateReason: (0, c.f)({ isStaticGeneration: null !== H, isOnDemandRevalidate: U }) }, false, O), N) throw r2;
+            if (r2 instanceof m.NoFallbackError || await v.onRequestError(e2, r2, { routerKind: "App Router", routePath: M, routeType: "route", revalidateReason: (0, c.f)({ isStaticGeneration: null !== H, isOnDemandRevalidate: U }) }, false, O), N) throw r2;
             if (t2.headersSent) {
               if (i2) {
                 let e3 = r2 instanceof Error ? r2 : Error("Unknown app route error");
@@ -81971,7 +81971,7 @@ var require_mo9m66p6fl = __commonJS({
               let r2 = J.getRootSpanAttributes();
               if (!r2) return;
               if (r2.get("next.span_type") !== d.q.handleRequest) return console.warn(`Unexpected root span type '${r2.get("next.span_type")}'. Please report this Next.js issue https://github.com/vercel/next.js`);
-              let a3 = r2.get("next.route") || D, n3 = `${F} ${a3}`;
+              let a3 = r2.get("next.route") || M, n3 = `${F} ${a3}`;
               i2.setAttributes({ "next.route": a3, "http.route": a3, "next.span_name": n3 }), i2.updateName(n3), E2 && E2 !== i2 && (E2.setAttribute("http.route", a3), E2.updateName(n3));
             })();
           }
@@ -81996,20 +81996,20 @@ var require_mo9m66p6fl = __commonJS({
         let c2 = new URL(e2.url), p2 = c2.searchParams.get("scope"), f = await (0, n.i)();
         if ("notifications" === p2) {
           let e3 = await (0, n.f)(), a2 = await i.r.select().from(o.notifications).where((0, r.u)(o.notifications.userId, e3.id)).orderBy((0, t.A)(o.notifications.createdAt)).limit(30);
-          return Response.json({ notifications: a2.map((e4) => ({ id: e4.id, type: e4.type, title: e4.title, body: e4.body, refId: e4.refId, read: e4.read, createdAt: e4.createdAt.toISOString() })), unread: a2.filter((e4) => !e4.read).length });
+          return Response.json({ notifications: a2.map((e4) => ({ id: e4.id, type: e4.type, title: e4.title, body: e4.body, refId: e4.refId, read: e4.read, createdAt: e4.createdAt ? new Date(e4.createdAt).toISOString() : (/* @__PURE__ */ new Date()).toISOString() })), unread: a2.filter((e4) => !e4.read).length });
         }
-        let h = c2.searchParams.get("phone");
-        if (h) {
-          let e3 = (0, u.M)(h);
+        let w = c2.searchParams.get("phone");
+        if (w) {
+          let e3 = (0, u.M)(w);
           if (!e3) return Response.json({ error: "Telefon raqam formati noto'g'ri" }, { status: 400 });
           let t2 = (await i.r.select().from(o.users).where((0, r.u)(o.users.phone, e3)).limit(1))[0];
           if (!t2) return Response.json({ error: "Bu raqam 50gram'da ro'yxatdan o'tmagan", found: false, phone: (0, u.k)(e3) }, { status: 404 });
           let l2 = await d(t2.id), c3 = !!f && (await i.r.select().from(o.follows).where(a.B`${o.follows.followerId} = ${f.id} and ${o.follows.followingId} = ${t2.id}`)).length > 0, p3 = f ? await (0, s.D)(f.id, "feed", { authorId: t2.id, limit: 12 }) : [];
           return Response.json({ found: true, phone: (0, u.k)(t2.phone ?? e3), user: { ...(0, n.r)(t2), ...l2, isFollowing: c3 }, posts: p3, shorts: [] });
         }
-        let w = c2.searchParams.get("username");
-        if (w) {
-          let e3 = (await i.r.select().from(o.users).where((0, r.u)(o.users.username, w.replace(/^@/, "").toLowerCase())).limit(1))[0];
+        let h = c2.searchParams.get("username");
+        if (h) {
+          let e3 = (await i.r.select().from(o.users).where((0, r.u)(o.users.username, h.replace(/^@/, "").toLowerCase())).limit(1))[0];
           if (!e3) return Response.json({ error: "Foydalanuvchi topilmadi" }, { status: 404 });
           let t2 = await d(e3.id), l2 = !!f && (await i.r.select().from(o.follows).where(a.B`${o.follows.followerId} = ${f.id} and ${o.follows.followingId} = ${e3.id}`)).length > 0, u2 = f ? await (0, s.D)(f.id, "feed", { authorId: e3.id, limit: 12 }) : [], c3 = f ? await (0, s.D)(f.id, "short", { authorId: e3.id, limit: 6 }) : [];
           return Response.json({ user: { ...(0, n.r)(e3), ...t2, isFollowing: l2 }, posts: u2, shorts: c3 });
@@ -93747,7 +93747,7 @@ var require_src_17pywfq5_o8hg = __commonJS({
         let a2 = await d.r.select().from(e.turnNodes).orderBy((0, g.M)(e.turnNodes.id)), b2 = await d.r.select().from(e.rtcSessions).orderBy((0, g.A)(e.rtcSessions.startedAt)).limit(40), c2 = 0, f2 = 0, h2 = 0, i2 = 0, j2 = 0, k2 = { cloudflare: 0, tidb: 0, github: 0 };
         for (let b3 of a2) c2 += b3.hardLimit, f2 += b3.activeSessions, h2 += b3.ewmaRttMs || b3.rttMs, i2 += b3.ewmaLossPct || b3.lossPct, j2 += b3.score, k2[b3.provider] = (k2[b3.provider] ?? 0) + 1;
         let l2 = a2.length || 1;
-        return { relays: a2.map((a3) => ({ ...a3, lastPing: a3.lastPing.toISOString(), createdAt: a3.createdAt.toISOString(), lastFailureAt: a3.lastFailureAt?.toISOString() ?? null })), sessions: b2.map((a3) => ({ ...a3, startedAt: a3.startedAt.toISOString(), answeredAt: a3.answeredAt?.toISOString() ?? null, endedAt: a3.endedAt?.toISOString() ?? null })), summary: { relayCount: a2.length, capacity: c2, active: f2, avgRtt: Math.round(h2 / l2), avgLoss: Math.round(i2 / l2 * 10) / 10, avgScore: Math.round(j2 / l2 * 10) / 10, online: a2.filter((a3) => "online" === a3.status).length, draining: a2.filter((a3) => "draining" === a3.status).length, byProvider: k2, avgQuality: b2.length ? Math.round(b2.reduce((a3, b3) => a3 + b3.quality, 0) / b2.length) : 100, totalHeals: b2.reduce((a3, b3) => a3 + b3.heals, 0), totalRestarts: b2.reduce((a3, b3) => a3 + b3.restarts, 0), totalFreezes: b2.reduce((a3, b3) => a3 + b3.freezes, 0) }, admission: await o(a2), policy: p, engine: "MediaGrid/2.5" };
+        return { relays: a2.map((a3) => ({ ...a3, lastPing: a3.lastPing.toISOString(), createdAt: a3.createdAt ? new Date(a3.createdAt).toISOString() : (/* @__PURE__ */ new Date()).toISOString(), lastFailureAt: a3.lastFailureAt?.toISOString() ?? null })), sessions: b2.map((a3) => ({ ...a3, startedAt: a3.startedAt.toISOString(), answeredAt: a3.answeredAt?.toISOString() ?? null, endedAt: a3.endedAt?.toISOString() ?? null })), summary: { relayCount: a2.length, capacity: c2, active: f2, avgRtt: Math.round(h2 / l2), avgLoss: Math.round(i2 / l2 * 10) / 10, avgScore: Math.round(j2 / l2 * 10) / 10, online: a2.filter((a3) => "online" === a3.status).length, draining: a2.filter((a3) => "draining" === a3.status).length, byProvider: k2, avgQuality: b2.length ? Math.round(b2.reduce((a3, b3) => a3 + b3.quality, 0) / b2.length) : 100, totalHeals: b2.reduce((a3, b3) => a3 + b3.heals, 0), totalRestarts: b2.reduce((a3, b3) => a3 + b3.restarts, 0), totalFreezes: b2.reduce((a3, b3) => a3 + b3.freezes, 0) }, admission: await o(a2), policy: p, engine: "MediaGrid/2.5" };
       }
       var r = a.i(22996), s = a.i(34871), t = a.i(22485);
       async function u() {
@@ -122467,7 +122467,7 @@ var NEXT_DIR = path.join("", ".next");
 var OPEN_NEXT_DIR = path.join("", ".open-next");
 debug({ NEXT_DIR, OPEN_NEXT_DIR });
 var NextConfig = { "env": {}, "webpack": null, "typescript": { "ignoreBuildErrors": false }, "typedRoutes": false, "distDir": ".next", "cleanDistDir": true, "assetPrefix": "", "cacheMaxMemorySize": 52428800, "configOrigin": "next.config.ts", "useFileSystemPublicRoutes": true, "generateEtags": true, "pageExtensions": ["tsx", "ts", "jsx", "js"], "instrumentationClientInject": [], "poweredByHeader": true, "compress": true, "images": { "deviceSizes": [640, 750, 828, 1080, 1200, 1920, 2048, 3840], "imageSizes": [32, 48, 64, 96, 128, 256, 384], "path": "/_next/image", "loader": "default", "loaderFile": "", "domains": [], "disableStaticImages": false, "minimumCacheTTL": 14400, "formats": ["image/webp"], "maximumRedirects": 3, "maximumResponseBody": 5e7, "dangerouslyAllowLocalIP": false, "dangerouslyAllowSVG": false, "contentSecurityPolicy": "script-src 'none'; frame-src 'none'; sandbox;", "contentDispositionType": "attachment", "localPatterns": [{ "pathname": "**", "search": "" }], "remotePatterns": [], "qualities": [75], "unoptimized": false, "customCacheHandler": false }, "devIndicators": { "position": "bottom-left" }, "onDemandEntries": { "maxInactiveAge": 6e4, "pagesBufferLength": 5 }, "basePath": "", "sassOptions": {}, "trailingSlash": false, "i18n": null, "productionBrowserSourceMaps": false, "excludeDefaultMomentLocales": true, "reactProductionProfiling": false, "reactStrictMode": null, "reactMaxHeadersLength": 6e3, "httpAgentOptions": { "keepAlive": true }, "logging": { "serverFunctions": true, "browserToTerminal": "warn" }, "compiler": {}, "expireTime": 31536e3, "staticPageGenerationTimeout": 60, "output": "standalone", "modularizeImports": { "@mui/icons-material": { "transform": "@mui/icons-material/{{member}}" }, "lodash": { "transform": "lodash/{{member}}" } }, "outputFileTracingRoot": "/app", "enablePrerenderSourceMaps": true, "cacheComponents": false, "cacheLife": { "default": { "stale": 300, "revalidate": 900, "expire": 4294967294 }, "seconds": { "stale": 30, "revalidate": 1, "expire": 60 }, "minutes": { "stale": 300, "revalidate": 60, "expire": 3600 }, "hours": { "stale": 300, "revalidate": 3600, "expire": 86400 }, "days": { "stale": 300, "revalidate": 86400, "expire": 604800 }, "weeks": { "stale": 300, "revalidate": 604800, "expire": 2592e3 }, "max": { "stale": 300, "revalidate": 2592e3, "expire": 31536e3 } }, "cacheHandlers": {}, "deprecated": {}, "experimental": { "agentUpgrade": "security", "agentFeedback": false, "coldCacheBadge": false, "collapseAdapterRoutes": true, "devValidationWorker": true, "useSkewCookie": false, "cssChunking": true, "multiZoneDraftMode": false, "appNavFailHandling": false, "parallelRouteMetadata": false, "prerenderEarlyExit": true, "serverMinification": true, "linkNoTouchStart": false, "caseSensitiveRoutes": false, "cachedNavigations": false, "dynamicOnHover": false, "reactBrowserBailout": true, "useOffline": false, "varyParams": true, "optimisticRouting": true, "concurrentRouterQueue": false, "instrumentationClientRouterTransitionEvents": false, "prefetchInlining": { "maxSize": 2048, "maxBundleSize": 10240 }, "preloadEntriesOnStart": true, "clientRouterFilter": true, "clientRouterFilterRedirects": false, "fetchCacheKeyPrefix": "", "proxyPrefetch": "flexible", "optimisticClientCache": true, "manualClientBasePath": false, "cpus": 3, "memoryBasedWorkersCount": false, "imgOptConcurrency": null, "imgOptOperationCache": null, "imgOptTimeoutInSeconds": 7, "imgOptMaxInputPixels": 268402689, "imgOptSequentialRead": null, "imgOptMozjpeg": true, "isrFlushToDisk": true, "workerThreads": false, "optimizeCss": false, "nextScriptWorkers": false, "scrollRestoration": false, "externalDir": false, "devMemoryThresholdRestart": true, "disableOptimizedLoading": false, "gzipSize": true, "craCompat": false, "esmExternals": true, "fullySpecified": false, "swcTraceProfiling": false, "forceSwcTransforms": false, "requestInsights": false, "largePageDataBytes": 128e3, "typedEnv": false, "parallelServerCompiles": false, "parallelServerBuildTraces": false, "ppr": false, "authInterrupts": false, "webpackMemoryOptimizations": false, "optimizeServerReact": true, "strictRouteTypes": false, "useTypeScriptCli": true, "removeUncaughtErrorAndRejectionListeners": false, "validateRSCRequestHeaders": true, "staleTimes": { "dynamic": 0, "static": 300 }, "reactDebugChannel": true, "serverComponentsHmrCache": true, "serverComponentsHmrCancellation": false, "staticGenerationMaxConcurrency": 8, "staticGenerationMinPagesPerWorker": 25, "transitionIndicator": false, "gestureTransition": false, "inlineCss": false, "useCache": false, "useCacheStaticRootParamTracking": false, "globalNotFound": false, "explicitParallelRouteChildren": true, "strictRouteMatching": true, "browserDebugInfoInTerminal": "warn", "lockDistDir": true, "disableResumeDataCacheCompression": false, "proxyClientMaxBodySize": 10485760, "hideLogsAfterAbort": false, "mcpServer": true, "exposeRuntimeErrorsToHMR": false, "turbopackFileSystemCacheForDev": true, "turbopackFileSystemCacheForBuild": true, "turbopackStaleOutputMaxAge": 6048e5, "turbopackInferModuleSideEffects": true, "turbopackPluginRuntimeStrategy": "childProcesses", "turbopackSharedRuntime": true, "turbopackMemoryEvictionMode": "auto", "optimizePackageImports": ["lucide-react", "date-fns", "lodash-es", "ramda", "antd", "react-bootstrap", "ahooks", "@ant-design/icons", "@headlessui/react", "@headlessui-float/react", "@heroicons/react/20/solid", "@heroicons/react/24/solid", "@heroicons/react/24/outline", "@visx/visx", "@tremor/react", "rxjs", "@mui/material", "@mui/icons-material", "recharts", "react-use", "effect", "@effect/schema", "@effect/platform", "@effect/platform-node", "@effect/platform-browser", "@effect/platform-bun", "@effect/sql", "@effect/sql-mssql", "@effect/sql-mysql2", "@effect/sql-pg", "@effect/sql-sqlite-node", "@effect/sql-sqlite-bun", "@effect/sql-sqlite-wasm", "@effect/sql-sqlite-react-native", "@effect/rpc", "@effect/rpc-http", "@effect/typeclass", "@effect/experimental", "@effect/opentelemetry", "@material-ui/core", "@material-ui/icons", "@tabler/icons-react", "mui-core", "react-icons/ai", "react-icons/bi", "react-icons/bs", "react-icons/cg", "react-icons/ci", "react-icons/di", "react-icons/fa", "react-icons/fa6", "react-icons/fc", "react-icons/fi", "react-icons/gi", "react-icons/go", "react-icons/gr", "react-icons/hi", "react-icons/hi2", "react-icons/im", "react-icons/io", "react-icons/io5", "react-icons/lia", "react-icons/lib", "react-icons/lu", "react-icons/md", "react-icons/pi", "react-icons/ri", "react-icons/rx", "react-icons/si", "react-icons/sl", "react-icons/tb", "react-icons/tfi", "react-icons/ti", "react-icons/vsc", "react-icons/wi"], "useCacheTimeout": 54, "instantInsights": { "validationLevel": "warning" }, "trustHostHeader": false, "isExperimentalCompile": false }, "htmlLimitedBots": "[\\w-]+-Google|Google-[\\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight", "bundlePagesRouterDependencies": false, "configFileName": "next.config.ts", "repoRoot": "/app", "turbopack": { "root": "/app" }, "distDirRoot": ".next" };
-var BuildId = "0MPSY3eVRq6I6TrFtM-fO";
+var BuildId = "IRy2E9SHMII8oKsyIC35r";
 var HtmlPages = ["/404", "/500"];
 var RoutesManifest = { "basePath": "", "caseSensitive": false, "rewrites": { "beforeFiles": [], "afterFiles": [], "fallback": [] }, "redirects": [{ "source": "/:path+/", "destination": "/:path+", "internal": true, "priority": true, "statusCode": 308, "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))/$" }], "routes": { "static": [{ "page": "/", "regex": "^/(?:/)?$", "routeKeys": {}, "namedRegex": "^/(?:/)?$" }, { "page": "/_global-error", "regex": "^/_global\\-error(?:/)?$", "routeKeys": {}, "namedRegex": "^/_global\\-error(?:/)?$" }, { "page": "/_not-found", "regex": "^/_not\\-found(?:/)?$", "routeKeys": {}, "namedRegex": "^/_not\\-found(?:/)?$" }, { "page": "/api/auth", "regex": "^/api/auth(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/auth(?:/)?$" }, { "page": "/api/blocks", "regex": "^/api/blocks(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/blocks(?:/)?$" }, { "page": "/api/chats", "regex": "^/api/chats(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/chats(?:/)?$" }, { "page": "/api/chats/discover", "regex": "^/api/chats/discover(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/chats/discover(?:/)?$" }, { "page": "/api/contacts", "regex": "^/api/contacts(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/contacts(?:/)?$" }, { "page": "/api/download/apk", "regex": "^/api/download/apk(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/download/apk(?:/)?$" }, { "page": "/api/feed", "regex": "^/api/feed(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/feed(?:/)?$" }, { "page": "/api/health", "regex": "^/api/health(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/health(?:/)?$" }, { "page": "/api/interactions", "regex": "^/api/interactions(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/interactions(?:/)?$" }, { "page": "/api/media", "regex": "^/api/media(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/media(?:/)?$" }, { "page": "/api/mesh", "regex": "^/api/mesh(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/mesh(?:/)?$" }, { "page": "/api/rtc/live", "regex": "^/api/rtc/live(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/rtc/live(?:/)?$" }, { "page": "/api/search", "regex": "^/api/search(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/search(?:/)?$" }, { "page": "/api/settings", "regex": "^/api/settings(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/settings(?:/)?$" }, { "page": "/api/users", "regex": "^/api/users(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/users(?:/)?$" }, { "page": "/api/vault", "regex": "^/api/vault(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/vault(?:/)?$" }, { "page": "/app", "regex": "^/app(?:/)?$", "routeKeys": {}, "namedRegex": "^/app(?:/)?$" }, { "page": "/app/chats", "regex": "^/app/chats(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/chats(?:/)?$" }, { "page": "/app/console/diagnostics", "regex": "^/app/console/diagnostics(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/console/diagnostics(?:/)?$" }, { "page": "/app/console/media", "regex": "^/app/console/media(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/console/media(?:/)?$" }, { "page": "/app/console/mesh", "regex": "^/app/console/mesh(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/console/mesh(?:/)?$" }, { "page": "/app/contacts", "regex": "^/app/contacts(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/contacts(?:/)?$" }, { "page": "/app/feed", "regex": "^/app/feed(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/feed(?:/)?$" }, { "page": "/app/lenta", "regex": "^/app/lenta(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/lenta(?:/)?$" }, { "page": "/app/media", "regex": "^/app/media(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/media(?:/)?$" }, { "page": "/app/mesh", "regex": "^/app/mesh(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/mesh(?:/)?$" }, { "page": "/app/people", "regex": "^/app/people(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/people(?:/)?$" }, { "page": "/app/settings", "regex": "^/app/settings(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/settings(?:/)?$" }, { "page": "/app/shorts", "regex": "^/app/shorts(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/shorts(?:/)?$" }, { "page": "/app/vault", "regex": "^/app/vault(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/vault(?:/)?$" }, { "page": "/login", "regex": "^/login(?:/)?$", "routeKeys": {}, "namedRegex": "^/login(?:/)?$" }, { "page": "/register", "regex": "^/register(?:/)?$", "routeKeys": {}, "namedRegex": "^/register(?:/)?$" }], "dynamic": [{ "page": "/api/chats/[chatId]", "regex": "^/api/chats/([^/]+?)(?:/)?$", "routeKeys": { "nxtPchatId": "nxtPchatId" }, "namedRegex": "^/api/chats/(?<nxtPchatId>[^/]+?)(?:/)?$" }, { "page": "/api/chats/[chatId]/messages", "regex": "^/api/chats/([^/]+?)/messages(?:/)?$", "routeKeys": { "nxtPchatId": "nxtPchatId" }, "namedRegex": "^/api/chats/(?<nxtPchatId>[^/]+?)/messages(?:/)?$" }, { "page": "/api/messages/[id]", "regex": "^/api/messages/([^/]+?)(?:/)?$", "routeKeys": { "nxtPid": "nxtPid" }, "namedRegex": "^/api/messages/(?<nxtPid>[^/]+?)(?:/)?$" }, { "page": "/api/rtc/[action]", "regex": "^/api/rtc/([^/]+?)(?:/)?$", "routeKeys": { "nxtPaction": "nxtPaction" }, "namedRegex": "^/api/rtc/(?<nxtPaction>[^/]+?)(?:/)?$" }, { "page": "/app/u/[username]", "regex": "^/app/u/([^/]+?)(?:/)?$", "routeKeys": { "nxtPusername": "nxtPusername" }, "namedRegex": "^/app/u/(?<nxtPusername>[^/]+?)(?:/)?$" }], "data": { "static": [], "dynamic": [] } }, "locales": [] };
 var PrerenderManifest = { "version": 4, "routes": { "/_global-error": { "routeType": "page", "response": "complete", "compute": "static", "htmlSize": 8891, "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/_global-error", "dataRoute": "/_global-error.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/_not-found": { "initialStatus": 404, "routeType": "page", "response": "complete", "compute": "static", "htmlSize": 10660, "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/_not-found", "dataRoute": "/_not-found.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] } }, "dynamicRoutes": {}, "notFoundRoutes": [], "preview": { "previewModeId": "3de5403dbf63c2633194715832f77e2e", "previewModeSigningKey": "026eb07cd832eb3d8986407f3f14be85edbf251a90abddb888a79c13e1c7bed9", "previewModeEncryptionKey": "b2990714e996fd10395637c74ff3eae51675068a61f5f396039524a03dc1baf5" } };
@@ -122477,7 +122477,7 @@ var AppPathRoutesManifest = { "/_global-error/page": "/_global-error", "/_not-fo
 var FunctionsConfigManifest = { "version": 1, "functions": {} };
 var PagesManifest = { "/404": "pages/404.html", "/500": "pages/500.html" };
 process.env.NEXT_BUILD_ID = BuildId;
-process.env.OPEN_NEXT_BUILD_ID = "0MPSY3eVRq6I6TrFtM-fO";
+process.env.OPEN_NEXT_BUILD_ID = "IRy2E9SHMII8oKsyIC35r";
 process.env.NEXT_PREVIEW_MODE_ID = PrerenderManifest?.preview?.previewModeId;
 init_logger();
 var mod = (init_node_module(), __toCommonJS2(node_module_exports));
