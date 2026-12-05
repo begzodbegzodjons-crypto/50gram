@@ -47,9 +47,12 @@ export function ShortsClient({ initial }: { initial: PostDTO[] }) {
   }, []);
 
   useEffect(() => {
-    load();
-    const t = setInterval(load, 30000);
+    if (!initial.length) load();
+    const t = setInterval(() => {
+      if (document.visibilityState === "visible") load();
+    }, 30000);
     return () => clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [load]);
 
   useEffect(() => {

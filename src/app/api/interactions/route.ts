@@ -3,7 +3,7 @@ import { db, insertReturning, updateReturning } from "@/db";
 import { comments, follows, likes, notifications, postReactions, posts, users } from "@/db/schema";
 import { isBlockedBetween } from "@/lib/blocks";
 import { requireUser } from "@/lib/auth";
-import { appendBlock } from "@/lib/ledger";
+import { queueBlock } from "@/lib/ledger";
 import { invalidate } from "@/lib/dto";
 import { addStoryView } from "@/lib/legacy";
 
@@ -17,6 +17,17 @@ type Body = {
 };
 
 export async function POST(req: Request) {
+  try {
+    return await handle(req);
+  } catch (e) {
+    const err = e as Error & { cause?: { sqlMessage?: string; message?: string } };
+    const detail = [err?.message ?? String(e), err?.cause ? String(err.cause.sqlMessage ?? err.cause.message ?? err.cause) : ""].filter(Boolean).join(" | ");
+    console.error("[50gram][interactions]", detail);
+    return Response.json({ error: "Amal bajarilmadi", detail: detail.slice(0, 300) }, { status: 500 });
+  }
+}
+
+async function handle(req: Request) {
   const user = await requireUser();
   const data = (await req.json().catch(() => ({}))) as Body;
   const targetId = data.targetId ?? "";
@@ -96,7 +107,7 @@ export async function POST(req: Request) {
     if (!text) return Response.json({ error: "Izoh bo'sh" }, { status: 400 });
     const [row] = await insertReturning(comments, { postId: targetId, userId: user.id, body: text });
     await db.update(posts).set({ commentsCount: sql`${posts.commentsCount} + 1` }).where(eq(posts.id, targetId));
-    const block = await appendBlock({ kind: "post", refId: row!.id, payload: { event: "comment", postId: targetId, len: text.length } }).catch(() => null);
+    await queueBlock({ kind: "post", refId: row!.id, payload: { event: "comment", postId: targetId, len: text.length } }).catch(() => undefined);
     invalidate("posts:");
     return Response.json({
       ok: true,
