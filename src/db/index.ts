@@ -1,36 +1,31 @@
 /**
- * Lokal MySQL/MariaDB drayveri (TCP) — LAZY: build vaqtida ulanish OCHILMAYDI.
- * Birinchi so'rovda pool yaratiladi (CI'da DATABASE_URL bo'lmasa ham build o'tadi).
+ * TiDB Cloud Serverless drayveri (Cloudflare Workers — HTTP). LAZY: build vaqtida ulanmaydi.
+ * Eski 50gram'da isbotlangan qoidalar: TIDB_DATABASE_URL ustuvor, DATABASE_URL zaxira.
  */
-import mysql from "mysql2/promise";
-import { drizzle } from "drizzle-orm/mysql2";
+import { connect } from "@tidbcloud/serverless";
+import { drizzle } from "drizzle-orm/tidb-serverless";
 import * as schema from "./schema";
 
-type Box = { pool: mysql.Pool; db: ReturnType<typeof drizzle<typeof schema>> };
-const g = globalThis as typeof globalThis & { __g50mysql?: Box };
+type Client = ReturnType<typeof connect>;
+type Box = { client: Client; db: ReturnType<typeof drizzle<typeof schema>> };
+const g = globalThis as typeof globalThis & { __g50tidb?: Box };
 
 function init(): Box {
-  if (!g.__g50mysql) {
+  if (!g.__g50tidb) {
     const url = process.env.TIDB_DATABASE_URL || process.env.DATABASE_URL;
     if (!url) throw new Error("DATABASE_URL is required");
-    const pool = mysql.createPool({
-      uri: url,
-      connectionLimit: Number(process.env.MYSQL_POOL_SIZE ?? 8),
-      charset: "utf8mb4_unicode_ci",
-      timezone: "Z",
-      decimalNumbers: true,
-    });
+    const client = connect({ url });
     // schema turi dialekt almashtirilgandan keyin mos keladi (mysql varianti)
-    const db = drizzle(pool, { schema: schema as never, mode: "default", logger: false }) as unknown as Box["db"];
-    g.__g50mysql = { pool, db };
+    const db = drizzle(client, { schema: schema as never, logger: false }) as unknown as Box["db"];
+    g.__g50tidb = { client, db };
   }
-  return g.__g50mysql!;
+  return g.__g50tidb!;
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-export const pool: mysql.Pool = new Proxy({} as mysql.Pool, {
+export const pool: Client = new Proxy({} as Client, {
   get(_t, prop) {
-    const target = init().pool as any;
+    const target = init().client as any;
     const v = target[prop];
     return typeof v === "function" ? v.bind(target) : v;
   },
@@ -44,7 +39,7 @@ export const db = new Proxy({} as Box["db"], {
   },
 }) as Box["db"];
 
-/** O'qish so'rovlari uchun tranzient xatolarda qayta urinish (yozishda dublikat xavfi bor). */
+/** O'qish so'rovlari uchun tranzient xatolarda qayta urinish. */
 export async function withReadRetry<T>(fn: () => Promise<T>, attempts = 3): Promise<T> {
   let lastErr: unknown;
   for (let i = 0; i < attempts; i++) {
@@ -53,7 +48,7 @@ export async function withReadRetry<T>(fn: () => Promise<T>, attempts = 3): Prom
     } catch (e) {
       lastErr = e;
       const msg = String((e as Error)?.message ?? e);
-      if (!/429|5\d\d|ETIMEDOUT|ECONNRESET|ECONNREFUSED|Too many/i.test(msg) || i === attempts - 1) throw e;
+      if (!/429|5\d\d|fetch failed|ETIMEDOUT|ECONNRESET|Too many/i.test(msg) || i === attempts - 1) throw e;
       await new Promise((r) => setTimeout(r, 120 * (i + 1)));
     }
   }

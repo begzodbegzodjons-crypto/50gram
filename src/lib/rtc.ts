@@ -123,16 +123,54 @@ export function verifyCredential(username: string, credential: string, algorithm
   return diff === 0 ? { valid: true, reason: null, expires, relayId: parts[2] ?? null } : { valid: false, reason: "mismatch" as const };
 }
 
-export function iceServersFor(node: Relay | null, userId: string, opts: { relayOnly?: boolean } = {}) {
-  const stun: IceServer = { urls: ["stun:stun.50gram.uz:3478", "stun:stun.cloudflare.com:3478"] };
-  if (!node) return { iceServers: [stun], credential: null, relayOnly: false };
-  const cred = ephemeralCredentials(node, userId);
-  const turn: IceServer = { urls: cred.urls, username: cred.username, credential: cred.credential };
-  return {
-    iceServers: opts.relayOnly ? [turn] : [stun, turn],
-    credential: cred,
-    relayOnly: Boolean(opts.relayOnly),
-  };
+/** Haqiqiy public STUN'lar (soxta hostlar ICE gathering'ni qotirib qo'yardi). */
+export const PUBLIC_STUN: IceServer = {
+  urls: [
+    "stun:stun.cloudflare.com:3478",
+    "stun:stun.cloudflare.com:443",
+    "stun:stun.l.google.com:19302",
+    "stun:stun1.l.google.com:19302",
+  ],
+};
+
+let turnCache: { at: number; servers: IceServer[] } | null = null;
+
+/**
+ * Cloudflare Calls TURN — HAQIQIY relay (turn.cloudflare.com).
+ * Kalit server tarafda (CF_TURN_KEY_ID / CF_TURN_KEY_TOKEN); mijozga faqat
+ * vaqtinchalik credential beriladi. 60 daqiqa keshlanadi.
+ */
+export async function cloudflareTurnServers(ttlSec = 86400): Promise<IceServer[] | null> {
+  const id = process.env.CF_TURN_KEY_ID;
+  const token = process.env.CF_TURN_KEY_TOKEN;
+  if (!id || !token) return null;
+  if (turnCache && Date.now() - turnCache.at < 3_600_000) return turnCache.servers;
+  try {
+    const res = await fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${id}/credentials/generate-ice-servers`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ ttl: ttlSec }),
+    });
+    if (!res.ok) return null;
+    const d = (await res.json()) as { iceServers?: IceServer[] };
+    if (!d.iceServers?.length) return null;
+    turnCache = { at: Date.now(), servers: d.iceServers };
+    return d.iceServers;
+  } catch {
+    return null;
+  }
+}
+
+export async function iceServersFor(node: Relay | null, userId: string, opts: { relayOnly?: boolean } = {}) {
+  const turn = await cloudflareTurnServers();
+  if (turn) {
+    const servers = opts.relayOnly ? turn.filter((t) => t.urls.some((u) => u.startsWith("turn"))) : [PUBLIC_STUN, ...turn];
+    return { iceServers: servers, credential: { provider: "cloudflare-turn", username: turn[1]?.username ?? null }, relayOnly: Boolean(opts.relayOnly), hasTurn: true };
+  }
+  // TURN kaliti bo'lmasa — faqat haqiqiy STUN (soxta TURN hostlari gathering'ni qotiradi)
+  void node;
+  void userId;
+  return { iceServers: [PUBLIC_STUN], credential: null, relayOnly: false, hasTurn: false };
 }
 
 /* ------------------------------------------------------------------ */

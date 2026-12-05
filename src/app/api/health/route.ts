@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import { db } from "@/db";
 import { APP_VERSION, isolateDetailed, MODULES } from "@/modules/registry";
-import { verifyChain } from "@/lib/ledger";
+import { flushBlockQueue, verifyChain } from "@/lib/ledger";
 
 export const dynamic = "force-dynamic";
 
@@ -68,6 +68,8 @@ async function countWhere(table: string, where: string): Promise<number> {
 }
 
 export async function GET() {
+  // Ledger navbatini fon rejimida muhrlash (xabar tezligiga ta'sir qilmaydi)
+  void flushBlockQueue(120).catch(() => undefined);
   const results = await Promise.all(
     MODULES.map((m) => isolateDetailed(m.id, () => check(m.id), {} as Detail, 3000)),
   );

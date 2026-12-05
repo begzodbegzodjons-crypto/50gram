@@ -3,7 +3,7 @@ import { db, insertReturning, updateReturning } from "@/db";
 import { chatMembers, chats, follows, messages, notifications, users } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { fetchChatMessages } from "@/lib/dto";
-import { appendBlock } from "@/lib/ledger";
+import { queueBlock } from "@/lib/ledger";
 import { isBlockedBetween } from "@/lib/blocks";
 import { invalidate } from "@/lib/dto";
 
@@ -117,16 +117,8 @@ export async function POST(req: Request, ctx: Ctx) {
 
   await db.update(chats).set({ lastMessageAt: new Date() }).where(eq(chats.id, chatId));
 
-  // Zanjirga muhrlash
-  const block = await appendBlock({
-    kind: "chat",
-    refId: row!.id,
-    payload: { chatId, senderId: user.id, kind, len: text.length, at: Date.now() },
-  }).catch(() => null);
-
-  if (block) {
-    await db.update(messages).set({ blockHeight: block.height, blockHash: block.hash }).where(eq(messages.id, row!.id));
-  }
+  // Ledger navbatiga (tez): muhrlash fon rejimida bajariladi
+  await queueBlock({ kind: "chat", refId: row!.id, payload: { chatId, senderId: user.id, kind, len: text.length, at: Date.now() } }).catch(() => undefined);
 
   // Boshqa a'zolarga bildirishnoma
   const others = await db.select({ userId: chatMembers.userId }).from(chatMembers).where(eq(chatMembers.chatId, chatId));
@@ -143,5 +135,5 @@ export async function POST(req: Request, ctx: Ctx) {
 
   invalidate("chats:");
   const serialized = await fetchChatMessages(chatId, user.id, { since: new Date(row!.createdAt.getTime() - 1000).toISOString(), limit: 5 });
-  return Response.json({ message: serialized[serialized.length - 1] ?? null, block });
+  return Response.json({ message: serialized[serialized.length - 1] ?? null, sealed: "queued" });
 }

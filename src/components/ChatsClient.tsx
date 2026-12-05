@@ -60,7 +60,7 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
 
   useEffect(() => {
     loadChats();
-    const t = setInterval(loadChats, 12000);
+    const t = setInterval(() => { if (document.visibilityState === "visible") loadChats(); }, 20000);
     return () => clearInterval(t);
   }, [loadChats]);
 
@@ -76,7 +76,7 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
   useEffect(() => {
     if (!activeId) return;
     loadMessages(activeId);
-    const t = setInterval(() => loadMessages(activeId), 4000);
+    const t = setInterval(() => { if (document.visibilityState === "visible") loadMessages(activeId); }, 6000);
     return () => clearInterval(t);
   }, [activeId, loadMessages]);
 
@@ -522,11 +522,9 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
                             e.target.value = "";
                             if (!f) return;
                             try {
-                              const data = await fileToBase64(f);
-                              const res = await api<{ url: string; size: number }>("/api/media", {
-                                method: "POST",
-                                body: { filename: f.name, contentType: f.type, data },
-                              });
+                              const fd = new FormData();
+                              fd.append("file", f);
+                              const res = await (await fetch("/api/media", { method: "POST", body: fd })).json() as { url: string; size: number };
                               await send(f.type.startsWith("video") ? "video" : "image", res.url);
                               toast(`Yuklandi (${Math.round(res.size / 1024)} KB) va yuborildi`, "ok");
                             } catch (err) {

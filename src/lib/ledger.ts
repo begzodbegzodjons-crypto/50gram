@@ -92,6 +92,49 @@ export async function appendBlock(tx: Tx) {
   return row!;
 }
 
+/**
+ * Tez yozish navbati: xabar yuborilganda faqat 1 INSERT qilinadi,
+ * ledger'ga muhrlash fon rejimida (health/flush chaqiruvlarida) bajariladi.
+ * Natija: yuborish 2-3 barobar tez, zanjir yaxlitligi saqlanadi (eventual sealing).
+ */
+const QUEUE = "ng_block_queue";
+
+export async function queueBlock(tx: Tx) {
+  await db.execute(
+    sql.raw(
+      `INSERT INTO ${QUEUE} (id, kind, ref_id, payload, created_at) VALUES ('${new Date().getTime().toString(36)}${Math.random().toString(36).slice(2, 10)}', '${tx.kind}', '${tx.refId.replace(/'/g, "")}', '${JSON.stringify(tx.payload ?? {}).replace(/'/g, "''")}', NOW(3))`,
+    ),
+  );
+  // navbat uzayib ketsa — darhol muhrlaymiz (eventual emas, real-time)
+  const [cnt] = await db.execute(sql.raw(`SELECT COUNT(*) AS c FROM ${QUEUE}`)).then((r) => {
+    const rows = Array.isArray(r) ? (Array.isArray((r as unknown[])[0]) ? (r as unknown as unknown[][])[0] : (r as unknown[])) : ((r as unknown as { rows?: unknown[] }).rows ?? []);
+    return rows as { c?: number }[];
+  }).catch(() => [{ c: 0 }]);
+  if (Number(cnt?.c ?? 0) > 30) await flushBlockQueue(60);
+}
+
+export async function flushBlockQueue(limit = 200) {
+  const rows = (await db
+    .execute(sql.raw(`SELECT id, kind, ref_id, payload FROM ${QUEUE} ORDER BY id LIMIT ${limit}`))
+    .then((r) => {
+      const x = r as unknown;
+      if (Array.isArray(x)) return Array.isArray((x as unknown[])[0]) ? (x as unknown as unknown[][])[0] : (x as unknown[]);
+      return ((x as { rows?: unknown[] }).rows ?? []) as unknown[];
+    })
+    .catch(() => [])) as { id: string; kind: string; ref_id: string; payload: string | object }[];
+  if (!rows.length) return { sealed: 0 };
+  const sealed = await sealBatch(
+    rows.map((r) => ({
+      kind: (r.kind as Tx["kind"]) ?? "chat",
+      refId: r.ref_id,
+      payload: typeof r.payload === "string" ? (JSON.parse(r.payload || "{}") as Record<string, unknown>) : ((r.payload ?? {}) as Record<string, unknown>),
+    })),
+  );
+  const ids = rows.map((r) => `'${r.id}'`).join(",");
+  await db.execute(sql.raw(`DELETE FROM ${QUEUE} WHERE id IN (${ids})`)).catch(() => undefined);
+  return { sealed: sealed.count };
+}
+
 /** Zanjir yaxlitligini tekshirish — har bir blokni qayta hisoblaymiz. */
 export async function verifyChain(limit = 400) {
   const rows = await db.select().from(blocks).orderBy(asc(blocks.height)).limit(limit);

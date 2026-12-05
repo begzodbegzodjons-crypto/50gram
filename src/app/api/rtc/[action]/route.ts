@@ -81,10 +81,11 @@ export async function GET(req: Request, ctx: Ctx) {
       }
     }
 
-    const { iceServers, credential } = iceServersFor(relay as unknown as Relay | null, me.id, { relayOnly });
+    const { iceServers, credential, hasTurn } = await iceServersFor(relay as unknown as Relay | null, me.id, { relayOnly });
     return Response.json({
       engine: ENGINE_VERSION,
       iceServers,
+      hasTurn,
       credential: owner ? credential : null,
       relay: relayPublic(relay, owner),
       relayOnly,
@@ -226,13 +227,14 @@ export async function POST(req: Request, ctx: Ctx) {
       const block = await appendBlock({ kind: "system", refId: row!.id, payload: { event: "rtc.session.started", kind, relay: relay?.id ?? null, admission: picked.admission.state } }).catch(() => null);
       if (block) await db.update(rtcSessions).set({ blockHash: block.hash }).where(eq(rtcSessions.id, row!.id));
 
-      const { iceServers, credential } = iceServersFor(relay as unknown as Relay | null, me.id);
+      const { iceServers, credential, hasTurn } = await iceServersFor(relay as unknown as Relay | null, me.id);
       return Response.json({
         callId: row!.id,
         status: row!.status,
         resyncToken: row!.resyncToken,
         relay: relayPublic(relay, owner),
         iceServers,
+        hasTurn,
         credential: owner ? credential : null,
         admission: picked.admission,
         policy: POLICY_LEVELS,
@@ -249,8 +251,8 @@ export async function POST(req: Request, ctx: Ctx) {
       await db.update(rtcSessions).set({ status: "active", answeredAt: new Date() }).where(eq(rtcSessions.id, callId));
       await db.insert(rtcSignals).values({ callId, fromUserId: me.id, toUserId: session.callerId, kind: "accept", payload: {} });
       const relay = session.relayId ? (await db.select().from(turnNodes).where(eq(turnNodes.id, session.relayId)).limit(1))[0] ?? null : (await pickRelay()).relay;
-      const { iceServers, credential } = iceServersFor(relay as unknown as Relay | null, me.id);
-      return Response.json({ callId, status: "active", relay: relayPublic(relay, owner), iceServers, credential: owner ? credential : null, resyncToken: session.resyncToken });
+      const { iceServers, credential, hasTurn } = await iceServersFor(relay as unknown as Relay | null, me.id);
+      return Response.json({ callId, status: "active", relay: relayPublic(relay, owner), iceServers, hasTurn, credential: owner ? credential : null, resyncToken: session.resyncToken });
     }
 
     if (b.act === "reject") {
@@ -267,8 +269,8 @@ export async function POST(req: Request, ctx: Ctx) {
       const picked = await pickRelay({ exclude: session.relayId ? [session.relayId] : [] });
       await db.update(rtcSessions).set({ relayId: picked.relay?.id ?? session.relayId }).where(eq(rtcSessions.id, callId));
       await db.insert(rtcSignals).values({ callId, fromUserId: me.id, toUserId: session.callerId === me.id ? session.calleeId : session.callerId, kind: "restart", payload: { reason: "reconnect" } });
-      const { iceServers, credential } = iceServersFor(picked.relay as unknown as Relay | null, me.id, { relayOnly: true });
-      return Response.json({ callId, status: "active", relayOnly: true, relay: relayPublic(picked.relay, owner), iceServers, credential: owner ? credential : null });
+      const { iceServers, credential, hasTurn } = await iceServersFor(picked.relay as unknown as Relay | null, me.id, { relayOnly: true });
+      return Response.json({ callId, status: "active", relayOnly: true, hasTurn, relay: relayPublic(picked.relay, owner), iceServers, credential: owner ? credential : null });
     }
 
     if (b.act === "end") {
@@ -358,7 +360,7 @@ export async function POST(req: Request, ctx: Ctx) {
     if (session && advice.relaySwitch && session.relayId) {
       const picked = await pickRelay({ exclude: [session.relayId] });
       if (picked.relay && picked.relay.id !== session.relayId) {
-        const { iceServers, credential } = iceServersFor(picked.relay as unknown as Relay | null, me.id, { relayOnly: m.candidateType === "relay" });
+        const { iceServers, credential, hasTurn } = await iceServersFor(picked.relay as unknown as Relay | null, me.id, { relayOnly: m.candidateType === "relay" });
         await db
           .update(rtcSessions)
           .set({ relayId: picked.relay.id, relayHistory: [...(session.relayHistory ?? []), `${session.relayId}->${picked.relay.id}`], restarts: sql`${rtcSessions.restarts} + 1` })

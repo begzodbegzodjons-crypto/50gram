@@ -527,12 +527,14 @@ export function CallProvider({ children }: { children: ReactNode }) {
       relayTried.current = true;
       log("P2P ulanmadi (12s) → majburiy TURN relay rejimi", "warn");
       try {
-        const fresh = await api<{ iceServers: RTCIceServer[]; relay: { id: string; name: string } | null }>(
+        const fresh = await api<{ iceServers: RTCIceServer[]; relay: { id: string; name: string } | null; hasTurn?: boolean }>(
           `/api/rtc/credentials?callId=${callIdRef.current ?? ""}&relayOnly=1`,
         );
         relayId.current = fresh.relay?.id ?? relayId.current;
+        // TURN mavjud bo'lmasa relay-only rejim foydasiz — ICE restart bilan qayta urinamiz
+        const useRelayOnly = Boolean(fresh.hasTurn);
         const local = localRef.current;
-        const newPc = makePc(fresh.iceServers, true, fresh.relay?.name ?? relayLabel.current);
+        const newPc = makePc(fresh.iceServers, useRelayOnly, fresh.relay?.name ?? relayLabel.current);
         local?.getTracks().forEach((t) => newPc.addTrack(t, local));
         await negotiate(true);
       } catch {

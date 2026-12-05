@@ -340,7 +340,7 @@ export async function stageInspect() {
   return { stage: "inspect", probe, columns: out };
 }
 
-export type Stage = "ddl" | "alter" | "relax" | "migrate" | "verify" | "inspect" | "all";
+export type Stage = "ddl" | "alter" | "relax" | "migrate" | "verify" | "inspect" | "seal" | "all";
 
 export async function bootstrapStage(stage: Stage) {
   switch (stage) {
@@ -356,6 +356,10 @@ export async function bootstrapStage(stage: Stage) {
       return stageVerify();
     case "inspect":
       return stageInspect();
+    case "seal": {
+      const { flushBlockQueue } = await import("@/lib/ledger");
+      return { stage: "seal", ...(await flushBlockQueue(500)) };
+    }
     default: {
       const a = await stageDdl();
       const b = await stageAlter();

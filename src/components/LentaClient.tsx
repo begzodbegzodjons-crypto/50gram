@@ -139,13 +139,9 @@ export function LentaClient({ initial }: { initial: LentaItem[] }) {
 
   async function uploadFile(f: File) {
     try {
-      const data = await new Promise<string>((res, rej) => {
-        const fr = new FileReader();
-        fr.onload = () => res(String(fr.result).split(",")[1] ?? "");
-        fr.onerror = () => rej(new Error("o'qilmadi"));
-        fr.readAsDataURL(f);
-      });
-      const r = await api<{ url: string }>("/api/media", { method: "POST", body: { filename: f.name, contentType: f.type, data } });
+      const fd = new FormData();
+      fd.append("file", f);
+      const r = await (await fetch("/api/media", { method: "POST", body: fd })).json() as { url: string };
       setMedia(r.url); toast("Media yuklandi", "ok");
     } catch (e) { toast(e instanceof Error ? e.message : "Yuklanmadi", "err"); }
   }

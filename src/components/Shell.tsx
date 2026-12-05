@@ -65,7 +65,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     loadBadges();
-    const t = setInterval(loadBadges, 15000);
+    const t = setInterval(() => { if (document.visibilityState === "visible") loadBadges(); }, 25000);
     return () => clearInterval(t);
   }, [loadBadges]);
 

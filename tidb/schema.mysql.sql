@@ -210,6 +210,15 @@ CREATE TABLE IF NOT EXISTS ng_notifications (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------- WebMesh ledger
+CREATE TABLE IF NOT EXISTS ng_block_queue (
+  id         CHAR(36)   NOT NULL PRIMARY KEY,
+  kind       VARCHAR(16) NOT NULL DEFAULT 'chat',
+  ref_id     VARCHAR(64) NOT NULL,
+  payload    JSON       NULL,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  KEY ngx_queue_created (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS wm_blocks (
   height      BIGINT      NOT NULL AUTO_INCREMENT PRIMARY KEY,
   hash        CHAR(64)    NOT NULL,

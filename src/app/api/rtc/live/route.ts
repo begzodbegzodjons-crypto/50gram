@@ -79,7 +79,7 @@ export async function POST(req: Request) {
     const id = (await db.select().from(rtcSessions).where(and(eq(rtcSessions.chatId, chatId), eq(rtcSessions.kind, "live"), eq(rtcSessions.status, "active"))).orderBy(desc(rtcSessions.startedAt)).limit(1))[0]!;
     // barcha a'zolarga signal
     await db.insert(rtcSignals).values({ callId: id.id, fromUserId: me.id, toUserId: null, kind: "live-start", payload: { chatId, title: String(b.title ?? "Jonli efir") } });
-    const { iceServers, credential } = iceServersFor(relay, me.id);
+    const { iceServers, credential } = await iceServersFor(relay, me.id);
     return Response.json({ ok: true, callId: id.id, iceServers, credential: null, relay: relay ? { id: relay.id, name: relay.name } : null });
   }
 

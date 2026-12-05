@@ -4,7 +4,7 @@ import { posts, users } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { fetchPosts, invalidate, memo } from "@/lib/dto";
 import { buildLenta } from "@/lib/lenta";
-import { appendBlock } from "@/lib/ledger";
+import { queueBlock } from "@/lib/ledger";
 
 export const dynamic = "force-dynamic";
 
@@ -80,13 +80,7 @@ export async function POST(req: Request) {
       expiresAt: kind === "story" ? new Date(Date.now() + 24 * 3600_000) : null,
     });
 
-  const block = await appendBlock({
-    kind: "post",
-    refId: row!.id,
-    payload: { authorId: user.id, kind, hashtags },
-  }).catch(() => null);
-
-  if (block) await db.update(posts).set({ blockHash: block.hash }).where(eq(posts.id, row!.id));
+  await queueBlock({ kind: "post", refId: row!.id, payload: { authorId: user.id, kind, hashtags } }).catch(() => undefined);
   invalidate("feed:");
   invalidate("stories:");
   invalidate("lenta:");
@@ -96,5 +90,5 @@ export async function POST(req: Request) {
     .set({ bio: user.bio })
     .where(eq(users.id, user.id));
 
-  return Response.json({ post: row, block });
+  return Response.json({ post: row, sealed: "queued" });
 }

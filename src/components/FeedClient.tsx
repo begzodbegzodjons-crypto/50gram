@@ -444,13 +444,9 @@ export function FeedClient({ initialPosts, stories }: { initialPosts: PostDTO[];
                 e.target.value = "";
                 if (!f) return;
                 try {
-                  const data = await new Promise<string>((resolve, reject) => {
-                    const fr = new FileReader();
-                    fr.onload = () => resolve(String(fr.result).split(",")[1] ?? "");
-                    fr.onerror = () => reject(new Error("o'qilmadi"));
-                    fr.readAsDataURL(f);
-                  });
-                  const res = await api<{ url: string }>("/api/media", { method: "POST", body: { filename: f.name, contentType: f.type, data } });
+                  const fd = new FormData();
+                  fd.append("file", f);
+                  const res = await (await fetch("/api/media", { method: "POST", body: fd })).json() as { url: string };
                   setMediaUrl(res.url);
                   toast("Media R2'ga yuklandi", "ok");
                 } catch (err) {
