@@ -9,6 +9,15 @@ import type { ChatDTO, MessageDTO, UserLite } from "@/lib/types";
 
 const QUICK_EMOJI = ["❤", "🔥", "👍", "😂", "😮", "😢", "🙏", "🎉"];
 
+function fileToBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => resolve(String(fr.result).split(",")[1] ?? "");
+    fr.onerror = () => reject(new Error("Fayl o'qilmadi"));
+    fr.readAsDataURL(file);
+  });
+}
+
 type Suggestion = UserLite & { hasChat?: boolean; isFollowing?: boolean };
 
 export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
@@ -494,6 +503,30 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
                     <div className="card pop absolute bottom-12 left-0 z-20 w-64 p-3 shadow-[var(--shadow)]">
                       <p className="mb-2 text-[11px] font-bold uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>Media havolasi</p>
                       <input className="input mb-2" placeholder="https://…/rasm.jpg" value={mediaUrl} onChange={(e) => setMediaUrl(e.target.value)} />
+                      <label className="btn mt-1 w-full !py-1.5 text-xs">
+                        <Icon name="clip" size={14} /> Faylni yuklash (R2 xotira)
+                        <input
+                          type="file"
+                          accept="image/*,video/*"
+                          className="hidden"
+                          onChange={async (e) => {
+                            const f = e.target.files?.[0];
+                            e.target.value = "";
+                            if (!f) return;
+                            try {
+                              const data = await fileToBase64(f);
+                              const res = await api<{ url: string; size: number }>("/api/media", {
+                                method: "POST",
+                                body: { filename: f.name, contentType: f.type, data },
+                              });
+                              await send(f.type.startsWith("video") ? "video" : "image", res.url);
+                              toast(`Yuklandi (${Math.round(res.size / 1024)} KB) va yuborildi`, "ok");
+                            } catch (err) {
+                              toast(err instanceof Error ? err.message : "Yuklanmadi", "err");
+                            }
+                          }}
+                        />
+                      </label>
                       <div className="flex gap-2">
                         <button onClick={() => send("image", mediaUrl)} className="btn flex-1 !py-1.5 text-xs" disabled={!mediaUrl}>
                           <Icon name="image" size={14} /> Rasm

@@ -91,6 +91,24 @@ Repo sozlamalari:
 
 ---
 
+## 4b. Cloudflare R2 (media ombori)
+
+Mavjud bucketlaringiz (`50gram-files`, `messenger-media`, `50gram`) ishlatiladi — eski fayllar
+o'chirilmaydi, yangilari `media/<userId>/…` prefiksi bilan qo'shiladi.
+
+```bash
+R2_ACCOUNT_ID=…            # Cloudflare hisob ID
+R2_ACCESS_KEY_ID=…         # R2 S3 API token
+R2_SECRET_ACCESS_KEY=…
+R2_BUCKET=50gram-files     # mavjud bucket
+R2_PUBLIC_BASE_URL=        # ixtiyoriy: ochiq r2.dev domeni (bo'lmasa signed GET ishlatiladi)
+```
+
+- `POST /api/media` — fayl yuklash (multipart yoki base64, ≤25 MB, faqat image/video/audio/pdf)
+- `GET /api/media?get=<key>` — 15 daqiqalik imzolangan havolaga 302 (maxfiy bucket uchun)
+- `GET /api/media?prefix=` — bucket inventari
+- Eski R2 kalitlari (`avatar/…`, `chat/…`) migratsiyada saqlanadi va `/api/media?get=` orqali ochiladi
+
 ## 5. TiDB Cloud
 
 1. Serverless klaster yarating, DSN oling (`sslmode=verify-full`).
@@ -143,6 +161,21 @@ Demo hisob yo'q — kirish faqat **telefon raqam + tasdiqlash kodi** orqali:
 Xavfsizlik: kodlar bazada SHA-256 hash ko'rinishida, 5 daqiqa TTL, 5 urinish, 10 daqiqada ≤4 kod.
 
 ## 9. Legacy migratsiya (avvalgi 1000+ foydalanuvchi)
+
+Avvalgi dastur **TiDB Cloud (MySQL protokoli)**da bo'lsa — to'g'ridan-to'g'ri o'qib ko'chiruvchi
+migrator (eski bazaga hech narsa yozilmaydi, sessiya READ ONLY):
+
+```bash
+TIDB_DATABASE_URL='mysql://…:4000/50gram' DATABASE_URL='postgresql://…' \
+  node scripts/import-tidb.mjs [--dry-run] [--limit=5000] [--schema=nuri]
+```
+
+U ikkala eski sxemani avtomatik taniydi: `nuri.*` (users/conversations/messages) va yangi
+(users/chats/chat_members/messages/post_media). Telefonlar `+998` formatiga normallashadi,
+media havolalari/R2 kalitlari o'zgarmaydi, `ON CONFLICT DO NOTHING` tufayli takroriy ishga
+tushirish xavfsiz. Hisobot `backups/tidb-migration-*.json` ga yoziladi.
+
+Postgres/NDJSON damp orqali ko'chirish:
 
 ```bash
 DATABASE_URL="$TIDB_DSN" node scripts/import-legacy.mjs \

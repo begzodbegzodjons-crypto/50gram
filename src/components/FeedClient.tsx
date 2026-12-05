@@ -396,6 +396,32 @@ export function FeedClient({ initialPosts, stories }: { initialPosts: PostDTO[];
             <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>Joylashuv</span>
             <input className="input" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Samarqand · Registon" />
           </label>
+          <label className="btn w-full !py-2 text-[12.5px]">
+            <Icon name="clip" size={15} /> Qurilmadan fayl yuklash (R2 xotira)
+            <input
+              type="file"
+              accept="image/*,video/*"
+              className="hidden"
+              onChange={async (e) => {
+                const f = e.target.files?.[0];
+                e.target.value = "";
+                if (!f) return;
+                try {
+                  const data = await new Promise<string>((resolve, reject) => {
+                    const fr = new FileReader();
+                    fr.onload = () => resolve(String(fr.result).split(",")[1] ?? "");
+                    fr.onerror = () => reject(new Error("o'qilmadi"));
+                    fr.readAsDataURL(f);
+                  });
+                  const res = await api<{ url: string }>("/api/media", { method: "POST", body: { filename: f.name, contentType: f.type, data } });
+                  setMediaUrl(res.url);
+                  toast("Media R2'ga yuklandi", "ok");
+                } catch (err) {
+                  toast(err instanceof Error ? err.message : "Yuklanmadi", "err");
+                }
+              }}
+            />
+          </label>
           <div className="flex flex-wrap gap-1.5">
             {["https://images.pexels.com/photos/39662656/pexels-photo-39662656.jpeg?auto=compress&cs=tinysrgb&h=900&w=1200&fit=crop", "https://images.pexels.com/photos/19439173/pexels-photo-19439173.jpeg?auto=compress&cs=tinysrgb&h=900&w=1200&fit=crop", "https://images.pexels.com/photos/39411321/pexels-photo-39411321.jpeg?auto=compress&cs=tinysrgb&h=900&w=1200&fit=crop"].map((u) => (
               <button key={u} onClick={() => setMediaUrl(u)} className="h-14 w-14 overflow-hidden rounded-lg border" style={{ borderColor: mediaUrl === u ? "var(--accent)" : "var(--border)" }}>

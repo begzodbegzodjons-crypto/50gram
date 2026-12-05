@@ -1,0 +1,71 @@
+import { requireUser } from "@/lib/auth";
+import { mediaKey, mediaUrlFor, R2_LIMITS, r2Config, r2Head, r2List, r2Put, r2SignedGet } from "@/lib/r2";
+import { appendBlock } from "@/lib/ledger";
+
+export const dynamic = "force-dynamic";
+
+/** Media yuklash / olish — Cloudflare R2 (mavjud bucketlarga, eski fayllar saqlanadi). */
+export async function GET(req: Request) {
+  const me = await requireUser();
+  const url = new URL(req.url);
+  const cfg = r2Config();
+  if (!cfg) return Response.json({ error: "R2 sozlanmagan (server muhitida R2_* o'zgaruvchilari yo'q)" }, { status: 503 });
+
+  const key = url.searchParams.get("get");
+  if (key) {
+    if (key.includes("..") || key.startsWith("/")) return Response.json({ error: "kalit noto'g'ri" }, { status: 400 });
+    const signed = r2SignedGet(key, 900);
+    return Response.redirect(signed, 302);
+  }
+
+  if (url.searchParams.get("head")) {
+    const info = await r2Head(url.searchParams.get("head")!);
+    return Response.json(info);
+  }
+
+  const prefix = url.searchParams.get("prefix") ?? `media/${me.id}/`;
+  const list = await r2List(prefix, 100);
+  return Response.json({
+    bucket: cfg.bucket,
+    prefix,
+    count: list.count,
+    items: list.keys.map((k, i) => ({ key: k, size: list.sizes[i] ?? 0, url: mediaUrlFor(k) })),
+  });
+}
+
+export async function POST(req: Request) {
+  const me = await requireUser();
+  const cfg = r2Config();
+  if (!cfg) return Response.json({ error: "R2 sozlanmagan" }, { status: 503 });
+
+  const contentType = req.headers.get("content-type") ?? "";
+  let filename = "upload.bin";
+  let mime = "application/octet-stream";
+  let buffer: Buffer;
+
+  if (contentType.includes("multipart/form-data")) {
+    const form = await req.formData();
+    const file = form.get("file");
+    if (!(file instanceof File)) return Response.json({ error: "file maydoni kerak" }, { status: 400 });
+    filename = file.name || filename;
+    mime = file.type || mime;
+    buffer = Buffer.from(await file.arrayBuffer());
+  } else {
+    const body = (await req.json().catch(() => ({}))) as { filename?: string; contentType?: string; data?: string };
+    filename = body.filename ?? filename;
+    mime = body.contentType ?? mime;
+    buffer = Buffer.from(String(body.data ?? "").replace(/^data:[^,]*,/, ""), "base64");
+  }
+
+  if (!buffer.length) return Response.json({ error: "Bo'sh fayl" }, { status: 400 });
+  if (buffer.length > R2_LIMITS.maxBytes) {
+    return Response.json({ error: `Fayl juda katta (maksimal ${Math.round(R2_LIMITS.maxBytes / 1024 / 1024)} MB)` }, { status: 413 });
+  }
+  if (!R2_LIMITS.allowed.test(mime)) return Response.json({ error: `Bu turdagi fayl qabul qilinmaydi: ${mime}` }, { status: 415 });
+
+  const key = mediaKey(me.id, filename);
+  const res = await r2Put(key, buffer, mime);
+  await appendBlock({ kind: "system", refId: key, payload: { event: "media.uploaded", size: res.size, mime } }).catch(() => null);
+
+  return Response.json({ ok: true, key, size: res.size, contentType: mime, url: mediaUrlFor(key), bucket: cfg.bucket });
+}
