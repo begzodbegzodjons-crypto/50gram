@@ -19,7 +19,7 @@ export const pool = mysql.createPool({
 });
 
 // schema turi dialekt almashtirilgandan keyin mos keladi (mysql varianti)
-export const db = drizzle(pool, { schema: schema as never, logger: false });
+export const db = drizzle(pool, { schema: schema as never, mode: "default", logger: false });
 
 export async function withReadRetry<T>(fn: () => Promise<T>, attempts = 3): Promise<T> {
   let lastErr: unknown;
