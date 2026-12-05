@@ -124,11 +124,6 @@ class MainActivity : Activity() {
                 if (request.isForMainFrame) showError("Internet aloqasi yo'q yoki server javob bermadi")
             }
 
-            override fun onReceivedHttpError(view: WebView, request: android.webkit.WebResourceRequest, response: android.webkit.WebResourceResponse) {
-                super.onReceivedHttpError(view, request, response)
-                if (request.isForMainFrame && response.responseStatusCode >= 500) showError("Server vaqtincha band (HTTP " + response.responseStatusCode + ")")
-            }
-
             override fun onReceivedSslError(view: WebView, handler: android.webkit.SslErrorHandler, error: android.net.http.SslError) {
                 handler.cancel()
                 showError("Xavfsizlik sertifikati xatosi")
