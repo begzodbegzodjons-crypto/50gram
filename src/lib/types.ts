@@ -44,6 +44,7 @@ export type ChatDTO = {
   avatarUrl: string | null;
   about: string | null;
   membersCount: number;
+  isPublic?: boolean;
   members: UserLite[];
   peer: UserLite | null;
   lastMessage: MessageDTO | null;

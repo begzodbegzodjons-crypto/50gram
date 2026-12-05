@@ -105,10 +105,53 @@ pre,
 @media (max-width: 767px) {
   body {
     font-size: calc(14.5px * (var(--font-scale) / 100));
+    overscroll-behavior-x: none;
   }
   .card {
     border-radius: calc(var(--radius) - 2px);
   }
+  /* iOS'da fokusda zoom bo'lmasligi uchun */
+  .input,
+  textarea.input,
+  select.input {
+    font-size: 16px;
+  }
+  /* Jadval va uzun qatorlar ekrandan chiqib ketmasin */
+  table {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  th,
+  td {
+    white-space: nowrap;
+  }
+  /* Matn va tugmalar to'liq sig'ishi */
+  .btn {
+    max-width: 100%;
+  }
+  h1 {
+    font-size: clamp(1.35rem, 6vw, 2rem);
+  }
+  h2 {
+    font-size: clamp(1.15rem, 5vw, 1.6rem);
+  }
+}
+
+/* Har qanday kenglikda: hech bir element ekrandan chiqmasin */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+section,
+article,
+aside,
+header,
+footer,
+main,
+div {
+  max-width: 100%;
 }
 
 body {

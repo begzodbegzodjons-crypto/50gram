@@ -88,6 +88,7 @@ CREATE TABLE IF NOT EXISTS ng_chats (
   about           VARCHAR(500) NULL,
   owner_id        CHAR(36)     NULL,
   members_count   INT          NOT NULL DEFAULT 1,
+  is_public       TINYINT(1)   NOT NULL DEFAULT 0,
   last_message_at DATETIME(3)  NULL,
   created_at      DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   KEY ngx_idx_chats_last (last_message_at)

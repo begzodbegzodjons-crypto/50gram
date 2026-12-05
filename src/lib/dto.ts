@@ -202,6 +202,7 @@ async function fetchChatsRaw(userId: string): Promise<ChatDTO[]> {
       avatarUrl: chat.avatarUrl ?? peer?.avatarUrl ?? null,
       about: chat.about,
       membersCount: chat.membersCount,
+      isPublic: Boolean((chat as unknown as { isPublic?: boolean }).isPublic),
       members,
       peer,
       lastMessage: lastMap.get(chat.id) ?? null,

@@ -58,6 +58,7 @@ export async function POST(req: Request) {
     peerId?: string;
     title?: string;
     about?: string;
+    isPublic?: boolean;
     memberIds?: string[];
     avatarUrl?: string;
   };
@@ -76,7 +77,8 @@ export async function POST(req: Request) {
 
   const [chat] = await insertReturning(chats, {
       type: body.type ?? "group",
-      title: body.title?.trim() || "Yangi guruh",
+      title: body.title?.trim() || (body.type === "channel" ? "Yangi kanal" : "Yangi guruh"),
+      isPublic: Boolean((body as { isPublic?: boolean }).isPublic),
       about: body.about ?? null,
       avatarUrl: body.avatarUrl ?? null,
       ownerId: user.id,

@@ -6,6 +6,7 @@ import { Avatar, Modal, useApp } from "@/components/providers";
 import { Icon } from "@/components/icons";
 import { api, clockTime, dayLabel, formatCount, timeAgo } from "@/lib/client";
 import type { ChatDTO, MessageDTO, UserLite } from "@/lib/types";
+import { ChannelManager, CreateChatModal, DiscoverChannels, LivePanel } from "@/components/ChannelExtras";
 
 const QUICK_EMOJI = ["❤", "🔥", "👍", "😂", "😮", "😢", "🙏", "🎉"];
 
@@ -33,6 +34,7 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
   const [filter, setFilter] = useState<"all" | "unread" | "groups" | "channels">("all");
   const [search, setSearch] = useState("");
   const [composer, setComposer] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
   const [groupTitle, setGroupTitle] = useState("");
   const [picked, setPicked] = useState<string[]>([]);
   const [chatInfo, setChatInfo] = useState(false);
@@ -209,7 +211,7 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
         <div className="flex items-center gap-2 px-4 pb-2 pt-4">
           <h1 className="font-display text-xl font-bold">Chatlar</h1>
           <span className="chip">{visibleChats.length}</span>
-          <button onClick={() => setComposer(true)} className="btn btn-primary ml-auto !px-2.5 !py-2" title="Yangi chat">
+          <button onClick={() => setCreateOpen(true)} className="btn btn-primary ml-auto !px-2.5 !py-2" title="Guruh yoki kanal yaratish">
             <Icon name="plus" size={16} />
           </button>
         </div>
@@ -297,6 +299,7 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
               </div>
             </div>
           )}
+          <DiscoverChannels onJoined={(id) => { loadChats(); setActiveId(id); }} />
         </div>
       </section>
 
@@ -311,8 +314,8 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
             <p className="max-w-sm text-[13px]" style={{ color: "var(--text-dim)" }}>
               Chapdan suhbatni oching yoki yangi guruh yarating. Yozishmalaringiz shifrlangan holda saqlanadi.
             </p>
-            <button onClick={() => setComposer(true)} className="btn btn-primary mt-1">
-              <Icon name="plus" size={15} /> Yangi chat
+            <button onClick={() => setCreateOpen(true)} className="btn btn-primary mt-1">
+              <Icon name="plus" size={15} /> Guruh / kanal yaratish
             </button>
           </div>
         ) : (
@@ -364,6 +367,11 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
                     <Icon name="video" size={18} />
                   </button>
                 </>
+              )}
+              {active.type === "channel" && (
+                <button onClick={() => setChatInfo(true)} className="btn !px-2.5 !py-2" style={{ background: "color-mix(in srgb,var(--danger) 16%, transparent)", color: "var(--danger)" }} title="Jonli efir">
+                  <Icon name="video" size={17} />
+                </button>
               )}
               <button onClick={() => setChatInfo(true)} className="btn btn-ghost !px-2.5" title="Ma'lumot">
                 <Icon name="more" size={18} />
@@ -563,6 +571,16 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
         )}
       </section>
 
+      <CreateChatModal
+        open={createOpen}
+        onClose={() => setCreateOpen(false)}
+        onCreated={(id) => {
+          loadChats();
+          setActiveId(id);
+        }}
+        people={sugg.map((x) => ({ id: x.id, name: x.name, avatarUrl: x.avatarUrl }))}
+      />
+
       {/* YANGI GURUH */}
       <Modal open={composer} onClose={() => setComposer(false)} title="Yangi guruh yaratish">
         <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>
@@ -690,6 +708,12 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
                 </div>
               ))}
             </div>
+            {active.type !== "direct" && (
+              <div className="rounded-2xl p-3" style={{ background: "var(--surface-2)" }}>
+                <LivePanel chatId={active.id} onClosed={() => setChatInfo(false)} />
+              </div>
+            )}
+            {active.type !== "direct" && <ChannelManager chat={{ id: active.id, type: active.type, title: active.title, about: active.about, avatarUrl: active.avatarUrl, membersCount: active.membersCount, isPublic: active.isPublic }} onChanged={loadChats} onClosed={() => setChatInfo(false)} />}
             <div>
               <p className="mb-2 text-[11px] font-bold uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>A'zolar</p>
               <div className="space-y-1">

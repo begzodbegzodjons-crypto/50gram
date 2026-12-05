@@ -125,6 +125,7 @@ export const chats = mysqlTable(
     about: varchar("about", { length: 500 }),
     ownerId: varchar("owner_id", { length: 36 }),
     membersCount: int("members_count").notNull().default(1),
+    isPublic: boolean("is_public").notNull().default(false),
     lastMessageAt: timestamp("last_message_at", { mode: "date" }),
     createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
   },
