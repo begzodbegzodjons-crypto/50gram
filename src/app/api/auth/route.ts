@@ -32,18 +32,33 @@ type Body = {
 };
 
 async function statsFor(id: string) {
-  const [row] = await db
-    .select({
-      chats: sql<number>`(select count(*) from ng_chat_members where user_id = ${id})`,
-      posts: sql<number>`(select count(*) from ng_posts where author_id = ${id})`,
-      followers: sql<number>`(select count(*) from follows where following_id = ${id})`,
-      following: sql<number>`(select count(*) from follows where follower_id = ${id})`,
-      messages: sql<number>`(select count(*) from ng_messages where sender_id = ${id})`,
-      contacts: sql<number>`(select count(*) from contacts where user_id = ${id})`,
-    })
-    .from(users)
-    .where(eq(users.id, id));
-  return row ?? { chats: 0, posts: 0, followers: 0, following: 0, messages: 0, contacts: 0 };
+  const empty = { chats: 0, posts: 0, followers: 0, following: 0, messages: 0, contacts: 0 };
+  try {
+    const [row] = await db
+      .select({
+        chats: sql<number>`(select count(*) from ng_chat_members where user_id = ${id})`,
+        posts: sql<number>`(select count(*) from ng_posts where author_id = ${id})`,
+        followers: sql<number>`(select count(*) from ng_follows where following_id = ${id})`,
+        following: sql<number>`(select count(*) from ng_follows where follower_id = ${id})`,
+        messages: sql<number>`(select count(*) from ng_messages where sender_id = ${id})`,
+        contacts: sql<number>`(select count(*) from ng_contacts where user_id = ${id})`,
+      })
+      .from(users)
+      .where(eq(users.id, id));
+    if (!row) return empty;
+    return {
+      chats: Number(row.chats ?? 0),
+      posts: Number(row.posts ?? 0),
+      followers: Number(row.followers ?? 0),
+      following: Number(row.following ?? 0),
+      messages: Number(row.messages ?? 0),
+      contacts: Number(row.contacts ?? 0),
+    };
+  } catch (e) {
+    // Statistika hisoblanmasa ham ro'yxatdan o'tish/kirish ishlashda davom etadi
+    console.error("[50gram][auth][stats]", String((e as Error)?.message ?? e).slice(0, 200));
+    return empty;
+  }
 }
 
 export async function GET() {

@@ -165,7 +165,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </aside>
 
       {/* MAIN */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 max-w-full flex-1 flex-col overflow-x-clip">
         <header className="flex h-14 shrink-0 items-center gap-3 border-b px-4" style={{ borderColor: "var(--border)", background: "color-mix(in srgb,var(--bg) 82%, transparent)", backdropFilter: "blur(12px)" }}>
           <button onClick={() => setPaletteOpen(true)} className="btn btn-ghost hidden min-w-[240px] justify-start gap-2 !px-3 !py-2 text-[13px] font-normal sm:flex" style={{ color: "var(--text-mute)", border: "1px solid var(--border)" }}>
             <Icon name="search" size={15} />
@@ -268,11 +268,11 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main className="scroll-thin min-h-0 flex-1 overflow-y-auto pb-16 md:pb-0">{children}</main>
+        <main className="scroll-thin min-h-0 min-w-0 flex-1 overflow-x-clip overflow-y-auto pb-16 md:pb-0">{children}</main>
       </div>
 
       {/* MOBILE NAV */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 flex items-stretch border-t md:hidden" style={{ borderColor: "var(--border)", background: "color-mix(in srgb,var(--bg) 92%, transparent)", backdropFilter: "blur(14px)" }}>
+      <nav className="fixed inset-x-0 bottom-0 z-40 flex items-stretch border-t pb-[env(safe-area-inset-bottom)] md:hidden" style={{ borderColor: "var(--border)", background: "color-mix(in srgb,var(--bg) 92%, transparent)", backdropFilter: "blur(14px)" }}>
         {NAV.filter((n) => n.primary).map((n) => {
           const on = active === n.key;
           const label = user?.owner && OWNER_LABELS[n.key] ? OWNER_LABELS[n.key] : translate(`nav.${n.key}` as DictKey, settings.language);

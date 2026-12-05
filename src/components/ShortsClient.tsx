@@ -95,7 +95,7 @@ export function ShortsClient({ initial }: { initial: PostDTO[] }) {
     <div className="relative h-full">
       <div ref={container} className="snap-y-feed scroll-thin h-full overflow-y-auto">
         {items.map((p, i) => (
-          <section key={p.id} data-idx={i} className="snap-item relative h-full w-full min-h-[560px] overflow-hidden bg-black" style={{ height: "calc(100dvh - 56px)" }}>
+          <section key={p.id} data-idx={i} className="snap-item relative w-full overflow-hidden bg-black" style={{ height: "100%", minHeight: "min(560px, 100%)" }}>
             <video
               ref={(el) => { refs.current[i] = el; }}
               src={p.mediaUrl}
