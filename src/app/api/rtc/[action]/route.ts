@@ -203,6 +203,7 @@ export async function POST(req: Request, ctx: Ctx) {
     const kind = String(b.kind ?? "video");
 
     if (b.act === "start") {
+      try {
       const peerId = String(b.peerId ?? "");
       if (peerId && peerId !== me.id && (await isBlockedBetween(me.id, peerId))) {
         return Response.json({ error: "Bu foydalanuvchi bilan qo'ng'iroq bloklangan" }, { status: 403 });
@@ -240,6 +241,12 @@ export async function POST(req: Request, ctx: Ctx) {
         policy: POLICY_LEVELS,
         block: block ? { height: block.height } : null,
       });
+      } catch (e) {
+        const err = e as Error & { cause?: { sqlMessage?: string; message?: string } };
+        const detail = [err?.message ?? String(e), err?.cause ? String(err.cause.sqlMessage ?? err.cause.message ?? err.cause) : ""].filter(Boolean).join(" | ");
+        console.error("[50gram][rtc:start]", detail);
+        return Response.json({ error: "Qo'ng'iroq boshlanmadi", detail: detail.slice(0, 400) }, { status: 500 });
+      }
     }
 
     const callId = String(b.callId ?? "");
