@@ -105,14 +105,6 @@ export async function queueBlock(tx: Tx) {
       `INSERT INTO ${QUEUE} (id, kind, ref_id, payload, created_at) VALUES ('${new Date().getTime().toString(36)}${Math.random().toString(36).slice(2, 10)}', '${tx.kind}', '${tx.refId.replace(/'/g, "")}', '${JSON.stringify(tx.payload ?? {}).replace(/'/g, "''")}', NOW(3))`,
     ),
   );
-  // navbat uzayib ketsa — darhol muhrlaymiz (eventual emas, real-time)
-  const [cnt] = await db.execute(sql.raw(`SELECT COUNT(*) AS c FROM ${QUEUE}`)).then((r) => {
-    const rows = Array.isArray(r) ? (Array.isArray((r as unknown[])[0]) ? (r as unknown as unknown[][])[0] : (r as unknown[])) : ((r as unknown as { rows?: unknown[] }).rows ?? []);
-    return rows as { c?: number }[];
-  }).catch(() => [{ c: 0 }]);
-  if (Number(cnt?.c ?? 0) > 30) await flushBlockQueue(60);
-}
-
 export async function flushBlockQueue(limit = 200) {
   const rows = (await db
     .execute(sql.raw(`SELECT id, kind, ref_id, payload FROM ${QUEUE} ORDER BY id LIMIT ${limit}`))

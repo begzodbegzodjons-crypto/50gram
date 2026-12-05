@@ -122,18 +122,33 @@ export async function POST(req: Request, ctx: Ctx) {
 
   // Boshqa a'zolarga bildirishnoma
   const others = await db.select({ userId: chatMembers.userId }).from(chatMembers).where(eq(chatMembers.chatId, chatId));
-  for (const o of others) {
-    if (o.userId === user.id) continue;
-    await db.insert(notifications).values({
-      userId: o.userId,
-      type: "message",
-      title: user.name,
-      body: text.slice(0, 90) || (kind === "image" ? "📷 rasm" : "🎬 video"),
-      refId: chatId,
-    });
-  }
+  const noteRows = others
+    .filter((o) => o.userId !== user.id)
+    .map((o) => ({ userId: o.userId, type: "message", title: user.name, body: text.slice(0, 90) || (kind === "image" ? "📷 rasm" : "🎬 video"), refId: chatId }));
+  if (noteRows.length) await db.insert(notifications).values(noteRows).catch(() => undefined);
 
   invalidate("chats:");
-  const serialized = await fetchChatMessages(chatId, user.id, { since: new Date(row!.createdAt.getTime() - 1000).toISOString(), limit: 5 });
-  return Response.json({ message: serialized[serialized.length - 1] ?? null, sealed: "queued" });
+  // Javobda qayta o'qish YO'Q (mijozda optimistic message bor, polling yangilaydi) — 2-3 so'rov tejaldi
+  return Response.json({
+    message: {
+      id: row!.id,
+      chatId,
+      senderId: user.id,
+      sender: { id: user.id, username: user.username, name: user.name, avatarUrl: user.avatarUrl, verified: user.verified, premium: user.premium, status: user.status },
+      kind,
+      body: text || null,
+      mediaUrl: body.mediaUrl ?? null,
+      replyToId: body.replyToId ?? null,
+      replyPreview: null,
+      forwardedFrom: null,
+      views: 0,
+      edited: false,
+      deleted: false,
+      blockHeight: null,
+      blockHash: null,
+      reactions: [],
+      createdAt: row!.createdAt.toISOString(),
+    },
+    sealed: "queued",
+  });
 }
