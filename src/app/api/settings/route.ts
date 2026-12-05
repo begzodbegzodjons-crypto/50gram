@@ -1,4 +1,4 @@
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { db, insertReturning, updateReturning } from "@/db";
 import { chatMembers, messages, posts, sessions, users } from "@/db/schema";
 import { destroySession, publicUser, requireUser } from "@/lib/auth";
@@ -63,8 +63,13 @@ export async function PATCH(req: Request) {
   return Response.json({ user: { ...publicUser(updated!), settings: nextSettings }, settings: nextSettings });
 }
 
-export async function DELETE() {
+export async function DELETE(req: Request) {
   const user = await requireUser();
+  const body = (await req.json().catch(() => ({}))) as { sessionId?: string };
+  if (body.sessionId) {
+    await db.delete(sessions).where(and(eq(sessions.id, body.sessionId), eq(sessions.userId, user.id)));
+    return Response.json({ ok: true, revoked: body.sessionId });
+  }
 
   await appendBlock({ kind: "system", refId: user.id, payload: { event: "account.deleted", username: user.username } }).catch(() => null);
   await db.delete(messages).where(eq(messages.senderId, user.id));

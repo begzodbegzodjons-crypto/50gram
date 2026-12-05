@@ -4,6 +4,7 @@ import { chatMembers, chats, follows, messages, notifications, users } from "@/d
 import { requireUser } from "@/lib/auth";
 import { fetchChatMessages } from "@/lib/dto";
 import { appendBlock } from "@/lib/ledger";
+import { isBlockedBetween } from "@/lib/blocks";
 import { invalidate } from "@/lib/dto";
 
 export const dynamic = "force-dynamic";
@@ -74,6 +75,8 @@ export async function POST(req: Request, ctx: Ctx) {
   const text = (body.text ?? "").trim();
   const kind = body.kind ?? "text";
   if (!text && !body.mediaUrl) return Response.json({ error: "Bo'sh xabar yuborib bo'lmaydi" }, { status: 400 });
+
+  const [chatRowEarly] = await db.select().from(chats).where(eq(chats.id, chatId)).limit(1);
 
   // Maxfiylik siyosati: qabul qiluvchi kim yoza olishini belgilagan
   const [chatRow] = await db.select().from(chats).where(eq(chats.id, chatId)).limit(1);

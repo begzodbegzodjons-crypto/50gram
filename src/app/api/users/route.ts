@@ -23,6 +23,11 @@ async function statsFor(id: string) {
 export async function POST(req: Request) {
   const user = await requireUser();
   const body = (await req.json().catch(() => ({}))) as { action?: string };
+  if (body.action === "clear_notifications") {
+    await db.delete(notifications).where(eq(notifications.userId, user.id));
+    return Response.json({ ok: true, cleared: true });
+  }
+
   if ((body.action ?? "read_all") === "read_all") {
     await db.update(notifications).set({ read: true }).where(sql`${notifications.userId} = ${user.id} and ${notifications.read} = false`);
     return Response.json({ ok: true });

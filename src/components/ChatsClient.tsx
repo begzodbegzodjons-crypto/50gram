@@ -616,6 +616,68 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
               </div>
             </div>
             {active.about && <p className="text-[13px]" style={{ color: "var(--text-dim)" }}>{active.about}</p>}
+            <div className="grid gap-2 sm:grid-cols-2">
+              <button
+                onClick={async () => {
+                  if (!active) return;
+                  try {
+                    if (active.type === "direct" && active.peer) {
+                      await api("/api/blocks", { method: "POST", body: { userId: active.peer.id } });
+                      toast(`${active.peer.name} bloklandi — endi sizga yozа olmaydi`, "ok");
+                    } else {
+                      await api(`/api/chats/${active.id}`, { method: "POST", body: { action: "clear" } });
+                      toast("Tarix tozalandi", "ok");
+                    }
+                    setChatInfo(false);
+                    loadMessages(active.id);
+                    loadChats();
+                  } catch (e) {
+                    toast(e instanceof Error ? e.message : "Bajarilmadi", "err");
+                  }
+                }}
+                className="btn !py-2 text-[12.5px]"
+              >
+                <Icon name={active.type === "direct" ? "lock" : "trash"} size={15} />
+                {active.type === "direct" ? "Bloklash" : "Tarixni tozalash"}
+              </button>
+              <button
+                onClick={async () => {
+                  if (!active) return;
+                  try {
+                    const mode = active.type === "direct" ? "hide" : "leave";
+                    await api(`/api/chats/${active.id}?mode=${mode}`, { method: "DELETE" });
+                    toast(mode === "hide" ? "Chat ro'yxatdan o'chirildi" : "Guruh tark etildi", "ok");
+                    setChatInfo(false);
+                    setActiveId(null);
+                    loadChats();
+                  } catch (e) {
+                    toast(e instanceof Error ? e.message : "O'chirilmadi", "err");
+                  }
+                }}
+                className="btn !py-2 text-[12.5px]"
+                style={{ borderColor: "color-mix(in srgb,var(--danger) 40%, transparent)", color: "var(--danger)" }}
+              >
+                <Icon name="trash" size={15} />
+                {active.type === "direct" ? "Chatni o'chirish" : "Guruhni tark etish"}
+              </button>
+              {active.type === "direct" && active.peer && (
+                <button
+                  onClick={async () => {
+                    try {
+                      await api(`/api/chats/${active.id}`, { method: "POST", body: { action: "clear" } });
+                      toast("Yozishmalar tozalandi", "ok");
+                      setChatInfo(false);
+                      loadMessages(active.id);
+                    } catch (e) {
+                      toast(e instanceof Error ? e.message : "Tozalanmadi", "err");
+                    }
+                  }}
+                  className="btn !py-2 text-[12.5px] sm:col-span-2"
+                >
+                  <Icon name="refresh" size={15} /> Yozishmalar tarixini tozalash
+                </button>
+              )}
+            </div>
             <div className="grid grid-cols-3 gap-2 text-center">
               {[
                 ["Xabar", String(messages.length)],

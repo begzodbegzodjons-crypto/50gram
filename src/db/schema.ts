@@ -140,6 +140,7 @@ export const chatMembers = mysqlTable(
     role: varchar("role", { length: 12 }).notNull().default("member"),
     pinned: boolean("pinned").notNull().default(false),
     muted: boolean("muted").notNull().default(false),
+    hidden: boolean("hidden").notNull().default(false),
     lastReadAt: timestamp("last_read_at", { mode: "date" }),
     typingUntil: timestamp("typing_until", { mode: "date" }),
     joinedAt: timestamp("joined_at", { mode: "date" }).notNull().defaultNow(),
@@ -204,6 +205,7 @@ export const posts = mysqlTable(
     sharesCount: int("shares_count").notNull().default(0),
     viewers: json("viewers").$type<string[]>(),
     blockHash: varchar("block_hash", { length: 64 }),
+    deleted: boolean("deleted").notNull().default(false),
     expiresAt: timestamp("expires_at", { mode: "date" }),
     createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
   },
@@ -233,6 +235,18 @@ export const likes = mysqlTable(
     createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex("ngx_likes_pair_idx").on(t.userId, t.targetId, t.targetType), index("ngx_likes_target_idx").on(t.targetId)],
+);
+
+export const userBlocks = mysqlTable(
+  "ng_blocks",
+  {
+    id: varchar("id", { length: 36 }).primaryKey().$defaultFn(uid),
+    userId: varchar("user_id", { length: 36 }).notNull(),
+    blockedId: varchar("blocked_id", { length: 36 }).notNull(),
+    reason: varchar("reason", { length: 200 }),
+    createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("ngx_blocks_pair").on(t.userId, t.blockedId), index("ngx_blocks_user").on(t.userId)],
 );
 
 export const notifications = mysqlTable(

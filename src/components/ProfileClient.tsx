@@ -26,6 +26,7 @@ export function ProfileClient({
   const [followers, setFollowers] = useState(profile.followers);
   const [open, setOpen] = useState<PostDTO | null>(null);
   const [busy, setBusy] = useState(false);
+  const [blocked, setBlocked] = useState(false);
   const isMe = user?.id === profile.id;
 
   async function toggleFollow() {
@@ -99,6 +100,25 @@ export function ProfileClient({
                   </button>
                   <button onClick={startChat} className="btn btn-primary">
                     <Icon name="send" size={15} /> Xabar
+                  </button>
+                  <button
+                    onClick={async () => {
+                      try {
+                        const res = await api<{ blocked: boolean }>("/api/blocks", {
+                          method: blocked ? "DELETE" : "POST",
+                          body: { userId: profile.id },
+                        });
+                        setBlocked(res.blocked);
+                        toast(res.blocked ? `${profile.name} bloklandi` : "Blok bekor qilindi", "ok");
+                      } catch (e) {
+                        toast(e instanceof Error ? e.message : "Bajarilmadi", "err");
+                      }
+                    }}
+                    className="btn"
+                    title={blocked ? "Blokni bekor qilish" : "Bloklash"}
+                    style={blocked ? { borderColor: "color-mix(in srgb,var(--danger) 45%, transparent)", color: "var(--danger)" } : undefined}
+                  >
+                    <Icon name="lock" size={15} /> {blocked ? "Blokda" : "Bloklash"}
                   </button>
                 </>
               )}

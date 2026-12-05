@@ -3596,6 +3596,11 @@
       "imports": [],
       "format": "cjs"
     },
+    ".open-next/server-functions/default/.next/server/app/api/chats/[chatId]/route_client-reference-manifest.js": {
+      "bytes": 304,
+      "imports": [],
+      "format": "cjs"
+    },
     ".open-next/server-functions/default/.next/server/app/api/messages/[id]/route_client-reference-manifest.js": {
       "bytes": 303,
       "imports": [],
@@ -3636,12 +3641,17 @@
       "imports": [],
       "format": "cjs"
     },
-    ".open-next/server-functions/default/.next/server/app/api/users/route_client-reference-manifest.js": {
-      "bytes": 295,
+    ".open-next/server-functions/default/.next/server/app/api/blocks/route_client-reference-manifest.js": {
+      "bytes": 296,
       "imports": [],
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/app/api/vault/route_client-reference-manifest.js": {
+      "bytes": 295,
+      "imports": [],
+      "format": "cjs"
+    },
+    ".open-next/server-functions/default/.next/server/app/api/users/route_client-reference-manifest.js": {
       "bytes": 295,
       "imports": [],
       "format": "cjs"
@@ -3672,7 +3682,7 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/node_modules/next/dist/server/load-manifest.external.js": {
-      "bytes": 121421,
+      "bytes": 122601,
       "imports": [
         {
           "path": "path",
@@ -3698,6 +3708,11 @@
           "path": ".open-next/server-functions/default/.next/server/app/api/chats/[chatId]/messages/route_client-reference-manifest.js",
           "kind": "require-call",
           "original": "/app/.open-next/server-functions/default/.next/server/app/api/chats/[chatId]/messages/route_client-reference-manifest.js"
+        },
+        {
+          "path": ".open-next/server-functions/default/.next/server/app/api/chats/[chatId]/route_client-reference-manifest.js",
+          "kind": "require-call",
+          "original": "/app/.open-next/server-functions/default/.next/server/app/api/chats/[chatId]/route_client-reference-manifest.js"
         },
         {
           "path": ".open-next/server-functions/default/.next/server/app/api/messages/[id]/route_client-reference-manifest.js",
@@ -3740,14 +3755,19 @@
           "original": "/app/.open-next/server-functions/default/.next/server/app/api/health/route_client-reference-manifest.js"
         },
         {
-          "path": ".open-next/server-functions/default/.next/server/app/api/users/route_client-reference-manifest.js",
+          "path": ".open-next/server-functions/default/.next/server/app/api/blocks/route_client-reference-manifest.js",
           "kind": "require-call",
-          "original": "/app/.open-next/server-functions/default/.next/server/app/api/users/route_client-reference-manifest.js"
+          "original": "/app/.open-next/server-functions/default/.next/server/app/api/blocks/route_client-reference-manifest.js"
         },
         {
           "path": ".open-next/server-functions/default/.next/server/app/api/vault/route_client-reference-manifest.js",
           "kind": "require-call",
           "original": "/app/.open-next/server-functions/default/.next/server/app/api/vault/route_client-reference-manifest.js"
+        },
+        {
+          "path": ".open-next/server-functions/default/.next/server/app/api/users/route_client-reference-manifest.js",
+          "kind": "require-call",
+          "original": "/app/.open-next/server-functions/default/.next/server/app/api/users/route_client-reference-manifest.js"
         },
         {
           "path": ".open-next/server-functions/default/.next/server/app/api/media/route_client-reference-manifest.js",
@@ -4316,7 +4336,7 @@
       ],
       "format": "cjs"
     },
-    ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0ruwdr2corj-8._.js": {
+    ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0aweb9wdzhuva._.js": {
       "bytes": 3250,
       "imports": [
         {
@@ -4490,7 +4510,7 @@
       "imports": [],
       "format": "cjs"
     },
-    ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0e4r8nifm7acf._.js": {
+    ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0aa2929udndo-._.js": {
       "bytes": 3008,
       "imports": [
         {
@@ -4832,7 +4852,7 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/chunks/_0rruveslt6asl._.js": {
-      "bytes": 104857,
+      "bytes": 105369,
       "imports": [],
       "format": "cjs"
     },
@@ -4868,6 +4888,82 @@
     },
     ".open-next/server-functions/default/.next/server/chunks/src_lib_mesh_ts_0-scj_hpkp6k6._.js": {
       "bytes": 4091,
+      "imports": [],
+      "format": "cjs"
+    },
+    ".open-next/server-functions/default/.next/server/chunks/[root-of-the-server]__123nzbjyzxq3t._.js": {
+      "bytes": 2883,
+      "imports": [
+        {
+          "path": "crypto",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": ".open-next/server-functions/default/node_modules/next/dist/compiled/@opentelemetry/api/index.js",
+          "kind": "require-call",
+          "original": "next/dist/compiled/@opentelemetry/api"
+        },
+        {
+          "path": ".open-next/server-functions/default/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js",
+          "kind": "require-call",
+          "original": "next/dist/compiled/next-server/app-page-turbo.runtime.prod.js"
+        },
+        {
+          "path": ".open-next/server-functions/default/node_modules/next/dist/server/app-render/action-async-storage.external.js",
+          "kind": "require-call",
+          "original": "next/dist/server/app-render/action-async-storage.external.js"
+        },
+        {
+          "path": ".open-next/server-functions/default/node_modules/next/dist/server/app-render/after-task-async-storage.external.js",
+          "kind": "require-call",
+          "original": "next/dist/server/app-render/after-task-async-storage.external.js"
+        },
+        {
+          "path": ".open-next/server-functions/default/node_modules/next/dist/server/app-render/work-async-storage.external.js",
+          "kind": "require-call",
+          "original": "next/dist/server/app-render/work-async-storage.external.js"
+        },
+        {
+          "path": ".open-next/server-functions/default/node_modules/next/dist/server/app-render/work-unit-async-storage.external.js",
+          "kind": "require-call",
+          "original": "next/dist/server/app-render/work-unit-async-storage.external.js"
+        },
+        {
+          "path": ".open-next/server-functions/default/node_modules/next/dist/server/runtime-reacts.external.js",
+          "kind": "require-call",
+          "original": "next/dist/server/runtime-reacts.external.js"
+        },
+        {
+          "path": ".open-next/server-functions/default/node_modules/next/dist/shared/lib/no-fallback-error.external.js",
+          "kind": "require-call",
+          "original": "next/dist/shared/lib/no-fallback-error.external.js"
+        },
+        {
+          "path": "node:crypto",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:stream",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "path",
+          "kind": "require-call",
+          "external": true
+        }
+      ],
+      "format": "cjs"
+    },
+    ".open-next/server-functions/default/.next/server/chunks/_0dktmia6tfepv._.js": {
+      "bytes": 7424,
+      "imports": [],
+      "format": "cjs"
+    },
+    ".open-next/server-functions/default/.next/server/chunks/_next-internal_server_app_api_blocks_route_actions_1tutolhjqtv2k.js": {
+      "bytes": 128,
       "imports": [],
       "format": "cjs"
     },
@@ -4943,12 +5039,22 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/chunks/_1e6dc3ppiqb-s._.js": {
-      "bytes": 10219,
+      "bytes": 10294,
       "imports": [],
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/chunks/src_lib_dto_ts_1fl5p4-ac9i8a._.js": {
       "bytes": 6038,
+      "imports": [],
+      "format": "cjs"
+    },
+    ".open-next/server-functions/default/.next/server/chunks/_1t77sn028ddno._.js": {
+      "bytes": 9552,
+      "imports": [],
+      "format": "cjs"
+    },
+    ".open-next/server-functions/default/.next/server/chunks/_next-internal_server_app_api_chats_[chatId]_route_actions_0csutxmb4yxdo.js": {
+      "bytes": 141,
       "imports": [],
       "format": "cjs"
     },
@@ -5054,7 +5160,7 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/chunks/_19_u1ewuuu267._.js": {
-      "bytes": 104857,
+      "bytes": 105369,
       "imports": [],
       "format": "cjs"
     },
@@ -5069,7 +5175,7 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/chunks/_1kfynno9m3s5u._.js": {
-      "bytes": 9707,
+      "bytes": 10812,
       "imports": [],
       "format": "cjs"
     },
@@ -5114,12 +5220,12 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/chunks/_0-si01cxatzj3._.js": {
-      "bytes": 104857,
+      "bytes": 105369,
       "imports": [],
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/chunks/_0hxl3rde58b84._.js": {
-      "bytes": 19255,
+      "bytes": 19399,
       "imports": [],
       "format": "cjs"
     },
@@ -5139,7 +5245,7 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/chunks/_0_isnmgm95cce._.js": {
-      "bytes": 104857,
+      "bytes": 105369,
       "imports": [],
       "format": "cjs"
     },
@@ -5149,7 +5255,7 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/chunks/_1pvqo-qnv-nqm._.js": {
-      "bytes": 8660,
+      "bytes": 8865,
       "imports": [],
       "format": "cjs"
     },
@@ -5159,7 +5265,7 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/chunks/_10-mo9m66p6fl._.js": {
-      "bytes": 9907,
+      "bytes": 10056,
       "imports": [],
       "format": "cjs"
     },
@@ -5169,49 +5275,13 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/chunks/_1h_ijbpexdf2u._.js": {
-      "bytes": 33844,
+      "bytes": 33939,
       "imports": [],
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/chunks/_next-internal_server_app_api_vault_route_actions_148f0kyv3da7o.js": {
       "bytes": 128,
       "imports": [],
-      "format": "cjs"
-    },
-    ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0avgmkci5agt1._.js": {
-      "bytes": 2568,
-      "imports": [
-        {
-          "path": ".open-next/server-functions/default/node_modules/next/dist/server/app-render/action-async-storage.external.js",
-          "kind": "require-call",
-          "original": "next/dist/server/app-render/action-async-storage.external.js"
-        },
-        {
-          "path": ".open-next/server-functions/default/node_modules/next/dist/server/app-render/after-task-async-storage.external.js",
-          "kind": "require-call",
-          "original": "next/dist/server/app-render/after-task-async-storage.external.js"
-        },
-        {
-          "path": ".open-next/server-functions/default/node_modules/next/dist/server/app-render/work-async-storage.external.js",
-          "kind": "require-call",
-          "original": "next/dist/server/app-render/work-async-storage.external.js"
-        },
-        {
-          "path": ".open-next/server-functions/default/node_modules/next/dist/server/app-render/work-unit-async-storage.external.js",
-          "kind": "require-call",
-          "original": "next/dist/server/app-render/work-unit-async-storage.external.js"
-        },
-        {
-          "path": ".open-next/server-functions/default/node_modules/next/dist/server/runtime-reacts.external.js",
-          "kind": "require-call",
-          "original": "next/dist/server/runtime-reacts.external.js"
-        },
-        {
-          "path": "node:crypto",
-          "kind": "require-call",
-          "external": true
-        }
-      ],
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0bor-zwdrqzwt._.js": {
@@ -5250,8 +5320,44 @@
       ],
       "format": "cjs"
     },
+    ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0i48s9g2ardac._.js": {
+      "bytes": 2568,
+      "imports": [
+        {
+          "path": ".open-next/server-functions/default/node_modules/next/dist/server/app-render/action-async-storage.external.js",
+          "kind": "require-call",
+          "original": "next/dist/server/app-render/action-async-storage.external.js"
+        },
+        {
+          "path": ".open-next/server-functions/default/node_modules/next/dist/server/app-render/after-task-async-storage.external.js",
+          "kind": "require-call",
+          "original": "next/dist/server/app-render/after-task-async-storage.external.js"
+        },
+        {
+          "path": ".open-next/server-functions/default/node_modules/next/dist/server/app-render/work-async-storage.external.js",
+          "kind": "require-call",
+          "original": "next/dist/server/app-render/work-async-storage.external.js"
+        },
+        {
+          "path": ".open-next/server-functions/default/node_modules/next/dist/server/app-render/work-unit-async-storage.external.js",
+          "kind": "require-call",
+          "original": "next/dist/server/app-render/work-unit-async-storage.external.js"
+        },
+        {
+          "path": ".open-next/server-functions/default/node_modules/next/dist/server/runtime-reacts.external.js",
+          "kind": "require-call",
+          "original": "next/dist/server/runtime-reacts.external.js"
+        },
+        {
+          "path": "node:crypto",
+          "kind": "require-call",
+          "external": true
+        }
+      ],
+      "format": "cjs"
+    },
     ".open-next/server-functions/default/.next/server/chunks/ssr/_05v04vna1angp._.js": {
-      "bytes": 105036,
+      "bytes": 105548,
       "imports": [],
       "format": "cjs"
     },
@@ -5321,7 +5427,7 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/chunks/ssr/src_components_ChatsClient_tsx_0w1tzatwamdus._.js": {
-      "bytes": 21937,
+      "bytes": 23487,
       "imports": [],
       "format": "cjs"
     },
@@ -5544,7 +5650,7 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/chunks/ssr/src_components_FeedClient_tsx_0wd6dkshak1ro._.js": {
-      "bytes": 17581,
+      "bytes": 18461,
       "imports": [],
       "format": "cjs"
     },
@@ -5789,7 +5895,7 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/chunks/ssr/src_components_SettingsClient_tsx_0ql8-t46vhfj1._.js": {
-      "bytes": 20003,
+      "bytes": 21748,
       "imports": [],
       "format": "cjs"
     },
@@ -5891,7 +5997,7 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/chunks/ssr/src_components_ProfileClient_tsx_0xdx7nkc95dx4._.js": {
-      "bytes": 9519,
+      "bytes": 10041,
       "imports": [],
       "format": "cjs"
     },
@@ -5946,7 +6052,7 @@
       "imports": [],
       "format": "cjs"
     },
-    ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0355gcx7xegr-._.js": {
+    ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__1_a0qwdixbnbl._.js": {
       "bytes": 3431,
       "imports": [
         {
@@ -6042,7 +6148,7 @@
       "imports": [],
       "format": "cjs"
     },
-    ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0j90b9sdohtqq._.js": {
+    ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__1dlj-_h_6ysdm._.js": {
       "bytes": 4492,
       "imports": [
         {
@@ -6114,7 +6220,7 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/chunks/ssr/_1o_2-gl9bdf91._.js": {
-      "bytes": 105036,
+      "bytes": 105548,
       "imports": [],
       "format": "cjs"
     },
@@ -6154,7 +6260,7 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/chunks/ssr/[turbopack]_runtime.js": {
-      "bytes": 72277,
+      "bytes": 73267,
       "imports": [
         {
           "path": "worker_threads",
@@ -6187,9 +6293,9 @@
           "original": "/app/.open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0-43bkul252ly._.js"
         },
         {
-          "path": ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0ruwdr2corj-8._.js",
+          "path": ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0aweb9wdzhuva._.js",
           "kind": "require-call",
-          "original": "/app/.open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0ruwdr2corj-8._.js"
+          "original": "/app/.open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0aweb9wdzhuva._.js"
         },
         {
           "path": ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__1ftbsf7kcx7l0._.js",
@@ -6257,9 +6363,9 @@
           "original": "/app/.open-next/server-functions/default/.next/server/chunks/ssr/node_modules_next_dist_esm_build_templates_app-page_0k6_l1jr3jsqq.js"
         },
         {
-          "path": ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0e4r8nifm7acf._.js",
+          "path": ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0aa2929udndo-._.js",
           "kind": "require-call",
-          "original": "/app/.open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0e4r8nifm7acf._.js"
+          "original": "/app/.open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0aa2929udndo-._.js"
         },
         {
           "path": ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0o1q76o51d6k5._.js",
@@ -6342,6 +6448,21 @@
           "original": "/app/.open-next/server-functions/default/.next/server/chunks/src_lib_mesh_ts_0-scj_hpkp6k6._.js"
         },
         {
+          "path": ".open-next/server-functions/default/.next/server/chunks/[root-of-the-server]__123nzbjyzxq3t._.js",
+          "kind": "require-call",
+          "original": "/app/.open-next/server-functions/default/.next/server/chunks/[root-of-the-server]__123nzbjyzxq3t._.js"
+        },
+        {
+          "path": ".open-next/server-functions/default/.next/server/chunks/_0dktmia6tfepv._.js",
+          "kind": "require-call",
+          "original": "/app/.open-next/server-functions/default/.next/server/chunks/_0dktmia6tfepv._.js"
+        },
+        {
+          "path": ".open-next/server-functions/default/.next/server/chunks/_next-internal_server_app_api_blocks_route_actions_1tutolhjqtv2k.js",
+          "kind": "require-call",
+          "original": "/app/.open-next/server-functions/default/.next/server/chunks/_next-internal_server_app_api_blocks_route_actions_1tutolhjqtv2k.js"
+        },
+        {
           "path": ".open-next/server-functions/default/.next/server/chunks/1oeh_server_app_api_chats_[chatId]_messages_route_actions_0k7rb2os8_9fj.js",
           "kind": "require-call",
           "original": "/app/.open-next/server-functions/default/.next/server/chunks/1oeh_server_app_api_chats_[chatId]_messages_route_actions_0k7rb2os8_9fj.js"
@@ -6360,6 +6481,16 @@
           "path": ".open-next/server-functions/default/.next/server/chunks/src_lib_dto_ts_1fl5p4-ac9i8a._.js",
           "kind": "require-call",
           "original": "/app/.open-next/server-functions/default/.next/server/chunks/src_lib_dto_ts_1fl5p4-ac9i8a._.js"
+        },
+        {
+          "path": ".open-next/server-functions/default/.next/server/chunks/_1t77sn028ddno._.js",
+          "kind": "require-call",
+          "original": "/app/.open-next/server-functions/default/.next/server/chunks/_1t77sn028ddno._.js"
+        },
+        {
+          "path": ".open-next/server-functions/default/.next/server/chunks/_next-internal_server_app_api_chats_[chatId]_route_actions_0csutxmb4yxdo.js",
+          "kind": "require-call",
+          "original": "/app/.open-next/server-functions/default/.next/server/chunks/_next-internal_server_app_api_chats_[chatId]_route_actions_0csutxmb4yxdo.js"
         },
         {
           "path": ".open-next/server-functions/default/.next/server/chunks/_1qajwoo36c_fo._.js",
@@ -6537,14 +6668,14 @@
           "original": "/app/.open-next/server-functions/default/.next/server/chunks/_next-internal_server_app_api_vault_route_actions_148f0kyv3da7o.js"
         },
         {
-          "path": ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0avgmkci5agt1._.js",
-          "kind": "require-call",
-          "original": "/app/.open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0avgmkci5agt1._.js"
-        },
-        {
           "path": ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0bor-zwdrqzwt._.js",
           "kind": "require-call",
           "original": "/app/.open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0bor-zwdrqzwt._.js"
+        },
+        {
+          "path": ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0i48s9g2ardac._.js",
+          "kind": "require-call",
+          "original": "/app/.open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0i48s9g2ardac._.js"
         },
         {
           "path": ".open-next/server-functions/default/.next/server/chunks/ssr/_05v04vna1angp._.js",
@@ -6902,9 +7033,9 @@
           "original": "/app/.open-next/server-functions/default/.next/server/chunks/ssr/src_components_VaultClient_tsx_01d_f8885lejg._.js"
         },
         {
-          "path": ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0355gcx7xegr-._.js",
+          "path": ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__1_a0qwdixbnbl._.js",
           "kind": "require-call",
-          "original": "/app/.open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0355gcx7xegr-._.js"
+          "original": "/app/.open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__1_a0qwdixbnbl._.js"
         },
         {
           "path": ".open-next/server-functions/default/.next/server/chunks/ssr/_next-internal_server_app_login_page_actions_04fnjo0ny9dmg.js",
@@ -6937,9 +7068,9 @@
           "original": "/app/.open-next/server-functions/default/.next/server/chunks/ssr/src_components_icons_tsx_0z29dtgi_7oxb._.js"
         },
         {
-          "path": ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0j90b9sdohtqq._.js",
+          "path": ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__1dlj-_h_6ysdm._.js",
           "kind": "require-call",
-          "original": "/app/.open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0j90b9sdohtqq._.js"
+          "original": "/app/.open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__1dlj-_h_6ysdm._.js"
         },
         {
           "path": ".open-next/server-functions/default/.next/server/chunks/ssr/_1ni102z7zgjvb._.js",
@@ -6995,7 +7126,7 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/chunks/[turbopack]_runtime.js": {
-      "bytes": 72267,
+      "bytes": 73257,
       "imports": [
         {
           "path": "worker_threads",
@@ -7028,9 +7159,9 @@
           "original": "/app/.open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0-43bkul252ly._.js"
         },
         {
-          "path": ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0ruwdr2corj-8._.js",
+          "path": ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0aweb9wdzhuva._.js",
           "kind": "require-call",
-          "original": "/app/.open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0ruwdr2corj-8._.js"
+          "original": "/app/.open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0aweb9wdzhuva._.js"
         },
         {
           "path": ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__1ftbsf7kcx7l0._.js",
@@ -7098,9 +7229,9 @@
           "original": "/app/.open-next/server-functions/default/.next/server/chunks/ssr/node_modules_next_dist_esm_build_templates_app-page_0k6_l1jr3jsqq.js"
         },
         {
-          "path": ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0e4r8nifm7acf._.js",
+          "path": ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0aa2929udndo-._.js",
           "kind": "require-call",
-          "original": "/app/.open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0e4r8nifm7acf._.js"
+          "original": "/app/.open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0aa2929udndo-._.js"
         },
         {
           "path": ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0o1q76o51d6k5._.js",
@@ -7183,6 +7314,21 @@
           "original": "/app/.open-next/server-functions/default/.next/server/chunks/src_lib_mesh_ts_0-scj_hpkp6k6._.js"
         },
         {
+          "path": ".open-next/server-functions/default/.next/server/chunks/[root-of-the-server]__123nzbjyzxq3t._.js",
+          "kind": "require-call",
+          "original": "/app/.open-next/server-functions/default/.next/server/chunks/[root-of-the-server]__123nzbjyzxq3t._.js"
+        },
+        {
+          "path": ".open-next/server-functions/default/.next/server/chunks/_0dktmia6tfepv._.js",
+          "kind": "require-call",
+          "original": "/app/.open-next/server-functions/default/.next/server/chunks/_0dktmia6tfepv._.js"
+        },
+        {
+          "path": ".open-next/server-functions/default/.next/server/chunks/_next-internal_server_app_api_blocks_route_actions_1tutolhjqtv2k.js",
+          "kind": "require-call",
+          "original": "/app/.open-next/server-functions/default/.next/server/chunks/_next-internal_server_app_api_blocks_route_actions_1tutolhjqtv2k.js"
+        },
+        {
           "path": ".open-next/server-functions/default/.next/server/chunks/1oeh_server_app_api_chats_[chatId]_messages_route_actions_0k7rb2os8_9fj.js",
           "kind": "require-call",
           "original": "/app/.open-next/server-functions/default/.next/server/chunks/1oeh_server_app_api_chats_[chatId]_messages_route_actions_0k7rb2os8_9fj.js"
@@ -7201,6 +7347,16 @@
           "path": ".open-next/server-functions/default/.next/server/chunks/src_lib_dto_ts_1fl5p4-ac9i8a._.js",
           "kind": "require-call",
           "original": "/app/.open-next/server-functions/default/.next/server/chunks/src_lib_dto_ts_1fl5p4-ac9i8a._.js"
+        },
+        {
+          "path": ".open-next/server-functions/default/.next/server/chunks/_1t77sn028ddno._.js",
+          "kind": "require-call",
+          "original": "/app/.open-next/server-functions/default/.next/server/chunks/_1t77sn028ddno._.js"
+        },
+        {
+          "path": ".open-next/server-functions/default/.next/server/chunks/_next-internal_server_app_api_chats_[chatId]_route_actions_0csutxmb4yxdo.js",
+          "kind": "require-call",
+          "original": "/app/.open-next/server-functions/default/.next/server/chunks/_next-internal_server_app_api_chats_[chatId]_route_actions_0csutxmb4yxdo.js"
         },
         {
           "path": ".open-next/server-functions/default/.next/server/chunks/_1qajwoo36c_fo._.js",
@@ -7378,14 +7534,14 @@
           "original": "/app/.open-next/server-functions/default/.next/server/chunks/_next-internal_server_app_api_vault_route_actions_148f0kyv3da7o.js"
         },
         {
-          "path": ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0avgmkci5agt1._.js",
-          "kind": "require-call",
-          "original": "/app/.open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0avgmkci5agt1._.js"
-        },
-        {
           "path": ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0bor-zwdrqzwt._.js",
           "kind": "require-call",
           "original": "/app/.open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0bor-zwdrqzwt._.js"
+        },
+        {
+          "path": ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0i48s9g2ardac._.js",
+          "kind": "require-call",
+          "original": "/app/.open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0i48s9g2ardac._.js"
         },
         {
           "path": ".open-next/server-functions/default/.next/server/chunks/ssr/_05v04vna1angp._.js",
@@ -7743,9 +7899,9 @@
           "original": "/app/.open-next/server-functions/default/.next/server/chunks/ssr/src_components_VaultClient_tsx_01d_f8885lejg._.js"
         },
         {
-          "path": ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0355gcx7xegr-._.js",
+          "path": ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__1_a0qwdixbnbl._.js",
           "kind": "require-call",
-          "original": "/app/.open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0355gcx7xegr-._.js"
+          "original": "/app/.open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__1_a0qwdixbnbl._.js"
         },
         {
           "path": ".open-next/server-functions/default/.next/server/chunks/ssr/_next-internal_server_app_login_page_actions_04fnjo0ny9dmg.js",
@@ -7778,9 +7934,9 @@
           "original": "/app/.open-next/server-functions/default/.next/server/chunks/ssr/src_components_icons_tsx_0z29dtgi_7oxb._.js"
         },
         {
-          "path": ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0j90b9sdohtqq._.js",
+          "path": ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__1dlj-_h_6ysdm._.js",
           "kind": "require-call",
-          "original": "/app/.open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0j90b9sdohtqq._.js"
+          "original": "/app/.open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__1dlj-_h_6ysdm._.js"
         },
         {
           "path": ".open-next/server-functions/default/.next/server/chunks/ssr/_1ni102z7zgjvb._.js",
@@ -7857,6 +8013,17 @@
       ],
       "format": "cjs"
     },
+    ".open-next/server-functions/default/.next/server/app/api/chats/[chatId]/route.js": {
+      "bytes": 481,
+      "imports": [
+        {
+          "path": ".open-next/server-functions/default/.next/server/chunks/[turbopack]_runtime.js",
+          "kind": "require-call",
+          "original": "../../../../chunks/[turbopack]_runtime.js"
+        }
+      ],
+      "format": "cjs"
+    },
     ".open-next/server-functions/default/.next/server/app/api/messages/[id]/route.js": {
       "bytes": 537,
       "imports": [
@@ -7880,7 +8047,7 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/app/api/interactions/route.js": {
-      "bytes": 705,
+      "bytes": 714,
       "imports": [
         {
           "path": ".open-next/server-functions/default/.next/server/chunks/[turbopack]_runtime.js",
@@ -7891,7 +8058,7 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/app/api/rtc/[action]/route.js": {
-      "bytes": 647,
+      "bytes": 656,
       "imports": [
         {
           "path": ".open-next/server-functions/default/.next/server/chunks/[turbopack]_runtime.js",
@@ -7985,6 +8152,17 @@
           "path": ".open-next/server-functions/default/.next/server/chunks/ssr/[turbopack]_runtime.js",
           "kind": "require-call",
           "original": "../../../chunks/ssr/[turbopack]_runtime.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    ".open-next/server-functions/default/.next/server/app/api/blocks/route.js": {
+      "bytes": 471,
+      "imports": [
+        {
+          "path": ".open-next/server-functions/default/.next/server/chunks/[turbopack]_runtime.js",
+          "kind": "require-call",
+          "original": "../../../chunks/[turbopack]_runtime.js"
         }
       ],
       "format": "cjs"
@@ -8221,7 +8399,7 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/node_modules/next/dist/server/require.js": {
-      "bytes": 10764,
+      "bytes": 11154,
       "imports": [
         {
           "path": "path",
@@ -8277,6 +8455,11 @@
           "path": ".open-next/server-functions/default/.next/server/app/app/console/diagnostics/page.js",
           "kind": "require-call",
           "original": "/app/.open-next/server-functions/default/.next/server/app/app/console/diagnostics/page.js"
+        },
+        {
+          "path": ".open-next/server-functions/default/.next/server/app/api/chats/[chatId]/route.js",
+          "kind": "require-call",
+          "original": "/app/.open-next/server-functions/default/.next/server/app/api/chats/[chatId]/route.js"
         },
         {
           "path": ".open-next/server-functions/default/.next/server/app/api/messages/[id]/route.js",
@@ -8337,6 +8520,11 @@
           "path": ".open-next/server-functions/default/.next/server/app/app/settings/page.js",
           "kind": "require-call",
           "original": "/app/.open-next/server-functions/default/.next/server/app/app/settings/page.js"
+        },
+        {
+          "path": ".open-next/server-functions/default/.next/server/app/api/blocks/route.js",
+          "kind": "require-call",
+          "original": "/app/.open-next/server-functions/default/.next/server/app/api/blocks/route.js"
         },
         {
           "path": ".open-next/server-functions/default/.next/server/app/api/health/route.js",
@@ -9791,7 +9979,7 @@
       "format": "esm"
     },
     ".open-next/server-functions/default/index.mjs": {
-      "bytes": 103752,
+      "bytes": 104243,
       "imports": [
         {
           "path": "node:module",
@@ -10311,7 +10499,22 @@
           "external": true
         },
         {
+          "path": "crypto",
+          "kind": "require-call",
+          "external": true
+        },
+        {
           "path": "node:crypto",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:stream",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "path",
           "kind": "require-call",
           "external": true
         },
@@ -10327,6 +10530,11 @@
         },
         {
           "path": "path",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:crypto",
           "kind": "require-call",
           "external": true
         },
@@ -11488,6 +11696,9 @@
         ".open-next/server-functions/default/.next/server/app/api/chats/[chatId]/messages/route_client-reference-manifest.js": {
           "bytesInOutput": 549
         },
+        ".open-next/server-functions/default/.next/server/app/api/chats/[chatId]/route_client-reference-manifest.js": {
+          "bytesInOutput": 532
+        },
         ".open-next/server-functions/default/.next/server/app/api/messages/[id]/route_client-reference-manifest.js": {
           "bytesInOutput": 530
         },
@@ -11510,12 +11721,15 @@
           "bytesInOutput": 516
         },
         ".open-next/server-functions/default/.next/server/app/api/health/route_client-reference-manifest.js": {
-          "bytesInOutput": 516
+          "bytesInOutput": 517
         },
-        ".open-next/server-functions/default/.next/server/app/api/users/route_client-reference-manifest.js": {
-          "bytesInOutput": 515
+        ".open-next/server-functions/default/.next/server/app/api/blocks/route_client-reference-manifest.js": {
+          "bytesInOutput": 517
         },
         ".open-next/server-functions/default/.next/server/app/api/vault/route_client-reference-manifest.js": {
+          "bytesInOutput": 515
+        },
+        ".open-next/server-functions/default/.next/server/app/api/users/route_client-reference-manifest.js": {
           "bytesInOutput": 515
         },
         ".open-next/server-functions/default/.next/server/app/api/media/route_client-reference-manifest.js": {
@@ -11534,7 +11748,7 @@
           "bytesInOutput": 513
         },
         ".open-next/server-functions/default/node_modules/next/dist/server/load-manifest.external.js": {
-          "bytesInOutput": 129138
+          "bytesInOutput": 130216
         },
         ".open-next/cloudflare-templates/shims/throw.js": {
           "bytesInOutput": 262
@@ -11608,7 +11822,7 @@
         ".open-next/server-functions/default/node_modules/next/dist/server/app-render/dynamic-access-async-storage.external.js": {
           "bytesInOutput": 1146
         },
-        ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0ruwdr2corj-8._.js": {
+        ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0aweb9wdzhuva._.js": {
           "bytesInOutput": 4315
         },
         ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__1ftbsf7kcx7l0._.js": {
@@ -11647,8 +11861,8 @@
         ".open-next/server-functions/default/.next/server/chunks/ssr/node_modules_next_dist_esm_build_templates_app-page_0k6_l1jr3jsqq.js": {
           "bytesInOutput": 3524
         },
-        ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0e4r8nifm7acf._.js": {
-          "bytesInOutput": 3990
+        ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0aa2929udndo-._.js": {
+          "bytesInOutput": 3989
         },
         ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0o1q76o51d6k5._.js": {
           "bytesInOutput": 3025
@@ -11675,7 +11889,7 @@
           "bytesInOutput": 2426
         },
         ".open-next/server-functions/default/.next/server/chunks/_0rruveslt6asl._.js": {
-          "bytesInOutput": 154105
+          "bytesInOutput": 154686
         },
         ".open-next/server-functions/default/.next/server/chunks/_1r70_2a0fgkzl._.js": {
           "bytesInOutput": 14712
@@ -11698,6 +11912,15 @@
         ".open-next/server-functions/default/.next/server/chunks/src_lib_mesh_ts_0-scj_hpkp6k6._.js": {
           "bytesInOutput": 5437
         },
+        ".open-next/server-functions/default/.next/server/chunks/[root-of-the-server]__123nzbjyzxq3t._.js": {
+          "bytesInOutput": 3471
+        },
+        ".open-next/server-functions/default/.next/server/chunks/_0dktmia6tfepv._.js": {
+          "bytesInOutput": 9933
+        },
+        ".open-next/server-functions/default/.next/server/chunks/_next-internal_server_app_api_blocks_route_actions_1tutolhjqtv2k.js": {
+          "bytesInOutput": 315
+        },
         ".open-next/server-functions/default/.next/server/chunks/1oeh_server_app_api_chats_[chatId]_messages_route_actions_0k7rb2os8_9fj.js": {
           "bytesInOutput": 328
         },
@@ -11705,10 +11928,16 @@
           "bytesInOutput": 1811
         },
         ".open-next/server-functions/default/.next/server/chunks/_1e6dc3ppiqb-s._.js": {
-          "bytesInOutput": 13253
+          "bytesInOutput": 13333
         },
         ".open-next/server-functions/default/.next/server/chunks/src_lib_dto_ts_1fl5p4-ac9i8a._.js": {
           "bytesInOutput": 8066
+        },
+        ".open-next/server-functions/default/.next/server/chunks/_1t77sn028ddno._.js": {
+          "bytesInOutput": 12384
+        },
+        ".open-next/server-functions/default/.next/server/chunks/_next-internal_server_app_api_chats_[chatId]_route_actions_0csutxmb4yxdo.js": {
+          "bytesInOutput": 330
         },
         ".open-next/server-functions/default/.next/server/chunks/_1qajwoo36c_fo._.js": {
           "bytesInOutput": 11767
@@ -11741,7 +11970,7 @@
           "bytesInOutput": 311
         },
         ".open-next/server-functions/default/.next/server/chunks/_19_u1ewuuu267._.js": {
-          "bytesInOutput": 154103
+          "bytesInOutput": 154684
         },
         ".open-next/server-functions/default/.next/server/chunks/_1y5_49ip8l9oe._.js": {
           "bytesInOutput": 13933
@@ -11750,7 +11979,7 @@
           "bytesInOutput": 315
         },
         ".open-next/server-functions/default/.next/server/chunks/_1kfynno9m3s5u._.js": {
-          "bytesInOutput": 12759
+          "bytesInOutput": 14087
         },
         ".open-next/server-functions/default/.next/server/chunks/_next-internal_server_app_api_interactions_route_actions_1kxc-fk3dx0io.js": {
           "bytesInOutput": 327
@@ -11777,10 +12006,10 @@
           "bytesInOutput": 327
         },
         ".open-next/server-functions/default/.next/server/chunks/_0-si01cxatzj3._.js": {
-          "bytesInOutput": 154104
+          "bytesInOutput": 154685
         },
         ".open-next/server-functions/default/.next/server/chunks/_0hxl3rde58b84._.js": {
-          "bytesInOutput": 25267
+          "bytesInOutput": 25463
         },
         ".open-next/server-functions/default/.next/server/chunks/_next-internal_server_app_api_rtc_[action]_route_actions_02o_7-6c7de1n.js": {
           "bytesInOutput": 326
@@ -11792,37 +12021,37 @@
           "bytesInOutput": 10812
         },
         ".open-next/server-functions/default/.next/server/chunks/_0_isnmgm95cce._.js": {
-          "bytesInOutput": 154104
+          "bytesInOutput": 154685
         },
         ".open-next/server-functions/default/.next/server/chunks/_next-internal_server_app_api_search_route_actions_0k0mocb1dpixh.js": {
           "bytesInOutput": 316
         },
         ".open-next/server-functions/default/.next/server/chunks/_1pvqo-qnv-nqm._.js": {
-          "bytesInOutput": 11421
+          "bytesInOutput": 11656
         },
         ".open-next/server-functions/default/.next/server/chunks/_next-internal_server_app_api_settings_route_actions_1bpm9acuq1z18.js": {
           "bytesInOutput": 320
         },
         ".open-next/server-functions/default/.next/server/chunks/_10-mo9m66p6fl._.js": {
-          "bytesInOutput": 12938
+          "bytesInOutput": 13112
         },
         ".open-next/server-functions/default/.next/server/chunks/_next-internal_server_app_api_users_route_actions_0mvbx1f3o0s6x.js": {
           "bytesInOutput": 314
         },
         ".open-next/server-functions/default/.next/server/chunks/_1h_ijbpexdf2u._.js": {
-          "bytesInOutput": 39534
+          "bytesInOutput": 39629
         },
         ".open-next/server-functions/default/.next/server/chunks/_next-internal_server_app_api_vault_route_actions_148f0kyv3da7o.js": {
           "bytesInOutput": 314
         },
-        ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0avgmkci5agt1._.js": {
-          "bytesInOutput": 3302
-        },
         ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0bor-zwdrqzwt._.js": {
           "bytesInOutput": 4336
         },
+        ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0i48s9g2ardac._.js": {
+          "bytesInOutput": 3302
+        },
         ".open-next/server-functions/default/.next/server/chunks/ssr/_05v04vna1angp._.js": {
-          "bytesInOutput": 153932
+          "bytesInOutput": 154513
         },
         ".open-next/server-functions/default/.next/server/chunks/ssr/_1kqwpjk9wujqp._.js": {
           "bytesInOutput": 37084
@@ -11864,7 +12093,7 @@
           "bytesInOutput": 17962
         },
         ".open-next/server-functions/default/.next/server/chunks/ssr/src_components_ChatsClient_tsx_0w1tzatwamdus._.js": {
-          "bytesInOutput": 26687
+          "bytesInOutput": 28693
         },
         ".open-next/server-functions/default/.next/server/chunks/ssr/src_components_providers_tsx_20sg2w2hijgn3._.js": {
           "bytesInOutput": 11104
@@ -11942,7 +12171,7 @@
           "bytesInOutput": 3624
         },
         ".open-next/server-functions/default/.next/server/chunks/ssr/src_components_FeedClient_tsx_0wd6dkshak1ro._.js": {
-          "bytesInOutput": 21142
+          "bytesInOutput": 22349
         },
         ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__1iud8hjcjlw4o._.js": {
           "bytesInOutput": 4864
@@ -11996,7 +12225,7 @@
           "bytesInOutput": 3640
         },
         ".open-next/server-functions/default/.next/server/chunks/ssr/src_components_SettingsClient_tsx_0ql8-t46vhfj1._.js": {
-          "bytesInOutput": 23498
+          "bytesInOutput": 25765
         },
         ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__1an-yjdgkr_e9._.js": {
           "bytesInOutput": 4066
@@ -12020,7 +12249,7 @@
           "bytesInOutput": 3697
         },
         ".open-next/server-functions/default/.next/server/chunks/ssr/src_components_ProfileClient_tsx_0xdx7nkc95dx4._.js": {
-          "bytesInOutput": 11276
+          "bytesInOutput": 11971
         },
         ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__1qe_i--fcxlzf._.js": {
           "bytesInOutput": 3830
@@ -12034,8 +12263,8 @@
         ".open-next/server-functions/default/.next/server/chunks/ssr/src_components_VaultClient_tsx_01d_f8885lejg._.js": {
           "bytesInOutput": 15364
         },
-        ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0355gcx7xegr-._.js": {
-          "bytesInOutput": 4503
+        ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__1_a0qwdixbnbl._.js": {
+          "bytesInOutput": 4504
         },
         ".open-next/server-functions/default/.next/server/chunks/ssr/_next-internal_server_app_login_page_actions_04fnjo0ny9dmg.js": {
           "bytesInOutput": 308
@@ -12055,14 +12284,14 @@
         ".open-next/server-functions/default/.next/server/chunks/ssr/src_components_icons_tsx_0z29dtgi_7oxb._.js": {
           "bytesInOutput": 7330
         },
-        ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0j90b9sdohtqq._.js": {
-          "bytesInOutput": 6036
+        ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__1dlj-_h_6ysdm._.js": {
+          "bytesInOutput": 6035
         },
         ".open-next/server-functions/default/.next/server/chunks/ssr/_1ni102z7zgjvb._.js": {
           "bytesInOutput": 27807
         },
         ".open-next/server-functions/default/.next/server/chunks/ssr/_1o_2-gl9bdf91._.js": {
-          "bytesInOutput": 153933
+          "bytesInOutput": 154514
         },
         ".open-next/server-functions/default/.next/server/chunks/ssr/_next-internal_server_app_page_actions_0hhsz1jew5ls7.js": {
           "bytesInOutput": 296
@@ -12086,16 +12315,19 @@
           "bytesInOutput": 3388
         },
         ".open-next/server-functions/default/.next/server/chunks/ssr/[turbopack]_runtime.js": {
-          "bytesInOutput": 48146
+          "bytesInOutput": 48853
         },
         ".open-next/server-functions/default/.next/server/chunks/[turbopack]_runtime.js": {
-          "bytesInOutput": 48133
+          "bytesInOutput": 48840
         },
         ".open-next/server-functions/default/.next/server/app/api/chats/[chatId]/messages/route.js": {
           "bytesInOutput": 809
         },
         ".open-next/server-functions/default/.next/server/app/app/console/diagnostics/page.js": {
           "bytesInOutput": 1722
+        },
+        ".open-next/server-functions/default/.next/server/app/api/chats/[chatId]/route.js": {
+          "bytesInOutput": 670
         },
         ".open-next/server-functions/default/.next/server/app/api/messages/[id]/route.js": {
           "bytesInOutput": 730
@@ -12104,10 +12336,10 @@
           "bytesInOutput": 631
         },
         ".open-next/server-functions/default/.next/server/app/api/interactions/route.js": {
-          "bytesInOutput": 915
+          "bytesInOutput": 924
         },
         ".open-next/server-functions/default/.next/server/app/api/rtc/[action]/route.js": {
-          "bytesInOutput": 849
+          "bytesInOutput": 858
         },
         ".open-next/server-functions/default/.next/server/app/app/console/media/page.js": {
           "bytesInOutput": 1758
@@ -12133,11 +12365,14 @@
         ".open-next/server-functions/default/.next/server/app/app/settings/page.js": {
           "bytesInOutput": 1624
         },
+        ".open-next/server-functions/default/.next/server/app/api/blocks/route.js": {
+          "bytesInOutput": 655
+        },
         ".open-next/server-functions/default/.next/server/app/api/health/route.js": {
-          "bytesInOutput": 663
+          "bytesInOutput": 664
         },
         ".open-next/server-functions/default/.next/server/app/api/search/route.js": {
-          "bytesInOutput": 706
+          "bytesInOutput": 707
         },
         ".open-next/server-functions/default/.next/server/app/_not-found/page.js": {
           "bytesInOutput": 1178
@@ -12197,7 +12432,7 @@
           "bytesInOutput": 1458
         },
         ".open-next/server-functions/default/node_modules/next/dist/server/require.js": {
-          "bytesInOutput": 8577
+          "bytesInOutput": 8839
         },
         ".open-next/server-functions/default/node_modules/next/dist/lib/wait.js": {
           "bytesInOutput": 451
@@ -12368,10 +12603,10 @@
           "bytesInOutput": 7225
         },
         ".open-next/server-functions/default/index.mjs": {
-          "bytesInOutput": 100085
+          "bytesInOutput": 100576
         }
       },
-      "bytes": 6729220
+      "bytes": 6773962
     }
   }
 }

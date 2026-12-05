@@ -1,6 +1,7 @@
 import { and, eq, sql } from "drizzle-orm";
 import { db, insertReturning, updateReturning } from "@/db";
 import { comments, follows, likes, notifications, posts, users } from "@/db/schema";
+import { isBlockedBetween } from "@/lib/blocks";
 import { requireUser } from "@/lib/auth";
 import { appendBlock } from "@/lib/ledger";
 import { invalidate } from "@/lib/dto";
@@ -9,7 +10,7 @@ import { addStoryView } from "@/lib/legacy";
 export const dynamic = "force-dynamic";
 
 type Body = {
-  action: "like" | "comment" | "follow" | "unfollow" | "share" | "story_view" | "post_view";
+  action: "like" | "comment" | "follow" | "unfollow" | "share" | "story_view" | "post_view" | "delete_post" | "delete_comment";
   targetId?: string;
   targetType?: "post" | "comment";
   body?: string;
@@ -20,6 +21,27 @@ export async function POST(req: Request) {
   const data = (await req.json().catch(() => ({}))) as Body;
   const targetId = data.targetId ?? "";
   if (!targetId) return Response.json({ error: "targetId kerak" }, { status: 400 });
+
+  if (data.action === "delete_post") {
+    const rows = await db.select().from(posts).where(eq(posts.id, targetId)).limit(1);
+    const post = rows[0];
+    if (!post) return Response.json({ error: "Post topilmadi" }, { status: 404 });
+    if (post.authorId !== user.id && !user.owner) return Response.json({ error: "Faqat muallif o'chira oladi" }, { status: 403 });
+    await db.delete(comments).where(eq(comments.postId, targetId));
+    await db.delete(likes).where(eq(likes.targetId, targetId));
+    await db.delete(posts).where(eq(posts.id, targetId));
+    return Response.json({ ok: true, deleted: true });
+  }
+
+  if (data.action === "delete_comment") {
+    const rows = await db.select().from(comments).where(eq(comments.id, targetId)).limit(1);
+    const c = rows[0];
+    if (!c) return Response.json({ error: "Izoh topilmadi" }, { status: 404 });
+    if (c.userId !== user.id && !user.owner) return Response.json({ error: "Faqat muallif o'chira oladi" }, { status: 403 });
+    await db.delete(comments).where(eq(comments.id, targetId));
+    await db.update(posts).set({ commentsCount: sql`GREATEST(${posts.commentsCount} - 1, 0)` }).where(eq(posts.id, c.postId));
+    return Response.json({ ok: true, deleted: true });
+  }
 
   if (data.action === "like") {
     const type = data.targetType ?? "post";
@@ -76,6 +98,7 @@ export async function POST(req: Request) {
   }
 
   if (data.action === "follow" || data.action === "unfollow") {
+    if (await isBlockedBetween(user.id, targetId)) return Response.json({ error: "Bu foydalanuvchi bilan aloqa bloklangan" }, { status: 403 });
     const target = await db.select().from(users).where(eq(users.id, targetId)).limit(1);
     if (!target.length) return Response.json({ error: "Foydalanuvchi topilmadi" }, { status: 404 });
     if (targetId === user.id) return Response.json({ error: "O'zingizni kuzata olmaysiz" }, { status: 400 });

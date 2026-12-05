@@ -217,6 +217,23 @@ export function FeedClient({ initialPosts, stories }: { initialPosts: PostDTO[];
                     {p.location && <><span>·</span><Icon name="map" size={10} />{p.location}</>}
                   </p>
                 </div>
+                {p.author.id === user?.id && (
+                  <button
+                    onClick={async () => {
+                      try {
+                        await api("/api/interactions", { method: "POST", body: { action: "delete_post", targetId: p.id } });
+                        setPosts((l) => l.filter((x) => x.id !== p.id));
+                        toast("Post o'chirildi", "ok");
+                      } catch (e) {
+                        toast(e instanceof Error ? e.message : "O'chirilmadi", "err");
+                      }
+                    }}
+                    className="btn btn-ghost !px-2"
+                    title="Postni o'chirish"
+                  >
+                    <Icon name="trash" size={17} style={{ color: "var(--danger)" }} />
+                  </button>
+                )}
                 <button onClick={() => toast("Post havolasi nusxalandi", "ok")} className="btn btn-ghost !px-2">
                   <Icon name="more" size={17} />
                 </button>
@@ -351,6 +368,24 @@ export function FeedClient({ initialPosts, stories }: { initialPosts: PostDTO[];
                       {timeAgo(c.createdAt)}
                       <span className="flex items-center gap-1"><Icon name="heart" size={10} />{c.likesCount}</span>
                       <button className="font-semibold">Javob</button>
+                      {c.user.id === user?.id && (
+                        <button
+                          className="font-semibold"
+                          style={{ color: "var(--danger)" }}
+                          onClick={async () => {
+                            try {
+                              await api("/api/interactions", { method: "POST", body: { action: "delete_comment", targetId: c.id } });
+                              setCommentFor((cf) => (cf ? { ...cf, comments: cf.comments.filter((x) => x.id !== c.id) } : cf));
+                              setPosts((l) => l.map((x) => (x.id === commentFor?.id ? { ...x, comments: x.comments.filter((y) => y.id !== c.id) } : x)));
+                              toast("Izoh o'chirildi", "ok");
+                            } catch (e) {
+                              toast(e instanceof Error ? e.message : "O'chirilmadi", "err");
+                            }
+                          }}
+                        >
+                          O'chirish
+                        </button>
+                      )}
                     </p>
                   </div>
                 </div>

@@ -28,6 +28,7 @@ import {
   type Relay,
 } from "@/lib/rtc";
 import { isOwner, publicCallQuality } from "@/lib/vault";
+import { isBlockedBetween } from "@/lib/blocks";
 
 export const dynamic = "force-dynamic";
 
@@ -202,6 +203,9 @@ export async function POST(req: Request, ctx: Ctx) {
 
     if (b.act === "start") {
       const peerId = String(b.peerId ?? "");
+      if (peerId && peerId !== me.id && (await isBlockedBetween(me.id, peerId))) {
+        return Response.json({ error: "Bu foydalanuvchi bilan qo'ng'iroq bloklangan" }, { status: 403 });
+      }
       const peer = peerId ? await db.select().from(users).where(eq(users.id, peerId)).limit(1) : [];
       const picked = await pickRelay({ zone: (b.zone as string) || undefined });
       const relay = picked.relay;

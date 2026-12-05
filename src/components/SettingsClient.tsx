@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Avatar, Modal, Row, Segmented, Slider, Toggle, useApp } from "@/components/providers";
@@ -334,10 +334,29 @@ export function SettingsClient({ sessions }: { sessions: SessionRow[] }) {
                         <p className="truncate text-[10.5px]" style={{ color: "var(--text-mute)" }}>{(s.device ?? "web").slice(0, 60)} · {timeAgo(s.createdAt)}</p>
                       </div>
                       <span className="chip !text-[10px]" style={{ color: "var(--accent)" }}>faol</span>
+                      <button
+                        onClick={async () => {
+                          try {
+                            await fetch("/api/settings", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sessionId: s.id }) });
+                            toast("Sessiya yopildi", "ok");
+                            setTimeout(() => window.location.reload(), 600);
+                          } catch {
+                            toast("Sessiya yopilmadi", "err");
+                          }
+                        }}
+                        className="btn !px-2 !py-1 text-[11px]"
+                        title="Bu qurilmani chiqarish"
+                      >
+                        <Icon name="logout" size={12} />
+                      </button>
                     </div>
                   ))}
                   {sessions.length === 0 && <p className="py-4 text-center text-xs" style={{ color: "var(--text-mute)" }}>Sessiya yo'q</p>}
                 </div>
+              </Panel>
+
+              <Panel title="Bloklangan foydalanuvchilar" hint="Ular sizga yozа olmaydi, profilingizni ko'rmaydi va qo'ng'iroq qila olmaydi.">
+                <BlockedList />
               </Panel>
 
               <Panel title="Maxfiy bo'lim" hint="Faqat loyiha egasi maxfiy kalit bilan kira oladi.">
@@ -437,6 +456,54 @@ export function SettingsClient({ sessions }: { sessions: SessionRow[] }) {
         </p>
         <input className="input mt-3" value={deleteWord} onChange={(e) => setDeleteWord(e.target.value)} placeholder="O'CHIRISH" />
       </Modal>
+    </div>
+  );
+}
+
+function BlockedList() {
+  const [rows, setRows] = useState<{ id: string; blockedId: string; user: { id: string; name: string; username: string; avatarUrl: string | null } | null }[]>([]);
+  const { toast } = useApp();
+
+  const load = useCallback(async () => {
+    try {
+      const res = await api<{ blocked: typeof rows }>("/api/blocks");
+      setRows(res.blocked ?? []);
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  if (!rows.length) return <p className="py-2 text-[12.5px]" style={{ color: "var(--text-mute)" }}>Siz hech kimni bloklamagansiz.</p>;
+
+  return (
+    <div className="space-y-2">
+      {rows.map((r) => (
+        <div key={r.id} className="flex items-center gap-3 rounded-xl px-3 py-2" style={{ background: "var(--surface-2)" }}>
+          <Avatar name={r.user?.name ?? "?"} src={r.user?.avatarUrl} size={34} />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[13px] font-semibold">{r.user?.name ?? "Foydalanuvchi"}</p>
+            <p className="truncate text-[10.5px]" style={{ color: "var(--text-mute)" }}>@{r.user?.username ?? "—"}</p>
+          </div>
+          <button
+            onClick={async () => {
+              try {
+                await api("/api/blocks", { method: "DELETE", body: { userId: r.blockedId } });
+                setRows((x) => x.filter((y) => y.id !== r.id));
+                toast("Blok bekor qilindi", "ok");
+              } catch (e) {
+                toast(e instanceof Error ? e.message : "Bajarilmadi", "err");
+              }
+            }}
+            className="btn !px-3 !py-1.5 text-[12px]"
+          >
+            Bekor qilish
+          </button>
+        </div>
+      ))}
     </div>
   );
 }

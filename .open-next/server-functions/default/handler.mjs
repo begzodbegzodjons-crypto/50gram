@@ -23405,8 +23405,17 @@ var require_route_client_reference_manifest = __commonJS({
   }
 });
 
-// .open-next/server-functions/default/.next/server/app/api/messages/[id]/route_client-reference-manifest.js
+// .open-next/server-functions/default/.next/server/app/api/chats/[chatId]/route_client-reference-manifest.js
 var require_route_client_reference_manifest2 = __commonJS({
+  ".open-next/server-functions/default/.next/server/app/api/chats/[chatId]/route_client-reference-manifest.js"() {
+    "use strict";
+    globalThis.__RSC_MANIFEST = globalThis.__RSC_MANIFEST || {};
+    globalThis.__RSC_MANIFEST["/api/chats/[chatId]/route"] = { "moduleLoading": { "prefix": "" }, "clientModules": {}, "ssrModuleMapping": {}, "edgeSSRModuleMapping": {}, "rscModuleMapping": {}, "edgeRscModuleMapping": {}, "entryCSSFiles": {}, "entryJSFiles": {} };
+  }
+});
+
+// .open-next/server-functions/default/.next/server/app/api/messages/[id]/route_client-reference-manifest.js
+var require_route_client_reference_manifest3 = __commonJS({
   ".open-next/server-functions/default/.next/server/app/api/messages/[id]/route_client-reference-manifest.js"() {
     "use strict";
     globalThis.__RSC_MANIFEST = globalThis.__RSC_MANIFEST || {};
@@ -23415,7 +23424,7 @@ var require_route_client_reference_manifest2 = __commonJS({
 });
 
 // .open-next/server-functions/default/.next/server/app/api/interactions/route_client-reference-manifest.js
-var require_route_client_reference_manifest3 = __commonJS({
+var require_route_client_reference_manifest4 = __commonJS({
   ".open-next/server-functions/default/.next/server/app/api/interactions/route_client-reference-manifest.js"() {
     "use strict";
     globalThis.__RSC_MANIFEST = globalThis.__RSC_MANIFEST || {};
@@ -23424,7 +23433,7 @@ var require_route_client_reference_manifest3 = __commonJS({
 });
 
 // .open-next/server-functions/default/.next/server/app/api/rtc/[action]/route_client-reference-manifest.js
-var require_route_client_reference_manifest4 = __commonJS({
+var require_route_client_reference_manifest5 = __commonJS({
   ".open-next/server-functions/default/.next/server/app/api/rtc/[action]/route_client-reference-manifest.js"() {
     "use strict";
     globalThis.__RSC_MANIFEST = globalThis.__RSC_MANIFEST || {};
@@ -23433,7 +23442,7 @@ var require_route_client_reference_manifest4 = __commonJS({
 });
 
 // .open-next/server-functions/default/.next/server/app/api/download/apk/route_client-reference-manifest.js
-var require_route_client_reference_manifest5 = __commonJS({
+var require_route_client_reference_manifest6 = __commonJS({
   ".open-next/server-functions/default/.next/server/app/api/download/apk/route_client-reference-manifest.js"() {
     "use strict";
     globalThis.__RSC_MANIFEST = globalThis.__RSC_MANIFEST || {};
@@ -23442,7 +23451,7 @@ var require_route_client_reference_manifest5 = __commonJS({
 });
 
 // .open-next/server-functions/default/.next/server/app/api/settings/route_client-reference-manifest.js
-var require_route_client_reference_manifest6 = __commonJS({
+var require_route_client_reference_manifest7 = __commonJS({
   ".open-next/server-functions/default/.next/server/app/api/settings/route_client-reference-manifest.js"() {
     "use strict";
     globalThis.__RSC_MANIFEST = globalThis.__RSC_MANIFEST || {};
@@ -23451,7 +23460,7 @@ var require_route_client_reference_manifest6 = __commonJS({
 });
 
 // .open-next/server-functions/default/.next/server/app/api/contacts/route_client-reference-manifest.js
-var require_route_client_reference_manifest7 = __commonJS({
+var require_route_client_reference_manifest8 = __commonJS({
   ".open-next/server-functions/default/.next/server/app/api/contacts/route_client-reference-manifest.js"() {
     "use strict";
     globalThis.__RSC_MANIFEST = globalThis.__RSC_MANIFEST || {};
@@ -23460,7 +23469,7 @@ var require_route_client_reference_manifest7 = __commonJS({
 });
 
 // .open-next/server-functions/default/.next/server/app/api/search/route_client-reference-manifest.js
-var require_route_client_reference_manifest8 = __commonJS({
+var require_route_client_reference_manifest9 = __commonJS({
   ".open-next/server-functions/default/.next/server/app/api/search/route_client-reference-manifest.js"() {
     "use strict";
     globalThis.__RSC_MANIFEST = globalThis.__RSC_MANIFEST || {};
@@ -23469,7 +23478,7 @@ var require_route_client_reference_manifest8 = __commonJS({
 });
 
 // .open-next/server-functions/default/.next/server/app/api/health/route_client-reference-manifest.js
-var require_route_client_reference_manifest9 = __commonJS({
+var require_route_client_reference_manifest10 = __commonJS({
   ".open-next/server-functions/default/.next/server/app/api/health/route_client-reference-manifest.js"() {
     "use strict";
     globalThis.__RSC_MANIFEST = globalThis.__RSC_MANIFEST || {};
@@ -23477,17 +23486,17 @@ var require_route_client_reference_manifest9 = __commonJS({
   }
 });
 
-// .open-next/server-functions/default/.next/server/app/api/users/route_client-reference-manifest.js
-var require_route_client_reference_manifest10 = __commonJS({
-  ".open-next/server-functions/default/.next/server/app/api/users/route_client-reference-manifest.js"() {
+// .open-next/server-functions/default/.next/server/app/api/blocks/route_client-reference-manifest.js
+var require_route_client_reference_manifest11 = __commonJS({
+  ".open-next/server-functions/default/.next/server/app/api/blocks/route_client-reference-manifest.js"() {
     "use strict";
     globalThis.__RSC_MANIFEST = globalThis.__RSC_MANIFEST || {};
-    globalThis.__RSC_MANIFEST["/api/users/route"] = { "moduleLoading": { "prefix": "" }, "clientModules": {}, "ssrModuleMapping": {}, "edgeSSRModuleMapping": {}, "rscModuleMapping": {}, "edgeRscModuleMapping": {}, "entryCSSFiles": {}, "entryJSFiles": {} };
+    globalThis.__RSC_MANIFEST["/api/blocks/route"] = { "moduleLoading": { "prefix": "" }, "clientModules": {}, "ssrModuleMapping": {}, "edgeSSRModuleMapping": {}, "rscModuleMapping": {}, "edgeRscModuleMapping": {}, "entryCSSFiles": {}, "entryJSFiles": {} };
   }
 });
 
 // .open-next/server-functions/default/.next/server/app/api/vault/route_client-reference-manifest.js
-var require_route_client_reference_manifest11 = __commonJS({
+var require_route_client_reference_manifest12 = __commonJS({
   ".open-next/server-functions/default/.next/server/app/api/vault/route_client-reference-manifest.js"() {
     "use strict";
     globalThis.__RSC_MANIFEST = globalThis.__RSC_MANIFEST || {};
@@ -23495,8 +23504,17 @@ var require_route_client_reference_manifest11 = __commonJS({
   }
 });
 
+// .open-next/server-functions/default/.next/server/app/api/users/route_client-reference-manifest.js
+var require_route_client_reference_manifest13 = __commonJS({
+  ".open-next/server-functions/default/.next/server/app/api/users/route_client-reference-manifest.js"() {
+    "use strict";
+    globalThis.__RSC_MANIFEST = globalThis.__RSC_MANIFEST || {};
+    globalThis.__RSC_MANIFEST["/api/users/route"] = { "moduleLoading": { "prefix": "" }, "clientModules": {}, "ssrModuleMapping": {}, "edgeSSRModuleMapping": {}, "rscModuleMapping": {}, "edgeRscModuleMapping": {}, "entryCSSFiles": {}, "entryJSFiles": {} };
+  }
+});
+
 // .open-next/server-functions/default/.next/server/app/api/media/route_client-reference-manifest.js
-var require_route_client_reference_manifest12 = __commonJS({
+var require_route_client_reference_manifest14 = __commonJS({
   ".open-next/server-functions/default/.next/server/app/api/media/route_client-reference-manifest.js"() {
     "use strict";
     globalThis.__RSC_MANIFEST = globalThis.__RSC_MANIFEST || {};
@@ -23505,7 +23523,7 @@ var require_route_client_reference_manifest12 = __commonJS({
 });
 
 // .open-next/server-functions/default/.next/server/app/api/chats/route_client-reference-manifest.js
-var require_route_client_reference_manifest13 = __commonJS({
+var require_route_client_reference_manifest15 = __commonJS({
   ".open-next/server-functions/default/.next/server/app/api/chats/route_client-reference-manifest.js"() {
     "use strict";
     globalThis.__RSC_MANIFEST = globalThis.__RSC_MANIFEST || {};
@@ -23514,7 +23532,7 @@ var require_route_client_reference_manifest13 = __commonJS({
 });
 
 // .open-next/server-functions/default/.next/server/app/api/mesh/route_client-reference-manifest.js
-var require_route_client_reference_manifest14 = __commonJS({
+var require_route_client_reference_manifest16 = __commonJS({
   ".open-next/server-functions/default/.next/server/app/api/mesh/route_client-reference-manifest.js"() {
     "use strict";
     globalThis.__RSC_MANIFEST = globalThis.__RSC_MANIFEST || {};
@@ -23523,7 +23541,7 @@ var require_route_client_reference_manifest14 = __commonJS({
 });
 
 // .open-next/server-functions/default/.next/server/app/api/feed/route_client-reference-manifest.js
-var require_route_client_reference_manifest15 = __commonJS({
+var require_route_client_reference_manifest17 = __commonJS({
   ".open-next/server-functions/default/.next/server/app/api/feed/route_client-reference-manifest.js"() {
     "use strict";
     globalThis.__RSC_MANIFEST = globalThis.__RSC_MANIFEST || {};
@@ -23532,7 +23550,7 @@ var require_route_client_reference_manifest15 = __commonJS({
 });
 
 // .open-next/server-functions/default/.next/server/app/api/auth/route_client-reference-manifest.js
-var require_route_client_reference_manifest16 = __commonJS({
+var require_route_client_reference_manifest18 = __commonJS({
   ".open-next/server-functions/default/.next/server/app/api/auth/route_client-reference-manifest.js"() {
     "use strict";
     globalThis.__RSC_MANIFEST = globalThis.__RSC_MANIFEST || {};
@@ -23616,19 +23634,19 @@ var require_load_manifest_external = __commonJS({
     var v6d5 = ["server/chunks/ssr/[root-of-the-server]__1ftbsf7kcx7l0._.js", "server/chunks/ssr/node_modules_next_dist_1khq67j4vo9y4._.js", "server/chunks/ssr/src_lib_i18n_ts_0d7ftw5zsq-bs._.js", "server/chunks/ssr/node_modules_02jl44rkhtxh-._.js", "server/chunks/ssr/src_1vki-8dxl557y._.js", "server/chunks/ssr/src_components_providers_tsx_20sg2w2hijgn3._.js", "server/chunks/ssr/node_modules_next_dist_20w9fuchy6ao8._.js", "server/chunks/ssr/node_modules_next_19misn5bvv8e7._.js", "server/chunks/ssr/src_components_1fg7173rloy0i._.js", "server/chunks/ssr/src_components_1-l125eeqp4tv._.js", "server/chunks/ssr/src_components_VaultClient_tsx_01d_f8885lejg._.js"];
     var v225 = ["/_next/static/chunks/3qfy96eoyh-ek.js", "/_next/static/chunks/1y-_ma6zae39a.js", "/_next/static/chunks/1b44gqivtsf3t.js"];
     var v100 = ["server/chunks/ssr/[root-of-the-server]__1ftbsf7kcx7l0._.js", "server/chunks/ssr/node_modules_next_dist_1khq67j4vo9y4._.js", "server/chunks/ssr/src_lib_i18n_ts_0d7ftw5zsq-bs._.js", "server/chunks/ssr/node_modules_02jl44rkhtxh-._.js", "server/chunks/ssr/src_1vki-8dxl557y._.js", "server/chunks/ssr/src_components_providers_tsx_20sg2w2hijgn3._.js", "server/chunks/ssr/node_modules_next_dist_20w9fuchy6ao8._.js", "server/chunks/ssr/node_modules_next_19misn5bvv8e7._.js", "server/chunks/ssr/src_components_1fg7173rloy0i._.js", "server/chunks/ssr/src_components_1-l125eeqp4tv._.js", "server/chunks/ssr/src_components_ShortsClient_tsx_1ou_muu5cuhjq._.js"];
-    var vee6 = ["/_next/static/chunks/3qfy96eoyh-ek.js", "/_next/static/chunks/1y-_ma6zae39a.js", "/_next/static/chunks/0pbc30y81_t-8.js"];
+    var v32c = ["/_next/static/chunks/3qfy96eoyh-ek.js", "/_next/static/chunks/1y-_ma6zae39a.js", "/_next/static/chunks/0xod64n3li059.js"];
     var vff6 = ["server/chunks/ssr/[root-of-the-server]__1ftbsf7kcx7l0._.js", "server/chunks/ssr/node_modules_next_dist_1khq67j4vo9y4._.js", "server/chunks/ssr/src_lib_i18n_ts_0d7ftw5zsq-bs._.js", "server/chunks/ssr/node_modules_02jl44rkhtxh-._.js", "server/chunks/ssr/src_1vki-8dxl557y._.js", "server/chunks/ssr/src_components_providers_tsx_20sg2w2hijgn3._.js", "server/chunks/ssr/node_modules_next_dist_20w9fuchy6ao8._.js", "server/chunks/ssr/node_modules_next_19misn5bvv8e7._.js", "server/chunks/ssr/src_components_1fg7173rloy0i._.js", "server/chunks/ssr/src_components_1-l125eeqp4tv._.js", "server/chunks/ssr/src_components_SettingsClient_tsx_0ql8-t46vhfj1._.js"];
     var va82 = ["/_next/static/chunks/3qfy96eoyh-ek.js", "/_next/static/chunks/1y-_ma6zae39a.js", "/_next/static/chunks/2-tmiz5ykwqc2.js"];
     var v1cf = ["server/chunks/ssr/[root-of-the-server]__1ftbsf7kcx7l0._.js", "server/chunks/ssr/node_modules_next_dist_1khq67j4vo9y4._.js", "server/chunks/ssr/src_lib_i18n_ts_0d7ftw5zsq-bs._.js", "server/chunks/ssr/node_modules_02jl44rkhtxh-._.js", "server/chunks/ssr/src_1vki-8dxl557y._.js", "server/chunks/ssr/src_components_providers_tsx_20sg2w2hijgn3._.js", "server/chunks/ssr/node_modules_next_dist_20w9fuchy6ao8._.js", "server/chunks/ssr/node_modules_next_19misn5bvv8e7._.js", "server/chunks/ssr/src_components_1fg7173rloy0i._.js", "server/chunks/ssr/src_components_1-l125eeqp4tv._.js", "server/chunks/ssr/src_components_PeopleClient_tsx_0t9j0mpc652gc._.js"];
     var v445 = ["/_next/static/chunks/3qfy96eoyh-ek.js", "/_next/static/chunks/1y-_ma6zae39a.js", "/_next/static/chunks/3-lt04egyhnkg.js"];
     var vb33d = ["server/chunks/ssr/[root-of-the-server]__1ftbsf7kcx7l0._.js", "server/chunks/ssr/node_modules_next_dist_1khq67j4vo9y4._.js", "server/chunks/ssr/src_lib_i18n_ts_0d7ftw5zsq-bs._.js", "server/chunks/ssr/node_modules_02jl44rkhtxh-._.js", "server/chunks/ssr/src_1vki-8dxl557y._.js", "server/chunks/ssr/src_components_providers_tsx_20sg2w2hijgn3._.js", "server/chunks/ssr/node_modules_next_dist_20w9fuchy6ao8._.js", "server/chunks/ssr/node_modules_next_19misn5bvv8e7._.js", "server/chunks/ssr/src_components_1fg7173rloy0i._.js", "server/chunks/ssr/src_components_1-l125eeqp4tv._.js", "server/chunks/ssr/src_components_PublicPanels_tsx_0i2ub4sjq6oe4._.js"];
-    var v02d = ["/_next/static/chunks/3qfy96eoyh-ek.js", "/_next/static/chunks/1y-_ma6zae39a.js", "/_next/static/chunks/21f01sxxb2clb.js"];
+    var vf1d = ["/_next/static/chunks/3qfy96eoyh-ek.js", "/_next/static/chunks/1y-_ma6zae39a.js", "/_next/static/chunks/0wgym1ff5mr01.js"];
     var ve5a = ["server/chunks/ssr/[root-of-the-server]__1ftbsf7kcx7l0._.js", "server/chunks/ssr/node_modules_next_dist_1khq67j4vo9y4._.js", "server/chunks/ssr/src_lib_i18n_ts_0d7ftw5zsq-bs._.js", "server/chunks/ssr/node_modules_02jl44rkhtxh-._.js", "server/chunks/ssr/src_1vki-8dxl557y._.js", "server/chunks/ssr/src_components_providers_tsx_20sg2w2hijgn3._.js", "server/chunks/ssr/node_modules_next_dist_20w9fuchy6ao8._.js", "server/chunks/ssr/node_modules_next_19misn5bvv8e7._.js", "server/chunks/ssr/src_components_1fg7173rloy0i._.js", "server/chunks/ssr/src_components_1-l125eeqp4tv._.js", "server/chunks/ssr/src_components_FeedClient_tsx_0wd6dkshak1ro._.js"];
     var vbe7 = ["/_next/static/chunks/3qfy96eoyh-ek.js", "/_next/static/chunks/1y-_ma6zae39a.js", "/_next/static/chunks/28zpcxps6mo-x.js"];
     var vcb4 = ["server/chunks/ssr/[root-of-the-server]__1ftbsf7kcx7l0._.js", "server/chunks/ssr/node_modules_next_dist_1khq67j4vo9y4._.js", "server/chunks/ssr/src_lib_i18n_ts_0d7ftw5zsq-bs._.js", "server/chunks/ssr/node_modules_02jl44rkhtxh-._.js", "server/chunks/ssr/src_1vki-8dxl557y._.js", "server/chunks/ssr/src_components_providers_tsx_20sg2w2hijgn3._.js", "server/chunks/ssr/node_modules_next_dist_20w9fuchy6ao8._.js", "server/chunks/ssr/node_modules_next_19misn5bvv8e7._.js", "server/chunks/ssr/src_components_1fg7173rloy0i._.js", "server/chunks/ssr/src_components_1-l125eeqp4tv._.js", "server/chunks/ssr/src_components_ContactsClient_tsx_1q4hpol0c_nk4._.js"];
-    var vd9b = ["/_next/static/chunks/3qfy96eoyh-ek.js", "/_next/static/chunks/1y-_ma6zae39a.js", "/_next/static/chunks/3vatozaxv7blm.js"];
+    var v843 = ["/_next/static/chunks/3qfy96eoyh-ek.js", "/_next/static/chunks/1y-_ma6zae39a.js", "/_next/static/chunks/3111lu621__co.js"];
     var vf09 = ["server/chunks/ssr/[root-of-the-server]__1ftbsf7kcx7l0._.js", "server/chunks/ssr/node_modules_next_dist_1khq67j4vo9y4._.js", "server/chunks/ssr/src_lib_i18n_ts_0d7ftw5zsq-bs._.js", "server/chunks/ssr/node_modules_02jl44rkhtxh-._.js", "server/chunks/ssr/src_1vki-8dxl557y._.js", "server/chunks/ssr/src_components_providers_tsx_20sg2w2hijgn3._.js", "server/chunks/ssr/node_modules_next_dist_20w9fuchy6ao8._.js", "server/chunks/ssr/node_modules_next_19misn5bvv8e7._.js", "server/chunks/ssr/src_components_1fg7173rloy0i._.js", "server/chunks/ssr/src_components_1-l125eeqp4tv._.js", "server/chunks/ssr/src_components_ChatsClient_tsx_0w1tzatwamdus._.js"];
-    var veb4 = ["/_next/static/chunks/3qfy96eoyh-ek.js", "/_next/static/chunks/1y-_ma6zae39a.js", "/_next/static/chunks/1vz-ynxzqatrj.js"];
+    var v06f = ["/_next/static/chunks/3qfy96eoyh-ek.js", "/_next/static/chunks/1y-_ma6zae39a.js", "/_next/static/chunks/2rgw9_5648ity.js"];
     var v2f4 = ["server/chunks/ssr/[root-of-the-server]__1ftbsf7kcx7l0._.js", "server/chunks/ssr/node_modules_next_dist_1khq67j4vo9y4._.js", "server/chunks/ssr/src_lib_i18n_ts_0d7ftw5zsq-bs._.js", "server/chunks/ssr/node_modules_02jl44rkhtxh-._.js", "server/chunks/ssr/src_1vki-8dxl557y._.js", "server/chunks/ssr/src_components_providers_tsx_20sg2w2hijgn3._.js", "server/chunks/ssr/node_modules_next_dist_20w9fuchy6ao8._.js", "server/chunks/ssr/node_modules_next_19misn5bvv8e7._.js", "server/chunks/ssr/src_components_1fg7173rloy0i._.js", "server/chunks/ssr/src_components_1-l125eeqp4tv._.js", "server/chunks/ssr/src_components_ProfileClient_tsx_0xdx7nkc95dx4._.js"];
     var v9e3 = ["/_next/static/chunks/3qfy96eoyh-ek.js", "/_next/static/chunks/1y-_ma6zae39a.js", "/_next/static/chunks/3kt39zkp8rykg.js"];
     var v2e2 = ["server/chunks/ssr/[root-of-the-server]__1ftbsf7kcx7l0._.js", "server/chunks/ssr/node_modules_next_dist_1khq67j4vo9y4._.js", "server/chunks/ssr/src_lib_i18n_ts_0d7ftw5zsq-bs._.js", "server/chunks/ssr/node_modules_02jl44rkhtxh-._.js", "server/chunks/ssr/src_1vki-8dxl557y._.js", "server/chunks/ssr/src_components_providers_tsx_20sg2w2hijgn3._.js", "server/chunks/ssr/node_modules_next_dist_20w9fuchy6ao8._.js", "server/chunks/ssr/node_modules_next_19misn5bvv8e7._.js", "server/chunks/ssr/src_components_1fg7173rloy0i._.js", "server/chunks/ssr/src_components_1-l125eeqp4tv._.js", "server/chunks/ssr/src_components_MeshWeb_tsx_0584rbsjh469f._.js", "server/chunks/ssr/src_components_MeshClient_tsx_103rmgpmrxkfh._.js"];
@@ -23671,11 +23689,11 @@ var require_load_manifest_external = __commonJS({
     var vd06 = { "39756": { "*": { "id": 26768, "name": "*", "chunks": [], "async": false } }, "37457": { "*": { "id": 17910, "name": "*", "chunks": [], "async": false } }, "47257": { "*": { "id": 92977, "name": "*", "chunks": [], "async": false } }, "92825": { "*": { "id": 48552, "name": "*", "chunks": [], "async": false } }, "68017": { "*": { "id": 83919, "name": "*", "chunks": [], "async": false } }, "97367": { "*": { "id": 24150, "name": "*", "chunks": [], "async": false } }, "27201": { "*": { "id": 40771, "name": "*", "chunks": [], "async": false } }, "68027": { "*": { "id": 82509, "name": "*", "chunks": [], "async": false } }, "1661": { "*": { "id": 7698, "name": "*", "chunks": [], "async": false } }, "4121": { "*": { "id": 75321, "name": "*", "chunks": [], "async": false } }, "11324": { "*": { "id": 97550, "name": "*", "chunks": [], "async": false } }, "71975": { "*": { "id": 69021, "name": "*", "chunks": [], "async": false } }, "26576": { "*": { "id": 75261, "name": "*", "chunks": [], "async": false } } };
     var vf08 = { "[project]/src/app/layout": [{ "path": "static/chunks/13fl7r5oo2t-m.css", "inlined": false }], "[project]/node_modules/next/dist/client/components/builtin/global-error": [{ "path": "static/chunks/13fl7r5oo2t-m.css", "inlined": false }], "[project]/src/app/app/layout": [{ "path": "static/chunks/13fl7r5oo2t-m.css", "inlined": false }], "[project]/src/app/app/shorts/page": [{ "path": "static/chunks/13fl7r5oo2t-m.css", "inlined": false }] };
     var v084 = { "[project]/src/app/layout": ["static/chunks/3qfy96eoyh-ek.js"], "[project]/node_modules/next/dist/client/components/builtin/global-error": ["static/chunks/3qfy96eoyh-ek.js"], "[project]/src/app/app/layout": ["static/chunks/3qfy96eoyh-ek.js", "static/chunks/1y-_ma6zae39a.js"], "[project]/src/app/app/shorts/page": ["static/chunks/3qfy96eoyh-ek.js", "static/chunks/1y-_ma6zae39a.js", "static/chunks/1b44gqivtsf3t.js"] };
-    var vdba = { "[project]/node_modules/next/dist/esm/client/components/layout-router.js": { "id": 39756, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/render-from-template-context.js": { "id": 37457, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/client-page.js": { "id": 47257, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/client-segment.js": { "id": 92825, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/http-access-fallback/error-boundary.js": { "id": 68017, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/lib/framework/boundary-components.js": { "id": 97367, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/lib/metadata/generate/icon-mark.js": { "id": 27201, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/client/components/builtin/global-error.js": { "id": 68027, "name": "*", "chunks": va2b, "async": false }, "[project]/src/components/providers.tsx": { "id": 1661, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/Shell.tsx": { "id": 4121, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/CallEngine.tsx": { "id": 11324, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/ModuleBoundary.tsx": { "id": 71975, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/SettingsClient.tsx": { "id": 73705, "name": "*", "chunks": vee6, "async": false } };
+    var v1e2 = { "[project]/node_modules/next/dist/esm/client/components/layout-router.js": { "id": 39756, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/render-from-template-context.js": { "id": 37457, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/client-page.js": { "id": 47257, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/client-segment.js": { "id": 92825, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/http-access-fallback/error-boundary.js": { "id": 68017, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/lib/framework/boundary-components.js": { "id": 97367, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/lib/metadata/generate/icon-mark.js": { "id": 27201, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/client/components/builtin/global-error.js": { "id": 68027, "name": "*", "chunks": va2b, "async": false }, "[project]/src/components/providers.tsx": { "id": 1661, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/Shell.tsx": { "id": 4121, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/CallEngine.tsx": { "id": 11324, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/ModuleBoundary.tsx": { "id": 71975, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/SettingsClient.tsx": { "id": 73705, "name": "*", "chunks": v32c, "async": false } };
     var v19f = { "39756": { "*": { "id": 2420, "name": "*", "chunks": v542, "async": false } }, "37457": { "*": { "id": 24017, "name": "*", "chunks": v542, "async": false } }, "47257": { "*": { "id": 77682, "name": "*", "chunks": v542, "async": false } }, "92825": { "*": { "id": 97296, "name": "*", "chunks": v542, "async": false } }, "68017": { "*": { "id": 61660, "name": "*", "chunks": v542, "async": false } }, "97367": { "*": { "id": 90574, "name": "*", "chunks": v542, "async": false } }, "27201": { "*": { "id": 60704, "name": "*", "chunks": v542, "async": false } }, "68027": { "*": { "id": 40622, "name": "*", "chunks": vcf8, "async": false } }, "1661": { "*": { "id": 18175, "name": "*", "chunks": v219, "async": false } }, "4121": { "*": { "id": 22216, "name": "*", "chunks": v219, "async": false } }, "11324": { "*": { "id": 84746, "name": "*", "chunks": v219, "async": false } }, "71975": { "*": { "id": 39107, "name": "*", "chunks": v219, "async": false } }, "73705": { "*": { "id": 20439, "name": "*", "chunks": vff6, "async": false } } };
     var vbb8 = { "39756": { "*": { "id": 26768, "name": "*", "chunks": [], "async": false } }, "37457": { "*": { "id": 17910, "name": "*", "chunks": [], "async": false } }, "47257": { "*": { "id": 92977, "name": "*", "chunks": [], "async": false } }, "92825": { "*": { "id": 48552, "name": "*", "chunks": [], "async": false } }, "68017": { "*": { "id": 83919, "name": "*", "chunks": [], "async": false } }, "97367": { "*": { "id": 24150, "name": "*", "chunks": [], "async": false } }, "27201": { "*": { "id": 40771, "name": "*", "chunks": [], "async": false } }, "68027": { "*": { "id": 82509, "name": "*", "chunks": [], "async": false } }, "1661": { "*": { "id": 7698, "name": "*", "chunks": [], "async": false } }, "4121": { "*": { "id": 75321, "name": "*", "chunks": [], "async": false } }, "11324": { "*": { "id": 97550, "name": "*", "chunks": [], "async": false } }, "71975": { "*": { "id": 69021, "name": "*", "chunks": [], "async": false } }, "73705": { "*": { "id": 24585, "name": "*", "chunks": [], "async": false } } };
     var v9af = { "[project]/src/app/layout": [{ "path": "static/chunks/13fl7r5oo2t-m.css", "inlined": false }], "[project]/node_modules/next/dist/client/components/builtin/global-error": [{ "path": "static/chunks/13fl7r5oo2t-m.css", "inlined": false }], "[project]/src/app/app/layout": [{ "path": "static/chunks/13fl7r5oo2t-m.css", "inlined": false }], "[project]/src/app/app/settings/page": [{ "path": "static/chunks/13fl7r5oo2t-m.css", "inlined": false }] };
-    var ve5d = { "[project]/src/app/layout": ["static/chunks/3qfy96eoyh-ek.js"], "[project]/node_modules/next/dist/client/components/builtin/global-error": ["static/chunks/3qfy96eoyh-ek.js"], "[project]/src/app/app/layout": ["static/chunks/3qfy96eoyh-ek.js", "static/chunks/1y-_ma6zae39a.js"], "[project]/src/app/app/settings/page": ["static/chunks/3qfy96eoyh-ek.js", "static/chunks/1y-_ma6zae39a.js", "static/chunks/0pbc30y81_t-8.js"] };
+    var vdfd = { "[project]/src/app/layout": ["static/chunks/3qfy96eoyh-ek.js"], "[project]/node_modules/next/dist/client/components/builtin/global-error": ["static/chunks/3qfy96eoyh-ek.js"], "[project]/src/app/app/layout": ["static/chunks/3qfy96eoyh-ek.js", "static/chunks/1y-_ma6zae39a.js"], "[project]/src/app/app/settings/page": ["static/chunks/3qfy96eoyh-ek.js", "static/chunks/1y-_ma6zae39a.js", "static/chunks/0xod64n3li059.js"] };
     var v6f6 = { "[project]/node_modules/next/dist/esm/client/components/layout-router.js": { "id": 39756, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/render-from-template-context.js": { "id": 37457, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/client-page.js": { "id": 47257, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/client-segment.js": { "id": 92825, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/http-access-fallback/error-boundary.js": { "id": 68017, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/lib/framework/boundary-components.js": { "id": 97367, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/lib/metadata/generate/icon-mark.js": { "id": 27201, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/client/components/builtin/global-error.js": { "id": 68027, "name": "*", "chunks": va2b, "async": false }, "[project]/src/components/providers.tsx": { "id": 1661, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/Shell.tsx": { "id": 4121, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/CallEngine.tsx": { "id": 11324, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/ModuleBoundary.tsx": { "id": 71975, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/PeopleClient.tsx": { "id": 14041, "name": "*", "chunks": va82, "async": false } };
     var v93c = { "39756": { "*": { "id": 2420, "name": "*", "chunks": v542, "async": false } }, "37457": { "*": { "id": 24017, "name": "*", "chunks": v542, "async": false } }, "47257": { "*": { "id": 77682, "name": "*", "chunks": v542, "async": false } }, "92825": { "*": { "id": 97296, "name": "*", "chunks": v542, "async": false } }, "68017": { "*": { "id": 61660, "name": "*", "chunks": v542, "async": false } }, "97367": { "*": { "id": 90574, "name": "*", "chunks": v542, "async": false } }, "27201": { "*": { "id": 60704, "name": "*", "chunks": v542, "async": false } }, "68027": { "*": { "id": 40622, "name": "*", "chunks": vcf8, "async": false } }, "1661": { "*": { "id": 18175, "name": "*", "chunks": v219, "async": false } }, "4121": { "*": { "id": 22216, "name": "*", "chunks": v219, "async": false } }, "11324": { "*": { "id": 84746, "name": "*", "chunks": v219, "async": false } }, "71975": { "*": { "id": 39107, "name": "*", "chunks": v219, "async": false } }, "14041": { "*": { "id": 82183, "name": "*", "chunks": v1cf, "async": false } } };
     var vb33 = { "39756": { "*": { "id": 26768, "name": "*", "chunks": [], "async": false } }, "37457": { "*": { "id": 17910, "name": "*", "chunks": [], "async": false } }, "47257": { "*": { "id": 92977, "name": "*", "chunks": [], "async": false } }, "92825": { "*": { "id": 48552, "name": "*", "chunks": [], "async": false } }, "68017": { "*": { "id": 83919, "name": "*", "chunks": [], "async": false } }, "97367": { "*": { "id": 24150, "name": "*", "chunks": [], "async": false } }, "27201": { "*": { "id": 40771, "name": "*", "chunks": [], "async": false } }, "68027": { "*": { "id": 82509, "name": "*", "chunks": [], "async": false } }, "1661": { "*": { "id": 7698, "name": "*", "chunks": [], "async": false } }, "4121": { "*": { "id": 75321, "name": "*", "chunks": [], "async": false } }, "11324": { "*": { "id": 97550, "name": "*", "chunks": [], "async": false } }, "71975": { "*": { "id": 69021, "name": "*", "chunks": [], "async": false } }, "14041": { "*": { "id": 9896, "name": "*", "chunks": [], "async": false } } };
@@ -23688,26 +23706,26 @@ var require_load_manifest_external = __commonJS({
     var v4a3 = { "[project]/src/app/layout": ["static/chunks/3qfy96eoyh-ek.js"], "[project]/node_modules/next/dist/client/components/builtin/global-error": ["static/chunks/3qfy96eoyh-ek.js"], "[project]/src/app/app/layout": ["static/chunks/3qfy96eoyh-ek.js", "static/chunks/1y-_ma6zae39a.js"], "[project]/src/app/app/mesh/page": ["static/chunks/3qfy96eoyh-ek.js", "static/chunks/1y-_ma6zae39a.js", "static/chunks/3-lt04egyhnkg.js"] };
     var vd23 = { "[project]/src/app/layout": [{ "path": "static/chunks/13fl7r5oo2t-m.css", "inlined": false }], "[project]/node_modules/next/dist/client/components/builtin/global-error": [{ "path": "static/chunks/13fl7r5oo2t-m.css", "inlined": false }], "[project]/src/app/app/layout": [{ "path": "static/chunks/13fl7r5oo2t-m.css", "inlined": false }], "[project]/src/app/app/media/page": [{ "path": "static/chunks/13fl7r5oo2t-m.css", "inlined": false }] };
     var vd5e = { "[project]/src/app/layout": ["static/chunks/3qfy96eoyh-ek.js"], "[project]/node_modules/next/dist/client/components/builtin/global-error": ["static/chunks/3qfy96eoyh-ek.js"], "[project]/src/app/app/layout": ["static/chunks/3qfy96eoyh-ek.js", "static/chunks/1y-_ma6zae39a.js"], "[project]/src/app/app/media/page": ["static/chunks/3qfy96eoyh-ek.js", "static/chunks/1y-_ma6zae39a.js", "static/chunks/3-lt04egyhnkg.js"] };
-    var vaba = { "[project]/node_modules/next/dist/esm/client/components/layout-router.js": { "id": 39756, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/render-from-template-context.js": { "id": 37457, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/client-page.js": { "id": 47257, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/client-segment.js": { "id": 92825, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/http-access-fallback/error-boundary.js": { "id": 68017, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/lib/framework/boundary-components.js": { "id": 97367, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/lib/metadata/generate/icon-mark.js": { "id": 27201, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/client/components/builtin/global-error.js": { "id": 68027, "name": "*", "chunks": va2b, "async": false }, "[project]/src/components/providers.tsx": { "id": 1661, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/Shell.tsx": { "id": 4121, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/CallEngine.tsx": { "id": 11324, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/ModuleBoundary.tsx": { "id": 71975, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/FeedClient.tsx": { "id": 25526, "name": "*", "chunks": v02d, "async": false } };
+    var v90b = { "[project]/node_modules/next/dist/esm/client/components/layout-router.js": { "id": 39756, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/render-from-template-context.js": { "id": 37457, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/client-page.js": { "id": 47257, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/client-segment.js": { "id": 92825, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/http-access-fallback/error-boundary.js": { "id": 68017, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/lib/framework/boundary-components.js": { "id": 97367, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/lib/metadata/generate/icon-mark.js": { "id": 27201, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/client/components/builtin/global-error.js": { "id": 68027, "name": "*", "chunks": va2b, "async": false }, "[project]/src/components/providers.tsx": { "id": 1661, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/Shell.tsx": { "id": 4121, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/CallEngine.tsx": { "id": 11324, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/ModuleBoundary.tsx": { "id": 71975, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/FeedClient.tsx": { "id": 25526, "name": "*", "chunks": vf1d, "async": false } };
     var vcc8 = { "39756": { "*": { "id": 2420, "name": "*", "chunks": v542, "async": false } }, "37457": { "*": { "id": 24017, "name": "*", "chunks": v542, "async": false } }, "47257": { "*": { "id": 77682, "name": "*", "chunks": v542, "async": false } }, "92825": { "*": { "id": 97296, "name": "*", "chunks": v542, "async": false } }, "68017": { "*": { "id": 61660, "name": "*", "chunks": v542, "async": false } }, "97367": { "*": { "id": 90574, "name": "*", "chunks": v542, "async": false } }, "27201": { "*": { "id": 60704, "name": "*", "chunks": v542, "async": false } }, "68027": { "*": { "id": 40622, "name": "*", "chunks": vcf8, "async": false } }, "1661": { "*": { "id": 18175, "name": "*", "chunks": v219, "async": false } }, "4121": { "*": { "id": 22216, "name": "*", "chunks": v219, "async": false } }, "11324": { "*": { "id": 84746, "name": "*", "chunks": v219, "async": false } }, "71975": { "*": { "id": 39107, "name": "*", "chunks": v219, "async": false } }, "25526": { "*": { "id": 66163, "name": "*", "chunks": ve5a, "async": false } } };
     var v976 = { "39756": { "*": { "id": 26768, "name": "*", "chunks": [], "async": false } }, "37457": { "*": { "id": 17910, "name": "*", "chunks": [], "async": false } }, "47257": { "*": { "id": 92977, "name": "*", "chunks": [], "async": false } }, "92825": { "*": { "id": 48552, "name": "*", "chunks": [], "async": false } }, "68017": { "*": { "id": 83919, "name": "*", "chunks": [], "async": false } }, "97367": { "*": { "id": 24150, "name": "*", "chunks": [], "async": false } }, "27201": { "*": { "id": 40771, "name": "*", "chunks": [], "async": false } }, "68027": { "*": { "id": 82509, "name": "*", "chunks": [], "async": false } }, "1661": { "*": { "id": 7698, "name": "*", "chunks": [], "async": false } }, "4121": { "*": { "id": 75321, "name": "*", "chunks": [], "async": false } }, "11324": { "*": { "id": 97550, "name": "*", "chunks": [], "async": false } }, "71975": { "*": { "id": 69021, "name": "*", "chunks": [], "async": false } }, "25526": { "*": { "id": 84301, "name": "*", "chunks": [], "async": false } } };
     var v40a = { "[project]/src/app/layout": [{ "path": "static/chunks/13fl7r5oo2t-m.css", "inlined": false }], "[project]/node_modules/next/dist/client/components/builtin/global-error": [{ "path": "static/chunks/13fl7r5oo2t-m.css", "inlined": false }], "[project]/src/app/app/layout": [{ "path": "static/chunks/13fl7r5oo2t-m.css", "inlined": false }], "[project]/src/app/app/feed/page": [{ "path": "static/chunks/13fl7r5oo2t-m.css", "inlined": false }] };
-    var v5d5 = { "[project]/src/app/layout": ["static/chunks/3qfy96eoyh-ek.js"], "[project]/node_modules/next/dist/client/components/builtin/global-error": ["static/chunks/3qfy96eoyh-ek.js"], "[project]/src/app/app/layout": ["static/chunks/3qfy96eoyh-ek.js", "static/chunks/1y-_ma6zae39a.js"], "[project]/src/app/app/feed/page": ["static/chunks/3qfy96eoyh-ek.js", "static/chunks/1y-_ma6zae39a.js", "static/chunks/21f01sxxb2clb.js"] };
+    var v128 = { "[project]/src/app/layout": ["static/chunks/3qfy96eoyh-ek.js"], "[project]/node_modules/next/dist/client/components/builtin/global-error": ["static/chunks/3qfy96eoyh-ek.js"], "[project]/src/app/app/layout": ["static/chunks/3qfy96eoyh-ek.js", "static/chunks/1y-_ma6zae39a.js"], "[project]/src/app/app/feed/page": ["static/chunks/3qfy96eoyh-ek.js", "static/chunks/1y-_ma6zae39a.js", "static/chunks/0wgym1ff5mr01.js"] };
     var va7c4 = { "[project]/node_modules/next/dist/esm/client/components/layout-router.js": { "id": 39756, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/render-from-template-context.js": { "id": 37457, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/client-page.js": { "id": 47257, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/client-segment.js": { "id": 92825, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/http-access-fallback/error-boundary.js": { "id": 68017, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/lib/framework/boundary-components.js": { "id": 97367, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/lib/metadata/generate/icon-mark.js": { "id": 27201, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/client/components/builtin/global-error.js": { "id": 68027, "name": "*", "chunks": va2b, "async": false }, "[project]/src/components/providers.tsx": { "id": 1661, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/Shell.tsx": { "id": 4121, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/CallEngine.tsx": { "id": 11324, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/ModuleBoundary.tsx": { "id": 71975, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/ContactsClient.tsx": { "id": 97692, "name": "*", "chunks": vbe7, "async": false } };
     var v621 = { "39756": { "*": { "id": 2420, "name": "*", "chunks": v542, "async": false } }, "37457": { "*": { "id": 24017, "name": "*", "chunks": v542, "async": false } }, "47257": { "*": { "id": 77682, "name": "*", "chunks": v542, "async": false } }, "92825": { "*": { "id": 97296, "name": "*", "chunks": v542, "async": false } }, "68017": { "*": { "id": 61660, "name": "*", "chunks": v542, "async": false } }, "97367": { "*": { "id": 90574, "name": "*", "chunks": v542, "async": false } }, "27201": { "*": { "id": 60704, "name": "*", "chunks": v542, "async": false } }, "68027": { "*": { "id": 40622, "name": "*", "chunks": vcf8, "async": false } }, "1661": { "*": { "id": 18175, "name": "*", "chunks": v219, "async": false } }, "4121": { "*": { "id": 22216, "name": "*", "chunks": v219, "async": false } }, "11324": { "*": { "id": 84746, "name": "*", "chunks": v219, "async": false } }, "71975": { "*": { "id": 39107, "name": "*", "chunks": v219, "async": false } }, "97692": { "*": { "id": 82221, "name": "*", "chunks": vcb4, "async": false } } };
     var v8ba = { "39756": { "*": { "id": 26768, "name": "*", "chunks": [], "async": false } }, "37457": { "*": { "id": 17910, "name": "*", "chunks": [], "async": false } }, "47257": { "*": { "id": 92977, "name": "*", "chunks": [], "async": false } }, "92825": { "*": { "id": 48552, "name": "*", "chunks": [], "async": false } }, "68017": { "*": { "id": 83919, "name": "*", "chunks": [], "async": false } }, "97367": { "*": { "id": 24150, "name": "*", "chunks": [], "async": false } }, "27201": { "*": { "id": 40771, "name": "*", "chunks": [], "async": false } }, "68027": { "*": { "id": 82509, "name": "*", "chunks": [], "async": false } }, "1661": { "*": { "id": 7698, "name": "*", "chunks": [], "async": false } }, "4121": { "*": { "id": 75321, "name": "*", "chunks": [], "async": false } }, "11324": { "*": { "id": 97550, "name": "*", "chunks": [], "async": false } }, "71975": { "*": { "id": 69021, "name": "*", "chunks": [], "async": false } }, "97692": { "*": { "id": 51023, "name": "*", "chunks": [], "async": false } } };
     var vd01 = { "[project]/src/app/layout": [{ "path": "static/chunks/13fl7r5oo2t-m.css", "inlined": false }], "[project]/node_modules/next/dist/client/components/builtin/global-error": [{ "path": "static/chunks/13fl7r5oo2t-m.css", "inlined": false }], "[project]/src/app/app/layout": [{ "path": "static/chunks/13fl7r5oo2t-m.css", "inlined": false }], "[project]/src/app/app/contacts/page": [{ "path": "static/chunks/13fl7r5oo2t-m.css", "inlined": false }] };
     var va54 = { "[project]/src/app/layout": ["static/chunks/3qfy96eoyh-ek.js"], "[project]/node_modules/next/dist/client/components/builtin/global-error": ["static/chunks/3qfy96eoyh-ek.js"], "[project]/src/app/app/layout": ["static/chunks/3qfy96eoyh-ek.js", "static/chunks/1y-_ma6zae39a.js"], "[project]/src/app/app/contacts/page": ["static/chunks/3qfy96eoyh-ek.js", "static/chunks/1y-_ma6zae39a.js", "static/chunks/28zpcxps6mo-x.js"] };
-    var v359 = { "[project]/node_modules/next/dist/esm/client/components/layout-router.js": { "id": 39756, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/render-from-template-context.js": { "id": 37457, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/client-page.js": { "id": 47257, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/client-segment.js": { "id": 92825, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/http-access-fallback/error-boundary.js": { "id": 68017, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/lib/framework/boundary-components.js": { "id": 97367, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/lib/metadata/generate/icon-mark.js": { "id": 27201, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/client/components/builtin/global-error.js": { "id": 68027, "name": "*", "chunks": va2b, "async": false }, "[project]/src/components/providers.tsx": { "id": 1661, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/Shell.tsx": { "id": 4121, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/CallEngine.tsx": { "id": 11324, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/ModuleBoundary.tsx": { "id": 71975, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/ChatsClient.tsx": { "id": 78478, "name": "*", "chunks": vd9b, "async": false } };
+    var v91b = { "[project]/node_modules/next/dist/esm/client/components/layout-router.js": { "id": 39756, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/render-from-template-context.js": { "id": 37457, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/client-page.js": { "id": 47257, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/client-segment.js": { "id": 92825, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/http-access-fallback/error-boundary.js": { "id": 68017, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/lib/framework/boundary-components.js": { "id": 97367, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/lib/metadata/generate/icon-mark.js": { "id": 27201, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/client/components/builtin/global-error.js": { "id": 68027, "name": "*", "chunks": va2b, "async": false }, "[project]/src/components/providers.tsx": { "id": 1661, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/Shell.tsx": { "id": 4121, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/CallEngine.tsx": { "id": 11324, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/ModuleBoundary.tsx": { "id": 71975, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/ChatsClient.tsx": { "id": 78478, "name": "*", "chunks": v843, "async": false } };
     var v117 = { "39756": { "*": { "id": 2420, "name": "*", "chunks": v542, "async": false } }, "37457": { "*": { "id": 24017, "name": "*", "chunks": v542, "async": false } }, "47257": { "*": { "id": 77682, "name": "*", "chunks": v542, "async": false } }, "92825": { "*": { "id": 97296, "name": "*", "chunks": v542, "async": false } }, "68017": { "*": { "id": 61660, "name": "*", "chunks": v542, "async": false } }, "97367": { "*": { "id": 90574, "name": "*", "chunks": v542, "async": false } }, "27201": { "*": { "id": 60704, "name": "*", "chunks": v542, "async": false } }, "68027": { "*": { "id": 40622, "name": "*", "chunks": vcf8, "async": false } }, "1661": { "*": { "id": 18175, "name": "*", "chunks": v219, "async": false } }, "4121": { "*": { "id": 22216, "name": "*", "chunks": v219, "async": false } }, "11324": { "*": { "id": 84746, "name": "*", "chunks": v219, "async": false } }, "71975": { "*": { "id": 39107, "name": "*", "chunks": v219, "async": false } }, "78478": { "*": { "id": 27746, "name": "*", "chunks": vf09, "async": false } } };
     var v8e5 = { "39756": { "*": { "id": 26768, "name": "*", "chunks": [], "async": false } }, "37457": { "*": { "id": 17910, "name": "*", "chunks": [], "async": false } }, "47257": { "*": { "id": 92977, "name": "*", "chunks": [], "async": false } }, "92825": { "*": { "id": 48552, "name": "*", "chunks": [], "async": false } }, "68017": { "*": { "id": 83919, "name": "*", "chunks": [], "async": false } }, "97367": { "*": { "id": 24150, "name": "*", "chunks": [], "async": false } }, "27201": { "*": { "id": 40771, "name": "*", "chunks": [], "async": false } }, "68027": { "*": { "id": 82509, "name": "*", "chunks": [], "async": false } }, "1661": { "*": { "id": 7698, "name": "*", "chunks": [], "async": false } }, "4121": { "*": { "id": 75321, "name": "*", "chunks": [], "async": false } }, "11324": { "*": { "id": 97550, "name": "*", "chunks": [], "async": false } }, "71975": { "*": { "id": 69021, "name": "*", "chunks": [], "async": false } }, "78478": { "*": { "id": 9101, "name": "*", "chunks": [], "async": false } } };
     var v1e1 = { "[project]/src/app/layout": [{ "path": "static/chunks/13fl7r5oo2t-m.css", "inlined": false }], "[project]/node_modules/next/dist/client/components/builtin/global-error": [{ "path": "static/chunks/13fl7r5oo2t-m.css", "inlined": false }], "[project]/src/app/app/layout": [{ "path": "static/chunks/13fl7r5oo2t-m.css", "inlined": false }], "[project]/src/app/app/chats/page": [{ "path": "static/chunks/13fl7r5oo2t-m.css", "inlined": false }] };
-    var vcce = { "[project]/src/app/layout": ["static/chunks/3qfy96eoyh-ek.js"], "[project]/node_modules/next/dist/client/components/builtin/global-error": ["static/chunks/3qfy96eoyh-ek.js"], "[project]/src/app/app/layout": ["static/chunks/3qfy96eoyh-ek.js", "static/chunks/1y-_ma6zae39a.js"], "[project]/src/app/app/chats/page": ["static/chunks/3qfy96eoyh-ek.js", "static/chunks/1y-_ma6zae39a.js", "static/chunks/3vatozaxv7blm.js"] };
-    var v608 = { "[project]/node_modules/next/dist/esm/client/components/layout-router.js": { "id": 39756, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/render-from-template-context.js": { "id": 37457, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/client-page.js": { "id": 47257, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/client-segment.js": { "id": 92825, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/http-access-fallback/error-boundary.js": { "id": 68017, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/lib/framework/boundary-components.js": { "id": 97367, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/lib/metadata/generate/icon-mark.js": { "id": 27201, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/client/components/builtin/global-error.js": { "id": 68027, "name": "*", "chunks": va2b, "async": false }, "[project]/src/components/providers.tsx": { "id": 1661, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/Shell.tsx": { "id": 4121, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/CallEngine.tsx": { "id": 11324, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/ModuleBoundary.tsx": { "id": 71975, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/ProfileClient.tsx": { "id": 10170, "name": "*", "chunks": veb4, "async": false } };
+    var v1de = { "[project]/src/app/layout": ["static/chunks/3qfy96eoyh-ek.js"], "[project]/node_modules/next/dist/client/components/builtin/global-error": ["static/chunks/3qfy96eoyh-ek.js"], "[project]/src/app/app/layout": ["static/chunks/3qfy96eoyh-ek.js", "static/chunks/1y-_ma6zae39a.js"], "[project]/src/app/app/chats/page": ["static/chunks/3qfy96eoyh-ek.js", "static/chunks/1y-_ma6zae39a.js", "static/chunks/3111lu621__co.js"] };
+    var v7b0 = { "[project]/node_modules/next/dist/esm/client/components/layout-router.js": { "id": 39756, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/render-from-template-context.js": { "id": 37457, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/client-page.js": { "id": 47257, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/client-segment.js": { "id": 92825, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/http-access-fallback/error-boundary.js": { "id": 68017, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/lib/framework/boundary-components.js": { "id": 97367, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/lib/metadata/generate/icon-mark.js": { "id": 27201, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/client/components/builtin/global-error.js": { "id": 68027, "name": "*", "chunks": va2b, "async": false }, "[project]/src/components/providers.tsx": { "id": 1661, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/Shell.tsx": { "id": 4121, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/CallEngine.tsx": { "id": 11324, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/ModuleBoundary.tsx": { "id": 71975, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/ProfileClient.tsx": { "id": 10170, "name": "*", "chunks": v06f, "async": false } };
     var v137 = { "39756": { "*": { "id": 2420, "name": "*", "chunks": v542, "async": false } }, "37457": { "*": { "id": 24017, "name": "*", "chunks": v542, "async": false } }, "47257": { "*": { "id": 77682, "name": "*", "chunks": v542, "async": false } }, "92825": { "*": { "id": 97296, "name": "*", "chunks": v542, "async": false } }, "68017": { "*": { "id": 61660, "name": "*", "chunks": v542, "async": false } }, "97367": { "*": { "id": 90574, "name": "*", "chunks": v542, "async": false } }, "27201": { "*": { "id": 60704, "name": "*", "chunks": v542, "async": false } }, "68027": { "*": { "id": 40622, "name": "*", "chunks": vcf8, "async": false } }, "1661": { "*": { "id": 18175, "name": "*", "chunks": v219, "async": false } }, "4121": { "*": { "id": 22216, "name": "*", "chunks": v219, "async": false } }, "11324": { "*": { "id": 84746, "name": "*", "chunks": v219, "async": false } }, "71975": { "*": { "id": 39107, "name": "*", "chunks": v219, "async": false } }, "10170": { "*": { "id": 94994, "name": "*", "chunks": v2f4, "async": false } } };
     var vefb = { "39756": { "*": { "id": 26768, "name": "*", "chunks": [], "async": false } }, "37457": { "*": { "id": 17910, "name": "*", "chunks": [], "async": false } }, "47257": { "*": { "id": 92977, "name": "*", "chunks": [], "async": false } }, "92825": { "*": { "id": 48552, "name": "*", "chunks": [], "async": false } }, "68017": { "*": { "id": 83919, "name": "*", "chunks": [], "async": false } }, "97367": { "*": { "id": 24150, "name": "*", "chunks": [], "async": false } }, "27201": { "*": { "id": 40771, "name": "*", "chunks": [], "async": false } }, "68027": { "*": { "id": 82509, "name": "*", "chunks": [], "async": false } }, "1661": { "*": { "id": 7698, "name": "*", "chunks": [], "async": false } }, "4121": { "*": { "id": 75321, "name": "*", "chunks": [], "async": false } }, "11324": { "*": { "id": 97550, "name": "*", "chunks": [], "async": false } }, "71975": { "*": { "id": 69021, "name": "*", "chunks": [], "async": false } }, "10170": { "*": { "id": 6245, "name": "*", "chunks": [], "async": false } } };
     var v6fb = { "[project]/src/app/layout": [{ "path": "static/chunks/13fl7r5oo2t-m.css", "inlined": false }], "[project]/node_modules/next/dist/client/components/builtin/global-error": [{ "path": "static/chunks/13fl7r5oo2t-m.css", "inlined": false }], "[project]/src/app/app/layout": [{ "path": "static/chunks/13fl7r5oo2t-m.css", "inlined": false }], "[project]/src/app/app/u/[username]/page": [{ "path": "static/chunks/13fl7r5oo2t-m.css", "inlined": false }] };
-    var v92d = { "[project]/src/app/layout": ["static/chunks/3qfy96eoyh-ek.js"], "[project]/node_modules/next/dist/client/components/builtin/global-error": ["static/chunks/3qfy96eoyh-ek.js"], "[project]/src/app/app/layout": ["static/chunks/3qfy96eoyh-ek.js", "static/chunks/1y-_ma6zae39a.js"], "[project]/src/app/app/u/[username]/page": ["static/chunks/3qfy96eoyh-ek.js", "static/chunks/1y-_ma6zae39a.js", "static/chunks/1vz-ynxzqatrj.js"] };
+    var v333 = { "[project]/src/app/layout": ["static/chunks/3qfy96eoyh-ek.js"], "[project]/node_modules/next/dist/client/components/builtin/global-error": ["static/chunks/3qfy96eoyh-ek.js"], "[project]/src/app/app/layout": ["static/chunks/3qfy96eoyh-ek.js", "static/chunks/1y-_ma6zae39a.js"], "[project]/src/app/app/u/[username]/page": ["static/chunks/3qfy96eoyh-ek.js", "static/chunks/1y-_ma6zae39a.js", "static/chunks/2rgw9_5648ity.js"] };
     var v523 = { "[project]/node_modules/next/dist/esm/client/components/layout-router.js": { "id": 39756, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/render-from-template-context.js": { "id": 37457, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/client-page.js": { "id": 47257, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/client-segment.js": { "id": 92825, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/http-access-fallback/error-boundary.js": { "id": 68017, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/lib/framework/boundary-components.js": { "id": 97367, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/lib/metadata/generate/icon-mark.js": { "id": 27201, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/client/components/builtin/global-error.js": { "id": 68027, "name": "*", "chunks": va2b, "async": false }, "[project]/src/components/providers.tsx": { "id": 1661, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/Shell.tsx": { "id": 4121, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/CallEngine.tsx": { "id": 11324, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/ModuleBoundary.tsx": { "id": 71975, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/MeshClient.tsx": { "id": 10092, "name": "*", "chunks": v9e3, "async": false } };
     var v489 = { "39756": { "*": { "id": 2420, "name": "*", "chunks": v542, "async": false } }, "37457": { "*": { "id": 24017, "name": "*", "chunks": v542, "async": false } }, "47257": { "*": { "id": 77682, "name": "*", "chunks": v542, "async": false } }, "92825": { "*": { "id": 97296, "name": "*", "chunks": v542, "async": false } }, "68017": { "*": { "id": 61660, "name": "*", "chunks": v542, "async": false } }, "97367": { "*": { "id": 90574, "name": "*", "chunks": v542, "async": false } }, "27201": { "*": { "id": 60704, "name": "*", "chunks": v542, "async": false } }, "68027": { "*": { "id": 40622, "name": "*", "chunks": vcf8, "async": false } }, "1661": { "*": { "id": 18175, "name": "*", "chunks": v219, "async": false } }, "4121": { "*": { "id": 22216, "name": "*", "chunks": v219, "async": false } }, "11324": { "*": { "id": 84746, "name": "*", "chunks": v219, "async": false } }, "71975": { "*": { "id": 39107, "name": "*", "chunks": v219, "async": false } }, "10092": { "*": { "id": 89981, "name": "*", "chunks": v2e2, "async": false } } };
     var v009 = { "39756": { "*": { "id": 26768, "name": "*", "chunks": [], "async": false } }, "37457": { "*": { "id": 17910, "name": "*", "chunks": [], "async": false } }, "47257": { "*": { "id": 92977, "name": "*", "chunks": [], "async": false } }, "92825": { "*": { "id": 48552, "name": "*", "chunks": [], "async": false } }, "68017": { "*": { "id": 83919, "name": "*", "chunks": [], "async": false } }, "97367": { "*": { "id": 24150, "name": "*", "chunks": [], "async": false } }, "27201": { "*": { "id": 40771, "name": "*", "chunks": [], "async": false } }, "68027": { "*": { "id": 82509, "name": "*", "chunks": [], "async": false } }, "1661": { "*": { "id": 7698, "name": "*", "chunks": [], "async": false } }, "4121": { "*": { "id": 75321, "name": "*", "chunks": [], "async": false } }, "11324": { "*": { "id": 97550, "name": "*", "chunks": [], "async": false } }, "71975": { "*": { "id": 69021, "name": "*", "chunks": [], "async": false } }, "10092": { "*": { "id": 81804, "name": "*", "chunks": [], "async": false } } };
@@ -23742,8 +23760,16 @@ var require_load_manifest_external = __commonJS({
           }
         };
       }
-      if (path3.endsWith("server/app/api/messages/[id]/route_client-reference-manifest.js")) {
+      if (path3.endsWith("server/app/api/chats/[chatId]/route_client-reference-manifest.js")) {
         require_route_client_reference_manifest2();
+        return {
+          __RSC_MANIFEST: {
+            "/api/chats/[chatId]/route": globalThis.__RSC_MANIFEST["/api/chats/[chatId]/route"]
+          }
+        };
+      }
+      if (path3.endsWith("server/app/api/messages/[id]/route_client-reference-manifest.js")) {
+        require_route_client_reference_manifest3();
         return {
           __RSC_MANIFEST: {
             "/api/messages/[id]/route": globalThis.__RSC_MANIFEST["/api/messages/[id]/route"]
@@ -23751,7 +23777,7 @@ var require_load_manifest_external = __commonJS({
         };
       }
       if (path3.endsWith("server/app/api/interactions/route_client-reference-manifest.js")) {
-        require_route_client_reference_manifest3();
+        require_route_client_reference_manifest4();
         return {
           __RSC_MANIFEST: {
             "/api/interactions/route": globalThis.__RSC_MANIFEST["/api/interactions/route"]
@@ -23768,7 +23794,7 @@ var require_load_manifest_external = __commonJS({
         };
       }
       if (path3.endsWith("server/app/api/rtc/[action]/route_client-reference-manifest.js")) {
-        require_route_client_reference_manifest4();
+        require_route_client_reference_manifest5();
         return {
           __RSC_MANIFEST: {
             "/api/rtc/[action]/route": globalThis.__RSC_MANIFEST["/api/rtc/[action]/route"]
@@ -23776,7 +23802,7 @@ var require_load_manifest_external = __commonJS({
         };
       }
       if (path3.endsWith("server/app/api/download/apk/route_client-reference-manifest.js")) {
-        require_route_client_reference_manifest5();
+        require_route_client_reference_manifest6();
         return {
           __RSC_MANIFEST: {
             "/api/download/apk/route": globalThis.__RSC_MANIFEST["/api/download/apk/route"]
@@ -23785,7 +23811,7 @@ var require_load_manifest_external = __commonJS({
       }
       if (path3.endsWith("server/app/app/u/[username]/page_client-reference-manifest.js")) {
         globalThis.__RSC_MANIFEST = globalThis.__RSC_MANIFEST || {};
-        globalThis.__RSC_MANIFEST["/app/u/[username]/page"] = { "moduleLoading": { "prefix": "" }, "clientModules": v608, "ssrModuleMapping": v137, "edgeSSRModuleMapping": {}, "rscModuleMapping": vefb, "edgeRscModuleMapping": {}, "entryCSSFiles": v6fb, "entryJSFiles": v92d };
+        globalThis.__RSC_MANIFEST["/app/u/[username]/page"] = { "moduleLoading": { "prefix": "" }, "clientModules": v7b0, "ssrModuleMapping": v137, "edgeSSRModuleMapping": {}, "rscModuleMapping": vefb, "edgeRscModuleMapping": {}, "entryCSSFiles": v6fb, "entryJSFiles": v333 };
         return {
           __RSC_MANIFEST: {
             "/app/u/[username]/page": globalThis.__RSC_MANIFEST["/app/u/[username]/page"]
@@ -23811,7 +23837,7 @@ var require_load_manifest_external = __commonJS({
         };
       }
       if (path3.endsWith("server/app/api/settings/route_client-reference-manifest.js")) {
-        require_route_client_reference_manifest6();
+        require_route_client_reference_manifest7();
         return {
           __RSC_MANIFEST: {
             "/api/settings/route": globalThis.__RSC_MANIFEST["/api/settings/route"]
@@ -23819,7 +23845,7 @@ var require_load_manifest_external = __commonJS({
         };
       }
       if (path3.endsWith("server/app/api/contacts/route_client-reference-manifest.js")) {
-        require_route_client_reference_manifest7();
+        require_route_client_reference_manifest8();
         return {
           __RSC_MANIFEST: {
             "/api/contacts/route": globalThis.__RSC_MANIFEST["/api/contacts/route"]
@@ -23828,7 +23854,7 @@ var require_load_manifest_external = __commonJS({
       }
       if (path3.endsWith("server/app/app/settings/page_client-reference-manifest.js")) {
         globalThis.__RSC_MANIFEST = globalThis.__RSC_MANIFEST || {};
-        globalThis.__RSC_MANIFEST["/app/settings/page"] = { "moduleLoading": { "prefix": "" }, "clientModules": vdba, "ssrModuleMapping": v19f, "edgeSSRModuleMapping": {}, "rscModuleMapping": vbb8, "edgeRscModuleMapping": {}, "entryCSSFiles": v9af, "entryJSFiles": ve5d };
+        globalThis.__RSC_MANIFEST["/app/settings/page"] = { "moduleLoading": { "prefix": "" }, "clientModules": v1e2, "ssrModuleMapping": v19f, "edgeSSRModuleMapping": {}, "rscModuleMapping": vbb8, "edgeRscModuleMapping": {}, "entryCSSFiles": v9af, "entryJSFiles": vdfd };
         return {
           __RSC_MANIFEST: {
             "/app/settings/page": globalThis.__RSC_MANIFEST["/app/settings/page"]
@@ -23845,7 +23871,7 @@ var require_load_manifest_external = __commonJS({
         };
       }
       if (path3.endsWith("server/app/api/search/route_client-reference-manifest.js")) {
-        require_route_client_reference_manifest8();
+        require_route_client_reference_manifest9();
         return {
           __RSC_MANIFEST: {
             "/api/search/route": globalThis.__RSC_MANIFEST["/api/search/route"]
@@ -23853,10 +23879,18 @@ var require_load_manifest_external = __commonJS({
         };
       }
       if (path3.endsWith("server/app/api/health/route_client-reference-manifest.js")) {
-        require_route_client_reference_manifest9();
+        require_route_client_reference_manifest10();
         return {
           __RSC_MANIFEST: {
             "/api/health/route": globalThis.__RSC_MANIFEST["/api/health/route"]
+          }
+        };
+      }
+      if (path3.endsWith("server/app/api/blocks/route_client-reference-manifest.js")) {
+        require_route_client_reference_manifest11();
+        return {
+          __RSC_MANIFEST: {
+            "/api/blocks/route": globalThis.__RSC_MANIFEST["/api/blocks/route"]
           }
         };
       }
@@ -23887,24 +23921,24 @@ var require_load_manifest_external = __commonJS({
           }
         };
       }
-      if (path3.endsWith("server/app/api/users/route_client-reference-manifest.js")) {
-        require_route_client_reference_manifest10();
-        return {
-          __RSC_MANIFEST: {
-            "/api/users/route": globalThis.__RSC_MANIFEST["/api/users/route"]
-          }
-        };
-      }
       if (path3.endsWith("server/app/api/vault/route_client-reference-manifest.js")) {
-        require_route_client_reference_manifest11();
+        require_route_client_reference_manifest12();
         return {
           __RSC_MANIFEST: {
             "/api/vault/route": globalThis.__RSC_MANIFEST["/api/vault/route"]
           }
         };
       }
+      if (path3.endsWith("server/app/api/users/route_client-reference-manifest.js")) {
+        require_route_client_reference_manifest13();
+        return {
+          __RSC_MANIFEST: {
+            "/api/users/route": globalThis.__RSC_MANIFEST["/api/users/route"]
+          }
+        };
+      }
       if (path3.endsWith("server/app/api/media/route_client-reference-manifest.js")) {
-        require_route_client_reference_manifest12();
+        require_route_client_reference_manifest14();
         return {
           __RSC_MANIFEST: {
             "/api/media/route": globalThis.__RSC_MANIFEST["/api/media/route"]
@@ -23912,7 +23946,7 @@ var require_load_manifest_external = __commonJS({
         };
       }
       if (path3.endsWith("server/app/api/chats/route_client-reference-manifest.js")) {
-        require_route_client_reference_manifest13();
+        require_route_client_reference_manifest15();
         return {
           __RSC_MANIFEST: {
             "/api/chats/route": globalThis.__RSC_MANIFEST["/api/chats/route"]
@@ -23939,7 +23973,7 @@ var require_load_manifest_external = __commonJS({
       }
       if (path3.endsWith("server/app/app/chats/page_client-reference-manifest.js")) {
         globalThis.__RSC_MANIFEST = globalThis.__RSC_MANIFEST || {};
-        globalThis.__RSC_MANIFEST["/app/chats/page"] = { "moduleLoading": { "prefix": "" }, "clientModules": v359, "ssrModuleMapping": v117, "edgeSSRModuleMapping": {}, "rscModuleMapping": v8e5, "edgeRscModuleMapping": {}, "entryCSSFiles": v1e1, "entryJSFiles": vcce };
+        globalThis.__RSC_MANIFEST["/app/chats/page"] = { "moduleLoading": { "prefix": "" }, "clientModules": v91b, "ssrModuleMapping": v117, "edgeSSRModuleMapping": {}, "rscModuleMapping": v8e5, "edgeRscModuleMapping": {}, "entryCSSFiles": v1e1, "entryJSFiles": v1de };
         return {
           __RSC_MANIFEST: {
             "/app/chats/page": globalThis.__RSC_MANIFEST["/app/chats/page"]
@@ -23947,7 +23981,7 @@ var require_load_manifest_external = __commonJS({
         };
       }
       if (path3.endsWith("server/app/api/mesh/route_client-reference-manifest.js")) {
-        require_route_client_reference_manifest14();
+        require_route_client_reference_manifest16();
         return {
           __RSC_MANIFEST: {
             "/api/mesh/route": globalThis.__RSC_MANIFEST["/api/mesh/route"]
@@ -23955,7 +23989,7 @@ var require_load_manifest_external = __commonJS({
         };
       }
       if (path3.endsWith("server/app/api/feed/route_client-reference-manifest.js")) {
-        require_route_client_reference_manifest15();
+        require_route_client_reference_manifest17();
         return {
           __RSC_MANIFEST: {
             "/api/feed/route": globalThis.__RSC_MANIFEST["/api/feed/route"]
@@ -23963,7 +23997,7 @@ var require_load_manifest_external = __commonJS({
         };
       }
       if (path3.endsWith("server/app/api/auth/route_client-reference-manifest.js")) {
-        require_route_client_reference_manifest16();
+        require_route_client_reference_manifest18();
         return {
           __RSC_MANIFEST: {
             "/api/auth/route": globalThis.__RSC_MANIFEST["/api/auth/route"]
@@ -23990,7 +24024,7 @@ var require_load_manifest_external = __commonJS({
       }
       if (path3.endsWith("server/app/app/feed/page_client-reference-manifest.js")) {
         globalThis.__RSC_MANIFEST = globalThis.__RSC_MANIFEST || {};
-        globalThis.__RSC_MANIFEST["/app/feed/page"] = { "moduleLoading": { "prefix": "" }, "clientModules": vaba, "ssrModuleMapping": vcc8, "edgeSSRModuleMapping": {}, "rscModuleMapping": v976, "edgeRscModuleMapping": {}, "entryCSSFiles": v40a, "entryJSFiles": v5d5 };
+        globalThis.__RSC_MANIFEST["/app/feed/page"] = { "moduleLoading": { "prefix": "" }, "clientModules": v90b, "ssrModuleMapping": vcc8, "edgeSSRModuleMapping": {}, "rscModuleMapping": v976, "edgeRscModuleMapping": {}, "entryCSSFiles": v40a, "entryJSFiles": v128 };
         return {
           __RSC_MANIFEST: {
             "/app/feed/page": globalThis.__RSC_MANIFEST["/app/feed/page"]
@@ -24056,25 +24090,25 @@ var require_load_manifest_external = __commonJS({
         return process.env.NEXT_BUILD_ID;
       }
       if (path3.endsWith("/server/preview-props.json")) {
-        return '{"previewModeId":"93cc5f709ed2437c239f084d1a3a76a0","previewModeSigningKey":"2b779693a88c1514025fb96c28271c2328e50dcbe9db30752d5af241e5697b00","previewModeEncryptionKey":"769667555106a50fa959c956950d608a6badd8b99915d2641504aca448f1c5a3"}';
+        return '{"previewModeId":"d481c2ed08bf6e44a48b9b211c2f22d7","previewModeSigningKey":"ad1fa17069129fde0eb26f1474e05325ac15d15c8b850b30781172d3db02a0f0","previewModeEncryptionKey":"2468c92d18cbf325657b289a119f236f6d4fbab6c3e429ff2a0d19cd198a9db4"}';
       }
       if (path3.endsWith("/routes-manifest.json")) {
-        return '{"version":3,"pages404":true,"appType":"app","caseSensitive":false,"basePath":"","redirects":[{"source":"/:path+/","destination":"/:path+","internal":true,"priority":true,"statusCode":308,"regex":"^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))/$"}],"headers":[],"onMatchHeaders":[],"rewrites":{"beforeFiles":[],"afterFiles":[],"fallback":[]},"dynamicRoutes":[{"page":"/api/chats/[chatId]/messages","regex":"^/api/chats/([^/]+?)/messages(?:/)?$","routeKeys":{"nxtPchatId":"nxtPchatId"},"namedRegex":"^/api/chats/(?<nxtPchatId>[^/]+?)/messages(?:/)?$"},{"page":"/api/messages/[id]","regex":"^/api/messages/([^/]+?)(?:/)?$","routeKeys":{"nxtPid":"nxtPid"},"namedRegex":"^/api/messages/(?<nxtPid>[^/]+?)(?:/)?$"},{"page":"/api/rtc/[action]","regex":"^/api/rtc/([^/]+?)(?:/)?$","routeKeys":{"nxtPaction":"nxtPaction"},"namedRegex":"^/api/rtc/(?<nxtPaction>[^/]+?)(?:/)?$"},{"page":"/app/u/[username]","regex":"^/app/u/([^/]+?)(?:/)?$","routeKeys":{"nxtPusername":"nxtPusername"},"namedRegex":"^/app/u/(?<nxtPusername>[^/]+?)(?:/)?$"}],"staticRoutes":[{"page":"/","regex":"^/(?:/)?$","routeKeys":{},"namedRegex":"^/(?:/)?$"},{"page":"/_global-error","regex":"^/_global\\\\-error(?:/)?$","routeKeys":{},"namedRegex":"^/_global\\\\-error(?:/)?$"},{"page":"/_not-found","regex":"^/_not\\\\-found(?:/)?$","routeKeys":{},"namedRegex":"^/_not\\\\-found(?:/)?$"},{"page":"/api/auth","regex":"^/api/auth(?:/)?$","routeKeys":{},"namedRegex":"^/api/auth(?:/)?$"},{"page":"/api/chats","regex":"^/api/chats(?:/)?$","routeKeys":{},"namedRegex":"^/api/chats(?:/)?$"},{"page":"/api/contacts","regex":"^/api/contacts(?:/)?$","routeKeys":{},"namedRegex":"^/api/contacts(?:/)?$"},{"page":"/api/download/apk","regex":"^/api/download/apk(?:/)?$","routeKeys":{},"namedRegex":"^/api/download/apk(?:/)?$"},{"page":"/api/feed","regex":"^/api/feed(?:/)?$","routeKeys":{},"namedRegex":"^/api/feed(?:/)?$"},{"page":"/api/health","regex":"^/api/health(?:/)?$","routeKeys":{},"namedRegex":"^/api/health(?:/)?$"},{"page":"/api/interactions","regex":"^/api/interactions(?:/)?$","routeKeys":{},"namedRegex":"^/api/interactions(?:/)?$"},{"page":"/api/media","regex":"^/api/media(?:/)?$","routeKeys":{},"namedRegex":"^/api/media(?:/)?$"},{"page":"/api/mesh","regex":"^/api/mesh(?:/)?$","routeKeys":{},"namedRegex":"^/api/mesh(?:/)?$"},{"page":"/api/search","regex":"^/api/search(?:/)?$","routeKeys":{},"namedRegex":"^/api/search(?:/)?$"},{"page":"/api/settings","regex":"^/api/settings(?:/)?$","routeKeys":{},"namedRegex":"^/api/settings(?:/)?$"},{"page":"/api/users","regex":"^/api/users(?:/)?$","routeKeys":{},"namedRegex":"^/api/users(?:/)?$"},{"page":"/api/vault","regex":"^/api/vault(?:/)?$","routeKeys":{},"namedRegex":"^/api/vault(?:/)?$"},{"page":"/app","regex":"^/app(?:/)?$","routeKeys":{},"namedRegex":"^/app(?:/)?$"},{"page":"/app/chats","regex":"^/app/chats(?:/)?$","routeKeys":{},"namedRegex":"^/app/chats(?:/)?$"},{"page":"/app/console/diagnostics","regex":"^/app/console/diagnostics(?:/)?$","routeKeys":{},"namedRegex":"^/app/console/diagnostics(?:/)?$"},{"page":"/app/console/media","regex":"^/app/console/media(?:/)?$","routeKeys":{},"namedRegex":"^/app/console/media(?:/)?$"},{"page":"/app/console/mesh","regex":"^/app/console/mesh(?:/)?$","routeKeys":{},"namedRegex":"^/app/console/mesh(?:/)?$"},{"page":"/app/contacts","regex":"^/app/contacts(?:/)?$","routeKeys":{},"namedRegex":"^/app/contacts(?:/)?$"},{"page":"/app/feed","regex":"^/app/feed(?:/)?$","routeKeys":{},"namedRegex":"^/app/feed(?:/)?$"},{"page":"/app/media","regex":"^/app/media(?:/)?$","routeKeys":{},"namedRegex":"^/app/media(?:/)?$"},{"page":"/app/mesh","regex":"^/app/mesh(?:/)?$","routeKeys":{},"namedRegex":"^/app/mesh(?:/)?$"},{"page":"/app/people","regex":"^/app/people(?:/)?$","routeKeys":{},"namedRegex":"^/app/people(?:/)?$"},{"page":"/app/settings","regex":"^/app/settings(?:/)?$","routeKeys":{},"namedRegex":"^/app/settings(?:/)?$"},{"page":"/app/shorts","regex":"^/app/shorts(?:/)?$","routeKeys":{},"namedRegex":"^/app/shorts(?:/)?$"},{"page":"/app/vault","regex":"^/app/vault(?:/)?$","routeKeys":{},"namedRegex":"^/app/vault(?:/)?$"},{"page":"/login","regex":"^/login(?:/)?$","routeKeys":{},"namedRegex":"^/login(?:/)?$"},{"page":"/register","regex":"^/register(?:/)?$","routeKeys":{},"namedRegex":"^/register(?:/)?$"}],"dataRoutes":[],"rsc":{"header":"rsc","varyHeader":"rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch","prefetchHeader":"next-router-prefetch","didPostponeHeader":"x-nextjs-postponed","contentTypeHeader":"text/x-component","suffix":".rsc","prefetchSegmentHeader":"next-router-segment-prefetch","prefetchSegmentSuffix":".segment.rsc","prefetchSegmentDirSuffix":".segments","clientParamParsing":false,"dynamicRSCPrerender":false},"rewriteHeaders":{"pathHeader":"x-nextjs-rewritten-path","queryHeader":"x-nextjs-rewritten-query"}}';
+        return '{"version":3,"pages404":true,"appType":"app","caseSensitive":false,"basePath":"","redirects":[{"source":"/:path+/","destination":"/:path+","internal":true,"priority":true,"statusCode":308,"regex":"^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))/$"}],"headers":[],"onMatchHeaders":[],"rewrites":{"beforeFiles":[],"afterFiles":[],"fallback":[]},"dynamicRoutes":[{"page":"/api/chats/[chatId]","regex":"^/api/chats/([^/]+?)(?:/)?$","routeKeys":{"nxtPchatId":"nxtPchatId"},"namedRegex":"^/api/chats/(?<nxtPchatId>[^/]+?)(?:/)?$"},{"page":"/api/chats/[chatId]/messages","regex":"^/api/chats/([^/]+?)/messages(?:/)?$","routeKeys":{"nxtPchatId":"nxtPchatId"},"namedRegex":"^/api/chats/(?<nxtPchatId>[^/]+?)/messages(?:/)?$"},{"page":"/api/messages/[id]","regex":"^/api/messages/([^/]+?)(?:/)?$","routeKeys":{"nxtPid":"nxtPid"},"namedRegex":"^/api/messages/(?<nxtPid>[^/]+?)(?:/)?$"},{"page":"/api/rtc/[action]","regex":"^/api/rtc/([^/]+?)(?:/)?$","routeKeys":{"nxtPaction":"nxtPaction"},"namedRegex":"^/api/rtc/(?<nxtPaction>[^/]+?)(?:/)?$"},{"page":"/app/u/[username]","regex":"^/app/u/([^/]+?)(?:/)?$","routeKeys":{"nxtPusername":"nxtPusername"},"namedRegex":"^/app/u/(?<nxtPusername>[^/]+?)(?:/)?$"}],"staticRoutes":[{"page":"/","regex":"^/(?:/)?$","routeKeys":{},"namedRegex":"^/(?:/)?$"},{"page":"/_global-error","regex":"^/_global\\\\-error(?:/)?$","routeKeys":{},"namedRegex":"^/_global\\\\-error(?:/)?$"},{"page":"/_not-found","regex":"^/_not\\\\-found(?:/)?$","routeKeys":{},"namedRegex":"^/_not\\\\-found(?:/)?$"},{"page":"/api/auth","regex":"^/api/auth(?:/)?$","routeKeys":{},"namedRegex":"^/api/auth(?:/)?$"},{"page":"/api/blocks","regex":"^/api/blocks(?:/)?$","routeKeys":{},"namedRegex":"^/api/blocks(?:/)?$"},{"page":"/api/chats","regex":"^/api/chats(?:/)?$","routeKeys":{},"namedRegex":"^/api/chats(?:/)?$"},{"page":"/api/contacts","regex":"^/api/contacts(?:/)?$","routeKeys":{},"namedRegex":"^/api/contacts(?:/)?$"},{"page":"/api/download/apk","regex":"^/api/download/apk(?:/)?$","routeKeys":{},"namedRegex":"^/api/download/apk(?:/)?$"},{"page":"/api/feed","regex":"^/api/feed(?:/)?$","routeKeys":{},"namedRegex":"^/api/feed(?:/)?$"},{"page":"/api/health","regex":"^/api/health(?:/)?$","routeKeys":{},"namedRegex":"^/api/health(?:/)?$"},{"page":"/api/interactions","regex":"^/api/interactions(?:/)?$","routeKeys":{},"namedRegex":"^/api/interactions(?:/)?$"},{"page":"/api/media","regex":"^/api/media(?:/)?$","routeKeys":{},"namedRegex":"^/api/media(?:/)?$"},{"page":"/api/mesh","regex":"^/api/mesh(?:/)?$","routeKeys":{},"namedRegex":"^/api/mesh(?:/)?$"},{"page":"/api/search","regex":"^/api/search(?:/)?$","routeKeys":{},"namedRegex":"^/api/search(?:/)?$"},{"page":"/api/settings","regex":"^/api/settings(?:/)?$","routeKeys":{},"namedRegex":"^/api/settings(?:/)?$"},{"page":"/api/users","regex":"^/api/users(?:/)?$","routeKeys":{},"namedRegex":"^/api/users(?:/)?$"},{"page":"/api/vault","regex":"^/api/vault(?:/)?$","routeKeys":{},"namedRegex":"^/api/vault(?:/)?$"},{"page":"/app","regex":"^/app(?:/)?$","routeKeys":{},"namedRegex":"^/app(?:/)?$"},{"page":"/app/chats","regex":"^/app/chats(?:/)?$","routeKeys":{},"namedRegex":"^/app/chats(?:/)?$"},{"page":"/app/console/diagnostics","regex":"^/app/console/diagnostics(?:/)?$","routeKeys":{},"namedRegex":"^/app/console/diagnostics(?:/)?$"},{"page":"/app/console/media","regex":"^/app/console/media(?:/)?$","routeKeys":{},"namedRegex":"^/app/console/media(?:/)?$"},{"page":"/app/console/mesh","regex":"^/app/console/mesh(?:/)?$","routeKeys":{},"namedRegex":"^/app/console/mesh(?:/)?$"},{"page":"/app/contacts","regex":"^/app/contacts(?:/)?$","routeKeys":{},"namedRegex":"^/app/contacts(?:/)?$"},{"page":"/app/feed","regex":"^/app/feed(?:/)?$","routeKeys":{},"namedRegex":"^/app/feed(?:/)?$"},{"page":"/app/media","regex":"^/app/media(?:/)?$","routeKeys":{},"namedRegex":"^/app/media(?:/)?$"},{"page":"/app/mesh","regex":"^/app/mesh(?:/)?$","routeKeys":{},"namedRegex":"^/app/mesh(?:/)?$"},{"page":"/app/people","regex":"^/app/people(?:/)?$","routeKeys":{},"namedRegex":"^/app/people(?:/)?$"},{"page":"/app/settings","regex":"^/app/settings(?:/)?$","routeKeys":{},"namedRegex":"^/app/settings(?:/)?$"},{"page":"/app/shorts","regex":"^/app/shorts(?:/)?$","routeKeys":{},"namedRegex":"^/app/shorts(?:/)?$"},{"page":"/app/vault","regex":"^/app/vault(?:/)?$","routeKeys":{},"namedRegex":"^/app/vault(?:/)?$"},{"page":"/login","regex":"^/login(?:/)?$","routeKeys":{},"namedRegex":"^/login(?:/)?$"},{"page":"/register","regex":"^/register(?:/)?$","routeKeys":{},"namedRegex":"^/register(?:/)?$"}],"dataRoutes":[],"rsc":{"header":"rsc","varyHeader":"rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch","prefetchHeader":"next-router-prefetch","didPostponeHeader":"x-nextjs-postponed","contentTypeHeader":"text/x-component","suffix":".rsc","prefetchSegmentHeader":"next-router-segment-prefetch","prefetchSegmentSuffix":".segment.rsc","prefetchSegmentDirSuffix":".segments","clientParamParsing":false,"dynamicRSCPrerender":false},"rewriteHeaders":{"pathHeader":"x-nextjs-rewritten-path","queryHeader":"x-nextjs-rewritten-query"}}';
       }
       if (path3.endsWith("/required-server-files.json")) {
         return `{"version":1,"config":{"env":{},"webpack":null,"typescript":{"ignoreBuildErrors":false},"typedRoutes":false,"distDir":".next","cleanDistDir":true,"assetPrefix":"","cacheMaxMemorySize":52428800,"configOrigin":"next.config.ts","useFileSystemPublicRoutes":true,"generateEtags":true,"pageExtensions":["tsx","ts","jsx","js"],"instrumentationClientInject":[],"poweredByHeader":true,"compress":true,"images":{"deviceSizes":[640,750,828,1080,1200,1920,2048,3840],"imageSizes":[32,48,64,96,128,256,384],"path":"/_next/image","loader":"default","loaderFile":"","domains":[],"disableStaticImages":false,"minimumCacheTTL":14400,"formats":["image/webp"],"maximumRedirects":3,"maximumResponseBody":50000000,"dangerouslyAllowLocalIP":false,"dangerouslyAllowSVG":false,"contentSecurityPolicy":"script-src 'none'; frame-src 'none'; sandbox;","contentDispositionType":"attachment","localPatterns":[{"pathname":"**","search":""}],"remotePatterns":[],"qualities":[75],"unoptimized":false,"customCacheHandler":false},"devIndicators":{"position":"bottom-left"},"onDemandEntries":{"maxInactiveAge":60000,"pagesBufferLength":5},"basePath":"","sassOptions":{},"trailingSlash":false,"i18n":null,"productionBrowserSourceMaps":false,"excludeDefaultMomentLocales":true,"reactProductionProfiling":false,"reactStrictMode":null,"reactMaxHeadersLength":6000,"httpAgentOptions":{"keepAlive":true},"logging":{"serverFunctions":true,"browserToTerminal":"warn"},"compiler":{},"expireTime":31536000,"staticPageGenerationTimeout":60,"output":"standalone","modularizeImports":{"@mui/icons-material":{"transform":"@mui/icons-material/{{member}}"},"lodash":{"transform":"lodash/{{member}}"}},"outputFileTracingRoot":"/app","enablePrerenderSourceMaps":true,"cacheComponents":false,"cacheLife":{"default":{"stale":300,"revalidate":900,"expire":4294967294},"seconds":{"stale":30,"revalidate":1,"expire":60},"minutes":{"stale":300,"revalidate":60,"expire":3600},"hours":{"stale":300,"revalidate":3600,"expire":86400},"days":{"stale":300,"revalidate":86400,"expire":604800},"weeks":{"stale":300,"revalidate":604800,"expire":2592000},"max":{"stale":300,"revalidate":2592000,"expire":31536000}},"cacheHandlers":{},"deprecated":{},"experimental":{"agentUpgrade":"security","agentFeedback":false,"coldCacheBadge":false,"collapseAdapterRoutes":true,"devValidationWorker":true,"useSkewCookie":false,"cssChunking":true,"multiZoneDraftMode":false,"appNavFailHandling":false,"parallelRouteMetadata":false,"prerenderEarlyExit":true,"serverMinification":true,"linkNoTouchStart":false,"caseSensitiveRoutes":false,"cachedNavigations":false,"dynamicOnHover":false,"reactBrowserBailout":true,"useOffline":false,"varyParams":true,"optimisticRouting":true,"concurrentRouterQueue":false,"instrumentationClientRouterTransitionEvents":false,"prefetchInlining":{"maxSize":2048,"maxBundleSize":10240},"preloadEntriesOnStart":true,"clientRouterFilter":true,"clientRouterFilterRedirects":false,"fetchCacheKeyPrefix":"","proxyPrefetch":"flexible","optimisticClientCache":true,"manualClientBasePath":false,"cpus":3,"memoryBasedWorkersCount":false,"imgOptConcurrency":null,"imgOptOperationCache":null,"imgOptTimeoutInSeconds":7,"imgOptMaxInputPixels":268402689,"imgOptSequentialRead":null,"imgOptMozjpeg":true,"isrFlushToDisk":true,"workerThreads":false,"optimizeCss":false,"nextScriptWorkers":false,"scrollRestoration":false,"externalDir":false,"devMemoryThresholdRestart":true,"disableOptimizedLoading":false,"gzipSize":true,"craCompat":false,"esmExternals":true,"fullySpecified":false,"swcTraceProfiling":false,"forceSwcTransforms":false,"requestInsights":false,"largePageDataBytes":128000,"typedEnv":false,"parallelServerCompiles":false,"parallelServerBuildTraces":false,"ppr":false,"authInterrupts":false,"webpackMemoryOptimizations":false,"optimizeServerReact":true,"strictRouteTypes":false,"useTypeScriptCli":true,"removeUncaughtErrorAndRejectionListeners":false,"validateRSCRequestHeaders":true,"staleTimes":{"dynamic":0,"static":300},"reactDebugChannel":true,"serverComponentsHmrCache":true,"serverComponentsHmrCancellation":false,"staticGenerationMaxConcurrency":8,"staticGenerationMinPagesPerWorker":25,"transitionIndicator":false,"gestureTransition":false,"inlineCss":false,"useCache":false,"useCacheStaticRootParamTracking":false,"globalNotFound":false,"explicitParallelRouteChildren":true,"strictRouteMatching":true,"browserDebugInfoInTerminal":"warn","lockDistDir":true,"disableResumeDataCacheCompression":false,"proxyClientMaxBodySize":10485760,"hideLogsAfterAbort":false,"mcpServer":true,"exposeRuntimeErrorsToHMR":false,"turbopackFileSystemCacheForDev":true,"turbopackFileSystemCacheForBuild":true,"turbopackStaleOutputMaxAge":604800000,"turbopackInferModuleSideEffects":true,"turbopackPluginRuntimeStrategy":"childProcesses","turbopackSharedRuntime":true,"turbopackMemoryEvictionMode":"auto","optimizePackageImports":["lucide-react","date-fns","lodash-es","ramda","antd","react-bootstrap","ahooks","@ant-design/icons","@headlessui/react","@headlessui-float/react","@heroicons/react/20/solid","@heroicons/react/24/solid","@heroicons/react/24/outline","@visx/visx","@tremor/react","rxjs","@mui/material","@mui/icons-material","recharts","react-use","effect","@effect/schema","@effect/platform","@effect/platform-node","@effect/platform-browser","@effect/platform-bun","@effect/sql","@effect/sql-mssql","@effect/sql-mysql2","@effect/sql-pg","@effect/sql-sqlite-node","@effect/sql-sqlite-bun","@effect/sql-sqlite-wasm","@effect/sql-sqlite-react-native","@effect/rpc","@effect/rpc-http","@effect/typeclass","@effect/experimental","@effect/opentelemetry","@material-ui/core","@material-ui/icons","@tabler/icons-react","mui-core","react-icons/ai","react-icons/bi","react-icons/bs","react-icons/cg","react-icons/ci","react-icons/di","react-icons/fa","react-icons/fa6","react-icons/fc","react-icons/fi","react-icons/gi","react-icons/go","react-icons/gr","react-icons/hi","react-icons/hi2","react-icons/im","react-icons/io","react-icons/io5","react-icons/lia","react-icons/lib","react-icons/lu","react-icons/md","react-icons/pi","react-icons/ri","react-icons/rx","react-icons/si","react-icons/sl","react-icons/tb","react-icons/tfi","react-icons/ti","react-icons/vsc","react-icons/wi"],"useCacheTimeout":54,"instantInsights":{"validationLevel":"warning"},"trustHostHeader":false,"isExperimentalCompile":false},"htmlLimitedBots":"[\\\\w-]+-Google|Google-[\\\\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight","bundlePagesRouterDependencies":false,"configFileName":"next.config.ts","repoRoot":"/app","turbopack":{"root":"/app"},"distDirRoot":".next"},"appDir":"/app","relativeAppDir":"","files":[".next/package.json",".next/routes-manifest.json",".next/server/pages-manifest.json",".next/build-manifest.json",".next/prerender-manifest.json",".next/server/preview-props.json",".next/server/functions-config-manifest.json",".next/server/middleware-manifest.json",".next/server/middleware-build-manifest.js",".next/server/app-paths-manifest.json",".next/app-path-routes-manifest.json",".next/server/server-reference-manifest.js",".next/server/server-reference-manifest.json",".next/server/prefetch-hints.json",".next/BUILD_ID",".next/server/next-font-manifest.js",".next/server/next-font-manifest.json",".next/required-server-files.json"],"ignore":[]}`;
       }
       if (path3.endsWith("/prerender-manifest.json")) {
-        return '{"version":4,"routes":{"/_global-error":{"routeType":"page","response":"complete","compute":"static","htmlSize":8891,"experimentalBypassFor":[{"type":"header","key":"next-action"},{"type":"header","key":"content-type","value":"multipart/form-data;.*"}],"initialRevalidateSeconds":false,"srcRoute":"/_global-error","dataRoute":"/_global-error.rsc","allowHeader":["host","x-matched-path","x-prerender-revalidate","x-prerender-revalidate-if-generated","x-next-revalidated-tags","x-next-revalidate-tag-token"]},"/_not-found":{"initialStatus":404,"routeType":"page","response":"complete","compute":"static","htmlSize":10660,"experimentalBypassFor":[{"type":"header","key":"next-action"},{"type":"header","key":"content-type","value":"multipart/form-data;.*"}],"initialRevalidateSeconds":false,"srcRoute":"/_not-found","dataRoute":"/_not-found.rsc","allowHeader":["host","x-matched-path","x-prerender-revalidate","x-prerender-revalidate-if-generated","x-next-revalidated-tags","x-next-revalidate-tag-token"]}},"dynamicRoutes":{},"notFoundRoutes":[],"preview":{"previewModeId":"93cc5f709ed2437c239f084d1a3a76a0","previewModeSigningKey":"2b779693a88c1514025fb96c28271c2328e50dcbe9db30752d5af241e5697b00","previewModeEncryptionKey":"769667555106a50fa959c956950d608a6badd8b99915d2641504aca448f1c5a3"}}';
+        return '{"version":4,"routes":{"/_global-error":{"routeType":"page","response":"complete","compute":"static","htmlSize":8891,"experimentalBypassFor":[{"type":"header","key":"next-action"},{"type":"header","key":"content-type","value":"multipart/form-data;.*"}],"initialRevalidateSeconds":false,"srcRoute":"/_global-error","dataRoute":"/_global-error.rsc","allowHeader":["host","x-matched-path","x-prerender-revalidate","x-prerender-revalidate-if-generated","x-next-revalidated-tags","x-next-revalidate-tag-token"]},"/_not-found":{"initialStatus":404,"routeType":"page","response":"complete","compute":"static","htmlSize":10660,"experimentalBypassFor":[{"type":"header","key":"next-action"},{"type":"header","key":"content-type","value":"multipart/form-data;.*"}],"initialRevalidateSeconds":false,"srcRoute":"/_not-found","dataRoute":"/_not-found.rsc","allowHeader":["host","x-matched-path","x-prerender-revalidate","x-prerender-revalidate-if-generated","x-next-revalidated-tags","x-next-revalidate-tag-token"]}},"dynamicRoutes":{},"notFoundRoutes":[],"preview":{"previewModeId":"d481c2ed08bf6e44a48b9b211c2f22d7","previewModeSigningKey":"ad1fa17069129fde0eb26f1474e05325ac15d15c8b850b30781172d3db02a0f0","previewModeEncryptionKey":"2468c92d18cbf325657b289a119f236f6d4fbab6c3e429ff2a0d19cd198a9db4"}}';
       }
       if (path3.endsWith("/build-manifest.json")) {
-        return '{"pages":{"/_app":[]},"devFiles":[],"polyfillFiles":["static/chunks/0cz1d0mv5g_q7.js"],"lowPriorityFiles":["static/-839nnC8RM50AB-GDu3My/_buildManifest.js","static/-839nnC8RM50AB-GDu3My/_ssgManifest.js","static/-839nnC8RM50AB-GDu3My/_clientMiddlewareManifest.js"],"rootMainFiles":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js","static/chunks/turbopack-2u1d16houkiyo.js"],"rootMainFilesTree":{},"pagesChunkGroupBootstrapParams":{"/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/_not-found/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/_global-error/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/chats/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/console/diagnostics/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/console/media/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/console/mesh/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/contacts/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/feed/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/media/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/mesh/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/people/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/settings/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/shorts/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/u/[username]/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/vault/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/login/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/register/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]}},"chunkLoadingGlobal":"TURBOPACK"}';
+        return '{"pages":{"/_app":[]},"devFiles":[],"polyfillFiles":["static/chunks/0cz1d0mv5g_q7.js"],"lowPriorityFiles":["static/c6u0pfmHwt4XtB8THJ_jG/_buildManifest.js","static/c6u0pfmHwt4XtB8THJ_jG/_ssgManifest.js","static/c6u0pfmHwt4XtB8THJ_jG/_clientMiddlewareManifest.js"],"rootMainFiles":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js","static/chunks/turbopack-2u1d16houkiyo.js"],"rootMainFilesTree":{},"pagesChunkGroupBootstrapParams":{"/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/_not-found/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/_global-error/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/chats/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/console/diagnostics/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/console/media/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/console/mesh/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/contacts/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/feed/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/media/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/mesh/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/people/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/settings/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/shorts/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/u/[username]/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/vault/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/login/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/register/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]}},"chunkLoadingGlobal":"TURBOPACK"}';
       }
       if (path3.endsWith("/app-path-routes-manifest.json")) {
-        return '{"/_global-error/page":"/_global-error","/_not-found/page":"/_not-found","/api/auth/route":"/api/auth","/api/chats/[chatId]/messages/route":"/api/chats/[chatId]/messages","/api/chats/route":"/api/chats","/api/contacts/route":"/api/contacts","/api/download/apk/route":"/api/download/apk","/api/feed/route":"/api/feed","/api/health/route":"/api/health","/api/interactions/route":"/api/interactions","/api/media/route":"/api/media","/api/mesh/route":"/api/mesh","/api/messages/[id]/route":"/api/messages/[id]","/api/rtc/[action]/route":"/api/rtc/[action]","/api/search/route":"/api/search","/api/settings/route":"/api/settings","/api/users/route":"/api/users","/api/vault/route":"/api/vault","/app/chats/page":"/app/chats","/app/console/diagnostics/page":"/app/console/diagnostics","/app/console/media/page":"/app/console/media","/app/console/mesh/page":"/app/console/mesh","/app/contacts/page":"/app/contacts","/app/feed/page":"/app/feed","/app/media/page":"/app/media","/app/mesh/page":"/app/mesh","/app/page":"/app","/app/people/page":"/app/people","/app/settings/page":"/app/settings","/app/shorts/page":"/app/shorts","/app/u/[username]/page":"/app/u/[username]","/app/vault/page":"/app/vault","/login/page":"/login","/page":"/","/register/page":"/register"}';
+        return '{"/_global-error/page":"/_global-error","/_not-found/page":"/_not-found","/api/auth/route":"/api/auth","/api/blocks/route":"/api/blocks","/api/chats/[chatId]/messages/route":"/api/chats/[chatId]/messages","/api/chats/[chatId]/route":"/api/chats/[chatId]","/api/chats/route":"/api/chats","/api/contacts/route":"/api/contacts","/api/download/apk/route":"/api/download/apk","/api/feed/route":"/api/feed","/api/health/route":"/api/health","/api/interactions/route":"/api/interactions","/api/media/route":"/api/media","/api/mesh/route":"/api/mesh","/api/messages/[id]/route":"/api/messages/[id]","/api/rtc/[action]/route":"/api/rtc/[action]","/api/search/route":"/api/search","/api/settings/route":"/api/settings","/api/users/route":"/api/users","/api/vault/route":"/api/vault","/app/chats/page":"/app/chats","/app/console/diagnostics/page":"/app/console/diagnostics","/app/console/media/page":"/app/console/media","/app/console/mesh/page":"/app/console/mesh","/app/contacts/page":"/app/contacts","/app/feed/page":"/app/feed","/app/media/page":"/app/media","/app/mesh/page":"/app/mesh","/app/page":"/app","/app/people/page":"/app/people","/app/settings/page":"/app/settings","/app/shorts/page":"/app/shorts","/app/u/[username]/page":"/app/u/[username]","/app/vault/page":"/app/vault","/login/page":"/login","/page":"/","/register/page":"/register"}';
       }
       if (path3.endsWith("/server/server-reference-manifest.json")) {
-        return '{"node":{},"edge":{},"encryptionKey":"iLXUDPOberzev2yz4E9zOgVwuw8is97R26/0v1ZyDZ4="}';
+        return '{"node":{},"edge":{},"encryptionKey":"wvDWfWfGyCNLd9/Tl9h3PEOf7wC1lE1heU+RHCwQ15U="}';
       }
       if (path3.endsWith("/server/prefetch-hints.json")) {
         return '{"/_global-error":{"hints":64,"slots":{"children":{"hints":160,"slots":null}}},"/_not-found":{"hints":64,"slots":{"children":{"hints":96,"slots":{"children":{"hints":160,"slots":null}}}}}}';
@@ -24092,7 +24126,7 @@ var require_load_manifest_external = __commonJS({
         return '{"version":1,"functions":{}}';
       }
       if (path3.endsWith("/server/app-paths-manifest.json")) {
-        return '{"/_global-error/page":"app/_global-error/page.js","/_not-found/page":"app/_not-found/page.js","/api/auth/route":"app/api/auth/route.js","/api/chats/[chatId]/messages/route":"app/api/chats/[chatId]/messages/route.js","/api/chats/route":"app/api/chats/route.js","/api/contacts/route":"app/api/contacts/route.js","/api/download/apk/route":"app/api/download/apk/route.js","/api/feed/route":"app/api/feed/route.js","/api/health/route":"app/api/health/route.js","/api/interactions/route":"app/api/interactions/route.js","/api/media/route":"app/api/media/route.js","/api/mesh/route":"app/api/mesh/route.js","/api/messages/[id]/route":"app/api/messages/[id]/route.js","/api/rtc/[action]/route":"app/api/rtc/[action]/route.js","/api/search/route":"app/api/search/route.js","/api/settings/route":"app/api/settings/route.js","/api/users/route":"app/api/users/route.js","/api/vault/route":"app/api/vault/route.js","/app/chats/page":"app/app/chats/page.js","/app/console/diagnostics/page":"app/app/console/diagnostics/page.js","/app/console/media/page":"app/app/console/media/page.js","/app/console/mesh/page":"app/app/console/mesh/page.js","/app/contacts/page":"app/app/contacts/page.js","/app/feed/page":"app/app/feed/page.js","/app/media/page":"app/app/media/page.js","/app/mesh/page":"app/app/mesh/page.js","/app/page":"app/app/page.js","/app/people/page":"app/app/people/page.js","/app/settings/page":"app/app/settings/page.js","/app/shorts/page":"app/app/shorts/page.js","/app/u/[username]/page":"app/app/u/[username]/page.js","/app/vault/page":"app/app/vault/page.js","/login/page":"app/login/page.js","/page":"app/page.js","/register/page":"app/register/page.js"}';
+        return '{"/_global-error/page":"app/_global-error/page.js","/_not-found/page":"app/_not-found/page.js","/api/auth/route":"app/api/auth/route.js","/api/blocks/route":"app/api/blocks/route.js","/api/chats/[chatId]/messages/route":"app/api/chats/[chatId]/messages/route.js","/api/chats/[chatId]/route":"app/api/chats/[chatId]/route.js","/api/chats/route":"app/api/chats/route.js","/api/contacts/route":"app/api/contacts/route.js","/api/download/apk/route":"app/api/download/apk/route.js","/api/feed/route":"app/api/feed/route.js","/api/health/route":"app/api/health/route.js","/api/interactions/route":"app/api/interactions/route.js","/api/media/route":"app/api/media/route.js","/api/mesh/route":"app/api/mesh/route.js","/api/messages/[id]/route":"app/api/messages/[id]/route.js","/api/rtc/[action]/route":"app/api/rtc/[action]/route.js","/api/search/route":"app/api/search/route.js","/api/settings/route":"app/api/settings/route.js","/api/users/route":"app/api/users/route.js","/api/vault/route":"app/api/vault/route.js","/app/chats/page":"app/app/chats/page.js","/app/console/diagnostics/page":"app/app/console/diagnostics/page.js","/app/console/media/page":"app/app/console/media/page.js","/app/console/mesh/page":"app/app/console/mesh/page.js","/app/contacts/page":"app/app/contacts/page.js","/app/feed/page":"app/app/feed/page.js","/app/media/page":"app/app/media/page.js","/app/mesh/page":"app/app/mesh/page.js","/app/page":"app/app/page.js","/app/people/page":"app/app/people/page.js","/app/settings/page":"app/app/settings/page.js","/app/shorts/page":"app/app/shorts/page.js","/app/u/[username]/page":"app/app/u/[username]/page.js","/app/vault/page":"app/app/vault/page.js","/login/page":"app/login/page.js","/page":"app/page.js","/register/page":"app/register/page.js"}';
       }
       if (path3.endsWith("/server/app/page/react-loadable-manifest.json")) {
         return "{}";
@@ -24127,10 +24161,10 @@ var require_load_manifest_external = __commonJS({
       if (path3.endsWith("/server/app/app/mesh/page/react-loadable-manifest.json")) {
         return "{}";
       }
-      if (path3.endsWith("/server/app/app/media/page/react-loadable-manifest.json")) {
+      if (path3.endsWith("/server/app/app/feed/page/react-loadable-manifest.json")) {
         return "{}";
       }
-      if (path3.endsWith("/server/app/app/feed/page/react-loadable-manifest.json")) {
+      if (path3.endsWith("/server/app/app/media/page/react-loadable-manifest.json")) {
         return "{}";
       }
       if (path3.endsWith("/server/app/app/contacts/page/react-loadable-manifest.json")) {
@@ -51392,9 +51426,9 @@ var require_dynamic_access_async_storage_external = __commonJS({
   }
 });
 
-// .open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0ruwdr2corj-8._.js
-var require_root_of_the_server_0ruwdr2corj_8 = __commonJS({
-  ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0ruwdr2corj-8._.js"(exports, module) {
+// .open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0aweb9wdzhuva._.js
+var require_root_of_the_server_0aweb9wdzhuva = __commonJS({
+  ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0aweb9wdzhuva._.js"(exports, module) {
     "use strict";
     module.exports = [54799, (a, b, c) => {
       b.exports = a.x("crypto", () => require("crypto"));
@@ -59580,9 +59614,9 @@ var require_node_modules_next_dist_esm_build_templates_app_page_0k6_l1jr3jsqq = 
   }
 });
 
-// .open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0e4r8nifm7acf._.js
-var require_root_of_the_server_0e4r8nifm7acf = __commonJS({
-  ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0e4r8nifm7acf._.js"(exports, module) {
+// .open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0aa2929udndo-._.js
+var require_root_of_the_server_0aa2929udndo = __commonJS({
+  ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0aa2929udndo-._.js"(exports, module) {
     "use strict";
     module.exports = [54799, (a, b, c) => {
       b.exports = a.x("crypto", () => require("crypto"));
@@ -67711,14 +67745,14 @@ var require_rruveslt6asl = __commonJS({
           return (0, g.f)(n2, b.f) || (0, g.f)(n2, S.o) || (0, g.f)(n2, S.o.Aliased) || (0, g.f)(n2, q.Q) ? t11.push({ path: r2, field: n2 }) : (0, g.f)(n2, w.s) ? t11.push(...e10(n2[w.s.Symbol.Columns], r2)) : t11.push(...e10(n2, r2)), t11;
         }, []);
       }], 4313);
-      var P = e.i(43179), U = b;
-      function k(e10, t10) {
+      var P = e.i(43179), k = b;
+      function U(e10, t10) {
         return `${e10[A.f]}_${t10.join("_")}_unique`;
       }
       g.h, g.h;
       class K {
         constructor(e10, t10, i2) {
-          this.table = e10, this.columns = t10, this.name = i2 ?? k(this.table, this.columns.map((e11) => e11.name));
+          this.table = e10, this.columns = t10, this.name = i2 ?? U(this.table, this.columns.map((e11) => e11.name));
         }
         static [g.h] = "MySqlUniqueConstraint";
         columns;
@@ -67747,9 +67781,9 @@ var require_rruveslt6asl = __commonJS({
           });
         }
       }
-      class V extends U.f {
+      class V extends k.f {
         constructor(e10, t10) {
-          t10.uniqueName || (t10.uniqueName = k(e10, [t10.name])), super(e10, t10), this.table = e10;
+          t10.uniqueName || (t10.uniqueName = U(e10, [t10.name])), super(e10, t10), this.table = e10;
         }
         static [g.h] = "MySqlColumn";
       }
@@ -68183,12 +68217,12 @@ var require_rruveslt6asl = __commonJS({
           return "string" == typeof e10 ? Number(e10) : e10;
         }
       }
-      function eU(e10, t10) {
+      function ek(e10, t10) {
         let { name: i2, config: s2 } = F(e10, t10);
         return new eF(i2, s2);
       }
-      e.s(["f", 0, eU], 67248);
-      class ek extends z {
+      e.s(["f", 0, ek], 67248);
+      class eU extends z {
         static [g.h] = "MySqlJsonBuilder";
         constructor(e10) {
           super(e10, "json", "MySqlJson");
@@ -68207,7 +68241,7 @@ var require_rruveslt6asl = __commonJS({
         }
       }
       function ez(e10) {
-        return new ek(e10 ?? "");
+        return new eU(e10 ?? "");
       }
       e.s(["f", 0, ez], 80984);
       class eV extends R {
@@ -68510,7 +68544,7 @@ var require_rruveslt6asl = __commonJS({
         return (0, g.f)(e10, tv) ? [`${e10[w.s.Symbol.BaseName]}`] : (0, g.f)(e10, q.Q) ? e10._.usedTables ?? [] : (0, g.f)(e10, S.o) ? e10.usedTables ?? [] : [];
       }
       e.s(["d", 0, tv, "f", 0, (e10, t10, i2) => (function(e11, t11, i3, s2, n2 = e11) {
-        let r2 = new tv(e11, s2, n2), l2 = Object.fromEntries(Object.entries("function" == typeof t11 ? t11({ bigint: X, binary: et, boolean: en, char: ea, customType: ec, date: em, datetime: ew, decimal: eq, double: eM, mysqlEnum: eQ, float: eE, int: eU, json: ez, mediumint: eJ, real: eW, serial: eZ, smallint: e2, text: e8, time: tt, timestamp: to, tinyint: th, varbinary: tg, varchar: ty, year: tw, longtext: e7, mediumtext: e9, tinytext: e4 }) : t11).map(([e12, t12]) => {
+        let r2 = new tv(e11, s2, n2), l2 = Object.fromEntries(Object.entries("function" == typeof t11 ? t11({ bigint: X, binary: et, boolean: en, char: ea, customType: ec, date: em, datetime: ew, decimal: eq, double: eM, mysqlEnum: eQ, float: eE, int: ek, json: ez, mediumint: eJ, real: eW, serial: eZ, smallint: e2, text: e8, time: tt, timestamp: to, tinyint: th, varbinary: tg, varchar: ty, year: tw, longtext: e7, mediumtext: e9, tinytext: e4 }) : t11).map(([e12, t12]) => {
           t12.setName(e12);
           let i4 = t12.build(r2);
           return r2[tN].push(...t12.buildForeignKeys(i4, r2)), [e12, i4];
@@ -68632,10 +68666,10 @@ params: ${i2}`), this.query = t10, this.params = i2, this.cause = s2, Error.capt
       tE.f, g.h, tE.t, g.h;
       var tF = tA, tP = tA;
       tP.f, g.h, g.h, tF.t, g.h, g.h, tF.t, g.h;
-      var tU = tA;
-      tU.f, g.h, tU.t, g.h;
       var tk = tA;
       tk.f, g.h, tk.t, g.h;
+      var tU = tA;
+      tU.f, g.h, tU.t, g.h;
       var tK = tA;
       g.h, tK.t, g.h;
       var tz = tA;
@@ -69457,12 +69491,12 @@ params: ${i2}`), this.query = t10, this.params = i2, this.cause = s2, Error.capt
             } else A2.push(l.B`${l.B.raw(t3.joinType)} join${n3} ${i3}${r3}`);
             e3 < u2.length - 1 && A2.push(l.B` `);
           }
-          let L2 = l.B.join(A2), Q2 = n2 ? l.B` where ${n2}` : void 0, O2 = r2 ? l.B` having ${r2}` : void 0, j2 = this.buildOrderBy(c2), E2 = d2 && d2.length > 0 ? l.B` group by ${l.B.join(d2, l.B`, `)}` : void 0, F2 = this.buildLimit(g2), P2 = m2 ? l.B` offset ${m2}` : void 0, U2 = this.buildIndex({ indexes: w2, indexFor: "USE" }), k2 = this.buildIndex({ indexes: N2, indexFor: "FORCE" }), K2 = this.buildIndex({ indexes: v2, indexFor: "IGNORE" });
+          let L2 = l.B.join(A2), Q2 = n2 ? l.B` where ${n2}` : void 0, O2 = r2 ? l.B` having ${r2}` : void 0, j2 = this.buildOrderBy(c2), E2 = d2 && d2.length > 0 ? l.B` group by ${l.B.join(d2, l.B`, `)}` : void 0, F2 = this.buildLimit(g2), P2 = m2 ? l.B` offset ${m2}` : void 0, k2 = this.buildIndex({ indexes: w2, indexFor: "USE" }), U2 = this.buildIndex({ indexes: N2, indexFor: "FORCE" }), K2 = this.buildIndex({ indexes: v2, indexFor: "IGNORE" });
           if (y2) {
             let { config: e3, strength: t3 } = y2;
             B2 = l.B` for ${l.B.raw(t3)}`, e3.noWait ? B2.append(l.B` nowait`) : e3.skipLocked && B2.append(l.B` skip locked`);
           }
-          let z2 = l.B`${$2}select${q2} ${T2} from ${M2}${U2}${k2}${K2}${L2}${Q2}${E2}${O2}${j2}${F2}${P2}${B2}`;
+          let z2 = l.B`${$2}select${q2} ${T2} from ${M2}${k2}${U2}${K2}${L2}${Q2}${E2}${O2}${j2}${F2}${P2}${B2}`;
           return S2.length > 0 ? this.buildSetOperations(z2, S2) : z2;
         }
         buildSetOperations(e2, t2) {
@@ -69754,7 +69788,7 @@ params: ${i2}`), this.query = t10, this.params = i2, this.cause = s2, Error.capt
         };
       }
       (0, f.X)(E, [c.f]);
-      let P = () => ({ union: U, unionAll: k, intersect: K, intersectAll: z, except: V, exceptAll: R }), U = F("union", false), k = F("union", true), K = F("intersect", false), z = F("intersect", true), V = F("except", false), R = F("except", true);
+      let P = () => ({ union: k, unionAll: U, intersect: K, intersectAll: z, except: V, exceptAll: R }), k = F("union", false), U = F("union", true), K = F("intersect", false), z = F("intersect", true), V = F("except", false), R = F("except", true);
       class J {
         static [s.h] = "MySqlQueryBuilder";
         dialect;
@@ -70211,10 +70245,10 @@ params: ${i2}`), this.query = t10, this.params = i2, this.cause = s2, Error.capt
         return em({}, e2);
       };
       var ey = e.i(92206), eb = e.i(76877), eS = e.i(67248), ew = e.i(75002), eN = e.i(43936), ev = e.i(4734), eB = e.i(80984), e_ = e.i(34692), ex = e.i(27192), e$ = e.i(21991);
-      let eq = () => (0, e$.N)(), eT = (0, C.f)("ng_users", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), username: (0, ey.f)("username", { length: 32 }).notNull(), name: (0, ey.f)("name", { length: 120 }).notNull(), phone: (0, ey.f)("phone", { length: 32 }), phoneVerified: (0, eN.f)("phone_verified").notNull().default(false), migrated: (0, eN.f)("migrated").notNull().default(false), owner: (0, eN.f)("owner").notNull().default(false), email: (0, ey.f)("email", { length: 190 }), passwordHash: (0, ey.f)("password_hash", { length: 255 }).notNull(), avatarUrl: (0, ey.f)("avatar_url", { length: 1024 }), coverUrl: (0, ey.f)("cover_url", { length: 1024 }), bio: (0, ey.f)("bio", { length: 500 }), city: (0, ey.f)("city", { length: 80 }), verified: (0, eN.f)("verified").notNull().default(false), premium: (0, eN.f)("premium").notNull().default(false), status: (0, ey.f)("status", { length: 16 }).notNull().default("offline"), lastSeen: (0, e_.f)("last_seen", { mode: "date" }), settings: (0, eB.f)("settings").$type(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_users_username_idx").on(e2.username), (0, ex.v)("ngx_users_phone_idx").on(e2.phone), (0, ex.y)("ngx_users_city_idx").on(e2.city)]), eI = (0, C.f)("ng_sessions", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), device: (0, ey.f)("device", { length: 255 }), region: (0, ey.f)("region", { length: 120 }), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow(), expiresAt: (0, e_.f)("expires_at", { mode: "date" }).notNull() }, (e2) => [(0, ex.y)("ngx_sessions_user_idx").on(e2.userId, e2.createdAt)]), eM = (0, C.f)("ng_auth_codes", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), phone: (0, ey.f)("phone", { length: 32 }).notNull(), codeHash: (0, ey.f)("code_hash", { length: 64 }).notNull(), purpose: (0, ey.f)("purpose", { length: 16 }).notNull().default("login"), channel: (0, ey.f)("channel", { length: 16 }).notNull().default("in-app"), attempts: (0, eS.f)("attempts").notNull().default(0), consumed: (0, eN.f)("consumed").notNull().default(false), expiresAt: (0, e_.f)("expires_at", { mode: "date" }).notNull(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_auth_codes_phone_idx").on(e2.phone, e2.createdAt)]), eC = (0, C.f)("ng_contacts", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), phone: (0, ey.f)("phone", { length: 32 }).notNull(), name: (0, ey.f)("name", { length: 160 }), source: (0, ey.f)("source", { length: 16 }).notNull().default("manual"), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_contacts_user_phone_idx").on(e2.userId, e2.phone), (0, ex.y)("ngx_contacts_phone_idx").on(e2.phone)]), eA = (0, C.f)("ng_follows", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), followerId: (0, ey.f)("follower_id", { length: 36 }).notNull(), followingId: (0, ey.f)("following_id", { length: 36 }).notNull(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_follows_pair_idx").on(e2.followerId, e2.followingId), (0, ex.y)("ngx_follows_target_idx").on(e2.followingId)]), eD = (0, C.f)("ng_chats", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), type: (0, ey.f)("type", { length: 12 }).notNull().default("direct"), title: (0, ey.f)("title", { length: 200 }), avatarUrl: (0, ey.f)("avatar_url", { length: 1024 }), about: (0, ey.f)("about", { length: 500 }), ownerId: (0, ey.f)("owner_id", { length: 36 }), membersCount: (0, eS.f)("members_count").notNull().default(1), lastMessageAt: (0, e_.f)("last_message_at", { mode: "date" }), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_chats_last_idx").on(e2.lastMessageAt)]), eL = (0, C.f)("ng_chat_members", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), chatId: (0, ey.f)("chat_id", { length: 36 }).notNull(), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), role: (0, ey.f)("role", { length: 12 }).notNull().default("member"), pinned: (0, eN.f)("pinned").notNull().default(false), muted: (0, eN.f)("muted").notNull().default(false), lastReadAt: (0, e_.f)("last_read_at", { mode: "date" }), typingUntil: (0, e_.f)("typing_until", { mode: "date" }), joinedAt: (0, e_.f)("joined_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_chat_members_pair_idx").on(e2.chatId, e2.userId), (0, ex.y)("ngx_chat_members_user_idx").on(e2.userId)]), eQ = (0, C.f)("ng_messages", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), chatId: (0, ey.f)("chat_id", { length: 36 }).notNull(), senderId: (0, ey.f)("sender_id", { length: 36 }).notNull(), kind: (0, ey.f)("kind", { length: 12 }).notNull().default("text"), body: (0, eb.n)("body"), mediaUrl: (0, ey.f)("media_url", { length: 1024 }), replyToId: (0, ey.f)("reply_to_id", { length: 36 }), forwardedFrom: (0, ey.f)("forwarded_from", { length: 160 }), views: (0, eS.f)("views").notNull().default(0), edited: (0, eN.f)("edited").notNull().default(false), deleted: (0, eN.f)("deleted").notNull().default(false), blockHeight: (0, eS.f)("block_height"), blockHash: (0, ey.f)("block_hash", { length: 64 }), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_messages_chat_idx").on(e2.chatId, e2.createdAt, e2.id), (0, ex.y)("ngx_messages_sender_idx").on(e2.senderId, e2.createdAt), (0, ex.y)("ngx_messages_reply_idx").on(e2.replyToId)]), eO = (0, C.f)("ng_reactions", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), messageId: (0, ey.f)("message_id", { length: 36 }).notNull(), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), emoji: (0, ey.f)("emoji", { length: 32 }).notNull().default("\u2764"), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_reactions_pair_idx").on(e2.messageId, e2.userId, e2.emoji), (0, ex.y)("ngx_reactions_msg_idx").on(e2.messageId)]), ej = (0, C.f)("ng_posts", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), authorId: (0, ey.f)("author_id", { length: 36 }).notNull(), kind: (0, ey.f)("kind", { length: 12 }).notNull().default("feed"), caption: (0, eb.n)("caption"), mediaUrl: (0, ey.f)("media_url", { length: 1024 }).notNull(), thumbUrl: (0, ey.f)("thumb_url", { length: 1024 }), mediaType: (0, ey.f)("media_type", { length: 12 }).notNull().default("image"), location: (0, ey.f)("location", { length: 200 }), music: (0, ey.f)("music", { length: 200 }), hashtags: (0, eB.f)("hashtags").$type(), durationSec: (0, eS.f)("duration_sec"), views: (0, eS.f)("views").notNull().default(0), likesCount: (0, eS.f)("likes_count").notNull().default(0), commentsCount: (0, eS.f)("comments_count").notNull().default(0), sharesCount: (0, eS.f)("shares_count").notNull().default(0), viewers: (0, eB.f)("viewers").$type(), blockHash: (0, ey.f)("block_hash", { length: 64 }), expiresAt: (0, e_.f)("expires_at", { mode: "date" }), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_posts_kind_idx").on(e2.kind, e2.createdAt), (0, ex.y)("ngx_posts_author_idx").on(e2.authorId, e2.createdAt)]), eE = (0, C.f)("ng_comments", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), postId: (0, ey.f)("post_id", { length: 36 }).notNull(), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), body: (0, eb.n)("body").notNull(), likesCount: (0, eS.f)("likes_count").notNull().default(0), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_comments_post_idx").on(e2.postId, e2.createdAt)]), eF = (0, C.f)("ng_likes", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), targetId: (0, ey.f)("target_id", { length: 36 }).notNull(), targetType: (0, ey.f)("target_type", { length: 12 }).notNull().default("post"), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_likes_pair_idx").on(e2.userId, e2.targetId, e2.targetType), (0, ex.y)("ngx_likes_target_idx").on(e2.targetId)]), eP = (0, C.f)("ng_notifications", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), type: (0, ey.f)("type", { length: 24 }).notNull().default("message"), title: (0, ey.f)("title", { length: 200 }).notNull(), body: (0, ey.f)("body", { length: 500 }), refId: (0, ey.f)("ref_id", { length: 36 }), read: (0, eN.f)("read").notNull().default(false), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_notifications_user_idx").on(e2.userId, e2.createdAt)]), eU = (0, C.f)("wm_blocks", { height: (0, eS.f)("height").autoincrement().primaryKey(), hash: (0, ey.f)("hash", { length: 64 }).notNull(), prevHash: (0, ey.f)("prev_hash", { length: 64 }).notNull(), txHash: (0, ey.f)("tx_hash", { length: 64 }).notNull(), merkleRoot: (0, ey.f)("merkle_root", { length: 64 }).notNull(), shardId: (0, ey.f)("shard_id", { length: 24 }).notNull(), nodeId: (0, ey.f)("node_id", { length: 48 }).notNull(), kind: (0, ey.f)("kind", { length: 16 }).notNull().default("chat"), refId: (0, ey.f)("ref_id", { length: 36 }), txCount: (0, eS.f)("tx_count").notNull().default(1), sizeBytes: (0, eS.f)("size_bytes").notNull().default(0), latencyMs: (0, eS.f)("latency_ms").notNull().default(0), sealedAt: (0, e_.f)("sealed_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_blocks_hash_idx").on(e2.hash), (0, ex.y)("ngx_blocks_shard_idx").on(e2.shardId, e2.height)]), ek = (0, C.f)("wm_nodes", { id: (0, ey.f)("id", { length: 36 }).primaryKey(), name: (0, ey.f)("name", { length: 120 }).notNull(), region: (0, ey.f)("region", { length: 80 }).notNull(), city: (0, ey.f)("city", { length: 80 }).notNull(), country: (0, ey.f)("country", { length: 8 }).notNull().default("UZ"), provider: (0, ey.f)("provider", { length: 24 }).notNull().default("cloudflare"), role: (0, ey.f)("role", { length: 16 }).notNull().default("relay"), status: (0, ey.f)("status", { length: 16 }).notNull().default("healthy"), loadPct: (0, ev.f)("load_pct").notNull().default(0), capacityUsers: (0, eS.f)("capacity_users").notNull().default(250), usersServed: (0, eS.f)("users_served").notNull().default(0), shards: (0, eB.f)("shards").$type(), latencyMs: (0, eS.f)("latency_ms").notNull().default(12), uptimePct: (0, ev.f)("uptime_pct").notNull().default(99.98), x: (0, ev.f)("x").notNull().default(0.5), y: (0, ev.f)("y").notNull().default(0.5), lastPing: (0, e_.f)("last_ping", { mode: "date" }).notNull().defaultNow(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_nodes_status_idx").on(e2.status)]), eK = (0, C.f)("wm_network_meta", { id: (0, eS.f)("id").primaryKey().default(1), simulatedUsers: (0, eS.f)("simulated_users").notNull().default(0), simulatedCalls: (0, eS.f)("simulated_calls").notNull().default(0), epoch: (0, eS.f)("epoch").notNull().default(1), consensus: (0, ey.f)("consensus", { length: 80 }).notNull().default("WebMesh BFT \xB7 v3"), version: (0, ey.f)("version", { length: 40 }).notNull().default("50gram/1.1.0"), updatedAt: (0, e_.f)("updated_at", { mode: "date" }).notNull().defaultNow() }), ez = (0, C.f)("turn_nodes", { id: (0, ey.f)("id", { length: 36 }).primaryKey(), name: (0, ey.f)("name", { length: 120 }).notNull(), host: (0, ey.f)("host", { length: 190 }).notNull(), port: (0, eS.f)("port").notNull().default(3478), transport: (0, ey.f)("transport", { length: 8 }).notNull().default("turn"), protocol: (0, ey.f)("protocol", { length: 8 }).notNull().default("udp"), region: (0, ey.f)("region", { length: 80 }).notNull(), city: (0, ey.f)("city", { length: 80 }).notNull(), country: (0, ey.f)("country", { length: 8 }).notNull().default("UZ"), zone: (0, ey.f)("zone", { length: 32 }).notNull().default("uz-east"), provider: (0, ey.f)("provider", { length: 24 }).notNull().default("cloudflare"), status: (0, ey.f)("status", { length: 16 }).notNull().default("online"), score: (0, ev.f)("score").notNull().default(100), failures: (0, eS.f)("failures").notNull().default(0), softLimit: (0, eS.f)("soft_limit").notNull().default(320), hardLimit: (0, eS.f)("hard_limit").notNull().default(420), loadPct: (0, ev.f)("load_pct").notNull().default(0), capacityConcurrent: (0, eS.f)("capacity_concurrent").notNull().default(400), activeSessions: (0, eS.f)("active_sessions").notNull().default(0), peakSessions: (0, eS.f)("peak_sessions").notNull().default(0), bitrateKbps: (0, eS.f)("bitrate_kbps").notNull().default(0), rttMs: (0, eS.f)("rtt_ms").notNull().default(18), lossPct: (0, ev.f)("loss_pct").notNull().default(0), ewmaRttMs: (0, ev.f)("ewma_rtt_ms").notNull().default(0), ewmaLossPct: (0, ev.f)("ewma_loss_pct").notNull().default(0), priority: (0, eS.f)("priority").notNull().default(10), secretRef: (0, ey.f)("secret_ref", { length: 64 }).notNull().default("MEDIAGRID_TURN_SECRET"), x: (0, ev.f)("x").notNull().default(0.5), y: (0, ev.f)("y").notNull().default(0.5), lastFailureAt: (0, e_.f)("last_failure_at", { mode: "date" }), lastPing: (0, e_.f)("last_ping", { mode: "date" }).notNull().defaultNow(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_turn_status_idx").on(e2.status, e2.score)]), eV = (0, C.f)("rtc_sessions", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), chatId: (0, ey.f)("chat_id", { length: 36 }), kind: (0, ey.f)("kind", { length: 12 }).notNull().default("video"), callerId: (0, ey.f)("caller_id", { length: 36 }).notNull(), calleeId: (0, ey.f)("callee_id", { length: 36 }), status: (0, ey.f)("status", { length: 12 }).notNull().default("ringing"), relayId: (0, ey.f)("relay_id", { length: 36 }), candidateType: (0, ey.f)("candidate_type", { length: 16 }), iceState: (0, ey.f)("ice_state", { length: 16 }).notNull().default("new"), connState: (0, ey.f)("conn_state", { length: 16 }).notNull().default("new"), bytesSent: (0, ew.f)("bytes_sent", { mode: "number" }).notNull().default(0), bytesRecv: (0, ew.f)("bytes_recv", { mode: "number" }).notNull().default(0), avgRttMs: (0, eS.f)("avg_rtt_ms").notNull().default(0), avgLossPct: (0, ev.f)("avg_loss_pct").notNull().default(0), avgJitterMs: (0, ev.f)("avg_jitter_ms").notNull().default(0), peakKbps: (0, eS.f)("peak_kbps").notNull().default(0), avgFps: (0, ev.f)("avg_fps").notNull().default(0), heals: (0, eS.f)("heals").notNull().default(0), restarts: (0, eS.f)("restarts").notNull().default(0), reconnects: (0, eS.f)("reconnects").notNull().default(0), freezes: (0, eS.f)("freezes").notNull().default(0), policyLevel: (0, ey.f)("policy_level", { length: 4 }).notNull().default("L0"), lastAdvice: (0, eB.f)("last_advice").$type(), relayHistory: (0, eB.f)("relay_history").$type(), resyncToken: (0, ey.f)("resync_token", { length: 64 }), quality: (0, eS.f)("quality").notNull().default(100), startedAt: (0, e_.f)("started_at", { mode: "date" }).notNull().defaultNow(), answeredAt: (0, e_.f)("answered_at", { mode: "date" }), endedAt: (0, e_.f)("ended_at", { mode: "date" }), endedReason: (0, ey.f)("ended_reason", { length: 120 }), blockHash: (0, ey.f)("block_hash", { length: 64 }) }, (e2) => [(0, ex.y)("ngx_rtc_sessions_callee_idx").on(e2.calleeId, e2.status), (0, ex.y)("ngx_rtc_sessions_started_idx").on(e2.startedAt)]), eR = (0, C.f)("rtc_events", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), callId: (0, ey.f)("call_id", { length: 36 }).notNull(), userId: (0, ey.f)("user_id", { length: 36 }), type: (0, ey.f)("type", { length: 16 }).notNull().default("stats"), payload: (0, eB.f)("payload").$type(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_rtc_events_call_idx").on(e2.callId, e2.createdAt)]), eJ = (0, C.f)("rtc_signals", { id: (0, eS.f)("id").autoincrement().primaryKey(), callId: (0, ey.f)("call_id", { length: 36 }).notNull(), fromUserId: (0, ey.f)("user_id", { length: 36 }), toUserId: (0, ey.f)("to_user_id", { length: 36 }), kind: (0, ey.f)("kind", { length: 20 }).notNull(), payload: (0, eB.f)("payload").$type(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_rtc_signals_call_idx").on(e2.callId, e2.id), (0, ex.y)("ngx_rtc_signals_created_idx").on(e2.createdAt)]);
-      e.s(["authCodes", 0, eM, "blocks", 0, eU, "chatMembers", 0, eL, "chats", 0, eD, "comments", 0, eE, "contacts", 0, eC, "follows", 0, eA, "likes", 0, eF, "messages", 0, eQ, "networkMeta", 0, eK, "nodes", 0, ek, "notifications", 0, eP, "posts", 0, ej, "reactions", 0, eO, "rtcEvents", 0, eR, "rtcSessions", 0, eV, "rtcSignals", 0, eJ, "sessions", 0, eI, "turnNodes", 0, ez, "users", 0, eT], 18916);
-      var eG = e.i(18916);
-      let eY = ep(globalThis.__gram50Tidb ?? (t = null, new Proxy({}, { get(e2, s2) {
+      let eq = () => (0, e$.N)(), eT = (0, C.f)("ng_users", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), username: (0, ey.f)("username", { length: 32 }).notNull(), name: (0, ey.f)("name", { length: 120 }).notNull(), phone: (0, ey.f)("phone", { length: 32 }), phoneVerified: (0, eN.f)("phone_verified").notNull().default(false), migrated: (0, eN.f)("migrated").notNull().default(false), owner: (0, eN.f)("owner").notNull().default(false), email: (0, ey.f)("email", { length: 190 }), passwordHash: (0, ey.f)("password_hash", { length: 255 }).notNull(), avatarUrl: (0, ey.f)("avatar_url", { length: 1024 }), coverUrl: (0, ey.f)("cover_url", { length: 1024 }), bio: (0, ey.f)("bio", { length: 500 }), city: (0, ey.f)("city", { length: 80 }), verified: (0, eN.f)("verified").notNull().default(false), premium: (0, eN.f)("premium").notNull().default(false), status: (0, ey.f)("status", { length: 16 }).notNull().default("offline"), lastSeen: (0, e_.f)("last_seen", { mode: "date" }), settings: (0, eB.f)("settings").$type(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_users_username_idx").on(e2.username), (0, ex.v)("ngx_users_phone_idx").on(e2.phone), (0, ex.y)("ngx_users_city_idx").on(e2.city)]), eI = (0, C.f)("ng_sessions", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), device: (0, ey.f)("device", { length: 255 }), region: (0, ey.f)("region", { length: 120 }), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow(), expiresAt: (0, e_.f)("expires_at", { mode: "date" }).notNull() }, (e2) => [(0, ex.y)("ngx_sessions_user_idx").on(e2.userId, e2.createdAt)]), eM = (0, C.f)("ng_auth_codes", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), phone: (0, ey.f)("phone", { length: 32 }).notNull(), codeHash: (0, ey.f)("code_hash", { length: 64 }).notNull(), purpose: (0, ey.f)("purpose", { length: 16 }).notNull().default("login"), channel: (0, ey.f)("channel", { length: 16 }).notNull().default("in-app"), attempts: (0, eS.f)("attempts").notNull().default(0), consumed: (0, eN.f)("consumed").notNull().default(false), expiresAt: (0, e_.f)("expires_at", { mode: "date" }).notNull(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_auth_codes_phone_idx").on(e2.phone, e2.createdAt)]), eC = (0, C.f)("ng_contacts", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), phone: (0, ey.f)("phone", { length: 32 }).notNull(), name: (0, ey.f)("name", { length: 160 }), source: (0, ey.f)("source", { length: 16 }).notNull().default("manual"), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_contacts_user_phone_idx").on(e2.userId, e2.phone), (0, ex.y)("ngx_contacts_phone_idx").on(e2.phone)]), eA = (0, C.f)("ng_follows", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), followerId: (0, ey.f)("follower_id", { length: 36 }).notNull(), followingId: (0, ey.f)("following_id", { length: 36 }).notNull(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_follows_pair_idx").on(e2.followerId, e2.followingId), (0, ex.y)("ngx_follows_target_idx").on(e2.followingId)]), eD = (0, C.f)("ng_chats", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), type: (0, ey.f)("type", { length: 12 }).notNull().default("direct"), title: (0, ey.f)("title", { length: 200 }), avatarUrl: (0, ey.f)("avatar_url", { length: 1024 }), about: (0, ey.f)("about", { length: 500 }), ownerId: (0, ey.f)("owner_id", { length: 36 }), membersCount: (0, eS.f)("members_count").notNull().default(1), lastMessageAt: (0, e_.f)("last_message_at", { mode: "date" }), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_chats_last_idx").on(e2.lastMessageAt)]), eL = (0, C.f)("ng_chat_members", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), chatId: (0, ey.f)("chat_id", { length: 36 }).notNull(), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), role: (0, ey.f)("role", { length: 12 }).notNull().default("member"), pinned: (0, eN.f)("pinned").notNull().default(false), muted: (0, eN.f)("muted").notNull().default(false), hidden: (0, eN.f)("hidden").notNull().default(false), lastReadAt: (0, e_.f)("last_read_at", { mode: "date" }), typingUntil: (0, e_.f)("typing_until", { mode: "date" }), joinedAt: (0, e_.f)("joined_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_chat_members_pair_idx").on(e2.chatId, e2.userId), (0, ex.y)("ngx_chat_members_user_idx").on(e2.userId)]), eQ = (0, C.f)("ng_messages", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), chatId: (0, ey.f)("chat_id", { length: 36 }).notNull(), senderId: (0, ey.f)("sender_id", { length: 36 }).notNull(), kind: (0, ey.f)("kind", { length: 12 }).notNull().default("text"), body: (0, eb.n)("body"), mediaUrl: (0, ey.f)("media_url", { length: 1024 }), replyToId: (0, ey.f)("reply_to_id", { length: 36 }), forwardedFrom: (0, ey.f)("forwarded_from", { length: 160 }), views: (0, eS.f)("views").notNull().default(0), edited: (0, eN.f)("edited").notNull().default(false), deleted: (0, eN.f)("deleted").notNull().default(false), blockHeight: (0, eS.f)("block_height"), blockHash: (0, ey.f)("block_hash", { length: 64 }), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_messages_chat_idx").on(e2.chatId, e2.createdAt, e2.id), (0, ex.y)("ngx_messages_sender_idx").on(e2.senderId, e2.createdAt), (0, ex.y)("ngx_messages_reply_idx").on(e2.replyToId)]), eO = (0, C.f)("ng_reactions", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), messageId: (0, ey.f)("message_id", { length: 36 }).notNull(), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), emoji: (0, ey.f)("emoji", { length: 32 }).notNull().default("\u2764"), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_reactions_pair_idx").on(e2.messageId, e2.userId, e2.emoji), (0, ex.y)("ngx_reactions_msg_idx").on(e2.messageId)]), ej = (0, C.f)("ng_posts", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), authorId: (0, ey.f)("author_id", { length: 36 }).notNull(), kind: (0, ey.f)("kind", { length: 12 }).notNull().default("feed"), caption: (0, eb.n)("caption"), mediaUrl: (0, ey.f)("media_url", { length: 1024 }).notNull(), thumbUrl: (0, ey.f)("thumb_url", { length: 1024 }), mediaType: (0, ey.f)("media_type", { length: 12 }).notNull().default("image"), location: (0, ey.f)("location", { length: 200 }), music: (0, ey.f)("music", { length: 200 }), hashtags: (0, eB.f)("hashtags").$type(), durationSec: (0, eS.f)("duration_sec"), views: (0, eS.f)("views").notNull().default(0), likesCount: (0, eS.f)("likes_count").notNull().default(0), commentsCount: (0, eS.f)("comments_count").notNull().default(0), sharesCount: (0, eS.f)("shares_count").notNull().default(0), viewers: (0, eB.f)("viewers").$type(), blockHash: (0, ey.f)("block_hash", { length: 64 }), deleted: (0, eN.f)("deleted").notNull().default(false), expiresAt: (0, e_.f)("expires_at", { mode: "date" }), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_posts_kind_idx").on(e2.kind, e2.createdAt), (0, ex.y)("ngx_posts_author_idx").on(e2.authorId, e2.createdAt)]), eE = (0, C.f)("ng_comments", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), postId: (0, ey.f)("post_id", { length: 36 }).notNull(), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), body: (0, eb.n)("body").notNull(), likesCount: (0, eS.f)("likes_count").notNull().default(0), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_comments_post_idx").on(e2.postId, e2.createdAt)]), eF = (0, C.f)("ng_likes", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), targetId: (0, ey.f)("target_id", { length: 36 }).notNull(), targetType: (0, ey.f)("target_type", { length: 12 }).notNull().default("post"), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_likes_pair_idx").on(e2.userId, e2.targetId, e2.targetType), (0, ex.y)("ngx_likes_target_idx").on(e2.targetId)]), eP = (0, C.f)("ng_blocks", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), blockedId: (0, ey.f)("blocked_id", { length: 36 }).notNull(), reason: (0, ey.f)("reason", { length: 200 }), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_blocks_pair").on(e2.userId, e2.blockedId), (0, ex.y)("ngx_blocks_user").on(e2.userId)]), ek = (0, C.f)("ng_notifications", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), type: (0, ey.f)("type", { length: 24 }).notNull().default("message"), title: (0, ey.f)("title", { length: 200 }).notNull(), body: (0, ey.f)("body", { length: 500 }), refId: (0, ey.f)("ref_id", { length: 36 }), read: (0, eN.f)("read").notNull().default(false), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_notifications_user_idx").on(e2.userId, e2.createdAt)]), eU = (0, C.f)("wm_blocks", { height: (0, eS.f)("height").autoincrement().primaryKey(), hash: (0, ey.f)("hash", { length: 64 }).notNull(), prevHash: (0, ey.f)("prev_hash", { length: 64 }).notNull(), txHash: (0, ey.f)("tx_hash", { length: 64 }).notNull(), merkleRoot: (0, ey.f)("merkle_root", { length: 64 }).notNull(), shardId: (0, ey.f)("shard_id", { length: 24 }).notNull(), nodeId: (0, ey.f)("node_id", { length: 48 }).notNull(), kind: (0, ey.f)("kind", { length: 16 }).notNull().default("chat"), refId: (0, ey.f)("ref_id", { length: 36 }), txCount: (0, eS.f)("tx_count").notNull().default(1), sizeBytes: (0, eS.f)("size_bytes").notNull().default(0), latencyMs: (0, eS.f)("latency_ms").notNull().default(0), sealedAt: (0, e_.f)("sealed_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_blocks_hash_idx").on(e2.hash), (0, ex.y)("ngx_blocks_shard_idx").on(e2.shardId, e2.height)]), eK = (0, C.f)("wm_nodes", { id: (0, ey.f)("id", { length: 36 }).primaryKey(), name: (0, ey.f)("name", { length: 120 }).notNull(), region: (0, ey.f)("region", { length: 80 }).notNull(), city: (0, ey.f)("city", { length: 80 }).notNull(), country: (0, ey.f)("country", { length: 8 }).notNull().default("UZ"), provider: (0, ey.f)("provider", { length: 24 }).notNull().default("cloudflare"), role: (0, ey.f)("role", { length: 16 }).notNull().default("relay"), status: (0, ey.f)("status", { length: 16 }).notNull().default("healthy"), loadPct: (0, ev.f)("load_pct").notNull().default(0), capacityUsers: (0, eS.f)("capacity_users").notNull().default(250), usersServed: (0, eS.f)("users_served").notNull().default(0), shards: (0, eB.f)("shards").$type(), latencyMs: (0, eS.f)("latency_ms").notNull().default(12), uptimePct: (0, ev.f)("uptime_pct").notNull().default(99.98), x: (0, ev.f)("x").notNull().default(0.5), y: (0, ev.f)("y").notNull().default(0.5), lastPing: (0, e_.f)("last_ping", { mode: "date" }).notNull().defaultNow(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_nodes_status_idx").on(e2.status)]), ez = (0, C.f)("wm_network_meta", { id: (0, eS.f)("id").primaryKey().default(1), simulatedUsers: (0, eS.f)("simulated_users").notNull().default(0), simulatedCalls: (0, eS.f)("simulated_calls").notNull().default(0), epoch: (0, eS.f)("epoch").notNull().default(1), consensus: (0, ey.f)("consensus", { length: 80 }).notNull().default("WebMesh BFT \xB7 v3"), version: (0, ey.f)("version", { length: 40 }).notNull().default("50gram/1.1.0"), updatedAt: (0, e_.f)("updated_at", { mode: "date" }).notNull().defaultNow() }), eV = (0, C.f)("turn_nodes", { id: (0, ey.f)("id", { length: 36 }).primaryKey(), name: (0, ey.f)("name", { length: 120 }).notNull(), host: (0, ey.f)("host", { length: 190 }).notNull(), port: (0, eS.f)("port").notNull().default(3478), transport: (0, ey.f)("transport", { length: 8 }).notNull().default("turn"), protocol: (0, ey.f)("protocol", { length: 8 }).notNull().default("udp"), region: (0, ey.f)("region", { length: 80 }).notNull(), city: (0, ey.f)("city", { length: 80 }).notNull(), country: (0, ey.f)("country", { length: 8 }).notNull().default("UZ"), zone: (0, ey.f)("zone", { length: 32 }).notNull().default("uz-east"), provider: (0, ey.f)("provider", { length: 24 }).notNull().default("cloudflare"), status: (0, ey.f)("status", { length: 16 }).notNull().default("online"), score: (0, ev.f)("score").notNull().default(100), failures: (0, eS.f)("failures").notNull().default(0), softLimit: (0, eS.f)("soft_limit").notNull().default(320), hardLimit: (0, eS.f)("hard_limit").notNull().default(420), loadPct: (0, ev.f)("load_pct").notNull().default(0), capacityConcurrent: (0, eS.f)("capacity_concurrent").notNull().default(400), activeSessions: (0, eS.f)("active_sessions").notNull().default(0), peakSessions: (0, eS.f)("peak_sessions").notNull().default(0), bitrateKbps: (0, eS.f)("bitrate_kbps").notNull().default(0), rttMs: (0, eS.f)("rtt_ms").notNull().default(18), lossPct: (0, ev.f)("loss_pct").notNull().default(0), ewmaRttMs: (0, ev.f)("ewma_rtt_ms").notNull().default(0), ewmaLossPct: (0, ev.f)("ewma_loss_pct").notNull().default(0), priority: (0, eS.f)("priority").notNull().default(10), secretRef: (0, ey.f)("secret_ref", { length: 64 }).notNull().default("MEDIAGRID_TURN_SECRET"), x: (0, ev.f)("x").notNull().default(0.5), y: (0, ev.f)("y").notNull().default(0.5), lastFailureAt: (0, e_.f)("last_failure_at", { mode: "date" }), lastPing: (0, e_.f)("last_ping", { mode: "date" }).notNull().defaultNow(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_turn_status_idx").on(e2.status, e2.score)]), eR = (0, C.f)("rtc_sessions", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), chatId: (0, ey.f)("chat_id", { length: 36 }), kind: (0, ey.f)("kind", { length: 12 }).notNull().default("video"), callerId: (0, ey.f)("caller_id", { length: 36 }).notNull(), calleeId: (0, ey.f)("callee_id", { length: 36 }), status: (0, ey.f)("status", { length: 12 }).notNull().default("ringing"), relayId: (0, ey.f)("relay_id", { length: 36 }), candidateType: (0, ey.f)("candidate_type", { length: 16 }), iceState: (0, ey.f)("ice_state", { length: 16 }).notNull().default("new"), connState: (0, ey.f)("conn_state", { length: 16 }).notNull().default("new"), bytesSent: (0, ew.f)("bytes_sent", { mode: "number" }).notNull().default(0), bytesRecv: (0, ew.f)("bytes_recv", { mode: "number" }).notNull().default(0), avgRttMs: (0, eS.f)("avg_rtt_ms").notNull().default(0), avgLossPct: (0, ev.f)("avg_loss_pct").notNull().default(0), avgJitterMs: (0, ev.f)("avg_jitter_ms").notNull().default(0), peakKbps: (0, eS.f)("peak_kbps").notNull().default(0), avgFps: (0, ev.f)("avg_fps").notNull().default(0), heals: (0, eS.f)("heals").notNull().default(0), restarts: (0, eS.f)("restarts").notNull().default(0), reconnects: (0, eS.f)("reconnects").notNull().default(0), freezes: (0, eS.f)("freezes").notNull().default(0), policyLevel: (0, ey.f)("policy_level", { length: 4 }).notNull().default("L0"), lastAdvice: (0, eB.f)("last_advice").$type(), relayHistory: (0, eB.f)("relay_history").$type(), resyncToken: (0, ey.f)("resync_token", { length: 64 }), quality: (0, eS.f)("quality").notNull().default(100), startedAt: (0, e_.f)("started_at", { mode: "date" }).notNull().defaultNow(), answeredAt: (0, e_.f)("answered_at", { mode: "date" }), endedAt: (0, e_.f)("ended_at", { mode: "date" }), endedReason: (0, ey.f)("ended_reason", { length: 120 }), blockHash: (0, ey.f)("block_hash", { length: 64 }) }, (e2) => [(0, ex.y)("ngx_rtc_sessions_callee_idx").on(e2.calleeId, e2.status), (0, ex.y)("ngx_rtc_sessions_started_idx").on(e2.startedAt)]), eJ = (0, C.f)("rtc_events", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), callId: (0, ey.f)("call_id", { length: 36 }).notNull(), userId: (0, ey.f)("user_id", { length: 36 }), type: (0, ey.f)("type", { length: 16 }).notNull().default("stats"), payload: (0, eB.f)("payload").$type(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_rtc_events_call_idx").on(e2.callId, e2.createdAt)]), eG = (0, C.f)("rtc_signals", { id: (0, eS.f)("id").autoincrement().primaryKey(), callId: (0, ey.f)("call_id", { length: 36 }).notNull(), fromUserId: (0, ey.f)("user_id", { length: 36 }), toUserId: (0, ey.f)("to_user_id", { length: 36 }), kind: (0, ey.f)("kind", { length: 20 }).notNull(), payload: (0, eB.f)("payload").$type(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_rtc_signals_call_idx").on(e2.callId, e2.id), (0, ex.y)("ngx_rtc_signals_created_idx").on(e2.createdAt)]);
+      e.s(["authCodes", 0, eM, "blocks", 0, eU, "chatMembers", 0, eL, "chats", 0, eD, "comments", 0, eE, "contacts", 0, eC, "follows", 0, eA, "likes", 0, eF, "messages", 0, eQ, "networkMeta", 0, ez, "nodes", 0, eK, "notifications", 0, ek, "posts", 0, ej, "reactions", 0, eO, "rtcEvents", 0, eJ, "rtcSessions", 0, eR, "rtcSignals", 0, eG, "sessions", 0, eI, "turnNodes", 0, eV, "userBlocks", 0, eP, "users", 0, eT], 18916);
+      var eY = e.i(18916);
+      let eW = ep(globalThis.__gram50Tidb ?? (t = null, new Proxy({}, { get(e2, s2) {
         let n2 = (() => {
           if (!t) {
             let e3 = process.env.TIDB_DATABASE_URL || process.env.DATABASE_URL;
@@ -70224,31 +70258,31 @@ params: ${i2}`), this.query = t10, this.params = i2, this.cause = s2, Error.capt
           return t;
         })(), r2 = n2[s2];
         return "function" == typeof r2 ? r2.bind(n2) : r2;
-      } })), { schema: eG, logger: false });
-      async function eW(e2, t2) {
+      } })), { schema: eY, logger: false });
+      async function eH(e2, t2) {
         let i2 = Array.isArray(t2) ? t2 : [t2], s2 = [];
         for (let t3 of i2) {
           let i3 = { ...t3 };
           if ("id" in i3) {
             i3.id || (i3.id = (0, e$.N)()), i3.createdAt || (i3.createdAt = /* @__PURE__ */ new Date()), "lastSeen" in i3 && !i3.lastSeen && (i3.lastSeen = /* @__PURE__ */ new Date());
             try {
-              await eY.insert(e2).values(i3);
+              await eW.insert(e2).values(i3);
             } catch (e3) {
               if (!/Duplicate|UNIQUE|duplicate/i.test(String(e3?.message ?? e3))) throw e3;
             }
             s2.push(i3);
           } else {
             i3.createdAt || (i3.createdAt = /* @__PURE__ */ new Date());
-            let t4 = await eY.insert(e2).values(i3).$returningId();
+            let t4 = await eW.insert(e2).values(i3).$returningId();
             s2.push({ ...i3, ...t4[0] ?? {} });
           }
         }
         return s2;
       }
-      async function eH(e2, t2, i2) {
-        return await eY.update(e2).set(t2).where(i2), eY.select().from(e2).where(i2).limit(1);
+      async function eX(e2, t2, i2) {
+        return await eW.update(e2).set(t2).where(i2), eW.select().from(e2).where(i2).limit(1);
       }
-      e.s(["r", 0, eY, "k", 0, eW, "Q", 0, eH], 79371);
+      e.s(["r", 0, eW, "k", 0, eH, "Q", 0, eX], 79371);
     }];
   }
 });
@@ -72200,6 +72234,183 @@ var require_src_lib_mesh_ts_0_scj_hpkp6k6 = __commonJS({
   }
 });
 
+// .open-next/server-functions/default/.next/server/chunks/[root-of-the-server]__123nzbjyzxq3t._.js
+var require_root_of_the_server_123nzbjyzxq3t = __commonJS({
+  ".open-next/server-functions/default/.next/server/chunks/[root-of-the-server]__123nzbjyzxq3t._.js"(exports, module) {
+    "use strict";
+    module.exports = [54799, (e, r, t) => {
+      r.exports = e.x("crypto", () => require("crypto"));
+    }, 70406, (e, r, t) => {
+      r.exports = e.x("next/dist/compiled/@opentelemetry/api", () => require_api());
+    }, 18622, (e, r, t) => {
+      r.exports = e.x("next/dist/compiled/next-server/app-page-turbo.runtime.prod.js", () => require_app_page_turbo_runtime_prod());
+    }, 20635, (e, r, t) => {
+      r.exports = e.x("next/dist/server/app-render/action-async-storage.external.js", () => require_action_async_storage_external());
+    }, 24725, (e, r, t) => {
+      r.exports = e.x("next/dist/server/app-render/after-task-async-storage.external.js", () => require_after_task_async_storage_external());
+    }, 56704, (e, r, t) => {
+      r.exports = e.x("next/dist/server/app-render/work-async-storage.external.js", () => require_work_async_storage_external());
+    }, 32319, (e, r, t) => {
+      r.exports = e.x("next/dist/server/app-render/work-unit-async-storage.external.js", () => require_work_unit_async_storage_external());
+    }, 59043, (e, r, t) => {
+      r.exports = e.x("next/dist/server/runtime-reacts.external.js", () => require_runtime_reacts_external());
+    }, 93695, (e, r, t) => {
+      r.exports = e.x("next/dist/shared/lib/no-fallback-error.external.js", () => require_no_fallback_error_external());
+    }, 66680, (e, r, t) => {
+      r.exports = e.x("node:crypto", () => require("node:crypto"));
+    }, 81111, (e, r, t) => {
+      r.exports = e.x("node:stream", () => require("node:stream"));
+    }, 14747, (e, r, t) => {
+      r.exports = e.x("path", () => require("path"));
+    }, 7160, (e) => {
+      "use strict";
+      var r = e.i(75225), t = e.i(79371), s = e.i(18916), a = e.i(21991);
+      async function n(e2, a2) {
+        return !!e2 && !!a2 && e2 !== a2 && (await t.r.select({ id: s.userBlocks.id }).from(s.userBlocks).where((0, r.F)((0, r.b)((0, r.u)(s.userBlocks.userId, e2), (0, r.u)(s.userBlocks.blockedId, a2)), (0, r.b)((0, r.u)(s.userBlocks.userId, a2), (0, r.u)(s.userBlocks.blockedId, e2)))).limit(1)).length > 0;
+      }
+      async function o(e2, r2, n2) {
+        if (e2 === r2) throw Error("O'zingizni bloklay olmaysiz");
+        return await t.r.insert(s.userBlocks).values({ id: (0, a.N)(), userId: e2, blockedId: r2, reason: n2 ?? null }).onDuplicateKeyUpdate({ set: { reason: n2 ?? null } }), true;
+      }
+      async function i(e2, a2) {
+        return await t.r.delete(s.userBlocks).where((0, r.b)((0, r.u)(s.userBlocks.userId, e2), (0, r.u)(s.userBlocks.blockedId, a2))), true;
+      }
+      async function d(e2) {
+        let a2 = await t.r.select().from(s.userBlocks).where((0, r.u)(s.userBlocks.userId, e2));
+        if (!a2.length) return [];
+        let n2 = new Map((await t.r.select().from(s.users).where((0, r.y)(s.users.id, a2.map((e3) => e3.blockedId)))).map((e3) => [e3.id, e3]));
+        return a2.map((e3) => {
+          let r2 = n2.get(e3.blockedId);
+          return { id: e3.id, blockedId: e3.blockedId, reason: e3.reason, createdAt: e3.createdAt ? new Date(e3.createdAt).toISOString() : null, user: r2 ? { id: r2.id, name: r2.name, username: r2.username, avatarUrl: r2.avatarUrl } : null };
+        });
+      }
+      e.s(["h", 0, o, "i", 0, n, "D", 0, d, "j", 0, i]);
+    }];
+  }
+});
+
+// .open-next/server-functions/default/.next/server/chunks/_0dktmia6tfepv._.js
+var require_dktmia6tfepv = __commonJS({
+  ".open-next/server-functions/default/.next/server/chunks/_0dktmia6tfepv._.js"(exports, module) {
+    "use strict";
+    module.exports = [54626, (e) => {
+      "use strict";
+      var t = e.i(47909), r = e.i(74017), a = e.i(96250), n = e.i(59756), i = e.i(61916), s = e.i(74677), o = e.i(69741), l = e.i(16795), u = e.i(87718), c = e.i(95169), d = e.i(47587), p = e.i(66012), h = e.i(70101), f = e.i(26937), w = e.i(10372), m = e.i(93695), v = e.i(9580);
+      e.i(52474);
+      var R = e.i(220);
+      let y = new t.AppRouteRouteModule({ definition: { kind: r.f.APP_ROUTE, page: "/api/blocks/route", pathname: "/api/blocks", filename: "route", bundlePath: "" }, distDir: ".next", relativeProjectDir: "", resolvedPagePath: "[project]/src/app/api/blocks/route.ts", nextConfigOutput: "standalone", userland: () => e.r(58437), ...{} }), { workAsyncStorage: g, workUnitAsyncStorage: x, serverHooks: E } = y;
+      async function b(e2, t2, r2) {
+        r2.requestMeta && (0, n.R)(e2, r2.requestMeta), y.isDev && (0, n.i)(e2, "devRequestTimingInternalsEnd", process.hrtime.bigint());
+        let a2 = "/api/blocks/route";
+        a2 = a2.replace(/\/index$/, "") || "/";
+        let { instrumentation: s2 } = await y.ensureInstrumentation(e2, { deferSpans: true });
+        return y.traceRequest(e2, { tracer: (0, i.v)(), spanName: `${e2.method || "GET"} ${a2}`, httpTarget: e2.url, instrumentation: s2 }, (n2, i2) => k(e2, t2, r2, a2, false, n2, i2));
+      }
+      async function k(e2, t2, a2, g2, x2, E2, b2) {
+        let k2 = await y.prepare(e2, t2, { srcPage: g2, multiZoneDraftMode: x2 });
+        if (!k2) return t2.statusCode = 400, t2.end("Bad Request"), null == a2.waitUntil || a2.waitUntil.call(a2, Promise.resolve()), null;
+        let { buildId: C, deploymentId: T, params: P, nextConfig: A, parsedUrl: O, isDraftMode: S, prerenderManifest: U, routerServerContext: j, isOnDemandRevalidate: I, revalidateOnlyGenerated: q, resolvedPathname: D, clientReferenceManifest: M, serverActionsManifest: _, previewProps: N } = k2, G = (0, o.f)(g2), H = !!U.routes[D] && (y.isDev || (0, v.f)(D, y.cacheOwner, U.routes[D])), L = !!(U.dynamicRoutes[G] || H), $ = async () => ((null == j ? void 0 : j.render404) ? await j.render404(e2, t2, O, false) : t2.end("This page could not be found"), null);
+        if (L && !S) {
+          let e3 = U.dynamicRoutes[G];
+          if (e3 && false === e3.fallback && !H) {
+            if (A.adapterPath) return await $();
+            throw new m.NoFallbackError();
+          }
+        }
+        let F = null;
+        !L || y.isDev || S || (F = "/index" === (F = D) ? "/" : F), _ && M && (0, s.f)({ page: g2, clientReferenceManifest: M, serverActionsManifest: _ });
+        let B = e2.method || "GET", z = (0, i.v)(), K = !!(null == j ? void 0 : j.isWrappedByNextServer), J = !!(0, n.w)(e2, "minimalMode"), Q = (0, n.w)(e2, "incrementalCache") || await y.getIncrementalCache(e2, A, N, U, J);
+        null == Q || Q.resetRequestCache(), globalThis.__incrementalCache = Q;
+        let V = { params: P, previewProps: N, renderOpts: { experimental: { authInterrupts: !!A.experimental.authInterrupts, useCacheTimeout: A.experimental.useCacheTimeout, durableUseCacheEntries: !!A.experimental.durableUseCacheEntries }, cacheComponents: !!A.cacheComponents, validationLevel: A.experimental.instantInsights.validationLevel, isDraftMode: S, incrementalCache: Q, hmrRefreshHash: (0, n.w)(e2, "hmrRefreshHash"), cacheLifeProfiles: A.cacheLife, staticPageGenerationTimeout: A.staticPageGenerationTimeout, waitUntil: a2.waitUntil, onClose: (e3) => {
+          t2.on("close", e3);
+        }, onAfterTaskError: void 0 }, sharedContext: { buildId: C, deploymentId: T } }, W = new l.x(e2), X = new l.e(t2), Y = u.k.fromNodeNextRequest(W, (0, u.t)(t2)), Z = async ({ previousCacheEntry: r2 }) => {
+          try {
+            if (!J && I && q && !r2) return t2.statusCode = 404, t2.setHeader("x-nextjs-cache", "REVALIDATED"), t2.end("This page could not be found"), null;
+            let n2 = null === F ? await y.handle(Y, V) : await y.prerender(Y, V);
+            e2.fetchMetrics = V.renderOpts.fetchMetrics;
+            let i2 = V.renderOpts.pendingWaitUntil;
+            i2 && a2.waitUntil && (a2.waitUntil(i2), i2 = void 0);
+            let s2 = V.renderOpts.collectedTags;
+            if (!L) return await (0, p.f)(W, X, n2, i2), null;
+            {
+              let e3 = await n2.blob(), t3 = (0, h.S)(n2.headers);
+              s2 && (t3[w.M] = s2), !t3["content-type"] && e3.type && (t3["content-type"] = e3.type);
+              let r3 = void 0 !== V.renderOpts.collectedRevalidate && !(V.renderOpts.collectedRevalidate >= w.Q) && V.renderOpts.collectedRevalidate, a3 = void 0 === V.renderOpts.collectedExpire || V.renderOpts.collectedExpire >= w.Q ? false !== r3 && r3 > 0 ? A.expireTime : void 0 : V.renderOpts.collectedExpire;
+              return { value: { kind: R.x.APP_ROUTE, status: n2.status, body: Buffer.from(await e3.arrayBuffer()), headers: t3 }, cacheControl: { revalidate: r3, expire: a3 } };
+            }
+          } catch (t3) {
+            throw (null == r2 ? void 0 : r2.isStale) && await y.onRequestError(e2, t3, { routerKind: "App Router", routePath: g2, routeType: "route", revalidateReason: (0, d.f)({ isStaticGeneration: null !== F, isOnDemandRevalidate: I }) }, false, j), t3;
+          }
+        }, ee = async (n2) => {
+          try {
+            var s2, o2;
+            let n3 = await y.handleResponse({ req: e2, nextConfig: A, cacheKey: F, routeKind: r.f.APP_ROUTE, isFallback: false, previewProps: N, prerenderManifest: U, isRoutePPREnabled: false, isOnDemandRevalidate: I, revalidateOnlyGenerated: q, responseGenerator: Z, waitUntil: a2.waitUntil, isMinimalMode: J });
+            if (null !== n3 && "error" in n3) throw n3.error;
+            if (!L) return;
+            if ((null == n3 || null == (s2 = n3.value) ? void 0 : s2.kind) !== R.x.APP_ROUTE) throw Error(`Invariant: app-route received invalid cache entry ${null == n3 || null == (o2 = n3.value) ? void 0 : o2.kind}`);
+            J || t2.setHeader("x-nextjs-cache", I ? "REVALIDATED" : n3.isMiss ? "MISS" : n3.isStale ? "STALE" : "HIT"), S && t2.setHeader("Cache-Control", "private, no-cache, no-store, max-age=0, must-revalidate");
+            let i2 = (0, h.G)(n3.value.headers);
+            J && L || i2.delete(w.M), !n3.cacheControl || t2.getHeader("Cache-Control") || i2.get("Cache-Control") || i2.set("Cache-Control", (0, f.f)(n3.cacheControl)), await (0, p.f)(W, X, new Response(n3.value.body, { headers: i2, status: n3.value.status || 200 }));
+            return;
+          } catch (r2) {
+            if (r2 instanceof m.NoFallbackError || await y.onRequestError(e2, r2, { routerKind: "App Router", routePath: G, routeType: "route", revalidateReason: (0, d.f)({ isStaticGeneration: null !== F, isOnDemandRevalidate: I }) }, false, j), L) throw r2;
+            if (t2.headersSent) {
+              if (n2) {
+                let e3 = r2 instanceof Error ? r2 : Error("Unknown app route error");
+                n2.recordException(e3), n2.setStatus({ code: i.J.ERROR, message: e3.message }), n2.setAttribute("error.type", e3.name);
+              }
+              t2.writableEnded || t2.destroyed || t2.end();
+            } else await (0, p.f)(W, X, new Response(null, { status: 500 }));
+            return;
+          } finally {
+            (() => {
+              if (!n2) return;
+              let e3 = t2.statusCode;
+              n2.setAttributes({ "http.status_code": e3, "next.rsc": false }), e3 && e3 >= 500 && (n2.setStatus({ code: i.J.ERROR }), n2.setAttribute("error.type", e3.toString()));
+              let r2 = z.getRootSpanAttributes();
+              if (!r2) return;
+              if (r2.get("next.span_type") !== c.q.handleRequest) return console.warn(`Unexpected root span type '${r2.get("next.span_type")}'. Please report this Next.js issue https://github.com/vercel/next.js`);
+              let a3 = r2.get("next.route") || G, s3 = `${B} ${a3}`;
+              n2.setAttributes({ "next.route": a3, "http.route": a3, "next.span_name": s3 }), n2.updateName(s3), b2 && b2 !== n2 && (b2.setAttribute("http.route", a3), b2.updateName(s3));
+            })();
+          }
+        };
+        K || void 0 === e2.url || null == E2 || E2.setAttribute("http.target", e2.url), await ee(E2);
+      }
+      e.s(["handler", 0, b, "patchFetch", 0, function() {
+        return (0, a.f)({ workAsyncStorage: g, workUnitAsyncStorage: x });
+      }, "routeModule", 0, y, "serverHooks", 0, E, "workAsyncStorage", 0, g, "workUnitAsyncStorage", 0, x]);
+    }, 58437, (e) => {
+      "use strict";
+      var t = e.i(79832), r = e.i(7160), a = e.i(18916), n = e.i(79371), i = e.i(75225);
+      async function s() {
+        let e2 = await (0, t.f)(), a2 = await (0, r.D)(e2.id);
+        return Response.json({ blocked: a2, count: a2.length });
+      }
+      async function o(e2) {
+        let s2 = await (0, t.f)(), o2 = await e2.json().catch(() => ({})), l2 = String(o2.userId ?? "");
+        if (!l2) return Response.json({ error: "userId kerak" }, { status: 400 });
+        let u = await n.r.select({ id: a.users.id, name: a.users.name }).from(a.users).where((0, i.u)(a.users.id, l2)).limit(1);
+        return u.length ? l2 === s2.id ? Response.json({ error: "O'zingizni bloklay olmaysiz" }, { status: 400 }) : (await (0, r.h)(s2.id, l2, o2.reason), Response.json({ ok: true, blocked: true, name: u[0].name })) : Response.json({ error: "Foydalanuvchi topilmadi" }, { status: 404 });
+      }
+      async function l(e2) {
+        let a2 = await (0, t.f)(), n2 = String((await e2.json().catch(() => ({}))).userId ?? "");
+        return n2 ? (await (0, r.j)(a2.id, n2), Response.json({ ok: true, blocked: false })) : Response.json({ error: "userId kerak" }, { status: 400 });
+      }
+      e.s(["DELETE", 0, l, "GET", 0, s, "POST", 0, o, "dynamic", 0, "force-dynamic"]);
+    }];
+  }
+});
+
+// .open-next/server-functions/default/.next/server/chunks/_next-internal_server_app_api_blocks_route_actions_1tutolhjqtv2k.js
+var require_next_internal_server_app_api_blocks_route_actions_1tutolhjqtv2k = __commonJS({
+  ".open-next/server-functions/default/.next/server/chunks/_next-internal_server_app_api_blocks_route_actions_1tutolhjqtv2k.js"(exports, module) {
+    "use strict";
+    module.exports = [7463, (e, o, d) => {
+    }];
+  }
+});
+
 // .open-next/server-functions/default/.next/server/chunks/1oeh_server_app_api_chats_[chatId]_messages_route_actions_0k7rb2os8_9fj.js
 var require_oeh_server_app_api_chats_chatId_messages_route_actions_0k7rb2os8_9fj = __commonJS({
   ".open-next/server-functions/default/.next/server/chunks/1oeh_server_app_api_chats_[chatId]_messages_route_actions_0k7rb2os8_9fj.js"(exports, module) {
@@ -72350,8 +72561,8 @@ var require_e6dc3ppiqb_s = __commonJS({
         if (c.typing) return await r.r.update(s.chatMembers).set({ typingUntil: new Date(Date.now() + 4e3) }).where((0, t.b)((0, t.u)(s.chatMembers.chatId, d), (0, t.u)(s.chatMembers.userId, u2.id))), Response.json({ ok: true, typing: true });
         let h = (c.text ?? "").trim(), m = c.kind ?? "text";
         if (!h && !c.mediaUrl) return Response.json({ error: "Bo'sh xabar yuborib bo'lmaydi" }, { status: 400 });
-        let [p] = await r.r.select().from(s.chats).where((0, t.u)(s.chats.id, d)).limit(1);
-        if (p?.type === "direct") {
+        let [p] = await r.r.select().from(s.chats).where((0, t.u)(s.chats.id, d)).limit(1), [w] = await r.r.select().from(s.chats).where((0, t.u)(s.chats.id, d)).limit(1);
+        if (w?.type === "direct") {
           let e3 = await r.r.select({ userId: s.chatMembers.userId }).from(s.chatMembers).where((0, t.b)((0, t.u)(s.chatMembers.chatId, d), a.B`${s.chatMembers.userId} <> ${u2.id}`)).limit(1);
           if (e3.length) {
             let [a2] = await r.r.select({ settings: s.users.settings, name: s.users.name }).from(s.users).where((0, t.u)(s.users.id, e3[0].userId)).limit(1), i2 = (a2?.settings ?? {}).whoCanMessage ?? "everyone";
@@ -72359,13 +72570,13 @@ var require_e6dc3ppiqb_s = __commonJS({
             if ("contacts" === i2 && !(await r.r.select({ id: s.follows.id }).from(s.follows).where((0, t.b)((0, t.u)(s.follows.followerId, e3[0].userId), (0, t.u)(s.follows.followingId, u2.id))).limit(1)).length) return Response.json({ error: `${a2?.name ?? "Foydalanuvchi"} faqat kuzatuvchilaridan xabar qabul qiladi` }, { status: 403 });
           }
         }
-        let [w] = await (0, r.k)(s.messages, { chatId: d, senderId: u2.id, kind: m, body: h || null, mediaUrl: c.mediaUrl ?? null, replyToId: c.replyToId ?? null, forwardedFrom: c.forwardedFrom ?? null });
+        let [f] = await (0, r.k)(s.messages, { chatId: d, senderId: u2.id, kind: m, body: h || null, mediaUrl: c.mediaUrl ?? null, replyToId: c.replyToId ?? null, forwardedFrom: c.forwardedFrom ?? null });
         await r.r.update(s.chats).set({ lastMessageAt: /* @__PURE__ */ new Date() }).where((0, t.u)(s.chats.id, d));
-        let f = await (0, l.X)({ kind: "chat", refId: w.id, payload: { chatId: d, senderId: u2.id, kind: m, len: h.length, at: Date.now() } }).catch(() => null);
-        for (let e3 of (f && await r.r.update(s.messages).set({ blockHeight: f.height, blockHash: f.hash }).where((0, t.u)(s.messages.id, w.id)), await r.r.select({ userId: s.chatMembers.userId }).from(s.chatMembers).where((0, t.u)(s.chatMembers.chatId, d)))) e3.userId !== u2.id && await r.r.insert(s.notifications).values({ userId: e3.userId, type: "message", title: u2.name, body: h.slice(0, 90) || ("image" === m ? "\u{1F4F7} rasm" : "\u{1F3AC} video"), refId: d });
+        let b = await (0, l.X)({ kind: "chat", refId: f.id, payload: { chatId: d, senderId: u2.id, kind: m, len: h.length, at: Date.now() } }).catch(() => null);
+        for (let e3 of (b && await r.r.update(s.messages).set({ blockHeight: b.height, blockHash: b.hash }).where((0, t.u)(s.messages.id, f.id)), await r.r.select({ userId: s.chatMembers.userId }).from(s.chatMembers).where((0, t.u)(s.chatMembers.chatId, d)))) e3.userId !== u2.id && await r.r.insert(s.notifications).values({ userId: e3.userId, type: "message", title: u2.name, body: h.slice(0, 90) || ("image" === m ? "\u{1F4F7} rasm" : "\u{1F3AC} video"), refId: d });
         (0, n.N)("chats:");
-        let b = await (0, n.I)(d, u2.id, { since: new Date(w.createdAt.getTime() - 1e3).toISOString(), limit: 5 });
-        return Response.json({ message: b[b.length - 1] ?? null, block: f });
+        let g = await (0, n.I)(d, u2.id, { since: new Date(f.createdAt.getTime() - 1e3).toISOString(), limit: 5 });
+        return Response.json({ message: g[g.length - 1] ?? null, block: b });
       }
       e.s(["GET", 0, o, "POST", 0, u, "dynamic", 0, "force-dynamic"]);
     }];
@@ -72452,6 +72663,137 @@ var require_src_lib_dto_ts_1fl5p4_ac9i8a = __commonJS({
       e.s(["I", 0, u, "A", 0, c, "D", 0, f, "N", 0, function(e2) {
         for (let t2 of [...d.keys()]) t2.startsWith(e2) && d.delete(t2);
       }, "L", 0, n, "i", 0, m, "m", 0, o]);
+    }];
+  }
+});
+
+// .open-next/server-functions/default/.next/server/chunks/_1t77sn028ddno._.js
+var require_t77sn028ddno = __commonJS({
+  ".open-next/server-functions/default/.next/server/chunks/_1t77sn028ddno._.js"(exports, module) {
+    "use strict";
+    module.exports = [23061, (e) => {
+      "use strict";
+      var t = e.i(47909), a = e.i(74017), r = e.i(96250), s = e.i(59756), i = e.i(61916), n = e.i(74677), o = e.i(69741), u = e.i(16795), l = e.i(87718), d = e.i(95169), c = e.i(47587), h = e.i(66012), p = e.i(70101), m = e.i(26937), w = e.i(10372), f = e.i(93695), b = e.i(9580);
+      e.i(52474);
+      var R = e.i(220);
+      let v = new t.AppRouteRouteModule({ definition: { kind: a.f.APP_ROUTE, page: "/api/chats/[chatId]/route", pathname: "/api/chats/[chatId]", filename: "route", bundlePath: "" }, distDir: ".next", relativeProjectDir: "", resolvedPagePath: "[project]/src/app/api/chats/[chatId]/route.ts", nextConfigOutput: "standalone", userland: () => e.r(72054), ...{} }), { workAsyncStorage: g, workUnitAsyncStorage: y, serverHooks: x } = v;
+      async function E(e2, t2, a2) {
+        a2.requestMeta && (0, s.R)(e2, a2.requestMeta), v.isDev && (0, s.i)(e2, "devRequestTimingInternalsEnd", process.hrtime.bigint());
+        let r2 = "/api/chats/[chatId]/route";
+        r2 = r2.replace(/\/index$/, "") || "/";
+        let { instrumentation: n2 } = await v.ensureInstrumentation(e2, { deferSpans: true });
+        return v.traceRequest(e2, { tracer: (0, i.v)(), spanName: `${e2.method || "GET"} ${r2}`, httpTarget: e2.url, instrumentation: n2 }, (s2, i2) => I(e2, t2, a2, r2, false, s2, i2));
+      }
+      async function I(e2, t2, r2, g2, y2, x2, E2) {
+        let I2 = await v.prepare(e2, t2, { srcPage: g2, multiZoneDraftMode: y2 });
+        if (!I2) return t2.statusCode = 400, t2.end("Bad Request"), null == r2.waitUntil || r2.waitUntil.call(r2, Promise.resolve()), null;
+        let { buildId: M, deploymentId: C, params: T, nextConfig: P, parsedUrl: k, isDraftMode: A, prerenderManifest: S, routerServerContext: j, isOnDemandRevalidate: O, revalidateOnlyGenerated: U, resolvedPathname: q, clientReferenceManifest: D, serverActionsManifest: _, previewProps: L } = I2, N = (0, o.f)(g2), G = !!S.routes[q] && (v.isDev || (0, b.f)(q, v.cacheOwner, S.routes[q])), H = !!(S.dynamicRoutes[N] || G), $ = async () => ((null == j ? void 0 : j.render404) ? await j.render404(e2, t2, k, false) : t2.end("This page could not be found"), null);
+        if (H && !A) {
+          let e3 = S.dynamicRoutes[N];
+          if (e3 && false === e3.fallback && !G) {
+            if (P.adapterPath) return await $();
+            throw new f.NoFallbackError();
+          }
+        }
+        let z = null;
+        !H || v.isDev || A || (z = "/index" === (z = q) ? "/" : z), _ && D && (0, n.f)({ page: g2, clientReferenceManifest: D, serverActionsManifest: _ });
+        let F = e2.method || "GET", B = (0, i.v)(), K = !!(null == j ? void 0 : j.isWrappedByNextServer), J = !!(0, s.w)(e2, "minimalMode"), Q = (0, s.w)(e2, "incrementalCache") || await v.getIncrementalCache(e2, P, L, S, J);
+        null == Q || Q.resetRequestCache(), globalThis.__incrementalCache = Q;
+        let V = { params: T, previewProps: L, renderOpts: { experimental: { authInterrupts: !!P.experimental.authInterrupts, useCacheTimeout: P.experimental.useCacheTimeout, durableUseCacheEntries: !!P.experimental.durableUseCacheEntries }, cacheComponents: !!P.cacheComponents, validationLevel: P.experimental.instantInsights.validationLevel, isDraftMode: A, incrementalCache: Q, hmrRefreshHash: (0, s.w)(e2, "hmrRefreshHash"), cacheLifeProfiles: P.cacheLife, staticPageGenerationTimeout: P.staticPageGenerationTimeout, waitUntil: r2.waitUntil, onClose: (e3) => {
+          t2.on("close", e3);
+        }, onAfterTaskError: void 0 }, sharedContext: { buildId: M, deploymentId: C } }, W = new u.x(e2), X = new u.e(t2), Y = l.k.fromNodeNextRequest(W, (0, l.t)(t2)), Z = async ({ previousCacheEntry: a2 }) => {
+          try {
+            if (!J && O && U && !a2) return t2.statusCode = 404, t2.setHeader("x-nextjs-cache", "REVALIDATED"), t2.end("This page could not be found"), null;
+            let s2 = null === z ? await v.handle(Y, V) : await v.prerender(Y, V);
+            e2.fetchMetrics = V.renderOpts.fetchMetrics;
+            let i2 = V.renderOpts.pendingWaitUntil;
+            i2 && r2.waitUntil && (r2.waitUntil(i2), i2 = void 0);
+            let n2 = V.renderOpts.collectedTags;
+            if (!H) return await (0, h.f)(W, X, s2, i2), null;
+            {
+              let e3 = await s2.blob(), t3 = (0, p.S)(s2.headers);
+              n2 && (t3[w.M] = n2), !t3["content-type"] && e3.type && (t3["content-type"] = e3.type);
+              let a3 = void 0 !== V.renderOpts.collectedRevalidate && !(V.renderOpts.collectedRevalidate >= w.Q) && V.renderOpts.collectedRevalidate, r3 = void 0 === V.renderOpts.collectedExpire || V.renderOpts.collectedExpire >= w.Q ? false !== a3 && a3 > 0 ? P.expireTime : void 0 : V.renderOpts.collectedExpire;
+              return { value: { kind: R.x.APP_ROUTE, status: s2.status, body: Buffer.from(await e3.arrayBuffer()), headers: t3 }, cacheControl: { revalidate: a3, expire: r3 } };
+            }
+          } catch (t3) {
+            throw (null == a2 ? void 0 : a2.isStale) && await v.onRequestError(e2, t3, { routerKind: "App Router", routePath: g2, routeType: "route", revalidateReason: (0, c.f)({ isStaticGeneration: null !== z, isOnDemandRevalidate: O }) }, false, j), t3;
+          }
+        }, ee = async (s2) => {
+          try {
+            var n2, o2;
+            let s3 = await v.handleResponse({ req: e2, nextConfig: P, cacheKey: z, routeKind: a.f.APP_ROUTE, isFallback: false, previewProps: L, prerenderManifest: S, isRoutePPREnabled: false, isOnDemandRevalidate: O, revalidateOnlyGenerated: U, responseGenerator: Z, waitUntil: r2.waitUntil, isMinimalMode: J });
+            if (null !== s3 && "error" in s3) throw s3.error;
+            if (!H) return;
+            if ((null == s3 || null == (n2 = s3.value) ? void 0 : n2.kind) !== R.x.APP_ROUTE) throw Error(`Invariant: app-route received invalid cache entry ${null == s3 || null == (o2 = s3.value) ? void 0 : o2.kind}`);
+            J || t2.setHeader("x-nextjs-cache", O ? "REVALIDATED" : s3.isMiss ? "MISS" : s3.isStale ? "STALE" : "HIT"), A && t2.setHeader("Cache-Control", "private, no-cache, no-store, max-age=0, must-revalidate");
+            let i2 = (0, p.G)(s3.value.headers);
+            J && H || i2.delete(w.M), !s3.cacheControl || t2.getHeader("Cache-Control") || i2.get("Cache-Control") || i2.set("Cache-Control", (0, m.f)(s3.cacheControl)), await (0, h.f)(W, X, new Response(s3.value.body, { headers: i2, status: s3.value.status || 200 }));
+            return;
+          } catch (a2) {
+            if (a2 instanceof f.NoFallbackError || await v.onRequestError(e2, a2, { routerKind: "App Router", routePath: N, routeType: "route", revalidateReason: (0, c.f)({ isStaticGeneration: null !== z, isOnDemandRevalidate: O }) }, false, j), H) throw a2;
+            if (t2.headersSent) {
+              if (s2) {
+                let e3 = a2 instanceof Error ? a2 : Error("Unknown app route error");
+                s2.recordException(e3), s2.setStatus({ code: i.J.ERROR, message: e3.message }), s2.setAttribute("error.type", e3.name);
+              }
+              t2.writableEnded || t2.destroyed || t2.end();
+            } else await (0, h.f)(W, X, new Response(null, { status: 500 }));
+            return;
+          } finally {
+            (() => {
+              if (!s2) return;
+              let e3 = t2.statusCode;
+              s2.setAttributes({ "http.status_code": e3, "next.rsc": false }), e3 && e3 >= 500 && (s2.setStatus({ code: i.J.ERROR }), s2.setAttribute("error.type", e3.toString()));
+              let a2 = B.getRootSpanAttributes();
+              if (!a2) return;
+              if (a2.get("next.span_type") !== d.q.handleRequest) return console.warn(`Unexpected root span type '${a2.get("next.span_type")}'. Please report this Next.js issue https://github.com/vercel/next.js`);
+              let r3 = a2.get("next.route") || N, n3 = `${F} ${r3}`;
+              s2.setAttributes({ "next.route": r3, "http.route": r3, "next.span_name": n3 }), s2.updateName(n3), E2 && E2 !== s2 && (E2.setAttribute("http.route", r3), E2.updateName(n3));
+            })();
+          }
+        };
+        K || void 0 === e2.url || null == x2 || x2.setAttribute("http.target", e2.url), await ee(x2);
+      }
+      e.s(["handler", 0, E, "patchFetch", 0, function() {
+        return (0, r.f)({ workAsyncStorage: g, workUnitAsyncStorage: y });
+      }, "routeModule", 0, v, "serverHooks", 0, x, "workAsyncStorage", 0, g, "workUnitAsyncStorage", 0, y]);
+    }, 72054, (e) => {
+      "use strict";
+      var t = e.i(75225), a = e.i(18899), r = e.i(79371), s = e.i(18916), i = e.i(79832);
+      async function n(e2, a2) {
+        return (await r.r.select().from(s.chatMembers).where((0, t.b)((0, t.u)(s.chatMembers.chatId, e2), (0, t.u)(s.chatMembers.userId, a2))).limit(1))[0] ?? null;
+      }
+      async function o(e2, o2) {
+        let u2 = await (0, i.f)(), { chatId: l } = await o2.params, d = new URL(e2.url).searchParams.get("mode") ?? "hide";
+        if (!await n(l, u2.id)) return Response.json({ error: "Siz bu chat a'zosi emassiz" }, { status: 403 });
+        let [c] = await r.r.select().from(s.chats).where((0, t.u)(s.chats.id, l)).limit(1), h = c?.ownerId === u2.id;
+        return "destroy" === d && h ? (await r.r.delete(s.messages).where((0, t.u)(s.messages.chatId, l)), await r.r.delete(s.chatMembers).where((0, t.u)(s.chatMembers.chatId, l)), await r.r.delete(s.chats).where((0, t.u)(s.chats.id, l)), Response.json({ ok: true, mode: "destroy", deleted: true })) : "leave" === d || c?.type !== "direct" ? (await r.r.delete(s.chatMembers).where((0, t.b)((0, t.u)(s.chatMembers.chatId, l), (0, t.u)(s.chatMembers.userId, u2.id))), await r.r.update(s.chats).set({ membersCount: a.B`GREATEST(${s.chats.membersCount} - 1, 0)` }).where((0, t.u)(s.chats.id, l)), Response.json({ ok: true, mode: "leave" })) : (await r.r.update(s.chatMembers).set({ hidden: true }).where((0, t.b)((0, t.u)(s.chatMembers.chatId, l), (0, t.u)(s.chatMembers.userId, u2.id))), Response.json({ ok: true, mode: "hide" }));
+      }
+      async function u(e2, a2) {
+        let o2 = await (0, i.f)(), { chatId: u2 } = await a2.params, l = await e2.json().catch(() => ({})), d = await n(u2, o2.id);
+        if (!d) return Response.json({ error: "Siz bu chat a'zosi emassiz" }, { status: 403 });
+        let [c] = await r.r.select().from(s.chats).where((0, t.u)(s.chats.id, u2)).limit(1), h = c?.ownerId === o2.id;
+        if ("clear" === l.action) return c?.type === "direct" || h ? (await r.r.update(s.messages).set({ deleted: true, body: null }).where((0, t.u)(s.messages.chatId, u2)), Response.json({ ok: true, cleared: true })) : Response.json({ error: "Faqat chat egasi tarixni tozalay oladi" }, { status: 403 });
+        if ("unhide" === l.action) return await r.r.update(s.chatMembers).set({ hidden: false }).where((0, t.b)((0, t.u)(s.chatMembers.chatId, u2), (0, t.u)(s.chatMembers.userId, o2.id))), Response.json({ ok: true });
+        if ("pin" === l.action || "unpin" === l.action) return await r.r.update(s.chatMembers).set({ pinned: "pin" === l.action }).where((0, t.b)((0, t.u)(s.chatMembers.chatId, u2), (0, t.u)(s.chatMembers.userId, o2.id))), Response.json({ ok: true, pinned: "pin" === l.action });
+        if ("mute" === l.action || "unmute" === l.action) return await r.r.update(s.chatMembers).set({ muted: "mute" === l.action }).where((0, t.b)((0, t.u)(s.chatMembers.chatId, u2), (0, t.u)(s.chatMembers.userId, o2.id))), Response.json({ ok: true, muted: "mute" === l.action });
+        if ("delete-message" === l.action) {
+          let e3 = String(l.messageId ?? ""), a3 = (await r.r.select().from(s.messages).where((0, t.u)(s.messages.id, e3)).limit(1))[0];
+          return a3 ? a3.senderId === o2.id || h || "admin" === d.role ? (await r.r.update(s.messages).set({ deleted: true, body: null }).where((0, t.u)(s.messages.id, e3)), Response.json({ ok: true })) : Response.json({ error: "Faqat muallif yoki admin o'chira oladi" }, { status: 403 }) : Response.json({ error: "Xabar topilmadi" }, { status: 404 });
+        }
+        return Response.json({ error: "noma'lum action" }, { status: 400 });
+      }
+      e.s(["DELETE", 0, o, "POST", 0, u, "dynamic", 0, "force-dynamic"]);
+    }];
+  }
+});
+
+// .open-next/server-functions/default/.next/server/chunks/_next-internal_server_app_api_chats_[chatId]_route_actions_0csutxmb4yxdo.js
+var require_next_internal_server_app_api_chats_chatId_route_actions_0csutxmb4yxdo = __commonJS({
+  ".open-next/server-functions/default/.next/server/chunks/_next-internal_server_app_api_chats_[chatId]_route_actions_0csutxmb4yxdo.js"(exports, module) {
+    "use strict";
+    module.exports = [65039, (e, o, d) => {
     }];
   }
 });
@@ -73551,14 +73893,14 @@ var require_u1ewuuu267 = __commonJS({
           return (0, g.f)(n2, b.f) || (0, g.f)(n2, S.o) || (0, g.f)(n2, S.o.Aliased) || (0, g.f)(n2, q.Q) ? t11.push({ path: r2, field: n2 }) : (0, g.f)(n2, w.s) ? t11.push(...e10(n2[w.s.Symbol.Columns], r2)) : t11.push(...e10(n2, r2)), t11;
         }, []);
       }], 4313);
-      var P = e.i(43179), U = b;
-      function k(e10, t10) {
+      var P = e.i(43179), k = b;
+      function U(e10, t10) {
         return `${e10[A.f]}_${t10.join("_")}_unique`;
       }
       g.h, g.h;
       class K {
         constructor(e10, t10, i2) {
-          this.table = e10, this.columns = t10, this.name = i2 ?? k(this.table, this.columns.map((e11) => e11.name));
+          this.table = e10, this.columns = t10, this.name = i2 ?? U(this.table, this.columns.map((e11) => e11.name));
         }
         static [g.h] = "MySqlUniqueConstraint";
         columns;
@@ -73587,9 +73929,9 @@ var require_u1ewuuu267 = __commonJS({
           });
         }
       }
-      class V extends U.f {
+      class V extends k.f {
         constructor(e10, t10) {
-          t10.uniqueName || (t10.uniqueName = k(e10, [t10.name])), super(e10, t10), this.table = e10;
+          t10.uniqueName || (t10.uniqueName = U(e10, [t10.name])), super(e10, t10), this.table = e10;
         }
         static [g.h] = "MySqlColumn";
       }
@@ -74023,12 +74365,12 @@ var require_u1ewuuu267 = __commonJS({
           return "string" == typeof e10 ? Number(e10) : e10;
         }
       }
-      function eU(e10, t10) {
+      function ek(e10, t10) {
         let { name: i2, config: s2 } = F(e10, t10);
         return new eF(i2, s2);
       }
-      e.s(["f", 0, eU], 67248);
-      class ek extends z {
+      e.s(["f", 0, ek], 67248);
+      class eU extends z {
         static [g.h] = "MySqlJsonBuilder";
         constructor(e10) {
           super(e10, "json", "MySqlJson");
@@ -74047,7 +74389,7 @@ var require_u1ewuuu267 = __commonJS({
         }
       }
       function ez(e10) {
-        return new ek(e10 ?? "");
+        return new eU(e10 ?? "");
       }
       e.s(["f", 0, ez], 80984);
       class eV extends R {
@@ -74350,7 +74692,7 @@ var require_u1ewuuu267 = __commonJS({
         return (0, g.f)(e10, tv) ? [`${e10[w.s.Symbol.BaseName]}`] : (0, g.f)(e10, q.Q) ? e10._.usedTables ?? [] : (0, g.f)(e10, S.o) ? e10.usedTables ?? [] : [];
       }
       e.s(["d", 0, tv, "f", 0, (e10, t10, i2) => (function(e11, t11, i3, s2, n2 = e11) {
-        let r2 = new tv(e11, s2, n2), l2 = Object.fromEntries(Object.entries("function" == typeof t11 ? t11({ bigint: X, binary: et, boolean: en, char: ea, customType: ec, date: em, datetime: ew, decimal: eq, double: eM, mysqlEnum: eQ, float: eE, int: eU, json: ez, mediumint: eJ, real: eW, serial: eZ, smallint: e2, text: e8, time: tt, timestamp: to, tinyint: th, varbinary: tg, varchar: ty, year: tw, longtext: e7, mediumtext: e9, tinytext: e4 }) : t11).map(([e12, t12]) => {
+        let r2 = new tv(e11, s2, n2), l2 = Object.fromEntries(Object.entries("function" == typeof t11 ? t11({ bigint: X, binary: et, boolean: en, char: ea, customType: ec, date: em, datetime: ew, decimal: eq, double: eM, mysqlEnum: eQ, float: eE, int: ek, json: ez, mediumint: eJ, real: eW, serial: eZ, smallint: e2, text: e8, time: tt, timestamp: to, tinyint: th, varbinary: tg, varchar: ty, year: tw, longtext: e7, mediumtext: e9, tinytext: e4 }) : t11).map(([e12, t12]) => {
           t12.setName(e12);
           let i4 = t12.build(r2);
           return r2[tN].push(...t12.buildForeignKeys(i4, r2)), [e12, i4];
@@ -74472,10 +74814,10 @@ params: ${i2}`), this.query = t10, this.params = i2, this.cause = s2, Error.capt
       tE.f, g.h, tE.t, g.h;
       var tF = tA, tP = tA;
       tP.f, g.h, g.h, tF.t, g.h, g.h, tF.t, g.h;
-      var tU = tA;
-      tU.f, g.h, tU.t, g.h;
       var tk = tA;
       tk.f, g.h, tk.t, g.h;
+      var tU = tA;
+      tU.f, g.h, tU.t, g.h;
       var tK = tA;
       g.h, tK.t, g.h;
       var tz = tA;
@@ -75297,12 +75639,12 @@ params: ${i2}`), this.query = t10, this.params = i2, this.cause = s2, Error.capt
             } else A2.push(l.B`${l.B.raw(t3.joinType)} join${n3} ${i3}${r3}`);
             e3 < u2.length - 1 && A2.push(l.B` `);
           }
-          let L2 = l.B.join(A2), Q2 = n2 ? l.B` where ${n2}` : void 0, O2 = r2 ? l.B` having ${r2}` : void 0, j2 = this.buildOrderBy(c2), E2 = d2 && d2.length > 0 ? l.B` group by ${l.B.join(d2, l.B`, `)}` : void 0, F2 = this.buildLimit(g2), P2 = m2 ? l.B` offset ${m2}` : void 0, U2 = this.buildIndex({ indexes: w2, indexFor: "USE" }), k2 = this.buildIndex({ indexes: N2, indexFor: "FORCE" }), K2 = this.buildIndex({ indexes: v2, indexFor: "IGNORE" });
+          let L2 = l.B.join(A2), Q2 = n2 ? l.B` where ${n2}` : void 0, O2 = r2 ? l.B` having ${r2}` : void 0, j2 = this.buildOrderBy(c2), E2 = d2 && d2.length > 0 ? l.B` group by ${l.B.join(d2, l.B`, `)}` : void 0, F2 = this.buildLimit(g2), P2 = m2 ? l.B` offset ${m2}` : void 0, k2 = this.buildIndex({ indexes: w2, indexFor: "USE" }), U2 = this.buildIndex({ indexes: N2, indexFor: "FORCE" }), K2 = this.buildIndex({ indexes: v2, indexFor: "IGNORE" });
           if (y2) {
             let { config: e3, strength: t3 } = y2;
             B2 = l.B` for ${l.B.raw(t3)}`, e3.noWait ? B2.append(l.B` nowait`) : e3.skipLocked && B2.append(l.B` skip locked`);
           }
-          let z2 = l.B`${$2}select${q2} ${T2} from ${M2}${U2}${k2}${K2}${L2}${Q2}${E2}${O2}${j2}${F2}${P2}${B2}`;
+          let z2 = l.B`${$2}select${q2} ${T2} from ${M2}${k2}${U2}${K2}${L2}${Q2}${E2}${O2}${j2}${F2}${P2}${B2}`;
           return S2.length > 0 ? this.buildSetOperations(z2, S2) : z2;
         }
         buildSetOperations(e2, t2) {
@@ -75594,7 +75936,7 @@ params: ${i2}`), this.query = t10, this.params = i2, this.cause = s2, Error.capt
         };
       }
       (0, f.X)(E, [c.f]);
-      let P = () => ({ union: U, unionAll: k, intersect: K, intersectAll: z, except: V, exceptAll: R }), U = F("union", false), k = F("union", true), K = F("intersect", false), z = F("intersect", true), V = F("except", false), R = F("except", true);
+      let P = () => ({ union: k, unionAll: U, intersect: K, intersectAll: z, except: V, exceptAll: R }), k = F("union", false), U = F("union", true), K = F("intersect", false), z = F("intersect", true), V = F("except", false), R = F("except", true);
       class J {
         static [s.h] = "MySqlQueryBuilder";
         dialect;
@@ -76051,10 +76393,10 @@ params: ${i2}`), this.query = t10, this.params = i2, this.cause = s2, Error.capt
         return em({}, e2);
       };
       var ey = e.i(92206), eb = e.i(76877), eS = e.i(67248), ew = e.i(75002), eN = e.i(43936), ev = e.i(4734), eB = e.i(80984), e_ = e.i(34692), ex = e.i(27192), e$ = e.i(21991);
-      let eq = () => (0, e$.N)(), eT = (0, C.f)("ng_users", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), username: (0, ey.f)("username", { length: 32 }).notNull(), name: (0, ey.f)("name", { length: 120 }).notNull(), phone: (0, ey.f)("phone", { length: 32 }), phoneVerified: (0, eN.f)("phone_verified").notNull().default(false), migrated: (0, eN.f)("migrated").notNull().default(false), owner: (0, eN.f)("owner").notNull().default(false), email: (0, ey.f)("email", { length: 190 }), passwordHash: (0, ey.f)("password_hash", { length: 255 }).notNull(), avatarUrl: (0, ey.f)("avatar_url", { length: 1024 }), coverUrl: (0, ey.f)("cover_url", { length: 1024 }), bio: (0, ey.f)("bio", { length: 500 }), city: (0, ey.f)("city", { length: 80 }), verified: (0, eN.f)("verified").notNull().default(false), premium: (0, eN.f)("premium").notNull().default(false), status: (0, ey.f)("status", { length: 16 }).notNull().default("offline"), lastSeen: (0, e_.f)("last_seen", { mode: "date" }), settings: (0, eB.f)("settings").$type(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_users_username_idx").on(e2.username), (0, ex.v)("ngx_users_phone_idx").on(e2.phone), (0, ex.y)("ngx_users_city_idx").on(e2.city)]), eI = (0, C.f)("ng_sessions", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), device: (0, ey.f)("device", { length: 255 }), region: (0, ey.f)("region", { length: 120 }), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow(), expiresAt: (0, e_.f)("expires_at", { mode: "date" }).notNull() }, (e2) => [(0, ex.y)("ngx_sessions_user_idx").on(e2.userId, e2.createdAt)]), eM = (0, C.f)("ng_auth_codes", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), phone: (0, ey.f)("phone", { length: 32 }).notNull(), codeHash: (0, ey.f)("code_hash", { length: 64 }).notNull(), purpose: (0, ey.f)("purpose", { length: 16 }).notNull().default("login"), channel: (0, ey.f)("channel", { length: 16 }).notNull().default("in-app"), attempts: (0, eS.f)("attempts").notNull().default(0), consumed: (0, eN.f)("consumed").notNull().default(false), expiresAt: (0, e_.f)("expires_at", { mode: "date" }).notNull(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_auth_codes_phone_idx").on(e2.phone, e2.createdAt)]), eC = (0, C.f)("ng_contacts", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), phone: (0, ey.f)("phone", { length: 32 }).notNull(), name: (0, ey.f)("name", { length: 160 }), source: (0, ey.f)("source", { length: 16 }).notNull().default("manual"), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_contacts_user_phone_idx").on(e2.userId, e2.phone), (0, ex.y)("ngx_contacts_phone_idx").on(e2.phone)]), eA = (0, C.f)("ng_follows", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), followerId: (0, ey.f)("follower_id", { length: 36 }).notNull(), followingId: (0, ey.f)("following_id", { length: 36 }).notNull(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_follows_pair_idx").on(e2.followerId, e2.followingId), (0, ex.y)("ngx_follows_target_idx").on(e2.followingId)]), eD = (0, C.f)("ng_chats", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), type: (0, ey.f)("type", { length: 12 }).notNull().default("direct"), title: (0, ey.f)("title", { length: 200 }), avatarUrl: (0, ey.f)("avatar_url", { length: 1024 }), about: (0, ey.f)("about", { length: 500 }), ownerId: (0, ey.f)("owner_id", { length: 36 }), membersCount: (0, eS.f)("members_count").notNull().default(1), lastMessageAt: (0, e_.f)("last_message_at", { mode: "date" }), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_chats_last_idx").on(e2.lastMessageAt)]), eL = (0, C.f)("ng_chat_members", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), chatId: (0, ey.f)("chat_id", { length: 36 }).notNull(), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), role: (0, ey.f)("role", { length: 12 }).notNull().default("member"), pinned: (0, eN.f)("pinned").notNull().default(false), muted: (0, eN.f)("muted").notNull().default(false), lastReadAt: (0, e_.f)("last_read_at", { mode: "date" }), typingUntil: (0, e_.f)("typing_until", { mode: "date" }), joinedAt: (0, e_.f)("joined_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_chat_members_pair_idx").on(e2.chatId, e2.userId), (0, ex.y)("ngx_chat_members_user_idx").on(e2.userId)]), eQ = (0, C.f)("ng_messages", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), chatId: (0, ey.f)("chat_id", { length: 36 }).notNull(), senderId: (0, ey.f)("sender_id", { length: 36 }).notNull(), kind: (0, ey.f)("kind", { length: 12 }).notNull().default("text"), body: (0, eb.n)("body"), mediaUrl: (0, ey.f)("media_url", { length: 1024 }), replyToId: (0, ey.f)("reply_to_id", { length: 36 }), forwardedFrom: (0, ey.f)("forwarded_from", { length: 160 }), views: (0, eS.f)("views").notNull().default(0), edited: (0, eN.f)("edited").notNull().default(false), deleted: (0, eN.f)("deleted").notNull().default(false), blockHeight: (0, eS.f)("block_height"), blockHash: (0, ey.f)("block_hash", { length: 64 }), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_messages_chat_idx").on(e2.chatId, e2.createdAt, e2.id), (0, ex.y)("ngx_messages_sender_idx").on(e2.senderId, e2.createdAt), (0, ex.y)("ngx_messages_reply_idx").on(e2.replyToId)]), eO = (0, C.f)("ng_reactions", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), messageId: (0, ey.f)("message_id", { length: 36 }).notNull(), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), emoji: (0, ey.f)("emoji", { length: 32 }).notNull().default("\u2764"), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_reactions_pair_idx").on(e2.messageId, e2.userId, e2.emoji), (0, ex.y)("ngx_reactions_msg_idx").on(e2.messageId)]), ej = (0, C.f)("ng_posts", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), authorId: (0, ey.f)("author_id", { length: 36 }).notNull(), kind: (0, ey.f)("kind", { length: 12 }).notNull().default("feed"), caption: (0, eb.n)("caption"), mediaUrl: (0, ey.f)("media_url", { length: 1024 }).notNull(), thumbUrl: (0, ey.f)("thumb_url", { length: 1024 }), mediaType: (0, ey.f)("media_type", { length: 12 }).notNull().default("image"), location: (0, ey.f)("location", { length: 200 }), music: (0, ey.f)("music", { length: 200 }), hashtags: (0, eB.f)("hashtags").$type(), durationSec: (0, eS.f)("duration_sec"), views: (0, eS.f)("views").notNull().default(0), likesCount: (0, eS.f)("likes_count").notNull().default(0), commentsCount: (0, eS.f)("comments_count").notNull().default(0), sharesCount: (0, eS.f)("shares_count").notNull().default(0), viewers: (0, eB.f)("viewers").$type(), blockHash: (0, ey.f)("block_hash", { length: 64 }), expiresAt: (0, e_.f)("expires_at", { mode: "date" }), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_posts_kind_idx").on(e2.kind, e2.createdAt), (0, ex.y)("ngx_posts_author_idx").on(e2.authorId, e2.createdAt)]), eE = (0, C.f)("ng_comments", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), postId: (0, ey.f)("post_id", { length: 36 }).notNull(), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), body: (0, eb.n)("body").notNull(), likesCount: (0, eS.f)("likes_count").notNull().default(0), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_comments_post_idx").on(e2.postId, e2.createdAt)]), eF = (0, C.f)("ng_likes", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), targetId: (0, ey.f)("target_id", { length: 36 }).notNull(), targetType: (0, ey.f)("target_type", { length: 12 }).notNull().default("post"), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_likes_pair_idx").on(e2.userId, e2.targetId, e2.targetType), (0, ex.y)("ngx_likes_target_idx").on(e2.targetId)]), eP = (0, C.f)("ng_notifications", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), type: (0, ey.f)("type", { length: 24 }).notNull().default("message"), title: (0, ey.f)("title", { length: 200 }).notNull(), body: (0, ey.f)("body", { length: 500 }), refId: (0, ey.f)("ref_id", { length: 36 }), read: (0, eN.f)("read").notNull().default(false), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_notifications_user_idx").on(e2.userId, e2.createdAt)]), eU = (0, C.f)("wm_blocks", { height: (0, eS.f)("height").autoincrement().primaryKey(), hash: (0, ey.f)("hash", { length: 64 }).notNull(), prevHash: (0, ey.f)("prev_hash", { length: 64 }).notNull(), txHash: (0, ey.f)("tx_hash", { length: 64 }).notNull(), merkleRoot: (0, ey.f)("merkle_root", { length: 64 }).notNull(), shardId: (0, ey.f)("shard_id", { length: 24 }).notNull(), nodeId: (0, ey.f)("node_id", { length: 48 }).notNull(), kind: (0, ey.f)("kind", { length: 16 }).notNull().default("chat"), refId: (0, ey.f)("ref_id", { length: 36 }), txCount: (0, eS.f)("tx_count").notNull().default(1), sizeBytes: (0, eS.f)("size_bytes").notNull().default(0), latencyMs: (0, eS.f)("latency_ms").notNull().default(0), sealedAt: (0, e_.f)("sealed_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_blocks_hash_idx").on(e2.hash), (0, ex.y)("ngx_blocks_shard_idx").on(e2.shardId, e2.height)]), ek = (0, C.f)("wm_nodes", { id: (0, ey.f)("id", { length: 36 }).primaryKey(), name: (0, ey.f)("name", { length: 120 }).notNull(), region: (0, ey.f)("region", { length: 80 }).notNull(), city: (0, ey.f)("city", { length: 80 }).notNull(), country: (0, ey.f)("country", { length: 8 }).notNull().default("UZ"), provider: (0, ey.f)("provider", { length: 24 }).notNull().default("cloudflare"), role: (0, ey.f)("role", { length: 16 }).notNull().default("relay"), status: (0, ey.f)("status", { length: 16 }).notNull().default("healthy"), loadPct: (0, ev.f)("load_pct").notNull().default(0), capacityUsers: (0, eS.f)("capacity_users").notNull().default(250), usersServed: (0, eS.f)("users_served").notNull().default(0), shards: (0, eB.f)("shards").$type(), latencyMs: (0, eS.f)("latency_ms").notNull().default(12), uptimePct: (0, ev.f)("uptime_pct").notNull().default(99.98), x: (0, ev.f)("x").notNull().default(0.5), y: (0, ev.f)("y").notNull().default(0.5), lastPing: (0, e_.f)("last_ping", { mode: "date" }).notNull().defaultNow(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_nodes_status_idx").on(e2.status)]), eK = (0, C.f)("wm_network_meta", { id: (0, eS.f)("id").primaryKey().default(1), simulatedUsers: (0, eS.f)("simulated_users").notNull().default(0), simulatedCalls: (0, eS.f)("simulated_calls").notNull().default(0), epoch: (0, eS.f)("epoch").notNull().default(1), consensus: (0, ey.f)("consensus", { length: 80 }).notNull().default("WebMesh BFT \xB7 v3"), version: (0, ey.f)("version", { length: 40 }).notNull().default("50gram/1.1.0"), updatedAt: (0, e_.f)("updated_at", { mode: "date" }).notNull().defaultNow() }), ez = (0, C.f)("turn_nodes", { id: (0, ey.f)("id", { length: 36 }).primaryKey(), name: (0, ey.f)("name", { length: 120 }).notNull(), host: (0, ey.f)("host", { length: 190 }).notNull(), port: (0, eS.f)("port").notNull().default(3478), transport: (0, ey.f)("transport", { length: 8 }).notNull().default("turn"), protocol: (0, ey.f)("protocol", { length: 8 }).notNull().default("udp"), region: (0, ey.f)("region", { length: 80 }).notNull(), city: (0, ey.f)("city", { length: 80 }).notNull(), country: (0, ey.f)("country", { length: 8 }).notNull().default("UZ"), zone: (0, ey.f)("zone", { length: 32 }).notNull().default("uz-east"), provider: (0, ey.f)("provider", { length: 24 }).notNull().default("cloudflare"), status: (0, ey.f)("status", { length: 16 }).notNull().default("online"), score: (0, ev.f)("score").notNull().default(100), failures: (0, eS.f)("failures").notNull().default(0), softLimit: (0, eS.f)("soft_limit").notNull().default(320), hardLimit: (0, eS.f)("hard_limit").notNull().default(420), loadPct: (0, ev.f)("load_pct").notNull().default(0), capacityConcurrent: (0, eS.f)("capacity_concurrent").notNull().default(400), activeSessions: (0, eS.f)("active_sessions").notNull().default(0), peakSessions: (0, eS.f)("peak_sessions").notNull().default(0), bitrateKbps: (0, eS.f)("bitrate_kbps").notNull().default(0), rttMs: (0, eS.f)("rtt_ms").notNull().default(18), lossPct: (0, ev.f)("loss_pct").notNull().default(0), ewmaRttMs: (0, ev.f)("ewma_rtt_ms").notNull().default(0), ewmaLossPct: (0, ev.f)("ewma_loss_pct").notNull().default(0), priority: (0, eS.f)("priority").notNull().default(10), secretRef: (0, ey.f)("secret_ref", { length: 64 }).notNull().default("MEDIAGRID_TURN_SECRET"), x: (0, ev.f)("x").notNull().default(0.5), y: (0, ev.f)("y").notNull().default(0.5), lastFailureAt: (0, e_.f)("last_failure_at", { mode: "date" }), lastPing: (0, e_.f)("last_ping", { mode: "date" }).notNull().defaultNow(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_turn_status_idx").on(e2.status, e2.score)]), eV = (0, C.f)("rtc_sessions", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), chatId: (0, ey.f)("chat_id", { length: 36 }), kind: (0, ey.f)("kind", { length: 12 }).notNull().default("video"), callerId: (0, ey.f)("caller_id", { length: 36 }).notNull(), calleeId: (0, ey.f)("callee_id", { length: 36 }), status: (0, ey.f)("status", { length: 12 }).notNull().default("ringing"), relayId: (0, ey.f)("relay_id", { length: 36 }), candidateType: (0, ey.f)("candidate_type", { length: 16 }), iceState: (0, ey.f)("ice_state", { length: 16 }).notNull().default("new"), connState: (0, ey.f)("conn_state", { length: 16 }).notNull().default("new"), bytesSent: (0, ew.f)("bytes_sent", { mode: "number" }).notNull().default(0), bytesRecv: (0, ew.f)("bytes_recv", { mode: "number" }).notNull().default(0), avgRttMs: (0, eS.f)("avg_rtt_ms").notNull().default(0), avgLossPct: (0, ev.f)("avg_loss_pct").notNull().default(0), avgJitterMs: (0, ev.f)("avg_jitter_ms").notNull().default(0), peakKbps: (0, eS.f)("peak_kbps").notNull().default(0), avgFps: (0, ev.f)("avg_fps").notNull().default(0), heals: (0, eS.f)("heals").notNull().default(0), restarts: (0, eS.f)("restarts").notNull().default(0), reconnects: (0, eS.f)("reconnects").notNull().default(0), freezes: (0, eS.f)("freezes").notNull().default(0), policyLevel: (0, ey.f)("policy_level", { length: 4 }).notNull().default("L0"), lastAdvice: (0, eB.f)("last_advice").$type(), relayHistory: (0, eB.f)("relay_history").$type(), resyncToken: (0, ey.f)("resync_token", { length: 64 }), quality: (0, eS.f)("quality").notNull().default(100), startedAt: (0, e_.f)("started_at", { mode: "date" }).notNull().defaultNow(), answeredAt: (0, e_.f)("answered_at", { mode: "date" }), endedAt: (0, e_.f)("ended_at", { mode: "date" }), endedReason: (0, ey.f)("ended_reason", { length: 120 }), blockHash: (0, ey.f)("block_hash", { length: 64 }) }, (e2) => [(0, ex.y)("ngx_rtc_sessions_callee_idx").on(e2.calleeId, e2.status), (0, ex.y)("ngx_rtc_sessions_started_idx").on(e2.startedAt)]), eR = (0, C.f)("rtc_events", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), callId: (0, ey.f)("call_id", { length: 36 }).notNull(), userId: (0, ey.f)("user_id", { length: 36 }), type: (0, ey.f)("type", { length: 16 }).notNull().default("stats"), payload: (0, eB.f)("payload").$type(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_rtc_events_call_idx").on(e2.callId, e2.createdAt)]), eJ = (0, C.f)("rtc_signals", { id: (0, eS.f)("id").autoincrement().primaryKey(), callId: (0, ey.f)("call_id", { length: 36 }).notNull(), fromUserId: (0, ey.f)("user_id", { length: 36 }), toUserId: (0, ey.f)("to_user_id", { length: 36 }), kind: (0, ey.f)("kind", { length: 20 }).notNull(), payload: (0, eB.f)("payload").$type(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_rtc_signals_call_idx").on(e2.callId, e2.id), (0, ex.y)("ngx_rtc_signals_created_idx").on(e2.createdAt)]);
-      e.s(["authCodes", 0, eM, "blocks", 0, eU, "chatMembers", 0, eL, "chats", 0, eD, "comments", 0, eE, "contacts", 0, eC, "follows", 0, eA, "likes", 0, eF, "messages", 0, eQ, "networkMeta", 0, eK, "nodes", 0, ek, "notifications", 0, eP, "posts", 0, ej, "reactions", 0, eO, "rtcEvents", 0, eR, "rtcSessions", 0, eV, "rtcSignals", 0, eJ, "sessions", 0, eI, "turnNodes", 0, ez, "users", 0, eT], 18916);
-      var eG = e.i(18916);
-      let eY = ep(globalThis.__gram50Tidb ?? (t = null, new Proxy({}, { get(e2, s2) {
+      let eq = () => (0, e$.N)(), eT = (0, C.f)("ng_users", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), username: (0, ey.f)("username", { length: 32 }).notNull(), name: (0, ey.f)("name", { length: 120 }).notNull(), phone: (0, ey.f)("phone", { length: 32 }), phoneVerified: (0, eN.f)("phone_verified").notNull().default(false), migrated: (0, eN.f)("migrated").notNull().default(false), owner: (0, eN.f)("owner").notNull().default(false), email: (0, ey.f)("email", { length: 190 }), passwordHash: (0, ey.f)("password_hash", { length: 255 }).notNull(), avatarUrl: (0, ey.f)("avatar_url", { length: 1024 }), coverUrl: (0, ey.f)("cover_url", { length: 1024 }), bio: (0, ey.f)("bio", { length: 500 }), city: (0, ey.f)("city", { length: 80 }), verified: (0, eN.f)("verified").notNull().default(false), premium: (0, eN.f)("premium").notNull().default(false), status: (0, ey.f)("status", { length: 16 }).notNull().default("offline"), lastSeen: (0, e_.f)("last_seen", { mode: "date" }), settings: (0, eB.f)("settings").$type(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_users_username_idx").on(e2.username), (0, ex.v)("ngx_users_phone_idx").on(e2.phone), (0, ex.y)("ngx_users_city_idx").on(e2.city)]), eI = (0, C.f)("ng_sessions", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), device: (0, ey.f)("device", { length: 255 }), region: (0, ey.f)("region", { length: 120 }), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow(), expiresAt: (0, e_.f)("expires_at", { mode: "date" }).notNull() }, (e2) => [(0, ex.y)("ngx_sessions_user_idx").on(e2.userId, e2.createdAt)]), eM = (0, C.f)("ng_auth_codes", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), phone: (0, ey.f)("phone", { length: 32 }).notNull(), codeHash: (0, ey.f)("code_hash", { length: 64 }).notNull(), purpose: (0, ey.f)("purpose", { length: 16 }).notNull().default("login"), channel: (0, ey.f)("channel", { length: 16 }).notNull().default("in-app"), attempts: (0, eS.f)("attempts").notNull().default(0), consumed: (0, eN.f)("consumed").notNull().default(false), expiresAt: (0, e_.f)("expires_at", { mode: "date" }).notNull(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_auth_codes_phone_idx").on(e2.phone, e2.createdAt)]), eC = (0, C.f)("ng_contacts", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), phone: (0, ey.f)("phone", { length: 32 }).notNull(), name: (0, ey.f)("name", { length: 160 }), source: (0, ey.f)("source", { length: 16 }).notNull().default("manual"), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_contacts_user_phone_idx").on(e2.userId, e2.phone), (0, ex.y)("ngx_contacts_phone_idx").on(e2.phone)]), eA = (0, C.f)("ng_follows", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), followerId: (0, ey.f)("follower_id", { length: 36 }).notNull(), followingId: (0, ey.f)("following_id", { length: 36 }).notNull(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_follows_pair_idx").on(e2.followerId, e2.followingId), (0, ex.y)("ngx_follows_target_idx").on(e2.followingId)]), eD = (0, C.f)("ng_chats", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), type: (0, ey.f)("type", { length: 12 }).notNull().default("direct"), title: (0, ey.f)("title", { length: 200 }), avatarUrl: (0, ey.f)("avatar_url", { length: 1024 }), about: (0, ey.f)("about", { length: 500 }), ownerId: (0, ey.f)("owner_id", { length: 36 }), membersCount: (0, eS.f)("members_count").notNull().default(1), lastMessageAt: (0, e_.f)("last_message_at", { mode: "date" }), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_chats_last_idx").on(e2.lastMessageAt)]), eL = (0, C.f)("ng_chat_members", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), chatId: (0, ey.f)("chat_id", { length: 36 }).notNull(), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), role: (0, ey.f)("role", { length: 12 }).notNull().default("member"), pinned: (0, eN.f)("pinned").notNull().default(false), muted: (0, eN.f)("muted").notNull().default(false), hidden: (0, eN.f)("hidden").notNull().default(false), lastReadAt: (0, e_.f)("last_read_at", { mode: "date" }), typingUntil: (0, e_.f)("typing_until", { mode: "date" }), joinedAt: (0, e_.f)("joined_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_chat_members_pair_idx").on(e2.chatId, e2.userId), (0, ex.y)("ngx_chat_members_user_idx").on(e2.userId)]), eQ = (0, C.f)("ng_messages", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), chatId: (0, ey.f)("chat_id", { length: 36 }).notNull(), senderId: (0, ey.f)("sender_id", { length: 36 }).notNull(), kind: (0, ey.f)("kind", { length: 12 }).notNull().default("text"), body: (0, eb.n)("body"), mediaUrl: (0, ey.f)("media_url", { length: 1024 }), replyToId: (0, ey.f)("reply_to_id", { length: 36 }), forwardedFrom: (0, ey.f)("forwarded_from", { length: 160 }), views: (0, eS.f)("views").notNull().default(0), edited: (0, eN.f)("edited").notNull().default(false), deleted: (0, eN.f)("deleted").notNull().default(false), blockHeight: (0, eS.f)("block_height"), blockHash: (0, ey.f)("block_hash", { length: 64 }), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_messages_chat_idx").on(e2.chatId, e2.createdAt, e2.id), (0, ex.y)("ngx_messages_sender_idx").on(e2.senderId, e2.createdAt), (0, ex.y)("ngx_messages_reply_idx").on(e2.replyToId)]), eO = (0, C.f)("ng_reactions", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), messageId: (0, ey.f)("message_id", { length: 36 }).notNull(), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), emoji: (0, ey.f)("emoji", { length: 32 }).notNull().default("\u2764"), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_reactions_pair_idx").on(e2.messageId, e2.userId, e2.emoji), (0, ex.y)("ngx_reactions_msg_idx").on(e2.messageId)]), ej = (0, C.f)("ng_posts", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), authorId: (0, ey.f)("author_id", { length: 36 }).notNull(), kind: (0, ey.f)("kind", { length: 12 }).notNull().default("feed"), caption: (0, eb.n)("caption"), mediaUrl: (0, ey.f)("media_url", { length: 1024 }).notNull(), thumbUrl: (0, ey.f)("thumb_url", { length: 1024 }), mediaType: (0, ey.f)("media_type", { length: 12 }).notNull().default("image"), location: (0, ey.f)("location", { length: 200 }), music: (0, ey.f)("music", { length: 200 }), hashtags: (0, eB.f)("hashtags").$type(), durationSec: (0, eS.f)("duration_sec"), views: (0, eS.f)("views").notNull().default(0), likesCount: (0, eS.f)("likes_count").notNull().default(0), commentsCount: (0, eS.f)("comments_count").notNull().default(0), sharesCount: (0, eS.f)("shares_count").notNull().default(0), viewers: (0, eB.f)("viewers").$type(), blockHash: (0, ey.f)("block_hash", { length: 64 }), deleted: (0, eN.f)("deleted").notNull().default(false), expiresAt: (0, e_.f)("expires_at", { mode: "date" }), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_posts_kind_idx").on(e2.kind, e2.createdAt), (0, ex.y)("ngx_posts_author_idx").on(e2.authorId, e2.createdAt)]), eE = (0, C.f)("ng_comments", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), postId: (0, ey.f)("post_id", { length: 36 }).notNull(), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), body: (0, eb.n)("body").notNull(), likesCount: (0, eS.f)("likes_count").notNull().default(0), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_comments_post_idx").on(e2.postId, e2.createdAt)]), eF = (0, C.f)("ng_likes", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), targetId: (0, ey.f)("target_id", { length: 36 }).notNull(), targetType: (0, ey.f)("target_type", { length: 12 }).notNull().default("post"), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_likes_pair_idx").on(e2.userId, e2.targetId, e2.targetType), (0, ex.y)("ngx_likes_target_idx").on(e2.targetId)]), eP = (0, C.f)("ng_blocks", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), blockedId: (0, ey.f)("blocked_id", { length: 36 }).notNull(), reason: (0, ey.f)("reason", { length: 200 }), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_blocks_pair").on(e2.userId, e2.blockedId), (0, ex.y)("ngx_blocks_user").on(e2.userId)]), ek = (0, C.f)("ng_notifications", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), type: (0, ey.f)("type", { length: 24 }).notNull().default("message"), title: (0, ey.f)("title", { length: 200 }).notNull(), body: (0, ey.f)("body", { length: 500 }), refId: (0, ey.f)("ref_id", { length: 36 }), read: (0, eN.f)("read").notNull().default(false), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_notifications_user_idx").on(e2.userId, e2.createdAt)]), eU = (0, C.f)("wm_blocks", { height: (0, eS.f)("height").autoincrement().primaryKey(), hash: (0, ey.f)("hash", { length: 64 }).notNull(), prevHash: (0, ey.f)("prev_hash", { length: 64 }).notNull(), txHash: (0, ey.f)("tx_hash", { length: 64 }).notNull(), merkleRoot: (0, ey.f)("merkle_root", { length: 64 }).notNull(), shardId: (0, ey.f)("shard_id", { length: 24 }).notNull(), nodeId: (0, ey.f)("node_id", { length: 48 }).notNull(), kind: (0, ey.f)("kind", { length: 16 }).notNull().default("chat"), refId: (0, ey.f)("ref_id", { length: 36 }), txCount: (0, eS.f)("tx_count").notNull().default(1), sizeBytes: (0, eS.f)("size_bytes").notNull().default(0), latencyMs: (0, eS.f)("latency_ms").notNull().default(0), sealedAt: (0, e_.f)("sealed_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_blocks_hash_idx").on(e2.hash), (0, ex.y)("ngx_blocks_shard_idx").on(e2.shardId, e2.height)]), eK = (0, C.f)("wm_nodes", { id: (0, ey.f)("id", { length: 36 }).primaryKey(), name: (0, ey.f)("name", { length: 120 }).notNull(), region: (0, ey.f)("region", { length: 80 }).notNull(), city: (0, ey.f)("city", { length: 80 }).notNull(), country: (0, ey.f)("country", { length: 8 }).notNull().default("UZ"), provider: (0, ey.f)("provider", { length: 24 }).notNull().default("cloudflare"), role: (0, ey.f)("role", { length: 16 }).notNull().default("relay"), status: (0, ey.f)("status", { length: 16 }).notNull().default("healthy"), loadPct: (0, ev.f)("load_pct").notNull().default(0), capacityUsers: (0, eS.f)("capacity_users").notNull().default(250), usersServed: (0, eS.f)("users_served").notNull().default(0), shards: (0, eB.f)("shards").$type(), latencyMs: (0, eS.f)("latency_ms").notNull().default(12), uptimePct: (0, ev.f)("uptime_pct").notNull().default(99.98), x: (0, ev.f)("x").notNull().default(0.5), y: (0, ev.f)("y").notNull().default(0.5), lastPing: (0, e_.f)("last_ping", { mode: "date" }).notNull().defaultNow(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_nodes_status_idx").on(e2.status)]), ez = (0, C.f)("wm_network_meta", { id: (0, eS.f)("id").primaryKey().default(1), simulatedUsers: (0, eS.f)("simulated_users").notNull().default(0), simulatedCalls: (0, eS.f)("simulated_calls").notNull().default(0), epoch: (0, eS.f)("epoch").notNull().default(1), consensus: (0, ey.f)("consensus", { length: 80 }).notNull().default("WebMesh BFT \xB7 v3"), version: (0, ey.f)("version", { length: 40 }).notNull().default("50gram/1.1.0"), updatedAt: (0, e_.f)("updated_at", { mode: "date" }).notNull().defaultNow() }), eV = (0, C.f)("turn_nodes", { id: (0, ey.f)("id", { length: 36 }).primaryKey(), name: (0, ey.f)("name", { length: 120 }).notNull(), host: (0, ey.f)("host", { length: 190 }).notNull(), port: (0, eS.f)("port").notNull().default(3478), transport: (0, ey.f)("transport", { length: 8 }).notNull().default("turn"), protocol: (0, ey.f)("protocol", { length: 8 }).notNull().default("udp"), region: (0, ey.f)("region", { length: 80 }).notNull(), city: (0, ey.f)("city", { length: 80 }).notNull(), country: (0, ey.f)("country", { length: 8 }).notNull().default("UZ"), zone: (0, ey.f)("zone", { length: 32 }).notNull().default("uz-east"), provider: (0, ey.f)("provider", { length: 24 }).notNull().default("cloudflare"), status: (0, ey.f)("status", { length: 16 }).notNull().default("online"), score: (0, ev.f)("score").notNull().default(100), failures: (0, eS.f)("failures").notNull().default(0), softLimit: (0, eS.f)("soft_limit").notNull().default(320), hardLimit: (0, eS.f)("hard_limit").notNull().default(420), loadPct: (0, ev.f)("load_pct").notNull().default(0), capacityConcurrent: (0, eS.f)("capacity_concurrent").notNull().default(400), activeSessions: (0, eS.f)("active_sessions").notNull().default(0), peakSessions: (0, eS.f)("peak_sessions").notNull().default(0), bitrateKbps: (0, eS.f)("bitrate_kbps").notNull().default(0), rttMs: (0, eS.f)("rtt_ms").notNull().default(18), lossPct: (0, ev.f)("loss_pct").notNull().default(0), ewmaRttMs: (0, ev.f)("ewma_rtt_ms").notNull().default(0), ewmaLossPct: (0, ev.f)("ewma_loss_pct").notNull().default(0), priority: (0, eS.f)("priority").notNull().default(10), secretRef: (0, ey.f)("secret_ref", { length: 64 }).notNull().default("MEDIAGRID_TURN_SECRET"), x: (0, ev.f)("x").notNull().default(0.5), y: (0, ev.f)("y").notNull().default(0.5), lastFailureAt: (0, e_.f)("last_failure_at", { mode: "date" }), lastPing: (0, e_.f)("last_ping", { mode: "date" }).notNull().defaultNow(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_turn_status_idx").on(e2.status, e2.score)]), eR = (0, C.f)("rtc_sessions", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), chatId: (0, ey.f)("chat_id", { length: 36 }), kind: (0, ey.f)("kind", { length: 12 }).notNull().default("video"), callerId: (0, ey.f)("caller_id", { length: 36 }).notNull(), calleeId: (0, ey.f)("callee_id", { length: 36 }), status: (0, ey.f)("status", { length: 12 }).notNull().default("ringing"), relayId: (0, ey.f)("relay_id", { length: 36 }), candidateType: (0, ey.f)("candidate_type", { length: 16 }), iceState: (0, ey.f)("ice_state", { length: 16 }).notNull().default("new"), connState: (0, ey.f)("conn_state", { length: 16 }).notNull().default("new"), bytesSent: (0, ew.f)("bytes_sent", { mode: "number" }).notNull().default(0), bytesRecv: (0, ew.f)("bytes_recv", { mode: "number" }).notNull().default(0), avgRttMs: (0, eS.f)("avg_rtt_ms").notNull().default(0), avgLossPct: (0, ev.f)("avg_loss_pct").notNull().default(0), avgJitterMs: (0, ev.f)("avg_jitter_ms").notNull().default(0), peakKbps: (0, eS.f)("peak_kbps").notNull().default(0), avgFps: (0, ev.f)("avg_fps").notNull().default(0), heals: (0, eS.f)("heals").notNull().default(0), restarts: (0, eS.f)("restarts").notNull().default(0), reconnects: (0, eS.f)("reconnects").notNull().default(0), freezes: (0, eS.f)("freezes").notNull().default(0), policyLevel: (0, ey.f)("policy_level", { length: 4 }).notNull().default("L0"), lastAdvice: (0, eB.f)("last_advice").$type(), relayHistory: (0, eB.f)("relay_history").$type(), resyncToken: (0, ey.f)("resync_token", { length: 64 }), quality: (0, eS.f)("quality").notNull().default(100), startedAt: (0, e_.f)("started_at", { mode: "date" }).notNull().defaultNow(), answeredAt: (0, e_.f)("answered_at", { mode: "date" }), endedAt: (0, e_.f)("ended_at", { mode: "date" }), endedReason: (0, ey.f)("ended_reason", { length: 120 }), blockHash: (0, ey.f)("block_hash", { length: 64 }) }, (e2) => [(0, ex.y)("ngx_rtc_sessions_callee_idx").on(e2.calleeId, e2.status), (0, ex.y)("ngx_rtc_sessions_started_idx").on(e2.startedAt)]), eJ = (0, C.f)("rtc_events", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), callId: (0, ey.f)("call_id", { length: 36 }).notNull(), userId: (0, ey.f)("user_id", { length: 36 }), type: (0, ey.f)("type", { length: 16 }).notNull().default("stats"), payload: (0, eB.f)("payload").$type(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_rtc_events_call_idx").on(e2.callId, e2.createdAt)]), eG = (0, C.f)("rtc_signals", { id: (0, eS.f)("id").autoincrement().primaryKey(), callId: (0, ey.f)("call_id", { length: 36 }).notNull(), fromUserId: (0, ey.f)("user_id", { length: 36 }), toUserId: (0, ey.f)("to_user_id", { length: 36 }), kind: (0, ey.f)("kind", { length: 20 }).notNull(), payload: (0, eB.f)("payload").$type(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_rtc_signals_call_idx").on(e2.callId, e2.id), (0, ex.y)("ngx_rtc_signals_created_idx").on(e2.createdAt)]);
+      e.s(["authCodes", 0, eM, "blocks", 0, eU, "chatMembers", 0, eL, "chats", 0, eD, "comments", 0, eE, "contacts", 0, eC, "follows", 0, eA, "likes", 0, eF, "messages", 0, eQ, "networkMeta", 0, ez, "nodes", 0, eK, "notifications", 0, ek, "posts", 0, ej, "reactions", 0, eO, "rtcEvents", 0, eJ, "rtcSessions", 0, eR, "rtcSignals", 0, eG, "sessions", 0, eI, "turnNodes", 0, eV, "userBlocks", 0, eP, "users", 0, eT], 18916);
+      var eY = e.i(18916);
+      let eW = ep(globalThis.__gram50Tidb ?? (t = null, new Proxy({}, { get(e2, s2) {
         let n2 = (() => {
           if (!t) {
             let e3 = process.env.TIDB_DATABASE_URL || process.env.DATABASE_URL;
@@ -76064,31 +76406,31 @@ params: ${i2}`), this.query = t10, this.params = i2, this.cause = s2, Error.capt
           return t;
         })(), r2 = n2[s2];
         return "function" == typeof r2 ? r2.bind(n2) : r2;
-      } })), { schema: eG, logger: false });
-      async function eW(e2, t2) {
+      } })), { schema: eY, logger: false });
+      async function eH(e2, t2) {
         let i2 = Array.isArray(t2) ? t2 : [t2], s2 = [];
         for (let t3 of i2) {
           let i3 = { ...t3 };
           if ("id" in i3) {
             i3.id || (i3.id = (0, e$.N)()), i3.createdAt || (i3.createdAt = /* @__PURE__ */ new Date()), "lastSeen" in i3 && !i3.lastSeen && (i3.lastSeen = /* @__PURE__ */ new Date());
             try {
-              await eY.insert(e2).values(i3);
+              await eW.insert(e2).values(i3);
             } catch (e3) {
               if (!/Duplicate|UNIQUE|duplicate/i.test(String(e3?.message ?? e3))) throw e3;
             }
             s2.push(i3);
           } else {
             i3.createdAt || (i3.createdAt = /* @__PURE__ */ new Date());
-            let t4 = await eY.insert(e2).values(i3).$returningId();
+            let t4 = await eW.insert(e2).values(i3).$returningId();
             s2.push({ ...i3, ...t4[0] ?? {} });
           }
         }
         return s2;
       }
-      async function eH(e2, t2, i2) {
-        return await eY.update(e2).set(t2).where(i2), eY.select().from(e2).where(i2).limit(1);
+      async function eX(e2, t2, i2) {
+        return await eW.update(e2).set(t2).where(i2), eW.select().from(e2).where(i2).limit(1);
       }
-      e.s(["r", 0, eY, "k", 0, eW, "Q", 0, eH], 79371);
+      e.s(["r", 0, eW, "k", 0, eH, "Q", 0, eX], 79371);
     }];
   }
 });
@@ -76281,128 +76623,137 @@ var require_kfynno9m3s5u = __commonJS({
     "use strict";
     module.exports = [41788, (e) => {
       "use strict";
-      var t = e.i(47909), r = e.i(74017), a = e.i(96250), i = e.i(59756), s = e.i(61916), o = e.i(74677), n = e.i(69741), l = e.i(16795), u = e.i(87718), d = e.i(95169), c = e.i(47587), p = e.i(66012), h = e.i(70101), f = e.i(26937), w = e.i(10372), m = e.i(93695), v = e.i(9580);
+      var t = e.i(47909), r = e.i(74017), a = e.i(96250), s = e.i(59756), i = e.i(61916), o = e.i(74677), n = e.i(69741), l = e.i(16795), u = e.i(87718), d = e.i(95169), p = e.i(47587), c = e.i(66012), h = e.i(70101), w = e.i(26937), m = e.i(10372), f = e.i(93695), v = e.i(9580);
       e.i(52474);
       var R = e.i(220);
-      let g = new t.AppRouteRouteModule({ definition: { kind: r.f.APP_ROUTE, page: "/api/interactions/route", pathname: "/api/interactions", filename: "route", bundlePath: "" }, distDir: ".next", relativeProjectDir: "", resolvedPagePath: "[project]/src/app/api/interactions/route.ts", nextConfigOutput: "standalone", userland: () => e.r(1405), ...{} }), { workAsyncStorage: k, workUnitAsyncStorage: y, serverHooks: b } = g;
-      async function C(e2, t2, r2) {
-        r2.requestMeta && (0, i.R)(e2, r2.requestMeta), g.isDev && (0, i.i)(e2, "devRequestTimingInternalsEnd", process.hrtime.bigint());
+      let k = new t.AppRouteRouteModule({ definition: { kind: r.f.APP_ROUTE, page: "/api/interactions/route", pathname: "/api/interactions", filename: "route", bundlePath: "" }, distDir: ".next", relativeProjectDir: "", resolvedPagePath: "[project]/src/app/api/interactions/route.ts", nextConfigOutput: "standalone", userland: () => e.r(1405), ...{} }), { workAsyncStorage: g, workUnitAsyncStorage: y, serverHooks: I } = k;
+      async function b(e2, t2, r2) {
+        r2.requestMeta && (0, s.R)(e2, r2.requestMeta), k.isDev && (0, s.i)(e2, "devRequestTimingInternalsEnd", process.hrtime.bigint());
         let a2 = "/api/interactions/route";
         a2 = a2.replace(/\/index$/, "") || "/";
-        let { instrumentation: o2 } = await g.ensureInstrumentation(e2, { deferSpans: true });
-        return g.traceRequest(e2, { tracer: (0, s.v)(), spanName: `${e2.method || "GET"} ${a2}`, httpTarget: e2.url, instrumentation: o2 }, (i2, s2) => I(e2, t2, r2, a2, false, i2, s2));
+        let { instrumentation: o2 } = await k.ensureInstrumentation(e2, { deferSpans: true });
+        return k.traceRequest(e2, { tracer: (0, i.v)(), spanName: `${e2.method || "GET"} ${a2}`, httpTarget: e2.url, instrumentation: o2 }, (s2, i2) => C(e2, t2, r2, a2, false, s2, i2));
       }
-      async function I(e2, t2, a2, k2, y2, b2, C2) {
-        let I2 = await g.prepare(e2, t2, { srcPage: k2, multiZoneDraftMode: y2 });
-        if (!I2) return t2.statusCode = 400, t2.end("Bad Request"), null == a2.waitUntil || a2.waitUntil.call(a2, Promise.resolve()), null;
-        let { buildId: x, deploymentId: E, params: T, nextConfig: A, parsedUrl: P, isDraftMode: O, prerenderManifest: U, routerServerContext: j, isOnDemandRevalidate: S, revalidateOnlyGenerated: $, resolvedPathname: q, clientReferenceManifest: _, serverActionsManifest: M, previewProps: N } = I2, B = (0, n.f)(k2), D = !!U.routes[q] && (g.isDev || (0, v.f)(q, g.cacheOwner, U.routes[q])), z = !!(U.dynamicRoutes[B] || D), H = async () => ((null == j ? void 0 : j.render404) ? await j.render404(e2, t2, P, false) : t2.end("This page could not be found"), null);
-        if (z && !O) {
-          let e3 = U.dynamicRoutes[B];
+      async function C(e2, t2, a2, g2, y2, I2, b2) {
+        let C2 = await k.prepare(e2, t2, { srcPage: g2, multiZoneDraftMode: y2 });
+        if (!C2) return t2.statusCode = 400, t2.end("Bad Request"), null == a2.waitUntil || a2.waitUntil.call(a2, Promise.resolve()), null;
+        let { buildId: x, deploymentId: E, params: T, nextConfig: j, parsedUrl: A, isDraftMode: P, prerenderManifest: O, routerServerContext: S, isOnDemandRevalidate: U, revalidateOnlyGenerated: $, resolvedPathname: q, clientReferenceManifest: _, serverActionsManifest: B, previewProps: M } = C2, N = (0, n.f)(g2), D = !!O.routes[q] && (k.isDev || (0, v.f)(q, k.cacheOwner, O.routes[q])), z = !!(O.dynamicRoutes[N] || D), G = async () => ((null == S ? void 0 : S.render404) ? await S.render404(e2, t2, A, false) : t2.end("This page could not be found"), null);
+        if (z && !P) {
+          let e3 = O.dynamicRoutes[N];
           if (e3 && false === e3.fallback && !D) {
-            if (A.adapterPath) return await H();
-            throw new m.NoFallbackError();
+            if (j.adapterPath) return await G();
+            throw new f.NoFallbackError();
           }
         }
-        let G = null;
-        !z || g.isDev || O || (G = "/index" === (G = q) ? "/" : G), M && _ && (0, o.f)({ page: k2, clientReferenceManifest: _, serverActionsManifest: M });
-        let L = e2.method || "GET", F = (0, s.v)(), K = !!(null == j ? void 0 : j.isWrappedByNextServer), J = !!(0, i.w)(e2, "minimalMode"), Q = (0, i.w)(e2, "incrementalCache") || await g.getIncrementalCache(e2, A, N, U, J);
+        let H = null;
+        !z || k.isDev || P || (H = "/index" === (H = q) ? "/" : H), B && _ && (0, o.f)({ page: g2, clientReferenceManifest: _, serverActionsManifest: B });
+        let F = e2.method || "GET", L = (0, i.v)(), K = !!(null == S ? void 0 : S.isWrappedByNextServer), J = !!(0, s.w)(e2, "minimalMode"), Q = (0, s.w)(e2, "incrementalCache") || await k.getIncrementalCache(e2, j, M, O, J);
         null == Q || Q.resetRequestCache(), globalThis.__incrementalCache = Q;
-        let V = { params: T, previewProps: N, renderOpts: { experimental: { authInterrupts: !!A.experimental.authInterrupts, useCacheTimeout: A.experimental.useCacheTimeout, durableUseCacheEntries: !!A.experimental.durableUseCacheEntries }, cacheComponents: !!A.cacheComponents, validationLevel: A.experimental.instantInsights.validationLevel, isDraftMode: O, incrementalCache: Q, hmrRefreshHash: (0, i.w)(e2, "hmrRefreshHash"), cacheLifeProfiles: A.cacheLife, staticPageGenerationTimeout: A.staticPageGenerationTimeout, waitUntil: a2.waitUntil, onClose: (e3) => {
+        let V = { params: T, previewProps: M, renderOpts: { experimental: { authInterrupts: !!j.experimental.authInterrupts, useCacheTimeout: j.experimental.useCacheTimeout, durableUseCacheEntries: !!j.experimental.durableUseCacheEntries }, cacheComponents: !!j.cacheComponents, validationLevel: j.experimental.instantInsights.validationLevel, isDraftMode: P, incrementalCache: Q, hmrRefreshHash: (0, s.w)(e2, "hmrRefreshHash"), cacheLifeProfiles: j.cacheLife, staticPageGenerationTimeout: j.staticPageGenerationTimeout, waitUntil: a2.waitUntil, onClose: (e3) => {
           t2.on("close", e3);
         }, onAfterTaskError: void 0 }, sharedContext: { buildId: x, deploymentId: E } }, W = new l.x(e2), X = new l.e(t2), Y = u.k.fromNodeNextRequest(W, (0, u.t)(t2)), Z = async ({ previousCacheEntry: r2 }) => {
           try {
-            if (!J && S && $ && !r2) return t2.statusCode = 404, t2.setHeader("x-nextjs-cache", "REVALIDATED"), t2.end("This page could not be found"), null;
-            let i2 = null === G ? await g.handle(Y, V) : await g.prerender(Y, V);
+            if (!J && U && $ && !r2) return t2.statusCode = 404, t2.setHeader("x-nextjs-cache", "REVALIDATED"), t2.end("This page could not be found"), null;
+            let s2 = null === H ? await k.handle(Y, V) : await k.prerender(Y, V);
             e2.fetchMetrics = V.renderOpts.fetchMetrics;
-            let s2 = V.renderOpts.pendingWaitUntil;
-            s2 && a2.waitUntil && (a2.waitUntil(s2), s2 = void 0);
+            let i2 = V.renderOpts.pendingWaitUntil;
+            i2 && a2.waitUntil && (a2.waitUntil(i2), i2 = void 0);
             let o2 = V.renderOpts.collectedTags;
-            if (!z) return await (0, p.f)(W, X, i2, s2), null;
+            if (!z) return await (0, c.f)(W, X, s2, i2), null;
             {
-              let e3 = await i2.blob(), t3 = (0, h.S)(i2.headers);
-              o2 && (t3[w.M] = o2), !t3["content-type"] && e3.type && (t3["content-type"] = e3.type);
-              let r3 = void 0 !== V.renderOpts.collectedRevalidate && !(V.renderOpts.collectedRevalidate >= w.Q) && V.renderOpts.collectedRevalidate, a3 = void 0 === V.renderOpts.collectedExpire || V.renderOpts.collectedExpire >= w.Q ? false !== r3 && r3 > 0 ? A.expireTime : void 0 : V.renderOpts.collectedExpire;
-              return { value: { kind: R.x.APP_ROUTE, status: i2.status, body: Buffer.from(await e3.arrayBuffer()), headers: t3 }, cacheControl: { revalidate: r3, expire: a3 } };
+              let e3 = await s2.blob(), t3 = (0, h.S)(s2.headers);
+              o2 && (t3[m.M] = o2), !t3["content-type"] && e3.type && (t3["content-type"] = e3.type);
+              let r3 = void 0 !== V.renderOpts.collectedRevalidate && !(V.renderOpts.collectedRevalidate >= m.Q) && V.renderOpts.collectedRevalidate, a3 = void 0 === V.renderOpts.collectedExpire || V.renderOpts.collectedExpire >= m.Q ? false !== r3 && r3 > 0 ? j.expireTime : void 0 : V.renderOpts.collectedExpire;
+              return { value: { kind: R.x.APP_ROUTE, status: s2.status, body: Buffer.from(await e3.arrayBuffer()), headers: t3 }, cacheControl: { revalidate: r3, expire: a3 } };
             }
           } catch (t3) {
-            throw (null == r2 ? void 0 : r2.isStale) && await g.onRequestError(e2, t3, { routerKind: "App Router", routePath: k2, routeType: "route", revalidateReason: (0, c.f)({ isStaticGeneration: null !== G, isOnDemandRevalidate: S }) }, false, j), t3;
+            throw (null == r2 ? void 0 : r2.isStale) && await k.onRequestError(e2, t3, { routerKind: "App Router", routePath: g2, routeType: "route", revalidateReason: (0, p.f)({ isStaticGeneration: null !== H, isOnDemandRevalidate: U }) }, false, S), t3;
           }
-        }, ee = async (i2) => {
+        }, ee = async (s2) => {
           try {
             var o2, n2;
-            let i3 = await g.handleResponse({ req: e2, nextConfig: A, cacheKey: G, routeKind: r.f.APP_ROUTE, isFallback: false, previewProps: N, prerenderManifest: U, isRoutePPREnabled: false, isOnDemandRevalidate: S, revalidateOnlyGenerated: $, responseGenerator: Z, waitUntil: a2.waitUntil, isMinimalMode: J });
-            if (null !== i3 && "error" in i3) throw i3.error;
+            let s3 = await k.handleResponse({ req: e2, nextConfig: j, cacheKey: H, routeKind: r.f.APP_ROUTE, isFallback: false, previewProps: M, prerenderManifest: O, isRoutePPREnabled: false, isOnDemandRevalidate: U, revalidateOnlyGenerated: $, responseGenerator: Z, waitUntil: a2.waitUntil, isMinimalMode: J });
+            if (null !== s3 && "error" in s3) throw s3.error;
             if (!z) return;
-            if ((null == i3 || null == (o2 = i3.value) ? void 0 : o2.kind) !== R.x.APP_ROUTE) throw Error(`Invariant: app-route received invalid cache entry ${null == i3 || null == (n2 = i3.value) ? void 0 : n2.kind}`);
-            J || t2.setHeader("x-nextjs-cache", S ? "REVALIDATED" : i3.isMiss ? "MISS" : i3.isStale ? "STALE" : "HIT"), O && t2.setHeader("Cache-Control", "private, no-cache, no-store, max-age=0, must-revalidate");
-            let s2 = (0, h.G)(i3.value.headers);
-            J && z || s2.delete(w.M), !i3.cacheControl || t2.getHeader("Cache-Control") || s2.get("Cache-Control") || s2.set("Cache-Control", (0, f.f)(i3.cacheControl)), await (0, p.f)(W, X, new Response(i3.value.body, { headers: s2, status: i3.value.status || 200 }));
+            if ((null == s3 || null == (o2 = s3.value) ? void 0 : o2.kind) !== R.x.APP_ROUTE) throw Error(`Invariant: app-route received invalid cache entry ${null == s3 || null == (n2 = s3.value) ? void 0 : n2.kind}`);
+            J || t2.setHeader("x-nextjs-cache", U ? "REVALIDATED" : s3.isMiss ? "MISS" : s3.isStale ? "STALE" : "HIT"), P && t2.setHeader("Cache-Control", "private, no-cache, no-store, max-age=0, must-revalidate");
+            let i2 = (0, h.G)(s3.value.headers);
+            J && z || i2.delete(m.M), !s3.cacheControl || t2.getHeader("Cache-Control") || i2.get("Cache-Control") || i2.set("Cache-Control", (0, w.f)(s3.cacheControl)), await (0, c.f)(W, X, new Response(s3.value.body, { headers: i2, status: s3.value.status || 200 }));
             return;
           } catch (r2) {
-            if (r2 instanceof m.NoFallbackError || await g.onRequestError(e2, r2, { routerKind: "App Router", routePath: B, routeType: "route", revalidateReason: (0, c.f)({ isStaticGeneration: null !== G, isOnDemandRevalidate: S }) }, false, j), z) throw r2;
+            if (r2 instanceof f.NoFallbackError || await k.onRequestError(e2, r2, { routerKind: "App Router", routePath: N, routeType: "route", revalidateReason: (0, p.f)({ isStaticGeneration: null !== H, isOnDemandRevalidate: U }) }, false, S), z) throw r2;
             if (t2.headersSent) {
-              if (i2) {
+              if (s2) {
                 let e3 = r2 instanceof Error ? r2 : Error("Unknown app route error");
-                i2.recordException(e3), i2.setStatus({ code: s.J.ERROR, message: e3.message }), i2.setAttribute("error.type", e3.name);
+                s2.recordException(e3), s2.setStatus({ code: i.J.ERROR, message: e3.message }), s2.setAttribute("error.type", e3.name);
               }
               t2.writableEnded || t2.destroyed || t2.end();
-            } else await (0, p.f)(W, X, new Response(null, { status: 500 }));
+            } else await (0, c.f)(W, X, new Response(null, { status: 500 }));
             return;
           } finally {
             (() => {
-              if (!i2) return;
+              if (!s2) return;
               let e3 = t2.statusCode;
-              i2.setAttributes({ "http.status_code": e3, "next.rsc": false }), e3 && e3 >= 500 && (i2.setStatus({ code: s.J.ERROR }), i2.setAttribute("error.type", e3.toString()));
-              let r2 = F.getRootSpanAttributes();
+              s2.setAttributes({ "http.status_code": e3, "next.rsc": false }), e3 && e3 >= 500 && (s2.setStatus({ code: i.J.ERROR }), s2.setAttribute("error.type", e3.toString()));
+              let r2 = L.getRootSpanAttributes();
               if (!r2) return;
               if (r2.get("next.span_type") !== d.q.handleRequest) return console.warn(`Unexpected root span type '${r2.get("next.span_type")}'. Please report this Next.js issue https://github.com/vercel/next.js`);
-              let a3 = r2.get("next.route") || B, o3 = `${L} ${a3}`;
-              i2.setAttributes({ "next.route": a3, "http.route": a3, "next.span_name": o3 }), i2.updateName(o3), C2 && C2 !== i2 && (C2.setAttribute("http.route", a3), C2.updateName(o3));
+              let a3 = r2.get("next.route") || N, o3 = `${F} ${a3}`;
+              s2.setAttributes({ "next.route": a3, "http.route": a3, "next.span_name": o3 }), s2.updateName(o3), b2 && b2 !== s2 && (b2.setAttribute("http.route", a3), b2.updateName(o3));
             })();
           }
         };
-        K || void 0 === e2.url || null == b2 || b2.setAttribute("http.target", e2.url), await ee(b2);
+        K || void 0 === e2.url || null == I2 || I2.setAttribute("http.target", e2.url), await ee(I2);
       }
-      e.s(["handler", 0, C, "patchFetch", 0, function() {
-        return (0, a.f)({ workAsyncStorage: k, workUnitAsyncStorage: y });
-      }, "routeModule", 0, g, "serverHooks", 0, b, "workAsyncStorage", 0, k, "workUnitAsyncStorage", 0, y]);
+      e.s(["handler", 0, b, "patchFetch", 0, function() {
+        return (0, a.f)({ workAsyncStorage: g, workUnitAsyncStorage: y });
+      }, "routeModule", 0, k, "serverHooks", 0, I, "workAsyncStorage", 0, g, "workUnitAsyncStorage", 0, y]);
     }, 1405, (e) => {
       "use strict";
-      var t = e.i(75225), r = e.i(18899), a = e.i(79371), i = e.i(18916), s = e.i(79832), o = e.i(59861), n = e.i(97149), l = e.i(39451);
-      async function u(e2) {
-        let u2 = await (0, s.f)(), d = await e2.json().catch(() => ({})), c = d.targetId ?? "";
+      var t = e.i(75225), r = e.i(18899), a = e.i(79371), s = e.i(18916), i = e.i(7160), o = e.i(79832), n = e.i(59861), l = e.i(97149), u = e.i(39451);
+      async function d(e2) {
+        let d2 = await (0, o.f)(), p = await e2.json().catch(() => ({})), c = p.targetId ?? "";
         if (!c) return Response.json({ error: "targetId kerak" }, { status: 400 });
-        if ("like" === d.action) {
-          let e3 = d.targetType ?? "post", s2 = await a.r.select().from(i.likes).where((0, t.b)((0, t.u)(i.likes.userId, u2.id), (0, t.u)(i.likes.targetId, c), (0, t.u)(i.likes.targetType, e3))).limit(1);
-          if (s2.length) return await a.r.delete(i.likes).where((0, t.u)(i.likes.id, s2[0].id)), "post" === e3 && await a.r.update(i.posts).set({ likesCount: r.B`greatest(${i.posts.likesCount} - 1, 0)` }).where((0, t.u)(i.posts.id, c)), (0, n.N)("posts:"), Response.json({ ok: true, liked: false });
-          if (await (0, a.k)(i.likes, { userId: u2.id, targetId: c, targetType: e3 }), "post" === e3) {
-            await a.r.update(i.posts).set({ likesCount: r.B`${i.posts.likesCount} + 1` }).where((0, t.u)(i.posts.id, c));
-            let [e4] = await a.r.select({ authorId: i.posts.authorId }).from(i.posts).where((0, t.u)(i.posts.id, c)).limit(1);
-            e4 && e4.authorId !== u2.id && await a.r.insert(i.notifications).values({ userId: e4.authorId, type: "like", title: `${u2.name} postingizni yoqtirdi`, body: "\u2764", refId: c });
+        if ("delete_post" === p.action) {
+          let e3 = (await a.r.select().from(s.posts).where((0, t.u)(s.posts.id, c)).limit(1))[0];
+          return e3 ? e3.authorId === d2.id || d2.owner ? (await a.r.delete(s.comments).where((0, t.u)(s.comments.postId, c)), await a.r.delete(s.likes).where((0, t.u)(s.likes.targetId, c)), await a.r.delete(s.posts).where((0, t.u)(s.posts.id, c)), Response.json({ ok: true, deleted: true })) : Response.json({ error: "Faqat muallif o'chira oladi" }, { status: 403 }) : Response.json({ error: "Post topilmadi" }, { status: 404 });
+        }
+        if ("delete_comment" === p.action) {
+          let e3 = (await a.r.select().from(s.comments).where((0, t.u)(s.comments.id, c)).limit(1))[0];
+          return e3 ? e3.userId === d2.id || d2.owner ? (await a.r.delete(s.comments).where((0, t.u)(s.comments.id, c)), await a.r.update(s.posts).set({ commentsCount: r.B`GREATEST(${s.posts.commentsCount} - 1, 0)` }).where((0, t.u)(s.posts.id, e3.postId)), Response.json({ ok: true, deleted: true })) : Response.json({ error: "Faqat muallif o'chira oladi" }, { status: 403 }) : Response.json({ error: "Izoh topilmadi" }, { status: 404 });
+        }
+        if ("like" === p.action) {
+          let e3 = p.targetType ?? "post", i2 = await a.r.select().from(s.likes).where((0, t.b)((0, t.u)(s.likes.userId, d2.id), (0, t.u)(s.likes.targetId, c), (0, t.u)(s.likes.targetType, e3))).limit(1);
+          if (i2.length) return await a.r.delete(s.likes).where((0, t.u)(s.likes.id, i2[0].id)), "post" === e3 && await a.r.update(s.posts).set({ likesCount: r.B`greatest(${s.posts.likesCount} - 1, 0)` }).where((0, t.u)(s.posts.id, c)), (0, l.N)("posts:"), Response.json({ ok: true, liked: false });
+          if (await (0, a.k)(s.likes, { userId: d2.id, targetId: c, targetType: e3 }), "post" === e3) {
+            await a.r.update(s.posts).set({ likesCount: r.B`${s.posts.likesCount} + 1` }).where((0, t.u)(s.posts.id, c));
+            let [e4] = await a.r.select({ authorId: s.posts.authorId }).from(s.posts).where((0, t.u)(s.posts.id, c)).limit(1);
+            e4 && e4.authorId !== d2.id && await a.r.insert(s.notifications).values({ userId: e4.authorId, type: "like", title: `${d2.name} postingizni yoqtirdi`, body: "\u2764", refId: c });
           }
           return Response.json({ ok: true, liked: true });
         }
-        if ("comment" === d.action) {
-          let e3 = (d.body ?? "").trim();
+        if ("comment" === p.action) {
+          let e3 = (p.body ?? "").trim();
           if (!e3) return Response.json({ error: "Izoh bo'sh" }, { status: 400 });
-          let [s2] = await (0, a.k)(i.comments, { postId: c, userId: u2.id, body: e3 });
-          await a.r.update(i.posts).set({ commentsCount: r.B`${i.posts.commentsCount} + 1` }).where((0, t.u)(i.posts.id, c));
-          let l2 = await (0, o.X)({ kind: "post", refId: s2.id, payload: { event: "comment", postId: c, len: e3.length } }).catch(() => null);
-          return (0, n.N)("posts:"), Response.json({ ok: true, comment: { id: s2.id, postId: c, body: e3, likesCount: 0, liked: false, createdAt: s2.createdAt.toISOString(), user: { id: u2.id, username: u2.username, name: u2.name, avatarUrl: u2.avatarUrl, verified: u2.verified, premium: u2.premium, status: u2.status } }, block: l2 ? { height: l2.height } : null });
+          let [i2] = await (0, a.k)(s.comments, { postId: c, userId: d2.id, body: e3 });
+          await a.r.update(s.posts).set({ commentsCount: r.B`${s.posts.commentsCount} + 1` }).where((0, t.u)(s.posts.id, c));
+          let o2 = await (0, n.X)({ kind: "post", refId: i2.id, payload: { event: "comment", postId: c, len: e3.length } }).catch(() => null);
+          return (0, l.N)("posts:"), Response.json({ ok: true, comment: { id: i2.id, postId: c, body: e3, likesCount: 0, liked: false, createdAt: i2.createdAt.toISOString(), user: { id: d2.id, username: d2.username, name: d2.name, avatarUrl: d2.avatarUrl, verified: d2.verified, premium: d2.premium, status: d2.status } }, block: o2 ? { height: o2.height } : null });
         }
-        if ("follow" === d.action || "unfollow" === d.action) {
-          if (!(await a.r.select().from(i.users).where((0, t.u)(i.users.id, c)).limit(1)).length) return Response.json({ error: "Foydalanuvchi topilmadi" }, { status: 404 });
-          if (c === u2.id) return Response.json({ error: "O'zingizni kuzata olmaysiz" }, { status: 400 });
-          if ("follow" === d.action) {
-            await a.r.insert(i.follows).values({ followerId: u2.id, followingId: c }).onDuplicateKeyUpdate({ set: { id: r.B`id` } }), await a.r.insert(i.notifications).values({ userId: c, type: "follow", title: `${u2.name} sizni kuzatmoqda`, body: u2.bio ?? "", refId: u2.id });
-            let e3 = await (0, o.X)({ kind: "profile", refId: `${u2.id}:${c}`, payload: { event: "follow" } }).catch(() => null);
+        if ("follow" === p.action || "unfollow" === p.action) {
+          if (await (0, i.i)(d2.id, c)) return Response.json({ error: "Bu foydalanuvchi bilan aloqa bloklangan" }, { status: 403 });
+          if (!(await a.r.select().from(s.users).where((0, t.u)(s.users.id, c)).limit(1)).length) return Response.json({ error: "Foydalanuvchi topilmadi" }, { status: 404 });
+          if (c === d2.id) return Response.json({ error: "O'zingizni kuzata olmaysiz" }, { status: 400 });
+          if ("follow" === p.action) {
+            await a.r.insert(s.follows).values({ followerId: d2.id, followingId: c }).onDuplicateKeyUpdate({ set: { id: r.B`id` } }), await a.r.insert(s.notifications).values({ userId: c, type: "follow", title: `${d2.name} sizni kuzatmoqda`, body: d2.bio ?? "", refId: d2.id });
+            let e3 = await (0, n.X)({ kind: "profile", refId: `${d2.id}:${c}`, payload: { event: "follow" } }).catch(() => null);
             return Response.json({ ok: true, following: true, block: e3 ? { height: e3.height } : null });
           }
-          return await a.r.delete(i.follows).where((0, t.b)((0, t.u)(i.follows.followerId, u2.id), (0, t.u)(i.follows.followingId, c))), Response.json({ ok: true, following: false });
+          return await a.r.delete(s.follows).where((0, t.b)((0, t.u)(s.follows.followerId, d2.id), (0, t.u)(s.follows.followingId, c))), Response.json({ ok: true, following: false });
         }
-        return "share" === d.action ? (await a.r.update(i.posts).set({ sharesCount: r.B`${i.posts.sharesCount} + 1` }).where((0, t.u)(i.posts.id, c)), Response.json({ ok: true })) : "story_view" === d.action ? (await (0, l.f)(c, u2.id), Response.json({ ok: true })) : "post_view" === d.action ? (await a.r.update(i.posts).set({ views: r.B`${i.posts.views} + 1` }).where((0, t.u)(i.posts.id, c)), Response.json({ ok: true })) : Response.json({ error: "noma'lum action" }, { status: 400 });
+        return "share" === p.action ? (await a.r.update(s.posts).set({ sharesCount: r.B`${s.posts.sharesCount} + 1` }).where((0, t.u)(s.posts.id, c)), Response.json({ ok: true })) : "story_view" === p.action ? (await (0, u.f)(c, d2.id), Response.json({ ok: true })) : "post_view" === p.action ? (await a.r.update(s.posts).set({ views: r.B`${s.posts.views} + 1` }).where((0, t.u)(s.posts.id, c)), Response.json({ ok: true })) : Response.json({ error: "noma'lum action" }, { status: 400 });
       }
-      e.s(["POST", 0, u, "dynamic", 0, "force-dynamic"]);
+      e.s(["POST", 0, d, "dynamic", 0, "force-dynamic"]);
     }];
   }
 });
@@ -77337,14 +77688,14 @@ var require_si01cxatzj3 = __commonJS({
           return (0, g.f)(n2, b.f) || (0, g.f)(n2, S.o) || (0, g.f)(n2, S.o.Aliased) || (0, g.f)(n2, q.Q) ? t11.push({ path: r2, field: n2 }) : (0, g.f)(n2, w.s) ? t11.push(...e10(n2[w.s.Symbol.Columns], r2)) : t11.push(...e10(n2, r2)), t11;
         }, []);
       }], 4313);
-      var P = e.i(43179), U = b;
-      function k(e10, t10) {
+      var P = e.i(43179), k = b;
+      function U(e10, t10) {
         return `${e10[A.f]}_${t10.join("_")}_unique`;
       }
       g.h, g.h;
       class K {
         constructor(e10, t10, i2) {
-          this.table = e10, this.columns = t10, this.name = i2 ?? k(this.table, this.columns.map((e11) => e11.name));
+          this.table = e10, this.columns = t10, this.name = i2 ?? U(this.table, this.columns.map((e11) => e11.name));
         }
         static [g.h] = "MySqlUniqueConstraint";
         columns;
@@ -77373,9 +77724,9 @@ var require_si01cxatzj3 = __commonJS({
           });
         }
       }
-      class V extends U.f {
+      class V extends k.f {
         constructor(e10, t10) {
-          t10.uniqueName || (t10.uniqueName = k(e10, [t10.name])), super(e10, t10), this.table = e10;
+          t10.uniqueName || (t10.uniqueName = U(e10, [t10.name])), super(e10, t10), this.table = e10;
         }
         static [g.h] = "MySqlColumn";
       }
@@ -77809,12 +78160,12 @@ var require_si01cxatzj3 = __commonJS({
           return "string" == typeof e10 ? Number(e10) : e10;
         }
       }
-      function eU(e10, t10) {
+      function ek(e10, t10) {
         let { name: i2, config: s2 } = F(e10, t10);
         return new eF(i2, s2);
       }
-      e.s(["f", 0, eU], 67248);
-      class ek extends z {
+      e.s(["f", 0, ek], 67248);
+      class eU extends z {
         static [g.h] = "MySqlJsonBuilder";
         constructor(e10) {
           super(e10, "json", "MySqlJson");
@@ -77833,7 +78184,7 @@ var require_si01cxatzj3 = __commonJS({
         }
       }
       function ez(e10) {
-        return new ek(e10 ?? "");
+        return new eU(e10 ?? "");
       }
       e.s(["f", 0, ez], 80984);
       class eV extends R {
@@ -78136,7 +78487,7 @@ var require_si01cxatzj3 = __commonJS({
         return (0, g.f)(e10, tv) ? [`${e10[w.s.Symbol.BaseName]}`] : (0, g.f)(e10, q.Q) ? e10._.usedTables ?? [] : (0, g.f)(e10, S.o) ? e10.usedTables ?? [] : [];
       }
       e.s(["d", 0, tv, "f", 0, (e10, t10, i2) => (function(e11, t11, i3, s2, n2 = e11) {
-        let r2 = new tv(e11, s2, n2), l2 = Object.fromEntries(Object.entries("function" == typeof t11 ? t11({ bigint: X, binary: et, boolean: en, char: ea, customType: ec, date: em, datetime: ew, decimal: eq, double: eM, mysqlEnum: eQ, float: eE, int: eU, json: ez, mediumint: eJ, real: eW, serial: eZ, smallint: e2, text: e8, time: tt, timestamp: to, tinyint: th, varbinary: tg, varchar: ty, year: tw, longtext: e7, mediumtext: e9, tinytext: e4 }) : t11).map(([e12, t12]) => {
+        let r2 = new tv(e11, s2, n2), l2 = Object.fromEntries(Object.entries("function" == typeof t11 ? t11({ bigint: X, binary: et, boolean: en, char: ea, customType: ec, date: em, datetime: ew, decimal: eq, double: eM, mysqlEnum: eQ, float: eE, int: ek, json: ez, mediumint: eJ, real: eW, serial: eZ, smallint: e2, text: e8, time: tt, timestamp: to, tinyint: th, varbinary: tg, varchar: ty, year: tw, longtext: e7, mediumtext: e9, tinytext: e4 }) : t11).map(([e12, t12]) => {
           t12.setName(e12);
           let i4 = t12.build(r2);
           return r2[tN].push(...t12.buildForeignKeys(i4, r2)), [e12, i4];
@@ -78258,10 +78609,10 @@ params: ${i2}`), this.query = t10, this.params = i2, this.cause = s2, Error.capt
       tE.f, g.h, tE.t, g.h;
       var tF = tA, tP = tA;
       tP.f, g.h, g.h, tF.t, g.h, g.h, tF.t, g.h;
-      var tU = tA;
-      tU.f, g.h, tU.t, g.h;
       var tk = tA;
       tk.f, g.h, tk.t, g.h;
+      var tU = tA;
+      tU.f, g.h, tU.t, g.h;
       var tK = tA;
       g.h, tK.t, g.h;
       var tz = tA;
@@ -79083,12 +79434,12 @@ params: ${i2}`), this.query = t10, this.params = i2, this.cause = s2, Error.capt
             } else A2.push(l.B`${l.B.raw(t3.joinType)} join${n3} ${i3}${r3}`);
             e3 < u2.length - 1 && A2.push(l.B` `);
           }
-          let L2 = l.B.join(A2), Q2 = n2 ? l.B` where ${n2}` : void 0, O2 = r2 ? l.B` having ${r2}` : void 0, j2 = this.buildOrderBy(c2), E2 = d2 && d2.length > 0 ? l.B` group by ${l.B.join(d2, l.B`, `)}` : void 0, F2 = this.buildLimit(g2), P2 = m2 ? l.B` offset ${m2}` : void 0, U2 = this.buildIndex({ indexes: w2, indexFor: "USE" }), k2 = this.buildIndex({ indexes: N2, indexFor: "FORCE" }), K2 = this.buildIndex({ indexes: v2, indexFor: "IGNORE" });
+          let L2 = l.B.join(A2), Q2 = n2 ? l.B` where ${n2}` : void 0, O2 = r2 ? l.B` having ${r2}` : void 0, j2 = this.buildOrderBy(c2), E2 = d2 && d2.length > 0 ? l.B` group by ${l.B.join(d2, l.B`, `)}` : void 0, F2 = this.buildLimit(g2), P2 = m2 ? l.B` offset ${m2}` : void 0, k2 = this.buildIndex({ indexes: w2, indexFor: "USE" }), U2 = this.buildIndex({ indexes: N2, indexFor: "FORCE" }), K2 = this.buildIndex({ indexes: v2, indexFor: "IGNORE" });
           if (y2) {
             let { config: e3, strength: t3 } = y2;
             B2 = l.B` for ${l.B.raw(t3)}`, e3.noWait ? B2.append(l.B` nowait`) : e3.skipLocked && B2.append(l.B` skip locked`);
           }
-          let z2 = l.B`${$2}select${q2} ${T2} from ${M2}${U2}${k2}${K2}${L2}${Q2}${E2}${O2}${j2}${F2}${P2}${B2}`;
+          let z2 = l.B`${$2}select${q2} ${T2} from ${M2}${k2}${U2}${K2}${L2}${Q2}${E2}${O2}${j2}${F2}${P2}${B2}`;
           return S2.length > 0 ? this.buildSetOperations(z2, S2) : z2;
         }
         buildSetOperations(e2, t2) {
@@ -79380,7 +79731,7 @@ params: ${i2}`), this.query = t10, this.params = i2, this.cause = s2, Error.capt
         };
       }
       (0, f.X)(E, [c.f]);
-      let P = () => ({ union: U, unionAll: k, intersect: K, intersectAll: z, except: V, exceptAll: R }), U = F("union", false), k = F("union", true), K = F("intersect", false), z = F("intersect", true), V = F("except", false), R = F("except", true);
+      let P = () => ({ union: k, unionAll: U, intersect: K, intersectAll: z, except: V, exceptAll: R }), k = F("union", false), U = F("union", true), K = F("intersect", false), z = F("intersect", true), V = F("except", false), R = F("except", true);
       class J {
         static [s.h] = "MySqlQueryBuilder";
         dialect;
@@ -79837,10 +80188,10 @@ params: ${i2}`), this.query = t10, this.params = i2, this.cause = s2, Error.capt
         return em({}, e2);
       };
       var ey = e.i(92206), eb = e.i(76877), eS = e.i(67248), ew = e.i(75002), eN = e.i(43936), ev = e.i(4734), eB = e.i(80984), e_ = e.i(34692), ex = e.i(27192), e$ = e.i(21991);
-      let eq = () => (0, e$.N)(), eT = (0, C.f)("ng_users", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), username: (0, ey.f)("username", { length: 32 }).notNull(), name: (0, ey.f)("name", { length: 120 }).notNull(), phone: (0, ey.f)("phone", { length: 32 }), phoneVerified: (0, eN.f)("phone_verified").notNull().default(false), migrated: (0, eN.f)("migrated").notNull().default(false), owner: (0, eN.f)("owner").notNull().default(false), email: (0, ey.f)("email", { length: 190 }), passwordHash: (0, ey.f)("password_hash", { length: 255 }).notNull(), avatarUrl: (0, ey.f)("avatar_url", { length: 1024 }), coverUrl: (0, ey.f)("cover_url", { length: 1024 }), bio: (0, ey.f)("bio", { length: 500 }), city: (0, ey.f)("city", { length: 80 }), verified: (0, eN.f)("verified").notNull().default(false), premium: (0, eN.f)("premium").notNull().default(false), status: (0, ey.f)("status", { length: 16 }).notNull().default("offline"), lastSeen: (0, e_.f)("last_seen", { mode: "date" }), settings: (0, eB.f)("settings").$type(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_users_username_idx").on(e2.username), (0, ex.v)("ngx_users_phone_idx").on(e2.phone), (0, ex.y)("ngx_users_city_idx").on(e2.city)]), eI = (0, C.f)("ng_sessions", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), device: (0, ey.f)("device", { length: 255 }), region: (0, ey.f)("region", { length: 120 }), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow(), expiresAt: (0, e_.f)("expires_at", { mode: "date" }).notNull() }, (e2) => [(0, ex.y)("ngx_sessions_user_idx").on(e2.userId, e2.createdAt)]), eM = (0, C.f)("ng_auth_codes", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), phone: (0, ey.f)("phone", { length: 32 }).notNull(), codeHash: (0, ey.f)("code_hash", { length: 64 }).notNull(), purpose: (0, ey.f)("purpose", { length: 16 }).notNull().default("login"), channel: (0, ey.f)("channel", { length: 16 }).notNull().default("in-app"), attempts: (0, eS.f)("attempts").notNull().default(0), consumed: (0, eN.f)("consumed").notNull().default(false), expiresAt: (0, e_.f)("expires_at", { mode: "date" }).notNull(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_auth_codes_phone_idx").on(e2.phone, e2.createdAt)]), eC = (0, C.f)("ng_contacts", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), phone: (0, ey.f)("phone", { length: 32 }).notNull(), name: (0, ey.f)("name", { length: 160 }), source: (0, ey.f)("source", { length: 16 }).notNull().default("manual"), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_contacts_user_phone_idx").on(e2.userId, e2.phone), (0, ex.y)("ngx_contacts_phone_idx").on(e2.phone)]), eA = (0, C.f)("ng_follows", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), followerId: (0, ey.f)("follower_id", { length: 36 }).notNull(), followingId: (0, ey.f)("following_id", { length: 36 }).notNull(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_follows_pair_idx").on(e2.followerId, e2.followingId), (0, ex.y)("ngx_follows_target_idx").on(e2.followingId)]), eD = (0, C.f)("ng_chats", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), type: (0, ey.f)("type", { length: 12 }).notNull().default("direct"), title: (0, ey.f)("title", { length: 200 }), avatarUrl: (0, ey.f)("avatar_url", { length: 1024 }), about: (0, ey.f)("about", { length: 500 }), ownerId: (0, ey.f)("owner_id", { length: 36 }), membersCount: (0, eS.f)("members_count").notNull().default(1), lastMessageAt: (0, e_.f)("last_message_at", { mode: "date" }), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_chats_last_idx").on(e2.lastMessageAt)]), eL = (0, C.f)("ng_chat_members", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), chatId: (0, ey.f)("chat_id", { length: 36 }).notNull(), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), role: (0, ey.f)("role", { length: 12 }).notNull().default("member"), pinned: (0, eN.f)("pinned").notNull().default(false), muted: (0, eN.f)("muted").notNull().default(false), lastReadAt: (0, e_.f)("last_read_at", { mode: "date" }), typingUntil: (0, e_.f)("typing_until", { mode: "date" }), joinedAt: (0, e_.f)("joined_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_chat_members_pair_idx").on(e2.chatId, e2.userId), (0, ex.y)("ngx_chat_members_user_idx").on(e2.userId)]), eQ = (0, C.f)("ng_messages", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), chatId: (0, ey.f)("chat_id", { length: 36 }).notNull(), senderId: (0, ey.f)("sender_id", { length: 36 }).notNull(), kind: (0, ey.f)("kind", { length: 12 }).notNull().default("text"), body: (0, eb.n)("body"), mediaUrl: (0, ey.f)("media_url", { length: 1024 }), replyToId: (0, ey.f)("reply_to_id", { length: 36 }), forwardedFrom: (0, ey.f)("forwarded_from", { length: 160 }), views: (0, eS.f)("views").notNull().default(0), edited: (0, eN.f)("edited").notNull().default(false), deleted: (0, eN.f)("deleted").notNull().default(false), blockHeight: (0, eS.f)("block_height"), blockHash: (0, ey.f)("block_hash", { length: 64 }), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_messages_chat_idx").on(e2.chatId, e2.createdAt, e2.id), (0, ex.y)("ngx_messages_sender_idx").on(e2.senderId, e2.createdAt), (0, ex.y)("ngx_messages_reply_idx").on(e2.replyToId)]), eO = (0, C.f)("ng_reactions", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), messageId: (0, ey.f)("message_id", { length: 36 }).notNull(), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), emoji: (0, ey.f)("emoji", { length: 32 }).notNull().default("\u2764"), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_reactions_pair_idx").on(e2.messageId, e2.userId, e2.emoji), (0, ex.y)("ngx_reactions_msg_idx").on(e2.messageId)]), ej = (0, C.f)("ng_posts", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), authorId: (0, ey.f)("author_id", { length: 36 }).notNull(), kind: (0, ey.f)("kind", { length: 12 }).notNull().default("feed"), caption: (0, eb.n)("caption"), mediaUrl: (0, ey.f)("media_url", { length: 1024 }).notNull(), thumbUrl: (0, ey.f)("thumb_url", { length: 1024 }), mediaType: (0, ey.f)("media_type", { length: 12 }).notNull().default("image"), location: (0, ey.f)("location", { length: 200 }), music: (0, ey.f)("music", { length: 200 }), hashtags: (0, eB.f)("hashtags").$type(), durationSec: (0, eS.f)("duration_sec"), views: (0, eS.f)("views").notNull().default(0), likesCount: (0, eS.f)("likes_count").notNull().default(0), commentsCount: (0, eS.f)("comments_count").notNull().default(0), sharesCount: (0, eS.f)("shares_count").notNull().default(0), viewers: (0, eB.f)("viewers").$type(), blockHash: (0, ey.f)("block_hash", { length: 64 }), expiresAt: (0, e_.f)("expires_at", { mode: "date" }), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_posts_kind_idx").on(e2.kind, e2.createdAt), (0, ex.y)("ngx_posts_author_idx").on(e2.authorId, e2.createdAt)]), eE = (0, C.f)("ng_comments", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), postId: (0, ey.f)("post_id", { length: 36 }).notNull(), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), body: (0, eb.n)("body").notNull(), likesCount: (0, eS.f)("likes_count").notNull().default(0), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_comments_post_idx").on(e2.postId, e2.createdAt)]), eF = (0, C.f)("ng_likes", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), targetId: (0, ey.f)("target_id", { length: 36 }).notNull(), targetType: (0, ey.f)("target_type", { length: 12 }).notNull().default("post"), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_likes_pair_idx").on(e2.userId, e2.targetId, e2.targetType), (0, ex.y)("ngx_likes_target_idx").on(e2.targetId)]), eP = (0, C.f)("ng_notifications", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), type: (0, ey.f)("type", { length: 24 }).notNull().default("message"), title: (0, ey.f)("title", { length: 200 }).notNull(), body: (0, ey.f)("body", { length: 500 }), refId: (0, ey.f)("ref_id", { length: 36 }), read: (0, eN.f)("read").notNull().default(false), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_notifications_user_idx").on(e2.userId, e2.createdAt)]), eU = (0, C.f)("wm_blocks", { height: (0, eS.f)("height").autoincrement().primaryKey(), hash: (0, ey.f)("hash", { length: 64 }).notNull(), prevHash: (0, ey.f)("prev_hash", { length: 64 }).notNull(), txHash: (0, ey.f)("tx_hash", { length: 64 }).notNull(), merkleRoot: (0, ey.f)("merkle_root", { length: 64 }).notNull(), shardId: (0, ey.f)("shard_id", { length: 24 }).notNull(), nodeId: (0, ey.f)("node_id", { length: 48 }).notNull(), kind: (0, ey.f)("kind", { length: 16 }).notNull().default("chat"), refId: (0, ey.f)("ref_id", { length: 36 }), txCount: (0, eS.f)("tx_count").notNull().default(1), sizeBytes: (0, eS.f)("size_bytes").notNull().default(0), latencyMs: (0, eS.f)("latency_ms").notNull().default(0), sealedAt: (0, e_.f)("sealed_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_blocks_hash_idx").on(e2.hash), (0, ex.y)("ngx_blocks_shard_idx").on(e2.shardId, e2.height)]), ek = (0, C.f)("wm_nodes", { id: (0, ey.f)("id", { length: 36 }).primaryKey(), name: (0, ey.f)("name", { length: 120 }).notNull(), region: (0, ey.f)("region", { length: 80 }).notNull(), city: (0, ey.f)("city", { length: 80 }).notNull(), country: (0, ey.f)("country", { length: 8 }).notNull().default("UZ"), provider: (0, ey.f)("provider", { length: 24 }).notNull().default("cloudflare"), role: (0, ey.f)("role", { length: 16 }).notNull().default("relay"), status: (0, ey.f)("status", { length: 16 }).notNull().default("healthy"), loadPct: (0, ev.f)("load_pct").notNull().default(0), capacityUsers: (0, eS.f)("capacity_users").notNull().default(250), usersServed: (0, eS.f)("users_served").notNull().default(0), shards: (0, eB.f)("shards").$type(), latencyMs: (0, eS.f)("latency_ms").notNull().default(12), uptimePct: (0, ev.f)("uptime_pct").notNull().default(99.98), x: (0, ev.f)("x").notNull().default(0.5), y: (0, ev.f)("y").notNull().default(0.5), lastPing: (0, e_.f)("last_ping", { mode: "date" }).notNull().defaultNow(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_nodes_status_idx").on(e2.status)]), eK = (0, C.f)("wm_network_meta", { id: (0, eS.f)("id").primaryKey().default(1), simulatedUsers: (0, eS.f)("simulated_users").notNull().default(0), simulatedCalls: (0, eS.f)("simulated_calls").notNull().default(0), epoch: (0, eS.f)("epoch").notNull().default(1), consensus: (0, ey.f)("consensus", { length: 80 }).notNull().default("WebMesh BFT \xB7 v3"), version: (0, ey.f)("version", { length: 40 }).notNull().default("50gram/1.1.0"), updatedAt: (0, e_.f)("updated_at", { mode: "date" }).notNull().defaultNow() }), ez = (0, C.f)("turn_nodes", { id: (0, ey.f)("id", { length: 36 }).primaryKey(), name: (0, ey.f)("name", { length: 120 }).notNull(), host: (0, ey.f)("host", { length: 190 }).notNull(), port: (0, eS.f)("port").notNull().default(3478), transport: (0, ey.f)("transport", { length: 8 }).notNull().default("turn"), protocol: (0, ey.f)("protocol", { length: 8 }).notNull().default("udp"), region: (0, ey.f)("region", { length: 80 }).notNull(), city: (0, ey.f)("city", { length: 80 }).notNull(), country: (0, ey.f)("country", { length: 8 }).notNull().default("UZ"), zone: (0, ey.f)("zone", { length: 32 }).notNull().default("uz-east"), provider: (0, ey.f)("provider", { length: 24 }).notNull().default("cloudflare"), status: (0, ey.f)("status", { length: 16 }).notNull().default("online"), score: (0, ev.f)("score").notNull().default(100), failures: (0, eS.f)("failures").notNull().default(0), softLimit: (0, eS.f)("soft_limit").notNull().default(320), hardLimit: (0, eS.f)("hard_limit").notNull().default(420), loadPct: (0, ev.f)("load_pct").notNull().default(0), capacityConcurrent: (0, eS.f)("capacity_concurrent").notNull().default(400), activeSessions: (0, eS.f)("active_sessions").notNull().default(0), peakSessions: (0, eS.f)("peak_sessions").notNull().default(0), bitrateKbps: (0, eS.f)("bitrate_kbps").notNull().default(0), rttMs: (0, eS.f)("rtt_ms").notNull().default(18), lossPct: (0, ev.f)("loss_pct").notNull().default(0), ewmaRttMs: (0, ev.f)("ewma_rtt_ms").notNull().default(0), ewmaLossPct: (0, ev.f)("ewma_loss_pct").notNull().default(0), priority: (0, eS.f)("priority").notNull().default(10), secretRef: (0, ey.f)("secret_ref", { length: 64 }).notNull().default("MEDIAGRID_TURN_SECRET"), x: (0, ev.f)("x").notNull().default(0.5), y: (0, ev.f)("y").notNull().default(0.5), lastFailureAt: (0, e_.f)("last_failure_at", { mode: "date" }), lastPing: (0, e_.f)("last_ping", { mode: "date" }).notNull().defaultNow(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_turn_status_idx").on(e2.status, e2.score)]), eV = (0, C.f)("rtc_sessions", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), chatId: (0, ey.f)("chat_id", { length: 36 }), kind: (0, ey.f)("kind", { length: 12 }).notNull().default("video"), callerId: (0, ey.f)("caller_id", { length: 36 }).notNull(), calleeId: (0, ey.f)("callee_id", { length: 36 }), status: (0, ey.f)("status", { length: 12 }).notNull().default("ringing"), relayId: (0, ey.f)("relay_id", { length: 36 }), candidateType: (0, ey.f)("candidate_type", { length: 16 }), iceState: (0, ey.f)("ice_state", { length: 16 }).notNull().default("new"), connState: (0, ey.f)("conn_state", { length: 16 }).notNull().default("new"), bytesSent: (0, ew.f)("bytes_sent", { mode: "number" }).notNull().default(0), bytesRecv: (0, ew.f)("bytes_recv", { mode: "number" }).notNull().default(0), avgRttMs: (0, eS.f)("avg_rtt_ms").notNull().default(0), avgLossPct: (0, ev.f)("avg_loss_pct").notNull().default(0), avgJitterMs: (0, ev.f)("avg_jitter_ms").notNull().default(0), peakKbps: (0, eS.f)("peak_kbps").notNull().default(0), avgFps: (0, ev.f)("avg_fps").notNull().default(0), heals: (0, eS.f)("heals").notNull().default(0), restarts: (0, eS.f)("restarts").notNull().default(0), reconnects: (0, eS.f)("reconnects").notNull().default(0), freezes: (0, eS.f)("freezes").notNull().default(0), policyLevel: (0, ey.f)("policy_level", { length: 4 }).notNull().default("L0"), lastAdvice: (0, eB.f)("last_advice").$type(), relayHistory: (0, eB.f)("relay_history").$type(), resyncToken: (0, ey.f)("resync_token", { length: 64 }), quality: (0, eS.f)("quality").notNull().default(100), startedAt: (0, e_.f)("started_at", { mode: "date" }).notNull().defaultNow(), answeredAt: (0, e_.f)("answered_at", { mode: "date" }), endedAt: (0, e_.f)("ended_at", { mode: "date" }), endedReason: (0, ey.f)("ended_reason", { length: 120 }), blockHash: (0, ey.f)("block_hash", { length: 64 }) }, (e2) => [(0, ex.y)("ngx_rtc_sessions_callee_idx").on(e2.calleeId, e2.status), (0, ex.y)("ngx_rtc_sessions_started_idx").on(e2.startedAt)]), eR = (0, C.f)("rtc_events", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), callId: (0, ey.f)("call_id", { length: 36 }).notNull(), userId: (0, ey.f)("user_id", { length: 36 }), type: (0, ey.f)("type", { length: 16 }).notNull().default("stats"), payload: (0, eB.f)("payload").$type(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_rtc_events_call_idx").on(e2.callId, e2.createdAt)]), eJ = (0, C.f)("rtc_signals", { id: (0, eS.f)("id").autoincrement().primaryKey(), callId: (0, ey.f)("call_id", { length: 36 }).notNull(), fromUserId: (0, ey.f)("user_id", { length: 36 }), toUserId: (0, ey.f)("to_user_id", { length: 36 }), kind: (0, ey.f)("kind", { length: 20 }).notNull(), payload: (0, eB.f)("payload").$type(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_rtc_signals_call_idx").on(e2.callId, e2.id), (0, ex.y)("ngx_rtc_signals_created_idx").on(e2.createdAt)]);
-      e.s(["authCodes", 0, eM, "blocks", 0, eU, "chatMembers", 0, eL, "chats", 0, eD, "comments", 0, eE, "contacts", 0, eC, "follows", 0, eA, "likes", 0, eF, "messages", 0, eQ, "networkMeta", 0, eK, "nodes", 0, ek, "notifications", 0, eP, "posts", 0, ej, "reactions", 0, eO, "rtcEvents", 0, eR, "rtcSessions", 0, eV, "rtcSignals", 0, eJ, "sessions", 0, eI, "turnNodes", 0, ez, "users", 0, eT], 18916);
-      var eG = e.i(18916);
-      let eY = ep(globalThis.__gram50Tidb ?? (t = null, new Proxy({}, { get(e2, s2) {
+      let eq = () => (0, e$.N)(), eT = (0, C.f)("ng_users", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), username: (0, ey.f)("username", { length: 32 }).notNull(), name: (0, ey.f)("name", { length: 120 }).notNull(), phone: (0, ey.f)("phone", { length: 32 }), phoneVerified: (0, eN.f)("phone_verified").notNull().default(false), migrated: (0, eN.f)("migrated").notNull().default(false), owner: (0, eN.f)("owner").notNull().default(false), email: (0, ey.f)("email", { length: 190 }), passwordHash: (0, ey.f)("password_hash", { length: 255 }).notNull(), avatarUrl: (0, ey.f)("avatar_url", { length: 1024 }), coverUrl: (0, ey.f)("cover_url", { length: 1024 }), bio: (0, ey.f)("bio", { length: 500 }), city: (0, ey.f)("city", { length: 80 }), verified: (0, eN.f)("verified").notNull().default(false), premium: (0, eN.f)("premium").notNull().default(false), status: (0, ey.f)("status", { length: 16 }).notNull().default("offline"), lastSeen: (0, e_.f)("last_seen", { mode: "date" }), settings: (0, eB.f)("settings").$type(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_users_username_idx").on(e2.username), (0, ex.v)("ngx_users_phone_idx").on(e2.phone), (0, ex.y)("ngx_users_city_idx").on(e2.city)]), eI = (0, C.f)("ng_sessions", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), device: (0, ey.f)("device", { length: 255 }), region: (0, ey.f)("region", { length: 120 }), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow(), expiresAt: (0, e_.f)("expires_at", { mode: "date" }).notNull() }, (e2) => [(0, ex.y)("ngx_sessions_user_idx").on(e2.userId, e2.createdAt)]), eM = (0, C.f)("ng_auth_codes", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), phone: (0, ey.f)("phone", { length: 32 }).notNull(), codeHash: (0, ey.f)("code_hash", { length: 64 }).notNull(), purpose: (0, ey.f)("purpose", { length: 16 }).notNull().default("login"), channel: (0, ey.f)("channel", { length: 16 }).notNull().default("in-app"), attempts: (0, eS.f)("attempts").notNull().default(0), consumed: (0, eN.f)("consumed").notNull().default(false), expiresAt: (0, e_.f)("expires_at", { mode: "date" }).notNull(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_auth_codes_phone_idx").on(e2.phone, e2.createdAt)]), eC = (0, C.f)("ng_contacts", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), phone: (0, ey.f)("phone", { length: 32 }).notNull(), name: (0, ey.f)("name", { length: 160 }), source: (0, ey.f)("source", { length: 16 }).notNull().default("manual"), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_contacts_user_phone_idx").on(e2.userId, e2.phone), (0, ex.y)("ngx_contacts_phone_idx").on(e2.phone)]), eA = (0, C.f)("ng_follows", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), followerId: (0, ey.f)("follower_id", { length: 36 }).notNull(), followingId: (0, ey.f)("following_id", { length: 36 }).notNull(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_follows_pair_idx").on(e2.followerId, e2.followingId), (0, ex.y)("ngx_follows_target_idx").on(e2.followingId)]), eD = (0, C.f)("ng_chats", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), type: (0, ey.f)("type", { length: 12 }).notNull().default("direct"), title: (0, ey.f)("title", { length: 200 }), avatarUrl: (0, ey.f)("avatar_url", { length: 1024 }), about: (0, ey.f)("about", { length: 500 }), ownerId: (0, ey.f)("owner_id", { length: 36 }), membersCount: (0, eS.f)("members_count").notNull().default(1), lastMessageAt: (0, e_.f)("last_message_at", { mode: "date" }), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_chats_last_idx").on(e2.lastMessageAt)]), eL = (0, C.f)("ng_chat_members", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), chatId: (0, ey.f)("chat_id", { length: 36 }).notNull(), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), role: (0, ey.f)("role", { length: 12 }).notNull().default("member"), pinned: (0, eN.f)("pinned").notNull().default(false), muted: (0, eN.f)("muted").notNull().default(false), hidden: (0, eN.f)("hidden").notNull().default(false), lastReadAt: (0, e_.f)("last_read_at", { mode: "date" }), typingUntil: (0, e_.f)("typing_until", { mode: "date" }), joinedAt: (0, e_.f)("joined_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_chat_members_pair_idx").on(e2.chatId, e2.userId), (0, ex.y)("ngx_chat_members_user_idx").on(e2.userId)]), eQ = (0, C.f)("ng_messages", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), chatId: (0, ey.f)("chat_id", { length: 36 }).notNull(), senderId: (0, ey.f)("sender_id", { length: 36 }).notNull(), kind: (0, ey.f)("kind", { length: 12 }).notNull().default("text"), body: (0, eb.n)("body"), mediaUrl: (0, ey.f)("media_url", { length: 1024 }), replyToId: (0, ey.f)("reply_to_id", { length: 36 }), forwardedFrom: (0, ey.f)("forwarded_from", { length: 160 }), views: (0, eS.f)("views").notNull().default(0), edited: (0, eN.f)("edited").notNull().default(false), deleted: (0, eN.f)("deleted").notNull().default(false), blockHeight: (0, eS.f)("block_height"), blockHash: (0, ey.f)("block_hash", { length: 64 }), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_messages_chat_idx").on(e2.chatId, e2.createdAt, e2.id), (0, ex.y)("ngx_messages_sender_idx").on(e2.senderId, e2.createdAt), (0, ex.y)("ngx_messages_reply_idx").on(e2.replyToId)]), eO = (0, C.f)("ng_reactions", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), messageId: (0, ey.f)("message_id", { length: 36 }).notNull(), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), emoji: (0, ey.f)("emoji", { length: 32 }).notNull().default("\u2764"), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_reactions_pair_idx").on(e2.messageId, e2.userId, e2.emoji), (0, ex.y)("ngx_reactions_msg_idx").on(e2.messageId)]), ej = (0, C.f)("ng_posts", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), authorId: (0, ey.f)("author_id", { length: 36 }).notNull(), kind: (0, ey.f)("kind", { length: 12 }).notNull().default("feed"), caption: (0, eb.n)("caption"), mediaUrl: (0, ey.f)("media_url", { length: 1024 }).notNull(), thumbUrl: (0, ey.f)("thumb_url", { length: 1024 }), mediaType: (0, ey.f)("media_type", { length: 12 }).notNull().default("image"), location: (0, ey.f)("location", { length: 200 }), music: (0, ey.f)("music", { length: 200 }), hashtags: (0, eB.f)("hashtags").$type(), durationSec: (0, eS.f)("duration_sec"), views: (0, eS.f)("views").notNull().default(0), likesCount: (0, eS.f)("likes_count").notNull().default(0), commentsCount: (0, eS.f)("comments_count").notNull().default(0), sharesCount: (0, eS.f)("shares_count").notNull().default(0), viewers: (0, eB.f)("viewers").$type(), blockHash: (0, ey.f)("block_hash", { length: 64 }), deleted: (0, eN.f)("deleted").notNull().default(false), expiresAt: (0, e_.f)("expires_at", { mode: "date" }), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_posts_kind_idx").on(e2.kind, e2.createdAt), (0, ex.y)("ngx_posts_author_idx").on(e2.authorId, e2.createdAt)]), eE = (0, C.f)("ng_comments", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), postId: (0, ey.f)("post_id", { length: 36 }).notNull(), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), body: (0, eb.n)("body").notNull(), likesCount: (0, eS.f)("likes_count").notNull().default(0), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_comments_post_idx").on(e2.postId, e2.createdAt)]), eF = (0, C.f)("ng_likes", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), targetId: (0, ey.f)("target_id", { length: 36 }).notNull(), targetType: (0, ey.f)("target_type", { length: 12 }).notNull().default("post"), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_likes_pair_idx").on(e2.userId, e2.targetId, e2.targetType), (0, ex.y)("ngx_likes_target_idx").on(e2.targetId)]), eP = (0, C.f)("ng_blocks", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), blockedId: (0, ey.f)("blocked_id", { length: 36 }).notNull(), reason: (0, ey.f)("reason", { length: 200 }), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_blocks_pair").on(e2.userId, e2.blockedId), (0, ex.y)("ngx_blocks_user").on(e2.userId)]), ek = (0, C.f)("ng_notifications", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), type: (0, ey.f)("type", { length: 24 }).notNull().default("message"), title: (0, ey.f)("title", { length: 200 }).notNull(), body: (0, ey.f)("body", { length: 500 }), refId: (0, ey.f)("ref_id", { length: 36 }), read: (0, eN.f)("read").notNull().default(false), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_notifications_user_idx").on(e2.userId, e2.createdAt)]), eU = (0, C.f)("wm_blocks", { height: (0, eS.f)("height").autoincrement().primaryKey(), hash: (0, ey.f)("hash", { length: 64 }).notNull(), prevHash: (0, ey.f)("prev_hash", { length: 64 }).notNull(), txHash: (0, ey.f)("tx_hash", { length: 64 }).notNull(), merkleRoot: (0, ey.f)("merkle_root", { length: 64 }).notNull(), shardId: (0, ey.f)("shard_id", { length: 24 }).notNull(), nodeId: (0, ey.f)("node_id", { length: 48 }).notNull(), kind: (0, ey.f)("kind", { length: 16 }).notNull().default("chat"), refId: (0, ey.f)("ref_id", { length: 36 }), txCount: (0, eS.f)("tx_count").notNull().default(1), sizeBytes: (0, eS.f)("size_bytes").notNull().default(0), latencyMs: (0, eS.f)("latency_ms").notNull().default(0), sealedAt: (0, e_.f)("sealed_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_blocks_hash_idx").on(e2.hash), (0, ex.y)("ngx_blocks_shard_idx").on(e2.shardId, e2.height)]), eK = (0, C.f)("wm_nodes", { id: (0, ey.f)("id", { length: 36 }).primaryKey(), name: (0, ey.f)("name", { length: 120 }).notNull(), region: (0, ey.f)("region", { length: 80 }).notNull(), city: (0, ey.f)("city", { length: 80 }).notNull(), country: (0, ey.f)("country", { length: 8 }).notNull().default("UZ"), provider: (0, ey.f)("provider", { length: 24 }).notNull().default("cloudflare"), role: (0, ey.f)("role", { length: 16 }).notNull().default("relay"), status: (0, ey.f)("status", { length: 16 }).notNull().default("healthy"), loadPct: (0, ev.f)("load_pct").notNull().default(0), capacityUsers: (0, eS.f)("capacity_users").notNull().default(250), usersServed: (0, eS.f)("users_served").notNull().default(0), shards: (0, eB.f)("shards").$type(), latencyMs: (0, eS.f)("latency_ms").notNull().default(12), uptimePct: (0, ev.f)("uptime_pct").notNull().default(99.98), x: (0, ev.f)("x").notNull().default(0.5), y: (0, ev.f)("y").notNull().default(0.5), lastPing: (0, e_.f)("last_ping", { mode: "date" }).notNull().defaultNow(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_nodes_status_idx").on(e2.status)]), ez = (0, C.f)("wm_network_meta", { id: (0, eS.f)("id").primaryKey().default(1), simulatedUsers: (0, eS.f)("simulated_users").notNull().default(0), simulatedCalls: (0, eS.f)("simulated_calls").notNull().default(0), epoch: (0, eS.f)("epoch").notNull().default(1), consensus: (0, ey.f)("consensus", { length: 80 }).notNull().default("WebMesh BFT \xB7 v3"), version: (0, ey.f)("version", { length: 40 }).notNull().default("50gram/1.1.0"), updatedAt: (0, e_.f)("updated_at", { mode: "date" }).notNull().defaultNow() }), eV = (0, C.f)("turn_nodes", { id: (0, ey.f)("id", { length: 36 }).primaryKey(), name: (0, ey.f)("name", { length: 120 }).notNull(), host: (0, ey.f)("host", { length: 190 }).notNull(), port: (0, eS.f)("port").notNull().default(3478), transport: (0, ey.f)("transport", { length: 8 }).notNull().default("turn"), protocol: (0, ey.f)("protocol", { length: 8 }).notNull().default("udp"), region: (0, ey.f)("region", { length: 80 }).notNull(), city: (0, ey.f)("city", { length: 80 }).notNull(), country: (0, ey.f)("country", { length: 8 }).notNull().default("UZ"), zone: (0, ey.f)("zone", { length: 32 }).notNull().default("uz-east"), provider: (0, ey.f)("provider", { length: 24 }).notNull().default("cloudflare"), status: (0, ey.f)("status", { length: 16 }).notNull().default("online"), score: (0, ev.f)("score").notNull().default(100), failures: (0, eS.f)("failures").notNull().default(0), softLimit: (0, eS.f)("soft_limit").notNull().default(320), hardLimit: (0, eS.f)("hard_limit").notNull().default(420), loadPct: (0, ev.f)("load_pct").notNull().default(0), capacityConcurrent: (0, eS.f)("capacity_concurrent").notNull().default(400), activeSessions: (0, eS.f)("active_sessions").notNull().default(0), peakSessions: (0, eS.f)("peak_sessions").notNull().default(0), bitrateKbps: (0, eS.f)("bitrate_kbps").notNull().default(0), rttMs: (0, eS.f)("rtt_ms").notNull().default(18), lossPct: (0, ev.f)("loss_pct").notNull().default(0), ewmaRttMs: (0, ev.f)("ewma_rtt_ms").notNull().default(0), ewmaLossPct: (0, ev.f)("ewma_loss_pct").notNull().default(0), priority: (0, eS.f)("priority").notNull().default(10), secretRef: (0, ey.f)("secret_ref", { length: 64 }).notNull().default("MEDIAGRID_TURN_SECRET"), x: (0, ev.f)("x").notNull().default(0.5), y: (0, ev.f)("y").notNull().default(0.5), lastFailureAt: (0, e_.f)("last_failure_at", { mode: "date" }), lastPing: (0, e_.f)("last_ping", { mode: "date" }).notNull().defaultNow(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_turn_status_idx").on(e2.status, e2.score)]), eR = (0, C.f)("rtc_sessions", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), chatId: (0, ey.f)("chat_id", { length: 36 }), kind: (0, ey.f)("kind", { length: 12 }).notNull().default("video"), callerId: (0, ey.f)("caller_id", { length: 36 }).notNull(), calleeId: (0, ey.f)("callee_id", { length: 36 }), status: (0, ey.f)("status", { length: 12 }).notNull().default("ringing"), relayId: (0, ey.f)("relay_id", { length: 36 }), candidateType: (0, ey.f)("candidate_type", { length: 16 }), iceState: (0, ey.f)("ice_state", { length: 16 }).notNull().default("new"), connState: (0, ey.f)("conn_state", { length: 16 }).notNull().default("new"), bytesSent: (0, ew.f)("bytes_sent", { mode: "number" }).notNull().default(0), bytesRecv: (0, ew.f)("bytes_recv", { mode: "number" }).notNull().default(0), avgRttMs: (0, eS.f)("avg_rtt_ms").notNull().default(0), avgLossPct: (0, ev.f)("avg_loss_pct").notNull().default(0), avgJitterMs: (0, ev.f)("avg_jitter_ms").notNull().default(0), peakKbps: (0, eS.f)("peak_kbps").notNull().default(0), avgFps: (0, ev.f)("avg_fps").notNull().default(0), heals: (0, eS.f)("heals").notNull().default(0), restarts: (0, eS.f)("restarts").notNull().default(0), reconnects: (0, eS.f)("reconnects").notNull().default(0), freezes: (0, eS.f)("freezes").notNull().default(0), policyLevel: (0, ey.f)("policy_level", { length: 4 }).notNull().default("L0"), lastAdvice: (0, eB.f)("last_advice").$type(), relayHistory: (0, eB.f)("relay_history").$type(), resyncToken: (0, ey.f)("resync_token", { length: 64 }), quality: (0, eS.f)("quality").notNull().default(100), startedAt: (0, e_.f)("started_at", { mode: "date" }).notNull().defaultNow(), answeredAt: (0, e_.f)("answered_at", { mode: "date" }), endedAt: (0, e_.f)("ended_at", { mode: "date" }), endedReason: (0, ey.f)("ended_reason", { length: 120 }), blockHash: (0, ey.f)("block_hash", { length: 64 }) }, (e2) => [(0, ex.y)("ngx_rtc_sessions_callee_idx").on(e2.calleeId, e2.status), (0, ex.y)("ngx_rtc_sessions_started_idx").on(e2.startedAt)]), eJ = (0, C.f)("rtc_events", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), callId: (0, ey.f)("call_id", { length: 36 }).notNull(), userId: (0, ey.f)("user_id", { length: 36 }), type: (0, ey.f)("type", { length: 16 }).notNull().default("stats"), payload: (0, eB.f)("payload").$type(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_rtc_events_call_idx").on(e2.callId, e2.createdAt)]), eG = (0, C.f)("rtc_signals", { id: (0, eS.f)("id").autoincrement().primaryKey(), callId: (0, ey.f)("call_id", { length: 36 }).notNull(), fromUserId: (0, ey.f)("user_id", { length: 36 }), toUserId: (0, ey.f)("to_user_id", { length: 36 }), kind: (0, ey.f)("kind", { length: 20 }).notNull(), payload: (0, eB.f)("payload").$type(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_rtc_signals_call_idx").on(e2.callId, e2.id), (0, ex.y)("ngx_rtc_signals_created_idx").on(e2.createdAt)]);
+      e.s(["authCodes", 0, eM, "blocks", 0, eU, "chatMembers", 0, eL, "chats", 0, eD, "comments", 0, eE, "contacts", 0, eC, "follows", 0, eA, "likes", 0, eF, "messages", 0, eQ, "networkMeta", 0, ez, "nodes", 0, eK, "notifications", 0, ek, "posts", 0, ej, "reactions", 0, eO, "rtcEvents", 0, eJ, "rtcSessions", 0, eR, "rtcSignals", 0, eG, "sessions", 0, eI, "turnNodes", 0, eV, "userBlocks", 0, eP, "users", 0, eT], 18916);
+      var eY = e.i(18916);
+      let eW = ep(globalThis.__gram50Tidb ?? (t = null, new Proxy({}, { get(e2, s2) {
         let n2 = (() => {
           if (!t) {
             let e3 = process.env.TIDB_DATABASE_URL || process.env.DATABASE_URL;
@@ -79850,31 +80201,31 @@ params: ${i2}`), this.query = t10, this.params = i2, this.cause = s2, Error.capt
           return t;
         })(), r2 = n2[s2];
         return "function" == typeof r2 ? r2.bind(n2) : r2;
-      } })), { schema: eG, logger: false });
-      async function eW(e2, t2) {
+      } })), { schema: eY, logger: false });
+      async function eH(e2, t2) {
         let i2 = Array.isArray(t2) ? t2 : [t2], s2 = [];
         for (let t3 of i2) {
           let i3 = { ...t3 };
           if ("id" in i3) {
             i3.id || (i3.id = (0, e$.N)()), i3.createdAt || (i3.createdAt = /* @__PURE__ */ new Date()), "lastSeen" in i3 && !i3.lastSeen && (i3.lastSeen = /* @__PURE__ */ new Date());
             try {
-              await eY.insert(e2).values(i3);
+              await eW.insert(e2).values(i3);
             } catch (e3) {
               if (!/Duplicate|UNIQUE|duplicate/i.test(String(e3?.message ?? e3))) throw e3;
             }
             s2.push(i3);
           } else {
             i3.createdAt || (i3.createdAt = /* @__PURE__ */ new Date());
-            let t4 = await eY.insert(e2).values(i3).$returningId();
+            let t4 = await eW.insert(e2).values(i3).$returningId();
             s2.push({ ...i3, ...t4[0] ?? {} });
           }
         }
         return s2;
       }
-      async function eH(e2, t2, i2) {
-        return await eY.update(e2).set(t2).where(i2), eY.select().from(e2).where(i2).limit(1);
+      async function eX(e2, t2, i2) {
+        return await eW.update(e2).set(t2).where(i2), eW.select().from(e2).where(i2).limit(1);
       }
-      e.s(["r", 0, eY, "k", 0, eW, "Q", 0, eH], 79371);
+      e.s(["r", 0, eW, "k", 0, eH, "Q", 0, eX], 79371);
     }];
   }
 });
@@ -79885,21 +80236,21 @@ var require_hxl3rde58b84 = __commonJS({
     "use strict";
     module.exports = [14743, (e) => {
       "use strict";
-      var t = e.i(47909), r = e.i(74017), a = e.i(96250), s = e.i(59756), i = e.i(61916), n = e.i(74677), l = e.i(69741), o = e.i(16795), d = e.i(87718), c = e.i(95169), u = e.i(47587), p = e.i(66012), m = e.i(70101), y = e.i(26937), h = e.i(10372), f = e.i(93695), w = e.i(9580);
+      var t = e.i(47909), r = e.i(74017), a = e.i(96250), s = e.i(59756), i = e.i(61916), n = e.i(74677), l = e.i(69741), o = e.i(16795), d = e.i(87718), c = e.i(95169), u = e.i(47587), p = e.i(66012), y = e.i(70101), m = e.i(26937), h = e.i(10372), f = e.i(93695), w = e.i(9580);
       e.i(52474);
-      var S = e.i(220);
-      let v = new t.AppRouteRouteModule({ definition: { kind: r.f.APP_ROUTE, page: "/api/rtc/[action]/route", pathname: "/api/rtc/[action]", filename: "route", bundlePath: "" }, distDir: ".next", relativeProjectDir: "", resolvedPagePath: "[project]/src/app/api/rtc/[action]/route.ts", nextConfigOutput: "standalone", userland: () => e.r(44735), ...{} }), { workAsyncStorage: g, workUnitAsyncStorage: I, serverHooks: R } = v;
-      async function M(e2, t2, r2) {
-        r2.requestMeta && (0, s.R)(e2, r2.requestMeta), v.isDev && (0, s.i)(e2, "devRequestTimingInternalsEnd", process.hrtime.bigint());
+      var v = e.i(220);
+      let S = new t.AppRouteRouteModule({ definition: { kind: r.f.APP_ROUTE, page: "/api/rtc/[action]/route", pathname: "/api/rtc/[action]", filename: "route", bundlePath: "" }, distDir: ".next", relativeProjectDir: "", resolvedPagePath: "[project]/src/app/api/rtc/[action]/route.ts", nextConfigOutput: "standalone", userland: () => e.r(44735), ...{} }), { workAsyncStorage: g, workUnitAsyncStorage: I, serverHooks: R } = S;
+      async function b(e2, t2, r2) {
+        r2.requestMeta && (0, s.R)(e2, r2.requestMeta), S.isDev && (0, s.i)(e2, "devRequestTimingInternalsEnd", process.hrtime.bigint());
         let a2 = "/api/rtc/[action]/route";
         a2 = a2.replace(/\/index$/, "") || "/";
-        let { instrumentation: n2 } = await v.ensureInstrumentation(e2, { deferSpans: true });
-        return v.traceRequest(e2, { tracer: (0, i.v)(), spanName: `${e2.method || "GET"} ${a2}`, httpTarget: e2.url, instrumentation: n2 }, (s2, i2) => b(e2, t2, r2, a2, false, s2, i2));
+        let { instrumentation: n2 } = await S.ensureInstrumentation(e2, { deferSpans: true });
+        return S.traceRequest(e2, { tracer: (0, i.v)(), spanName: `${e2.method || "GET"} ${a2}`, httpTarget: e2.url, instrumentation: n2 }, (s2, i2) => M(e2, t2, r2, a2, false, s2, i2));
       }
-      async function b(e2, t2, a2, g2, I2, R2, M2) {
-        let b2 = await v.prepare(e2, t2, { srcPage: g2, multiZoneDraftMode: I2 });
-        if (!b2) return t2.statusCode = 400, t2.end("Bad Request"), null == a2.waitUntil || a2.waitUntil.call(a2, Promise.resolve()), null;
-        let { buildId: k, deploymentId: P, params: A, nextConfig: x, parsedUrl: j, isDraftMode: T, prerenderManifest: U, routerServerContext: E, isOnDemandRevalidate: C, revalidateOnlyGenerated: O, resolvedPathname: L, clientReferenceManifest: N, serverActionsManifest: H, previewProps: q } = b2, $ = (0, l.f)(g2), _ = !!U.routes[L] && (v.isDev || (0, w.f)(L, v.cacheOwner, U.routes[L])), B = !!(U.dynamicRoutes[$] || _), D = async () => ((null == E ? void 0 : E.render404) ? await E.render404(e2, t2, j, false) : t2.end("This page could not be found"), null);
+      async function M(e2, t2, a2, g2, I2, R2, b2) {
+        let M2 = await S.prepare(e2, t2, { srcPage: g2, multiZoneDraftMode: I2 });
+        if (!M2) return t2.statusCode = 400, t2.end("Bad Request"), null == a2.waitUntil || a2.waitUntil.call(a2, Promise.resolve()), null;
+        let { buildId: k, deploymentId: P, params: A, nextConfig: x, parsedUrl: j, isDraftMode: T, prerenderManifest: U, routerServerContext: E, isOnDemandRevalidate: C, revalidateOnlyGenerated: O, resolvedPathname: L, clientReferenceManifest: N, serverActionsManifest: q, previewProps: H } = M2, $ = (0, l.f)(g2), _ = !!U.routes[L] && (S.isDev || (0, w.f)(L, S.cacheOwner, U.routes[L])), B = !!(U.dynamicRoutes[$] || _), D = async () => ((null == E ? void 0 : E.render404) ? await E.render404(e2, t2, j, false) : t2.end("This page could not be found"), null);
         if (B && !T) {
           let e3 = U.dynamicRoutes[$];
           if (e3 && false === e3.fallback && !_) {
@@ -79908,42 +80259,42 @@ var require_hxl3rde58b84 = __commonJS({
           }
         }
         let z = null;
-        !B || v.isDev || T || (z = "/index" === (z = L) ? "/" : z), H && N && (0, n.f)({ page: g2, clientReferenceManifest: N, serverActionsManifest: H });
-        let G = e2.method || "GET", F = (0, i.v)(), K = !!(null == E ? void 0 : E.isWrappedByNextServer), J = !!(0, s.w)(e2, "minimalMode"), V = (0, s.w)(e2, "incrementalCache") || await v.getIncrementalCache(e2, x, q, U, J);
+        !B || S.isDev || T || (z = "/index" === (z = L) ? "/" : z), q && N && (0, n.f)({ page: g2, clientReferenceManifest: N, serverActionsManifest: q });
+        let G = e2.method || "GET", F = (0, i.v)(), K = !!(null == E ? void 0 : E.isWrappedByNextServer), J = !!(0, s.w)(e2, "minimalMode"), V = (0, s.w)(e2, "incrementalCache") || await S.getIncrementalCache(e2, x, H, U, J);
         null == V || V.resetRequestCache(), globalThis.__incrementalCache = V;
-        let Q = { params: A, previewProps: q, renderOpts: { experimental: { authInterrupts: !!x.experimental.authInterrupts, useCacheTimeout: x.experimental.useCacheTimeout, durableUseCacheEntries: !!x.experimental.durableUseCacheEntries }, cacheComponents: !!x.cacheComponents, validationLevel: x.experimental.instantInsights.validationLevel, isDraftMode: T, incrementalCache: V, hmrRefreshHash: (0, s.w)(e2, "hmrRefreshHash"), cacheLifeProfiles: x.cacheLife, staticPageGenerationTimeout: x.staticPageGenerationTimeout, waitUntil: a2.waitUntil, onClose: (e3) => {
+        let Q = { params: A, previewProps: H, renderOpts: { experimental: { authInterrupts: !!x.experimental.authInterrupts, useCacheTimeout: x.experimental.useCacheTimeout, durableUseCacheEntries: !!x.experimental.durableUseCacheEntries }, cacheComponents: !!x.cacheComponents, validationLevel: x.experimental.instantInsights.validationLevel, isDraftMode: T, incrementalCache: V, hmrRefreshHash: (0, s.w)(e2, "hmrRefreshHash"), cacheLifeProfiles: x.cacheLife, staticPageGenerationTimeout: x.staticPageGenerationTimeout, waitUntil: a2.waitUntil, onClose: (e3) => {
           t2.on("close", e3);
         }, onAfterTaskError: void 0 }, sharedContext: { buildId: k, deploymentId: P } }, W = new o.x(e2), X = new o.e(t2), Y = d.k.fromNodeNextRequest(W, (0, d.t)(t2)), Z = async ({ previousCacheEntry: r2 }) => {
           try {
             if (!J && C && O && !r2) return t2.statusCode = 404, t2.setHeader("x-nextjs-cache", "REVALIDATED"), t2.end("This page could not be found"), null;
-            let s2 = null === z ? await v.handle(Y, Q) : await v.prerender(Y, Q);
+            let s2 = null === z ? await S.handle(Y, Q) : await S.prerender(Y, Q);
             e2.fetchMetrics = Q.renderOpts.fetchMetrics;
             let i2 = Q.renderOpts.pendingWaitUntil;
             i2 && a2.waitUntil && (a2.waitUntil(i2), i2 = void 0);
             let n2 = Q.renderOpts.collectedTags;
             if (!B) return await (0, p.f)(W, X, s2, i2), null;
             {
-              let e3 = await s2.blob(), t3 = (0, m.S)(s2.headers);
+              let e3 = await s2.blob(), t3 = (0, y.S)(s2.headers);
               n2 && (t3[h.M] = n2), !t3["content-type"] && e3.type && (t3["content-type"] = e3.type);
               let r3 = void 0 !== Q.renderOpts.collectedRevalidate && !(Q.renderOpts.collectedRevalidate >= h.Q) && Q.renderOpts.collectedRevalidate, a3 = void 0 === Q.renderOpts.collectedExpire || Q.renderOpts.collectedExpire >= h.Q ? false !== r3 && r3 > 0 ? x.expireTime : void 0 : Q.renderOpts.collectedExpire;
-              return { value: { kind: S.x.APP_ROUTE, status: s2.status, body: Buffer.from(await e3.arrayBuffer()), headers: t3 }, cacheControl: { revalidate: r3, expire: a3 } };
+              return { value: { kind: v.x.APP_ROUTE, status: s2.status, body: Buffer.from(await e3.arrayBuffer()), headers: t3 }, cacheControl: { revalidate: r3, expire: a3 } };
             }
           } catch (t3) {
-            throw (null == r2 ? void 0 : r2.isStale) && await v.onRequestError(e2, t3, { routerKind: "App Router", routePath: g2, routeType: "route", revalidateReason: (0, u.f)({ isStaticGeneration: null !== z, isOnDemandRevalidate: C }) }, false, E), t3;
+            throw (null == r2 ? void 0 : r2.isStale) && await S.onRequestError(e2, t3, { routerKind: "App Router", routePath: g2, routeType: "route", revalidateReason: (0, u.f)({ isStaticGeneration: null !== z, isOnDemandRevalidate: C }) }, false, E), t3;
           }
         }, ee = async (s2) => {
           try {
             var n2, l2;
-            let s3 = await v.handleResponse({ req: e2, nextConfig: x, cacheKey: z, routeKind: r.f.APP_ROUTE, isFallback: false, previewProps: q, prerenderManifest: U, isRoutePPREnabled: false, isOnDemandRevalidate: C, revalidateOnlyGenerated: O, responseGenerator: Z, waitUntil: a2.waitUntil, isMinimalMode: J });
+            let s3 = await S.handleResponse({ req: e2, nextConfig: x, cacheKey: z, routeKind: r.f.APP_ROUTE, isFallback: false, previewProps: H, prerenderManifest: U, isRoutePPREnabled: false, isOnDemandRevalidate: C, revalidateOnlyGenerated: O, responseGenerator: Z, waitUntil: a2.waitUntil, isMinimalMode: J });
             if (null !== s3 && "error" in s3) throw s3.error;
             if (!B) return;
-            if ((null == s3 || null == (n2 = s3.value) ? void 0 : n2.kind) !== S.x.APP_ROUTE) throw Error(`Invariant: app-route received invalid cache entry ${null == s3 || null == (l2 = s3.value) ? void 0 : l2.kind}`);
+            if ((null == s3 || null == (n2 = s3.value) ? void 0 : n2.kind) !== v.x.APP_ROUTE) throw Error(`Invariant: app-route received invalid cache entry ${null == s3 || null == (l2 = s3.value) ? void 0 : l2.kind}`);
             J || t2.setHeader("x-nextjs-cache", C ? "REVALIDATED" : s3.isMiss ? "MISS" : s3.isStale ? "STALE" : "HIT"), T && t2.setHeader("Cache-Control", "private, no-cache, no-store, max-age=0, must-revalidate");
-            let i2 = (0, m.G)(s3.value.headers);
-            J && B || i2.delete(h.M), !s3.cacheControl || t2.getHeader("Cache-Control") || i2.get("Cache-Control") || i2.set("Cache-Control", (0, y.f)(s3.cacheControl)), await (0, p.f)(W, X, new Response(s3.value.body, { headers: i2, status: s3.value.status || 200 }));
+            let i2 = (0, y.G)(s3.value.headers);
+            J && B || i2.delete(h.M), !s3.cacheControl || t2.getHeader("Cache-Control") || i2.get("Cache-Control") || i2.set("Cache-Control", (0, m.f)(s3.cacheControl)), await (0, p.f)(W, X, new Response(s3.value.body, { headers: i2, status: s3.value.status || 200 }));
             return;
           } catch (r2) {
-            if (r2 instanceof f.NoFallbackError || await v.onRequestError(e2, r2, { routerKind: "App Router", routePath: $, routeType: "route", revalidateReason: (0, u.f)({ isStaticGeneration: null !== z, isOnDemandRevalidate: C }) }, false, E), B) throw r2;
+            if (r2 instanceof f.NoFallbackError || await S.onRequestError(e2, r2, { routerKind: "App Router", routePath: $, routeType: "route", revalidateReason: (0, u.f)({ isStaticGeneration: null !== z, isOnDemandRevalidate: C }) }, false, E), B) throw r2;
             if (t2.headersSent) {
               if (s2) {
                 let e3 = r2 instanceof Error ? r2 : Error("Unknown app route error");
@@ -79961,128 +80312,130 @@ var require_hxl3rde58b84 = __commonJS({
               if (!r2) return;
               if (r2.get("next.span_type") !== c.q.handleRequest) return console.warn(`Unexpected root span type '${r2.get("next.span_type")}'. Please report this Next.js issue https://github.com/vercel/next.js`);
               let a3 = r2.get("next.route") || $, n3 = `${G} ${a3}`;
-              s2.setAttributes({ "next.route": a3, "http.route": a3, "next.span_name": n3 }), s2.updateName(n3), M2 && M2 !== s2 && (M2.setAttribute("http.route", a3), M2.updateName(n3));
+              s2.setAttributes({ "next.route": a3, "http.route": a3, "next.span_name": n3 }), s2.updateName(n3), b2 && b2 !== s2 && (b2.setAttribute("http.route", a3), b2.updateName(n3));
             })();
           }
         };
         K || void 0 === e2.url || null == R2 || R2.setAttribute("http.target", e2.url), await ee(R2);
       }
-      e.s(["handler", 0, M, "patchFetch", 0, function() {
+      e.s(["handler", 0, b, "patchFetch", 0, function() {
         return (0, a.f)({ workAsyncStorage: g, workUnitAsyncStorage: I });
-      }, "routeModule", 0, v, "serverHooks", 0, R, "workAsyncStorage", 0, g, "workUnitAsyncStorage", 0, I]);
+      }, "routeModule", 0, S, "serverHooks", 0, R, "workAsyncStorage", 0, g, "workUnitAsyncStorage", 0, I]);
     }, 44735, (e) => {
       "use strict";
-      var t = e.i(75225), r = e.i(49129), a = e.i(18899), s = e.i(79371), i = e.i(18916), n = e.i(79832), l = e.i(21991), o = e.i(59861), d = e.i(15151), c = e.i(45957);
-      async function u(e2) {
+      var t = e.i(75225), r = e.i(49129), a = e.i(18899), s = e.i(79371), i = e.i(18916), n = e.i(79832), l = e.i(21991), o = e.i(59861), d = e.i(15151), c = e.i(45957), u = e.i(7160);
+      async function p(e2) {
         return await e2.json().catch(() => ({}));
       }
-      function p(e2, t2) {
+      function y(e2, t2) {
         return e2 ? t2 ? { id: e2.id, name: e2.name, host: e2.host, port: e2.port, city: e2.city, region: e2.region, zone: e2.zone, protocol: e2.protocol, transport: e2.transport, rttMs: e2.rttMs, loadPct: e2.loadPct, score: e2.score, ewmaRttMs: e2.ewmaRttMs, ewmaLossPct: e2.ewmaLossPct, failures: e2.failures, activeSessions: e2.activeSessions, softLimit: e2.softLimit, hardLimit: e2.hardLimit } : { id: e2.id, name: `MediaGrid #${e2.id.slice(-2)}`, score: Math.round(e2.score) } : null;
       }
       async function m(e2, l2) {
-        let o2 = await (0, n.f)(), u2 = (0, c.m)(o2), { action: m2 } = await l2.params, y2 = new URL(e2.url);
-        if ("credentials" === m2) {
-          let e3 = y2.searchParams.get("exclude")?.split(",").filter(Boolean) ?? [], r2 = y2.searchParams.get("callId") ?? void 0, n2 = "1" === y2.searchParams.get("relayOnly"), l3 = y2.searchParams.get("zone") ?? void 0, c2 = await (0, d.V)({ exclude: e3, zone: l3, callId: r2 }), m3 = c2.relay;
-          if (r2 && m3) {
+        let o2 = await (0, n.f)(), u2 = (0, c.m)(o2), { action: p2 } = await l2.params, m2 = new URL(e2.url);
+        if ("credentials" === p2) {
+          let e3 = m2.searchParams.get("exclude")?.split(",").filter(Boolean) ?? [], r2 = m2.searchParams.get("callId") ?? void 0, n2 = "1" === m2.searchParams.get("relayOnly"), l3 = m2.searchParams.get("zone") ?? void 0, c2 = await (0, d.V)({ exclude: e3, zone: l3, callId: r2 }), p3 = c2.relay;
+          if (r2 && p3) {
             let n3 = (await s.r.select().from(i.rtcSessions).where((0, t.u)(i.rtcSessions.id, r2)).limit(1))[0];
-            n3 && n3.relayId !== m3.id && (await s.r.update(i.rtcSessions).set({ relayId: m3.id, relayHistory: [...n3.relayHistory ?? [], `${n3.relayId ?? "none"}->${m3.id}`], reconnects: a.B`${i.rtcSessions.reconnects} + 1` }).where((0, t.u)(i.rtcSessions.id, r2)), await (0, s.k)(i.rtcEvents, { callId: r2, userId: o2.id, type: "switch", payload: { from: n3.relayId, to: m3.id, exclude: e3 } }));
+            n3 && n3.relayId !== p3.id && (await s.r.update(i.rtcSessions).set({ relayId: p3.id, relayHistory: [...n3.relayHistory ?? [], `${n3.relayId ?? "none"}->${p3.id}`], reconnects: a.B`${i.rtcSessions.reconnects} + 1` }).where((0, t.u)(i.rtcSessions.id, r2)), await (0, s.k)(i.rtcEvents, { callId: r2, userId: o2.id, type: "switch", payload: { from: n3.relayId, to: p3.id, exclude: e3 } }));
           }
-          let { iceServers: h, credential: f } = (0, d.U)(m3, o2.id, { relayOnly: n2 });
-          return Response.json({ engine: d.t, iceServers: h, credential: u2 ? f : null, relay: p(m3, u2), relayOnly: n2, admission: c2.admission, matrix: u2 ? c2.matrix : void 0, policy: { audioFirst: true, autoHeal: true, levels: Object.keys(d.S) } });
+          let { iceServers: h2, credential: f } = (0, d.U)(p3, o2.id, { relayOnly: n2 });
+          return Response.json({ engine: d.t, iceServers: h2, credential: u2 ? f : null, relay: y(p3, u2), relayOnly: n2, admission: c2.admission, matrix: u2 ? c2.matrix : void 0, policy: { audioFirst: true, autoHeal: true, levels: Object.keys(d.S) } });
         }
-        if ("signal" === m2) {
-          let e3 = y2.searchParams.get("callId") ?? "", r2 = Number(y2.searchParams.get("since") ?? 0);
+        if ("signal" === p2) {
+          let e3 = m2.searchParams.get("callId") ?? "", r2 = Number(m2.searchParams.get("since") ?? 0);
           if (!e3) return Response.json({ signals: [] });
           0.05 > Math.random() && (0, d.u)();
           let a2 = await s.r.select().from(i.rtcSignals).where((0, t.b)((0, t.u)(i.rtcSignals.callId, e3), (0, t.H)(i.rtcSignals.id, r2))).orderBy(i.rtcSignals.id).limit(120);
           return Response.json({ signals: a2.filter((e4) => e4.toUserId === o2.id || null === e4.toUserId).map((e4) => ({ id: e4.id, callId: e4.callId, from: e4.fromUserId, kind: e4.kind, payload: e4.payload, at: e4.createdAt.toISOString() })) });
         }
-        if ("incoming" === m2) {
+        if ("incoming" === p2) {
           let e3 = await s.r.select({ s: i.rtcSessions, u: i.users }).from(i.rtcSessions).innerJoin(i.users, (0, t.u)(i.users.id, i.rtcSessions.callerId)).where((0, t.b)((0, t.u)(i.rtcSessions.calleeId, o2.id), (0, t.u)(i.rtcSessions.status, "ringing"))).orderBy((0, r.A)(i.rtcSessions.startedAt)).limit(3), a2 = await (0, d.W)(o2.id), l3 = a2.length ? await s.r.select().from(i.users).where((0, t.y)(i.users.id, a2.map((e4) => e4.peerId).filter(Boolean))) : [];
           return Response.json({ incoming: e3.map((e4) => ({ callId: e4.s.id, kind: e4.s.kind, chatId: e4.s.chatId, caller: (0, n.r)(e4.u), startedAt: e4.s.startedAt.toISOString() })), resumable: a2.filter((e4) => "active" === e4.status).map((e4) => ({ callId: e4.callId, kind: e4.kind, peer: l3.find((t2) => t2.id === e4.peerId) ? (0, n.r)(l3.find((t2) => t2.id === e4.peerId)) : null })) });
         }
-        if ("room" === m2) {
-          let e3 = y2.searchParams.get("callId") ?? "", t2 = await (0, d.n)(e3, o2.id);
+        if ("room" === p2) {
+          let e3 = m2.searchParams.get("callId") ?? "", t2 = await (0, d.n)(e3, o2.id);
           return t2 ? Response.json({ room: t2 }) : Response.json({ error: "Xona topilmadi yoki ruxsat yo'q" }, { status: 404 });
         }
-        if ("session" === m2) {
-          let e3 = y2.searchParams.get("callId") ?? "", a2 = (await s.r.select().from(i.rtcSessions).where((0, t.u)(i.rtcSessions.id, e3)).limit(1))[0];
+        if ("session" === p2) {
+          let e3 = m2.searchParams.get("callId") ?? "", a2 = (await s.r.select().from(i.rtcSessions).where((0, t.u)(i.rtcSessions.id, e3)).limit(1))[0];
           if (!a2) return Response.json({ error: "Qo'ng'iroq topilmadi" }, { status: 404 });
           if (a2.callerId !== o2.id && a2.calleeId !== o2.id && !u2) return Response.json({ error: "forbidden" }, { status: 403 });
           let l3 = await s.r.select().from(i.rtcEvents).where((0, t.u)(i.rtcEvents.callId, e3)).orderBy((0, r.A)(i.rtcEvents.createdAt)).limit(40), c2 = await s.r.select().from(i.users).where((0, t.y)(i.users.id, [a2.callerId, a2.calleeId].filter(Boolean)));
           return Response.json({ session: { ...a2, startedAt: a2.startedAt.toISOString(), answeredAt: a2.answeredAt?.toISOString() ?? null, endedAt: a2.endedAt?.toISOString() ?? null }, events: l3.map((e4) => ({ ...e4, createdAt: e4.createdAt.toISOString() })), people: c2.map((e4) => (0, n.r)(e4)), policy: d.S });
         }
-        if ("diagnose" === m2) return u2 ? Response.json(await (0, d.K)(o2.id)) : Response.json({ error: "forbidden" }, { status: 403 });
-        if ("turn" === m2) {
+        if ("diagnose" === p2) return u2 ? Response.json(await (0, d.K)(o2.id)) : Response.json({ error: "forbidden" }, { status: 403 });
+        if ("turn" === p2) {
           if (await (0, d.P)().catch(() => null), !u2) return Response.json({ public: true, quality: await (0, c.O)(o2.id) });
           let e3 = await (0, d.r)();
           return Response.json({ ...e3, rule: `Har ${d.s} parallel qo'ng'iroq \u2192 +1 TURN relay \xB7 limit yo'q`, config: { engine: d.t, secretRef: "TURN_STATIC_AUTH_SECRET", secretConfigured: !!process.env.TURN_STATIC_AUTH_SECRET, credentialScheme: "HMAC-SHA1 / HMAC-SHA256 \xB7 ephemeral (coturn use-auth-secret mos)", ttlSec: 43200, audioFirst: true, policyLevels: d.S, congestion: "policy state-machine L0..L4 + hysteresis 5s", transport: ["udp:3478", "tcp:3478", "tls:5349"], admission: "soft/hard limit + avto-provisioning", unlimitedScale: true }, live: e3.summary.active });
         }
         return Response.json({ error: "noma'lum action" }, { status: 400 });
       }
-      async function y(e2, r2) {
-        let m2 = await (0, n.f)(), y2 = (0, c.m)(m2), { action: h } = await r2.params, f = await u(e2);
-        if ("session" === h) {
-          let e3 = String(f.kind ?? "video");
-          if ("start" === f.act) {
-            let r4 = String(f.peerId ?? ""), a2 = r4 ? await s.r.select().from(i.users).where((0, t.u)(i.users.id, r4)).limit(1) : [], n3 = await (0, d.V)({ zone: f.zone || void 0 }), c2 = n3.relay, u2 = (await (0, s.k)(i.rtcSessions, { chatId: f.chatId ?? null, kind: r4 && r4 !== m2.id ? e3 : "loopback", callerId: m2.id, calleeId: a2[0]?.id ?? m2.id, status: "ringing", relayId: c2?.id ?? null, relayHistory: c2 ? [c2.id] : [], resyncToken: (0, l.W)(16), policyLevel: "L0", quality: 100 }))[0];
-            await (0, s.k)(i.rtcSignals, { callId: u2.id, fromUserId: m2.id, toUserId: a2[0]?.id ?? m2.id, kind: "ring", payload: { callerName: m2.name, kind: e3 } });
-            let h2 = await (0, o.X)({ kind: "system", refId: u2.id, payload: { event: "rtc.session.started", kind: e3, relay: c2?.id ?? null, admission: n3.admission.state } }).catch(() => null);
-            h2 && await s.r.update(i.rtcSessions).set({ blockHash: h2.hash }).where((0, t.u)(i.rtcSessions.id, u2.id));
-            let { iceServers: w, credential: S } = (0, d.U)(c2, m2.id);
-            return Response.json({ callId: u2.id, status: u2.status, resyncToken: u2.resyncToken, relay: p(c2, y2), iceServers: w, credential: y2 ? S : null, admission: n3.admission, policy: d.S, block: h2 ? { height: h2.height } : null });
+      async function h(e2, r2) {
+        let m2 = await (0, n.f)(), h2 = (0, c.m)(m2), { action: f } = await r2.params, w = await p(e2);
+        if ("session" === f) {
+          let e3 = String(w.kind ?? "video");
+          if ("start" === w.act) {
+            let r4 = String(w.peerId ?? "");
+            if (r4 && r4 !== m2.id && await (0, u.i)(m2.id, r4)) return Response.json({ error: "Bu foydalanuvchi bilan qo'ng'iroq bloklangan" }, { status: 403 });
+            let a2 = r4 ? await s.r.select().from(i.users).where((0, t.u)(i.users.id, r4)).limit(1) : [], n3 = await (0, d.V)({ zone: w.zone || void 0 }), c2 = n3.relay, p2 = (await (0, s.k)(i.rtcSessions, { chatId: w.chatId ?? null, kind: r4 && r4 !== m2.id ? e3 : "loopback", callerId: m2.id, calleeId: a2[0]?.id ?? m2.id, status: "ringing", relayId: c2?.id ?? null, relayHistory: c2 ? [c2.id] : [], resyncToken: (0, l.W)(16), policyLevel: "L0", quality: 100 }))[0];
+            await (0, s.k)(i.rtcSignals, { callId: p2.id, fromUserId: m2.id, toUserId: a2[0]?.id ?? m2.id, kind: "ring", payload: { callerName: m2.name, kind: e3 } });
+            let f2 = await (0, o.X)({ kind: "system", refId: p2.id, payload: { event: "rtc.session.started", kind: e3, relay: c2?.id ?? null, admission: n3.admission.state } }).catch(() => null);
+            f2 && await s.r.update(i.rtcSessions).set({ blockHash: f2.hash }).where((0, t.u)(i.rtcSessions.id, p2.id));
+            let { iceServers: v, credential: S } = (0, d.U)(c2, m2.id);
+            return Response.json({ callId: p2.id, status: p2.status, resyncToken: p2.resyncToken, relay: y(c2, h2), iceServers: v, credential: h2 ? S : null, admission: n3.admission, policy: d.S, block: f2 ? { height: f2.height } : null });
           }
-          let r3 = String(f.callId ?? ""), n2 = (await s.r.select().from(i.rtcSessions).where((0, t.u)(i.rtcSessions.id, r3)).limit(1))[0];
+          let r3 = String(w.callId ?? ""), n2 = (await s.r.select().from(i.rtcSessions).where((0, t.u)(i.rtcSessions.id, r3)).limit(1))[0];
           if (!n2) return Response.json({ error: "Qo'ng'iroq topilmadi" }, { status: 404 });
-          if ("accept" === f.act) {
+          if ("accept" === w.act) {
             await s.r.update(i.rtcSessions).set({ status: "active", answeredAt: /* @__PURE__ */ new Date() }).where((0, t.u)(i.rtcSessions.id, r3)), await s.r.insert(i.rtcSignals).values({ callId: r3, fromUserId: m2.id, toUserId: n2.callerId, kind: "accept", payload: {} });
             let e4 = n2.relayId ? (await s.r.select().from(i.turnNodes).where((0, t.u)(i.turnNodes.id, n2.relayId)).limit(1))[0] ?? null : (await (0, d.V)()).relay, { iceServers: a2, credential: l2 } = (0, d.U)(e4, m2.id);
-            return Response.json({ callId: r3, status: "active", relay: p(e4, y2), iceServers: a2, credential: y2 ? l2 : null, resyncToken: n2.resyncToken });
+            return Response.json({ callId: r3, status: "active", relay: y(e4, h2), iceServers: a2, credential: h2 ? l2 : null, resyncToken: n2.resyncToken });
           }
-          if ("reject" === f.act) return await s.r.update(i.rtcSessions).set({ status: "missed", endedAt: /* @__PURE__ */ new Date(), endedReason: "rad etildi" }).where((0, t.u)(i.rtcSessions.id, r3)), await s.r.insert(i.rtcSignals).values({ callId: r3, fromUserId: m2.id, toUserId: n2.callerId, kind: "reject", payload: {} }), Response.json({ callId: r3, status: "missed" });
-          if ("reconnect" === f.act) {
+          if ("reject" === w.act) return await s.r.update(i.rtcSessions).set({ status: "missed", endedAt: /* @__PURE__ */ new Date(), endedReason: "rad etildi" }).where((0, t.u)(i.rtcSessions.id, r3)), await s.r.insert(i.rtcSignals).values({ callId: r3, fromUserId: m2.id, toUserId: n2.callerId, kind: "reject", payload: {} }), Response.json({ callId: r3, status: "missed" });
+          if ("reconnect" === w.act) {
             await s.r.update(i.rtcSessions).set({ reconnects: a.B`${i.rtcSessions.reconnects} + 1`, status: "active", iceState: "new", connState: "new" }).where((0, t.u)(i.rtcSessions.id, r3));
             let e4 = await (0, d.V)({ exclude: n2.relayId ? [n2.relayId] : [] });
             await s.r.update(i.rtcSessions).set({ relayId: e4.relay?.id ?? n2.relayId }).where((0, t.u)(i.rtcSessions.id, r3)), await s.r.insert(i.rtcSignals).values({ callId: r3, fromUserId: m2.id, toUserId: n2.callerId === m2.id ? n2.calleeId : n2.callerId, kind: "restart", payload: { reason: "reconnect" } });
             let { iceServers: l2, credential: o2 } = (0, d.U)(e4.relay, m2.id, { relayOnly: true });
-            return Response.json({ callId: r3, status: "active", relayOnly: true, relay: p(e4.relay, y2), iceServers: l2, credential: y2 ? o2 : null });
+            return Response.json({ callId: r3, status: "active", relayOnly: true, relay: y(e4.relay, h2), iceServers: l2, credential: h2 ? o2 : null });
           }
-          if ("end" === f.act) {
-            let e4 = f.metrics ?? {};
-            await s.r.update(i.rtcSessions).set({ status: "ended", endedAt: /* @__PURE__ */ new Date(), endedReason: String(f.reason ?? "tugatildi"), quality: (0, d.G)(e4), avgRttMs: Math.round(e4.rttMs ?? n2.avgRttMs), avgLossPct: Math.round((e4.lossPct ?? n2.avgLossPct) * 10) / 10, avgJitterMs: Math.round((e4.jitterMs ?? n2.avgJitterMs) * 10) / 10, peakKbps: Math.max(n2.peakKbps, Math.round(e4.kbps ?? 0)), avgFps: Math.round((e4.fps ?? n2.avgFps) * 10) / 10, freezes: Math.max(n2.freezes, Math.round(e4.freezes ?? 0)), bytesSent: n2.bytesSent + Math.round(Number(f.bytesSent ?? 0)), bytesRecv: n2.bytesRecv + Math.round(Number(f.bytesRecv ?? 0)) }).where((0, t.u)(i.rtcSessions.id, r3)), n2.relayId && await (0, d.w)(n2.relayId, { rttMs: e4.rttMs, lossPct: e4.lossPct });
+          if ("end" === w.act) {
+            let e4 = w.metrics ?? {};
+            await s.r.update(i.rtcSessions).set({ status: "ended", endedAt: /* @__PURE__ */ new Date(), endedReason: String(w.reason ?? "tugatildi"), quality: (0, d.G)(e4), avgRttMs: Math.round(e4.rttMs ?? n2.avgRttMs), avgLossPct: Math.round((e4.lossPct ?? n2.avgLossPct) * 10) / 10, avgJitterMs: Math.round((e4.jitterMs ?? n2.avgJitterMs) * 10) / 10, peakKbps: Math.max(n2.peakKbps, Math.round(e4.kbps ?? 0)), avgFps: Math.round((e4.fps ?? n2.avgFps) * 10) / 10, freezes: Math.max(n2.freezes, Math.round(e4.freezes ?? 0)), bytesSent: n2.bytesSent + Math.round(Number(w.bytesSent ?? 0)), bytesRecv: n2.bytesRecv + Math.round(Number(w.bytesRecv ?? 0)) }).where((0, t.u)(i.rtcSessions.id, r3)), n2.relayId && await (0, d.w)(n2.relayId, { rttMs: e4.rttMs, lossPct: e4.lossPct });
             let a2 = n2.callerId === m2.id ? n2.calleeId : n2.callerId;
-            return a2 && await s.r.insert(i.rtcSignals).values({ callId: r3, fromUserId: m2.id, toUserId: a2, kind: "hangup", payload: { reason: String(f.reason ?? "tugatildi") } }), await (0, o.X)({ kind: "system", refId: r3, payload: { event: "rtc.session.ended", level: n2.policyLevel } }).catch(() => null), Response.json({ callId: r3, status: "ended" });
+            return a2 && await s.r.insert(i.rtcSignals).values({ callId: r3, fromUserId: m2.id, toUserId: a2, kind: "hangup", payload: { reason: String(w.reason ?? "tugatildi") } }), await (0, o.X)({ kind: "system", refId: r3, payload: { event: "rtc.session.ended", level: n2.policyLevel } }).catch(() => null), Response.json({ callId: r3, status: "ended" });
           }
           return Response.json({ error: "noma'lum act" }, { status: 400 });
         }
-        if ("signal" === h) {
-          let e3 = String(f.callId ?? "");
+        if ("signal" === f) {
+          let e3 = String(w.callId ?? "");
           if (!e3) return Response.json({ error: "callId kerak" }, { status: 400 });
-          let t2 = (await (0, s.k)(i.rtcSignals, { callId: e3, fromUserId: m2.id, toUserId: f.to ?? null, kind: String(f.kind), payload: f.payload ?? {} }))[0];
+          let t2 = (await (0, s.k)(i.rtcSignals, { callId: e3, fromUserId: m2.id, toUserId: w.to ?? null, kind: String(w.kind), payload: w.payload ?? {} }))[0];
           return Response.json({ ok: true, id: t2.id });
         }
-        if ("stats" === h) {
-          let e3 = String(f.callId ?? ""), r3 = f.metrics ?? {}, n2 = (await s.r.select().from(i.rtcSessions).where((0, t.u)(i.rtcSessions.id, e3)).limit(1))[0], l2 = (n2?.lastAdvice ?? {}).state ?? null, { state: o2, advice: c2 } = (0, d.L)(l2, r3), u2 = (0, d.G)(r3);
-          n2 && (await s.r.update(i.rtcSessions).set({ iceState: r3.iceState ?? n2.iceState, connState: r3.connState ?? n2.connState, candidateType: r3.candidateType ?? n2.candidateType, policyLevel: o2.level, lastAdvice: { state: o2, advice: c2, metrics: r3 }, avgRttMs: Math.round(0.7 * n2.avgRttMs + (r3.rttMs ?? 0) * 0.3), avgLossPct: Math.round((0.7 * n2.avgLossPct + (r3.lossPct ?? 0) * 0.3) * 10) / 10, avgJitterMs: Math.round((0.7 * n2.avgJitterMs + (r3.jitterMs ?? 0) * 0.3) * 10) / 10, peakKbps: Math.max(n2.peakKbps, Math.round(r3.kbps ?? 0)), avgFps: Math.round((0.7 * n2.avgFps + (r3.fps ?? 0) * 0.3) * 10) / 10, freezes: Math.max(n2.freezes, Math.round(r3.freezes ?? 0)), quality: u2, bytesSent: n2.bytesSent + Math.round(Number(f.bytesSent ?? 0)), bytesRecv: n2.bytesRecv + Math.round(Number(f.bytesRecv ?? 0)), heals: n2.heals + +!!c2.escalated + +!!f.healed, restarts: n2.restarts + +!!f.restarted }).where((0, t.u)(i.rtcSessions.id, e3)), n2.relayId && await (0, d.w)(n2.relayId, { rttMs: r3.rttMs, lossPct: r3.lossPct, failed: "failed" === r3.iceState }), ("ok" !== c2.severity || c2.escalated || c2.deescalated) && await s.r.insert(i.rtcEvents).values({ callId: e3, userId: m2.id, type: "L4" === c2.level ? "heal" : "stats", payload: { level: o2.level, advice: c2, metrics: r3, quality: u2 } }));
-          let h2 = null;
+        if ("stats" === f) {
+          let e3 = String(w.callId ?? ""), r3 = w.metrics ?? {}, n2 = (await s.r.select().from(i.rtcSessions).where((0, t.u)(i.rtcSessions.id, e3)).limit(1))[0], l2 = (n2?.lastAdvice ?? {}).state ?? null, { state: o2, advice: c2 } = (0, d.L)(l2, r3), u2 = (0, d.G)(r3);
+          n2 && (await s.r.update(i.rtcSessions).set({ iceState: r3.iceState ?? n2.iceState, connState: r3.connState ?? n2.connState, candidateType: r3.candidateType ?? n2.candidateType, policyLevel: o2.level, lastAdvice: { state: o2, advice: c2, metrics: r3 }, avgRttMs: Math.round(0.7 * n2.avgRttMs + (r3.rttMs ?? 0) * 0.3), avgLossPct: Math.round((0.7 * n2.avgLossPct + (r3.lossPct ?? 0) * 0.3) * 10) / 10, avgJitterMs: Math.round((0.7 * n2.avgJitterMs + (r3.jitterMs ?? 0) * 0.3) * 10) / 10, peakKbps: Math.max(n2.peakKbps, Math.round(r3.kbps ?? 0)), avgFps: Math.round((0.7 * n2.avgFps + (r3.fps ?? 0) * 0.3) * 10) / 10, freezes: Math.max(n2.freezes, Math.round(r3.freezes ?? 0)), quality: u2, bytesSent: n2.bytesSent + Math.round(Number(w.bytesSent ?? 0)), bytesRecv: n2.bytesRecv + Math.round(Number(w.bytesRecv ?? 0)), heals: n2.heals + +!!c2.escalated + +!!w.healed, restarts: n2.restarts + +!!w.restarted }).where((0, t.u)(i.rtcSessions.id, e3)), n2.relayId && await (0, d.w)(n2.relayId, { rttMs: r3.rttMs, lossPct: r3.lossPct, failed: "failed" === r3.iceState }), ("ok" !== c2.severity || c2.escalated || c2.deescalated) && await s.r.insert(i.rtcEvents).values({ callId: e3, userId: m2.id, type: "L4" === c2.level ? "heal" : "stats", payload: { level: o2.level, advice: c2, metrics: r3, quality: u2 } }));
+          let p2 = null;
           if (n2 && c2.relaySwitch && n2.relayId) {
             let l3 = await (0, d.V)({ exclude: [n2.relayId] });
             if (l3.relay && l3.relay.id !== n2.relayId) {
               let { iceServers: c3, credential: u3 } = (0, d.U)(l3.relay, m2.id, { relayOnly: "relay" === r3.candidateType });
-              await s.r.update(i.rtcSessions).set({ relayId: l3.relay.id, relayHistory: [...n2.relayHistory ?? [], `${n2.relayId}->${l3.relay.id}`], restarts: a.B`${i.rtcSessions.restarts} + 1` }).where((0, t.u)(i.rtcSessions.id, e3)), await s.r.insert(i.rtcEvents).values({ callId: e3, userId: m2.id, type: "switch", payload: { from: n2.relayId, to: l3.relay.id, level: o2.level } }), h2 = { relay: p(l3.relay, y2), iceServers: c3, credential: y2 ? u3 : null };
+              await s.r.update(i.rtcSessions).set({ relayId: l3.relay.id, relayHistory: [...n2.relayHistory ?? [], `${n2.relayId}->${l3.relay.id}`], restarts: a.B`${i.rtcSessions.restarts} + 1` }).where((0, t.u)(i.rtcSessions.id, e3)), await s.r.insert(i.rtcEvents).values({ callId: e3, userId: m2.id, type: "switch", payload: { from: n2.relayId, to: l3.relay.id, level: o2.level } }), p2 = { relay: y(l3.relay, h2), iceServers: c3, credential: h2 ? u3 : null };
             }
           }
-          return Response.json({ ok: true, advice: c2, quality: u2, level: o2.level, state: o2, relaySwitch: h2, engine: d.t });
+          return Response.json({ ok: true, advice: c2, quality: u2, level: o2.level, state: o2, relaySwitch: p2, engine: d.t });
         }
-        if ("telemetry" === h) {
-          let e3 = String(f.relayId ?? ""), t2 = await (0, d.w)(e3, { rttMs: null != f.rttMs ? Number(f.rttMs) : void 0, lossPct: null != f.lossPct ? Number(f.lossPct) : void 0, failed: true === f.failed });
+        if ("telemetry" === f) {
+          let e3 = String(w.relayId ?? ""), t2 = await (0, d.w)(e3, { rttMs: null != w.rttMs ? Number(w.rttMs) : void 0, lossPct: null != w.lossPct ? Number(w.lossPct) : void 0, failed: true === w.failed });
           return Response.json(t2);
         }
-        if ("turn" === h) {
-          if (!y2) return Response.json({ error: "forbidden" }, { status: 403 });
-          let e3 = String(f.act ?? "rebalance");
+        if ("turn" === f) {
+          if (!h2) return Response.json({ error: "forbidden" }, { status: 403 });
+          let e3 = String(w.act ?? "rebalance");
           if ("scale" === e3) {
-            let e4 = Math.max(0, Math.min(5e5, Number(f.addSessions ?? 250))), t2 = await (0, d.g)(e4), r3 = await (0, d.P)();
+            let e4 = Math.max(0, Math.min(5e5, Number(w.addSessions ?? 250))), t2 = await (0, d.g)(e4), r3 = await (0, d.P)();
             return Response.json({ ok: true, added: e4, simulatedTotal: t2, created: r3.created, ...await (0, d.r)() });
           }
           if ("add" === e3) {
@@ -80090,11 +80443,11 @@ var require_hxl3rde58b84 = __commonJS({
             return Response.json({ ok: true, created: t2.created, ...await (0, d.r)() });
           }
           if ("drain" === e3 || "online" === e3) {
-            let r3 = String(f.id ?? "");
+            let r3 = String(w.id ?? "");
             return await s.r.update(i.turnNodes).set({ status: "drain" === e3 ? "draining" : "online", failures: "online" === e3 ? 0 : a.B`${i.turnNodes.failures}`, lastPing: /* @__PURE__ */ new Date() }).where((0, t.u)(i.turnNodes.id, r3)), await (0, d.P)(), Response.json({ ok: true, ...await (0, d.r)() });
           }
           if ("failover" === e3) {
-            let e4 = String(f.id ?? ""), t2 = await (0, d.j)(e4, String(f.reason ?? "qo'lda failover"));
+            let e4 = String(w.id ?? ""), t2 = await (0, d.j)(e4, String(w.reason ?? "qo'lda failover"));
             return Response.json({ ok: true, ...t2, ...await (0, d.r)() });
           }
           if ("ping" === e3) {
@@ -80106,13 +80459,13 @@ var require_hxl3rde58b84 = __commonJS({
           }
           return await (0, d.P)(), Response.json({ ok: true, ...await (0, d.r)() });
         }
-        if ("verify-credential" === h) {
-          let e3 = (0, d.b)(String(f.username ?? ""), String(f.credential ?? ""), f.algorithm ?? "HMAC-SHA1");
+        if ("verify-credential" === f) {
+          let e3 = (0, d.b)(String(w.username ?? ""), String(w.credential ?? ""), w.algorithm ?? "HMAC-SHA1");
           return Response.json(e3);
         }
         return Response.json({ error: "noma'lum action" }, { status: 400 });
       }
-      e.s(["GET", 0, m, "POST", 0, y, "dynamic", 0, "force-dynamic"]);
+      e.s(["GET", 0, m, "POST", 0, h, "dynamic", 0, "force-dynamic"]);
     }];
   }
 });
@@ -80872,14 +81225,14 @@ var require_isnmgm95cce = __commonJS({
           return (0, g.f)(n2, b.f) || (0, g.f)(n2, S.o) || (0, g.f)(n2, S.o.Aliased) || (0, g.f)(n2, q.Q) ? t11.push({ path: r2, field: n2 }) : (0, g.f)(n2, w.s) ? t11.push(...e10(n2[w.s.Symbol.Columns], r2)) : t11.push(...e10(n2, r2)), t11;
         }, []);
       }], 4313);
-      var P = e.i(43179), U = b;
-      function k(e10, t10) {
+      var P = e.i(43179), k = b;
+      function U(e10, t10) {
         return `${e10[A.f]}_${t10.join("_")}_unique`;
       }
       g.h, g.h;
       class K {
         constructor(e10, t10, i2) {
-          this.table = e10, this.columns = t10, this.name = i2 ?? k(this.table, this.columns.map((e11) => e11.name));
+          this.table = e10, this.columns = t10, this.name = i2 ?? U(this.table, this.columns.map((e11) => e11.name));
         }
         static [g.h] = "MySqlUniqueConstraint";
         columns;
@@ -80908,9 +81261,9 @@ var require_isnmgm95cce = __commonJS({
           });
         }
       }
-      class V extends U.f {
+      class V extends k.f {
         constructor(e10, t10) {
-          t10.uniqueName || (t10.uniqueName = k(e10, [t10.name])), super(e10, t10), this.table = e10;
+          t10.uniqueName || (t10.uniqueName = U(e10, [t10.name])), super(e10, t10), this.table = e10;
         }
         static [g.h] = "MySqlColumn";
       }
@@ -81344,12 +81697,12 @@ var require_isnmgm95cce = __commonJS({
           return "string" == typeof e10 ? Number(e10) : e10;
         }
       }
-      function eU(e10, t10) {
+      function ek(e10, t10) {
         let { name: i2, config: s2 } = F(e10, t10);
         return new eF(i2, s2);
       }
-      e.s(["f", 0, eU], 67248);
-      class ek extends z {
+      e.s(["f", 0, ek], 67248);
+      class eU extends z {
         static [g.h] = "MySqlJsonBuilder";
         constructor(e10) {
           super(e10, "json", "MySqlJson");
@@ -81368,7 +81721,7 @@ var require_isnmgm95cce = __commonJS({
         }
       }
       function ez(e10) {
-        return new ek(e10 ?? "");
+        return new eU(e10 ?? "");
       }
       e.s(["f", 0, ez], 80984);
       class eV extends R {
@@ -81671,7 +82024,7 @@ var require_isnmgm95cce = __commonJS({
         return (0, g.f)(e10, tv) ? [`${e10[w.s.Symbol.BaseName]}`] : (0, g.f)(e10, q.Q) ? e10._.usedTables ?? [] : (0, g.f)(e10, S.o) ? e10.usedTables ?? [] : [];
       }
       e.s(["d", 0, tv, "f", 0, (e10, t10, i2) => (function(e11, t11, i3, s2, n2 = e11) {
-        let r2 = new tv(e11, s2, n2), l2 = Object.fromEntries(Object.entries("function" == typeof t11 ? t11({ bigint: X, binary: et, boolean: en, char: ea, customType: ec, date: em, datetime: ew, decimal: eq, double: eM, mysqlEnum: eQ, float: eE, int: eU, json: ez, mediumint: eJ, real: eW, serial: eZ, smallint: e2, text: e8, time: tt, timestamp: to, tinyint: th, varbinary: tg, varchar: ty, year: tw, longtext: e7, mediumtext: e9, tinytext: e4 }) : t11).map(([e12, t12]) => {
+        let r2 = new tv(e11, s2, n2), l2 = Object.fromEntries(Object.entries("function" == typeof t11 ? t11({ bigint: X, binary: et, boolean: en, char: ea, customType: ec, date: em, datetime: ew, decimal: eq, double: eM, mysqlEnum: eQ, float: eE, int: ek, json: ez, mediumint: eJ, real: eW, serial: eZ, smallint: e2, text: e8, time: tt, timestamp: to, tinyint: th, varbinary: tg, varchar: ty, year: tw, longtext: e7, mediumtext: e9, tinytext: e4 }) : t11).map(([e12, t12]) => {
           t12.setName(e12);
           let i4 = t12.build(r2);
           return r2[tN].push(...t12.buildForeignKeys(i4, r2)), [e12, i4];
@@ -81793,10 +82146,10 @@ params: ${i2}`), this.query = t10, this.params = i2, this.cause = s2, Error.capt
       tE.f, g.h, tE.t, g.h;
       var tF = tA, tP = tA;
       tP.f, g.h, g.h, tF.t, g.h, g.h, tF.t, g.h;
-      var tU = tA;
-      tU.f, g.h, tU.t, g.h;
       var tk = tA;
       tk.f, g.h, tk.t, g.h;
+      var tU = tA;
+      tU.f, g.h, tU.t, g.h;
       var tK = tA;
       g.h, tK.t, g.h;
       var tz = tA;
@@ -82618,12 +82971,12 @@ params: ${i2}`), this.query = t10, this.params = i2, this.cause = s2, Error.capt
             } else A2.push(l.B`${l.B.raw(t3.joinType)} join${n3} ${i3}${r3}`);
             e3 < u2.length - 1 && A2.push(l.B` `);
           }
-          let L2 = l.B.join(A2), Q2 = n2 ? l.B` where ${n2}` : void 0, O2 = r2 ? l.B` having ${r2}` : void 0, j2 = this.buildOrderBy(c2), E2 = d2 && d2.length > 0 ? l.B` group by ${l.B.join(d2, l.B`, `)}` : void 0, F2 = this.buildLimit(g2), P2 = m2 ? l.B` offset ${m2}` : void 0, U2 = this.buildIndex({ indexes: w2, indexFor: "USE" }), k2 = this.buildIndex({ indexes: N2, indexFor: "FORCE" }), K2 = this.buildIndex({ indexes: v2, indexFor: "IGNORE" });
+          let L2 = l.B.join(A2), Q2 = n2 ? l.B` where ${n2}` : void 0, O2 = r2 ? l.B` having ${r2}` : void 0, j2 = this.buildOrderBy(c2), E2 = d2 && d2.length > 0 ? l.B` group by ${l.B.join(d2, l.B`, `)}` : void 0, F2 = this.buildLimit(g2), P2 = m2 ? l.B` offset ${m2}` : void 0, k2 = this.buildIndex({ indexes: w2, indexFor: "USE" }), U2 = this.buildIndex({ indexes: N2, indexFor: "FORCE" }), K2 = this.buildIndex({ indexes: v2, indexFor: "IGNORE" });
           if (y2) {
             let { config: e3, strength: t3 } = y2;
             B2 = l.B` for ${l.B.raw(t3)}`, e3.noWait ? B2.append(l.B` nowait`) : e3.skipLocked && B2.append(l.B` skip locked`);
           }
-          let z2 = l.B`${$2}select${q2} ${T2} from ${M2}${U2}${k2}${K2}${L2}${Q2}${E2}${O2}${j2}${F2}${P2}${B2}`;
+          let z2 = l.B`${$2}select${q2} ${T2} from ${M2}${k2}${U2}${K2}${L2}${Q2}${E2}${O2}${j2}${F2}${P2}${B2}`;
           return S2.length > 0 ? this.buildSetOperations(z2, S2) : z2;
         }
         buildSetOperations(e2, t2) {
@@ -82915,7 +83268,7 @@ params: ${i2}`), this.query = t10, this.params = i2, this.cause = s2, Error.capt
         };
       }
       (0, f.X)(E, [c.f]);
-      let P = () => ({ union: U, unionAll: k, intersect: K, intersectAll: z, except: V, exceptAll: R }), U = F("union", false), k = F("union", true), K = F("intersect", false), z = F("intersect", true), V = F("except", false), R = F("except", true);
+      let P = () => ({ union: k, unionAll: U, intersect: K, intersectAll: z, except: V, exceptAll: R }), k = F("union", false), U = F("union", true), K = F("intersect", false), z = F("intersect", true), V = F("except", false), R = F("except", true);
       class J {
         static [s.h] = "MySqlQueryBuilder";
         dialect;
@@ -83372,10 +83725,10 @@ params: ${i2}`), this.query = t10, this.params = i2, this.cause = s2, Error.capt
         return em({}, e2);
       };
       var ey = e.i(92206), eb = e.i(76877), eS = e.i(67248), ew = e.i(75002), eN = e.i(43936), ev = e.i(4734), eB = e.i(80984), e_ = e.i(34692), ex = e.i(27192), e$ = e.i(21991);
-      let eq = () => (0, e$.N)(), eT = (0, C.f)("ng_users", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), username: (0, ey.f)("username", { length: 32 }).notNull(), name: (0, ey.f)("name", { length: 120 }).notNull(), phone: (0, ey.f)("phone", { length: 32 }), phoneVerified: (0, eN.f)("phone_verified").notNull().default(false), migrated: (0, eN.f)("migrated").notNull().default(false), owner: (0, eN.f)("owner").notNull().default(false), email: (0, ey.f)("email", { length: 190 }), passwordHash: (0, ey.f)("password_hash", { length: 255 }).notNull(), avatarUrl: (0, ey.f)("avatar_url", { length: 1024 }), coverUrl: (0, ey.f)("cover_url", { length: 1024 }), bio: (0, ey.f)("bio", { length: 500 }), city: (0, ey.f)("city", { length: 80 }), verified: (0, eN.f)("verified").notNull().default(false), premium: (0, eN.f)("premium").notNull().default(false), status: (0, ey.f)("status", { length: 16 }).notNull().default("offline"), lastSeen: (0, e_.f)("last_seen", { mode: "date" }), settings: (0, eB.f)("settings").$type(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_users_username_idx").on(e2.username), (0, ex.v)("ngx_users_phone_idx").on(e2.phone), (0, ex.y)("ngx_users_city_idx").on(e2.city)]), eI = (0, C.f)("ng_sessions", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), device: (0, ey.f)("device", { length: 255 }), region: (0, ey.f)("region", { length: 120 }), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow(), expiresAt: (0, e_.f)("expires_at", { mode: "date" }).notNull() }, (e2) => [(0, ex.y)("ngx_sessions_user_idx").on(e2.userId, e2.createdAt)]), eM = (0, C.f)("ng_auth_codes", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), phone: (0, ey.f)("phone", { length: 32 }).notNull(), codeHash: (0, ey.f)("code_hash", { length: 64 }).notNull(), purpose: (0, ey.f)("purpose", { length: 16 }).notNull().default("login"), channel: (0, ey.f)("channel", { length: 16 }).notNull().default("in-app"), attempts: (0, eS.f)("attempts").notNull().default(0), consumed: (0, eN.f)("consumed").notNull().default(false), expiresAt: (0, e_.f)("expires_at", { mode: "date" }).notNull(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_auth_codes_phone_idx").on(e2.phone, e2.createdAt)]), eC = (0, C.f)("ng_contacts", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), phone: (0, ey.f)("phone", { length: 32 }).notNull(), name: (0, ey.f)("name", { length: 160 }), source: (0, ey.f)("source", { length: 16 }).notNull().default("manual"), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_contacts_user_phone_idx").on(e2.userId, e2.phone), (0, ex.y)("ngx_contacts_phone_idx").on(e2.phone)]), eA = (0, C.f)("ng_follows", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), followerId: (0, ey.f)("follower_id", { length: 36 }).notNull(), followingId: (0, ey.f)("following_id", { length: 36 }).notNull(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_follows_pair_idx").on(e2.followerId, e2.followingId), (0, ex.y)("ngx_follows_target_idx").on(e2.followingId)]), eD = (0, C.f)("ng_chats", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), type: (0, ey.f)("type", { length: 12 }).notNull().default("direct"), title: (0, ey.f)("title", { length: 200 }), avatarUrl: (0, ey.f)("avatar_url", { length: 1024 }), about: (0, ey.f)("about", { length: 500 }), ownerId: (0, ey.f)("owner_id", { length: 36 }), membersCount: (0, eS.f)("members_count").notNull().default(1), lastMessageAt: (0, e_.f)("last_message_at", { mode: "date" }), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_chats_last_idx").on(e2.lastMessageAt)]), eL = (0, C.f)("ng_chat_members", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), chatId: (0, ey.f)("chat_id", { length: 36 }).notNull(), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), role: (0, ey.f)("role", { length: 12 }).notNull().default("member"), pinned: (0, eN.f)("pinned").notNull().default(false), muted: (0, eN.f)("muted").notNull().default(false), lastReadAt: (0, e_.f)("last_read_at", { mode: "date" }), typingUntil: (0, e_.f)("typing_until", { mode: "date" }), joinedAt: (0, e_.f)("joined_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_chat_members_pair_idx").on(e2.chatId, e2.userId), (0, ex.y)("ngx_chat_members_user_idx").on(e2.userId)]), eQ = (0, C.f)("ng_messages", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), chatId: (0, ey.f)("chat_id", { length: 36 }).notNull(), senderId: (0, ey.f)("sender_id", { length: 36 }).notNull(), kind: (0, ey.f)("kind", { length: 12 }).notNull().default("text"), body: (0, eb.n)("body"), mediaUrl: (0, ey.f)("media_url", { length: 1024 }), replyToId: (0, ey.f)("reply_to_id", { length: 36 }), forwardedFrom: (0, ey.f)("forwarded_from", { length: 160 }), views: (0, eS.f)("views").notNull().default(0), edited: (0, eN.f)("edited").notNull().default(false), deleted: (0, eN.f)("deleted").notNull().default(false), blockHeight: (0, eS.f)("block_height"), blockHash: (0, ey.f)("block_hash", { length: 64 }), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_messages_chat_idx").on(e2.chatId, e2.createdAt, e2.id), (0, ex.y)("ngx_messages_sender_idx").on(e2.senderId, e2.createdAt), (0, ex.y)("ngx_messages_reply_idx").on(e2.replyToId)]), eO = (0, C.f)("ng_reactions", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), messageId: (0, ey.f)("message_id", { length: 36 }).notNull(), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), emoji: (0, ey.f)("emoji", { length: 32 }).notNull().default("\u2764"), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_reactions_pair_idx").on(e2.messageId, e2.userId, e2.emoji), (0, ex.y)("ngx_reactions_msg_idx").on(e2.messageId)]), ej = (0, C.f)("ng_posts", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), authorId: (0, ey.f)("author_id", { length: 36 }).notNull(), kind: (0, ey.f)("kind", { length: 12 }).notNull().default("feed"), caption: (0, eb.n)("caption"), mediaUrl: (0, ey.f)("media_url", { length: 1024 }).notNull(), thumbUrl: (0, ey.f)("thumb_url", { length: 1024 }), mediaType: (0, ey.f)("media_type", { length: 12 }).notNull().default("image"), location: (0, ey.f)("location", { length: 200 }), music: (0, ey.f)("music", { length: 200 }), hashtags: (0, eB.f)("hashtags").$type(), durationSec: (0, eS.f)("duration_sec"), views: (0, eS.f)("views").notNull().default(0), likesCount: (0, eS.f)("likes_count").notNull().default(0), commentsCount: (0, eS.f)("comments_count").notNull().default(0), sharesCount: (0, eS.f)("shares_count").notNull().default(0), viewers: (0, eB.f)("viewers").$type(), blockHash: (0, ey.f)("block_hash", { length: 64 }), expiresAt: (0, e_.f)("expires_at", { mode: "date" }), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_posts_kind_idx").on(e2.kind, e2.createdAt), (0, ex.y)("ngx_posts_author_idx").on(e2.authorId, e2.createdAt)]), eE = (0, C.f)("ng_comments", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), postId: (0, ey.f)("post_id", { length: 36 }).notNull(), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), body: (0, eb.n)("body").notNull(), likesCount: (0, eS.f)("likes_count").notNull().default(0), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_comments_post_idx").on(e2.postId, e2.createdAt)]), eF = (0, C.f)("ng_likes", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), targetId: (0, ey.f)("target_id", { length: 36 }).notNull(), targetType: (0, ey.f)("target_type", { length: 12 }).notNull().default("post"), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_likes_pair_idx").on(e2.userId, e2.targetId, e2.targetType), (0, ex.y)("ngx_likes_target_idx").on(e2.targetId)]), eP = (0, C.f)("ng_notifications", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), type: (0, ey.f)("type", { length: 24 }).notNull().default("message"), title: (0, ey.f)("title", { length: 200 }).notNull(), body: (0, ey.f)("body", { length: 500 }), refId: (0, ey.f)("ref_id", { length: 36 }), read: (0, eN.f)("read").notNull().default(false), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_notifications_user_idx").on(e2.userId, e2.createdAt)]), eU = (0, C.f)("wm_blocks", { height: (0, eS.f)("height").autoincrement().primaryKey(), hash: (0, ey.f)("hash", { length: 64 }).notNull(), prevHash: (0, ey.f)("prev_hash", { length: 64 }).notNull(), txHash: (0, ey.f)("tx_hash", { length: 64 }).notNull(), merkleRoot: (0, ey.f)("merkle_root", { length: 64 }).notNull(), shardId: (0, ey.f)("shard_id", { length: 24 }).notNull(), nodeId: (0, ey.f)("node_id", { length: 48 }).notNull(), kind: (0, ey.f)("kind", { length: 16 }).notNull().default("chat"), refId: (0, ey.f)("ref_id", { length: 36 }), txCount: (0, eS.f)("tx_count").notNull().default(1), sizeBytes: (0, eS.f)("size_bytes").notNull().default(0), latencyMs: (0, eS.f)("latency_ms").notNull().default(0), sealedAt: (0, e_.f)("sealed_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_blocks_hash_idx").on(e2.hash), (0, ex.y)("ngx_blocks_shard_idx").on(e2.shardId, e2.height)]), ek = (0, C.f)("wm_nodes", { id: (0, ey.f)("id", { length: 36 }).primaryKey(), name: (0, ey.f)("name", { length: 120 }).notNull(), region: (0, ey.f)("region", { length: 80 }).notNull(), city: (0, ey.f)("city", { length: 80 }).notNull(), country: (0, ey.f)("country", { length: 8 }).notNull().default("UZ"), provider: (0, ey.f)("provider", { length: 24 }).notNull().default("cloudflare"), role: (0, ey.f)("role", { length: 16 }).notNull().default("relay"), status: (0, ey.f)("status", { length: 16 }).notNull().default("healthy"), loadPct: (0, ev.f)("load_pct").notNull().default(0), capacityUsers: (0, eS.f)("capacity_users").notNull().default(250), usersServed: (0, eS.f)("users_served").notNull().default(0), shards: (0, eB.f)("shards").$type(), latencyMs: (0, eS.f)("latency_ms").notNull().default(12), uptimePct: (0, ev.f)("uptime_pct").notNull().default(99.98), x: (0, ev.f)("x").notNull().default(0.5), y: (0, ev.f)("y").notNull().default(0.5), lastPing: (0, e_.f)("last_ping", { mode: "date" }).notNull().defaultNow(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_nodes_status_idx").on(e2.status)]), eK = (0, C.f)("wm_network_meta", { id: (0, eS.f)("id").primaryKey().default(1), simulatedUsers: (0, eS.f)("simulated_users").notNull().default(0), simulatedCalls: (0, eS.f)("simulated_calls").notNull().default(0), epoch: (0, eS.f)("epoch").notNull().default(1), consensus: (0, ey.f)("consensus", { length: 80 }).notNull().default("WebMesh BFT \xB7 v3"), version: (0, ey.f)("version", { length: 40 }).notNull().default("50gram/1.1.0"), updatedAt: (0, e_.f)("updated_at", { mode: "date" }).notNull().defaultNow() }), ez = (0, C.f)("turn_nodes", { id: (0, ey.f)("id", { length: 36 }).primaryKey(), name: (0, ey.f)("name", { length: 120 }).notNull(), host: (0, ey.f)("host", { length: 190 }).notNull(), port: (0, eS.f)("port").notNull().default(3478), transport: (0, ey.f)("transport", { length: 8 }).notNull().default("turn"), protocol: (0, ey.f)("protocol", { length: 8 }).notNull().default("udp"), region: (0, ey.f)("region", { length: 80 }).notNull(), city: (0, ey.f)("city", { length: 80 }).notNull(), country: (0, ey.f)("country", { length: 8 }).notNull().default("UZ"), zone: (0, ey.f)("zone", { length: 32 }).notNull().default("uz-east"), provider: (0, ey.f)("provider", { length: 24 }).notNull().default("cloudflare"), status: (0, ey.f)("status", { length: 16 }).notNull().default("online"), score: (0, ev.f)("score").notNull().default(100), failures: (0, eS.f)("failures").notNull().default(0), softLimit: (0, eS.f)("soft_limit").notNull().default(320), hardLimit: (0, eS.f)("hard_limit").notNull().default(420), loadPct: (0, ev.f)("load_pct").notNull().default(0), capacityConcurrent: (0, eS.f)("capacity_concurrent").notNull().default(400), activeSessions: (0, eS.f)("active_sessions").notNull().default(0), peakSessions: (0, eS.f)("peak_sessions").notNull().default(0), bitrateKbps: (0, eS.f)("bitrate_kbps").notNull().default(0), rttMs: (0, eS.f)("rtt_ms").notNull().default(18), lossPct: (0, ev.f)("loss_pct").notNull().default(0), ewmaRttMs: (0, ev.f)("ewma_rtt_ms").notNull().default(0), ewmaLossPct: (0, ev.f)("ewma_loss_pct").notNull().default(0), priority: (0, eS.f)("priority").notNull().default(10), secretRef: (0, ey.f)("secret_ref", { length: 64 }).notNull().default("MEDIAGRID_TURN_SECRET"), x: (0, ev.f)("x").notNull().default(0.5), y: (0, ev.f)("y").notNull().default(0.5), lastFailureAt: (0, e_.f)("last_failure_at", { mode: "date" }), lastPing: (0, e_.f)("last_ping", { mode: "date" }).notNull().defaultNow(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_turn_status_idx").on(e2.status, e2.score)]), eV = (0, C.f)("rtc_sessions", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), chatId: (0, ey.f)("chat_id", { length: 36 }), kind: (0, ey.f)("kind", { length: 12 }).notNull().default("video"), callerId: (0, ey.f)("caller_id", { length: 36 }).notNull(), calleeId: (0, ey.f)("callee_id", { length: 36 }), status: (0, ey.f)("status", { length: 12 }).notNull().default("ringing"), relayId: (0, ey.f)("relay_id", { length: 36 }), candidateType: (0, ey.f)("candidate_type", { length: 16 }), iceState: (0, ey.f)("ice_state", { length: 16 }).notNull().default("new"), connState: (0, ey.f)("conn_state", { length: 16 }).notNull().default("new"), bytesSent: (0, ew.f)("bytes_sent", { mode: "number" }).notNull().default(0), bytesRecv: (0, ew.f)("bytes_recv", { mode: "number" }).notNull().default(0), avgRttMs: (0, eS.f)("avg_rtt_ms").notNull().default(0), avgLossPct: (0, ev.f)("avg_loss_pct").notNull().default(0), avgJitterMs: (0, ev.f)("avg_jitter_ms").notNull().default(0), peakKbps: (0, eS.f)("peak_kbps").notNull().default(0), avgFps: (0, ev.f)("avg_fps").notNull().default(0), heals: (0, eS.f)("heals").notNull().default(0), restarts: (0, eS.f)("restarts").notNull().default(0), reconnects: (0, eS.f)("reconnects").notNull().default(0), freezes: (0, eS.f)("freezes").notNull().default(0), policyLevel: (0, ey.f)("policy_level", { length: 4 }).notNull().default("L0"), lastAdvice: (0, eB.f)("last_advice").$type(), relayHistory: (0, eB.f)("relay_history").$type(), resyncToken: (0, ey.f)("resync_token", { length: 64 }), quality: (0, eS.f)("quality").notNull().default(100), startedAt: (0, e_.f)("started_at", { mode: "date" }).notNull().defaultNow(), answeredAt: (0, e_.f)("answered_at", { mode: "date" }), endedAt: (0, e_.f)("ended_at", { mode: "date" }), endedReason: (0, ey.f)("ended_reason", { length: 120 }), blockHash: (0, ey.f)("block_hash", { length: 64 }) }, (e2) => [(0, ex.y)("ngx_rtc_sessions_callee_idx").on(e2.calleeId, e2.status), (0, ex.y)("ngx_rtc_sessions_started_idx").on(e2.startedAt)]), eR = (0, C.f)("rtc_events", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), callId: (0, ey.f)("call_id", { length: 36 }).notNull(), userId: (0, ey.f)("user_id", { length: 36 }), type: (0, ey.f)("type", { length: 16 }).notNull().default("stats"), payload: (0, eB.f)("payload").$type(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_rtc_events_call_idx").on(e2.callId, e2.createdAt)]), eJ = (0, C.f)("rtc_signals", { id: (0, eS.f)("id").autoincrement().primaryKey(), callId: (0, ey.f)("call_id", { length: 36 }).notNull(), fromUserId: (0, ey.f)("user_id", { length: 36 }), toUserId: (0, ey.f)("to_user_id", { length: 36 }), kind: (0, ey.f)("kind", { length: 20 }).notNull(), payload: (0, eB.f)("payload").$type(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_rtc_signals_call_idx").on(e2.callId, e2.id), (0, ex.y)("ngx_rtc_signals_created_idx").on(e2.createdAt)]);
-      e.s(["authCodes", 0, eM, "blocks", 0, eU, "chatMembers", 0, eL, "chats", 0, eD, "comments", 0, eE, "contacts", 0, eC, "follows", 0, eA, "likes", 0, eF, "messages", 0, eQ, "networkMeta", 0, eK, "nodes", 0, ek, "notifications", 0, eP, "posts", 0, ej, "reactions", 0, eO, "rtcEvents", 0, eR, "rtcSessions", 0, eV, "rtcSignals", 0, eJ, "sessions", 0, eI, "turnNodes", 0, ez, "users", 0, eT], 18916);
-      var eG = e.i(18916);
-      let eY = ep(globalThis.__gram50Tidb ?? (t = null, new Proxy({}, { get(e2, s2) {
+      let eq = () => (0, e$.N)(), eT = (0, C.f)("ng_users", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), username: (0, ey.f)("username", { length: 32 }).notNull(), name: (0, ey.f)("name", { length: 120 }).notNull(), phone: (0, ey.f)("phone", { length: 32 }), phoneVerified: (0, eN.f)("phone_verified").notNull().default(false), migrated: (0, eN.f)("migrated").notNull().default(false), owner: (0, eN.f)("owner").notNull().default(false), email: (0, ey.f)("email", { length: 190 }), passwordHash: (0, ey.f)("password_hash", { length: 255 }).notNull(), avatarUrl: (0, ey.f)("avatar_url", { length: 1024 }), coverUrl: (0, ey.f)("cover_url", { length: 1024 }), bio: (0, ey.f)("bio", { length: 500 }), city: (0, ey.f)("city", { length: 80 }), verified: (0, eN.f)("verified").notNull().default(false), premium: (0, eN.f)("premium").notNull().default(false), status: (0, ey.f)("status", { length: 16 }).notNull().default("offline"), lastSeen: (0, e_.f)("last_seen", { mode: "date" }), settings: (0, eB.f)("settings").$type(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_users_username_idx").on(e2.username), (0, ex.v)("ngx_users_phone_idx").on(e2.phone), (0, ex.y)("ngx_users_city_idx").on(e2.city)]), eI = (0, C.f)("ng_sessions", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), device: (0, ey.f)("device", { length: 255 }), region: (0, ey.f)("region", { length: 120 }), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow(), expiresAt: (0, e_.f)("expires_at", { mode: "date" }).notNull() }, (e2) => [(0, ex.y)("ngx_sessions_user_idx").on(e2.userId, e2.createdAt)]), eM = (0, C.f)("ng_auth_codes", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), phone: (0, ey.f)("phone", { length: 32 }).notNull(), codeHash: (0, ey.f)("code_hash", { length: 64 }).notNull(), purpose: (0, ey.f)("purpose", { length: 16 }).notNull().default("login"), channel: (0, ey.f)("channel", { length: 16 }).notNull().default("in-app"), attempts: (0, eS.f)("attempts").notNull().default(0), consumed: (0, eN.f)("consumed").notNull().default(false), expiresAt: (0, e_.f)("expires_at", { mode: "date" }).notNull(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_auth_codes_phone_idx").on(e2.phone, e2.createdAt)]), eC = (0, C.f)("ng_contacts", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), phone: (0, ey.f)("phone", { length: 32 }).notNull(), name: (0, ey.f)("name", { length: 160 }), source: (0, ey.f)("source", { length: 16 }).notNull().default("manual"), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_contacts_user_phone_idx").on(e2.userId, e2.phone), (0, ex.y)("ngx_contacts_phone_idx").on(e2.phone)]), eA = (0, C.f)("ng_follows", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), followerId: (0, ey.f)("follower_id", { length: 36 }).notNull(), followingId: (0, ey.f)("following_id", { length: 36 }).notNull(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_follows_pair_idx").on(e2.followerId, e2.followingId), (0, ex.y)("ngx_follows_target_idx").on(e2.followingId)]), eD = (0, C.f)("ng_chats", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), type: (0, ey.f)("type", { length: 12 }).notNull().default("direct"), title: (0, ey.f)("title", { length: 200 }), avatarUrl: (0, ey.f)("avatar_url", { length: 1024 }), about: (0, ey.f)("about", { length: 500 }), ownerId: (0, ey.f)("owner_id", { length: 36 }), membersCount: (0, eS.f)("members_count").notNull().default(1), lastMessageAt: (0, e_.f)("last_message_at", { mode: "date" }), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_chats_last_idx").on(e2.lastMessageAt)]), eL = (0, C.f)("ng_chat_members", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), chatId: (0, ey.f)("chat_id", { length: 36 }).notNull(), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), role: (0, ey.f)("role", { length: 12 }).notNull().default("member"), pinned: (0, eN.f)("pinned").notNull().default(false), muted: (0, eN.f)("muted").notNull().default(false), hidden: (0, eN.f)("hidden").notNull().default(false), lastReadAt: (0, e_.f)("last_read_at", { mode: "date" }), typingUntil: (0, e_.f)("typing_until", { mode: "date" }), joinedAt: (0, e_.f)("joined_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_chat_members_pair_idx").on(e2.chatId, e2.userId), (0, ex.y)("ngx_chat_members_user_idx").on(e2.userId)]), eQ = (0, C.f)("ng_messages", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), chatId: (0, ey.f)("chat_id", { length: 36 }).notNull(), senderId: (0, ey.f)("sender_id", { length: 36 }).notNull(), kind: (0, ey.f)("kind", { length: 12 }).notNull().default("text"), body: (0, eb.n)("body"), mediaUrl: (0, ey.f)("media_url", { length: 1024 }), replyToId: (0, ey.f)("reply_to_id", { length: 36 }), forwardedFrom: (0, ey.f)("forwarded_from", { length: 160 }), views: (0, eS.f)("views").notNull().default(0), edited: (0, eN.f)("edited").notNull().default(false), deleted: (0, eN.f)("deleted").notNull().default(false), blockHeight: (0, eS.f)("block_height"), blockHash: (0, ey.f)("block_hash", { length: 64 }), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_messages_chat_idx").on(e2.chatId, e2.createdAt, e2.id), (0, ex.y)("ngx_messages_sender_idx").on(e2.senderId, e2.createdAt), (0, ex.y)("ngx_messages_reply_idx").on(e2.replyToId)]), eO = (0, C.f)("ng_reactions", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), messageId: (0, ey.f)("message_id", { length: 36 }).notNull(), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), emoji: (0, ey.f)("emoji", { length: 32 }).notNull().default("\u2764"), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_reactions_pair_idx").on(e2.messageId, e2.userId, e2.emoji), (0, ex.y)("ngx_reactions_msg_idx").on(e2.messageId)]), ej = (0, C.f)("ng_posts", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), authorId: (0, ey.f)("author_id", { length: 36 }).notNull(), kind: (0, ey.f)("kind", { length: 12 }).notNull().default("feed"), caption: (0, eb.n)("caption"), mediaUrl: (0, ey.f)("media_url", { length: 1024 }).notNull(), thumbUrl: (0, ey.f)("thumb_url", { length: 1024 }), mediaType: (0, ey.f)("media_type", { length: 12 }).notNull().default("image"), location: (0, ey.f)("location", { length: 200 }), music: (0, ey.f)("music", { length: 200 }), hashtags: (0, eB.f)("hashtags").$type(), durationSec: (0, eS.f)("duration_sec"), views: (0, eS.f)("views").notNull().default(0), likesCount: (0, eS.f)("likes_count").notNull().default(0), commentsCount: (0, eS.f)("comments_count").notNull().default(0), sharesCount: (0, eS.f)("shares_count").notNull().default(0), viewers: (0, eB.f)("viewers").$type(), blockHash: (0, ey.f)("block_hash", { length: 64 }), deleted: (0, eN.f)("deleted").notNull().default(false), expiresAt: (0, e_.f)("expires_at", { mode: "date" }), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_posts_kind_idx").on(e2.kind, e2.createdAt), (0, ex.y)("ngx_posts_author_idx").on(e2.authorId, e2.createdAt)]), eE = (0, C.f)("ng_comments", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), postId: (0, ey.f)("post_id", { length: 36 }).notNull(), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), body: (0, eb.n)("body").notNull(), likesCount: (0, eS.f)("likes_count").notNull().default(0), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_comments_post_idx").on(e2.postId, e2.createdAt)]), eF = (0, C.f)("ng_likes", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), targetId: (0, ey.f)("target_id", { length: 36 }).notNull(), targetType: (0, ey.f)("target_type", { length: 12 }).notNull().default("post"), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_likes_pair_idx").on(e2.userId, e2.targetId, e2.targetType), (0, ex.y)("ngx_likes_target_idx").on(e2.targetId)]), eP = (0, C.f)("ng_blocks", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), blockedId: (0, ey.f)("blocked_id", { length: 36 }).notNull(), reason: (0, ey.f)("reason", { length: 200 }), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.v)("ngx_blocks_pair").on(e2.userId, e2.blockedId), (0, ex.y)("ngx_blocks_user").on(e2.userId)]), ek = (0, C.f)("ng_notifications", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), userId: (0, ey.f)("user_id", { length: 36 }).notNull(), type: (0, ey.f)("type", { length: 24 }).notNull().default("message"), title: (0, ey.f)("title", { length: 200 }).notNull(), body: (0, ey.f)("body", { length: 500 }), refId: (0, ey.f)("ref_id", { length: 36 }), read: (0, eN.f)("read").notNull().default(false), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_notifications_user_idx").on(e2.userId, e2.createdAt)]), eU = (0, C.f)("wm_blocks", { height: (0, eS.f)("height").autoincrement().primaryKey(), hash: (0, ey.f)("hash", { length: 64 }).notNull(), prevHash: (0, ey.f)("prev_hash", { length: 64 }).notNull(), txHash: (0, ey.f)("tx_hash", { length: 64 }).notNull(), merkleRoot: (0, ey.f)("merkle_root", { length: 64 }).notNull(), shardId: (0, ey.f)("shard_id", { length: 24 }).notNull(), nodeId: (0, ey.f)("node_id", { length: 48 }).notNull(), kind: (0, ey.f)("kind", { length: 16 }).notNull().default("chat"), refId: (0, ey.f)("ref_id", { length: 36 }), txCount: (0, eS.f)("tx_count").notNull().default(1), sizeBytes: (0, eS.f)("size_bytes").notNull().default(0), latencyMs: (0, eS.f)("latency_ms").notNull().default(0), sealedAt: (0, e_.f)("sealed_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_blocks_hash_idx").on(e2.hash), (0, ex.y)("ngx_blocks_shard_idx").on(e2.shardId, e2.height)]), eK = (0, C.f)("wm_nodes", { id: (0, ey.f)("id", { length: 36 }).primaryKey(), name: (0, ey.f)("name", { length: 120 }).notNull(), region: (0, ey.f)("region", { length: 80 }).notNull(), city: (0, ey.f)("city", { length: 80 }).notNull(), country: (0, ey.f)("country", { length: 8 }).notNull().default("UZ"), provider: (0, ey.f)("provider", { length: 24 }).notNull().default("cloudflare"), role: (0, ey.f)("role", { length: 16 }).notNull().default("relay"), status: (0, ey.f)("status", { length: 16 }).notNull().default("healthy"), loadPct: (0, ev.f)("load_pct").notNull().default(0), capacityUsers: (0, eS.f)("capacity_users").notNull().default(250), usersServed: (0, eS.f)("users_served").notNull().default(0), shards: (0, eB.f)("shards").$type(), latencyMs: (0, eS.f)("latency_ms").notNull().default(12), uptimePct: (0, ev.f)("uptime_pct").notNull().default(99.98), x: (0, ev.f)("x").notNull().default(0.5), y: (0, ev.f)("y").notNull().default(0.5), lastPing: (0, e_.f)("last_ping", { mode: "date" }).notNull().defaultNow(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_nodes_status_idx").on(e2.status)]), ez = (0, C.f)("wm_network_meta", { id: (0, eS.f)("id").primaryKey().default(1), simulatedUsers: (0, eS.f)("simulated_users").notNull().default(0), simulatedCalls: (0, eS.f)("simulated_calls").notNull().default(0), epoch: (0, eS.f)("epoch").notNull().default(1), consensus: (0, ey.f)("consensus", { length: 80 }).notNull().default("WebMesh BFT \xB7 v3"), version: (0, ey.f)("version", { length: 40 }).notNull().default("50gram/1.1.0"), updatedAt: (0, e_.f)("updated_at", { mode: "date" }).notNull().defaultNow() }), eV = (0, C.f)("turn_nodes", { id: (0, ey.f)("id", { length: 36 }).primaryKey(), name: (0, ey.f)("name", { length: 120 }).notNull(), host: (0, ey.f)("host", { length: 190 }).notNull(), port: (0, eS.f)("port").notNull().default(3478), transport: (0, ey.f)("transport", { length: 8 }).notNull().default("turn"), protocol: (0, ey.f)("protocol", { length: 8 }).notNull().default("udp"), region: (0, ey.f)("region", { length: 80 }).notNull(), city: (0, ey.f)("city", { length: 80 }).notNull(), country: (0, ey.f)("country", { length: 8 }).notNull().default("UZ"), zone: (0, ey.f)("zone", { length: 32 }).notNull().default("uz-east"), provider: (0, ey.f)("provider", { length: 24 }).notNull().default("cloudflare"), status: (0, ey.f)("status", { length: 16 }).notNull().default("online"), score: (0, ev.f)("score").notNull().default(100), failures: (0, eS.f)("failures").notNull().default(0), softLimit: (0, eS.f)("soft_limit").notNull().default(320), hardLimit: (0, eS.f)("hard_limit").notNull().default(420), loadPct: (0, ev.f)("load_pct").notNull().default(0), capacityConcurrent: (0, eS.f)("capacity_concurrent").notNull().default(400), activeSessions: (0, eS.f)("active_sessions").notNull().default(0), peakSessions: (0, eS.f)("peak_sessions").notNull().default(0), bitrateKbps: (0, eS.f)("bitrate_kbps").notNull().default(0), rttMs: (0, eS.f)("rtt_ms").notNull().default(18), lossPct: (0, ev.f)("loss_pct").notNull().default(0), ewmaRttMs: (0, ev.f)("ewma_rtt_ms").notNull().default(0), ewmaLossPct: (0, ev.f)("ewma_loss_pct").notNull().default(0), priority: (0, eS.f)("priority").notNull().default(10), secretRef: (0, ey.f)("secret_ref", { length: 64 }).notNull().default("MEDIAGRID_TURN_SECRET"), x: (0, ev.f)("x").notNull().default(0.5), y: (0, ev.f)("y").notNull().default(0.5), lastFailureAt: (0, e_.f)("last_failure_at", { mode: "date" }), lastPing: (0, e_.f)("last_ping", { mode: "date" }).notNull().defaultNow(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_turn_status_idx").on(e2.status, e2.score)]), eR = (0, C.f)("rtc_sessions", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), chatId: (0, ey.f)("chat_id", { length: 36 }), kind: (0, ey.f)("kind", { length: 12 }).notNull().default("video"), callerId: (0, ey.f)("caller_id", { length: 36 }).notNull(), calleeId: (0, ey.f)("callee_id", { length: 36 }), status: (0, ey.f)("status", { length: 12 }).notNull().default("ringing"), relayId: (0, ey.f)("relay_id", { length: 36 }), candidateType: (0, ey.f)("candidate_type", { length: 16 }), iceState: (0, ey.f)("ice_state", { length: 16 }).notNull().default("new"), connState: (0, ey.f)("conn_state", { length: 16 }).notNull().default("new"), bytesSent: (0, ew.f)("bytes_sent", { mode: "number" }).notNull().default(0), bytesRecv: (0, ew.f)("bytes_recv", { mode: "number" }).notNull().default(0), avgRttMs: (0, eS.f)("avg_rtt_ms").notNull().default(0), avgLossPct: (0, ev.f)("avg_loss_pct").notNull().default(0), avgJitterMs: (0, ev.f)("avg_jitter_ms").notNull().default(0), peakKbps: (0, eS.f)("peak_kbps").notNull().default(0), avgFps: (0, ev.f)("avg_fps").notNull().default(0), heals: (0, eS.f)("heals").notNull().default(0), restarts: (0, eS.f)("restarts").notNull().default(0), reconnects: (0, eS.f)("reconnects").notNull().default(0), freezes: (0, eS.f)("freezes").notNull().default(0), policyLevel: (0, ey.f)("policy_level", { length: 4 }).notNull().default("L0"), lastAdvice: (0, eB.f)("last_advice").$type(), relayHistory: (0, eB.f)("relay_history").$type(), resyncToken: (0, ey.f)("resync_token", { length: 64 }), quality: (0, eS.f)("quality").notNull().default(100), startedAt: (0, e_.f)("started_at", { mode: "date" }).notNull().defaultNow(), answeredAt: (0, e_.f)("answered_at", { mode: "date" }), endedAt: (0, e_.f)("ended_at", { mode: "date" }), endedReason: (0, ey.f)("ended_reason", { length: 120 }), blockHash: (0, ey.f)("block_hash", { length: 64 }) }, (e2) => [(0, ex.y)("ngx_rtc_sessions_callee_idx").on(e2.calleeId, e2.status), (0, ex.y)("ngx_rtc_sessions_started_idx").on(e2.startedAt)]), eJ = (0, C.f)("rtc_events", { id: (0, ey.f)("id", { length: 36 }).primaryKey().$defaultFn(eq), callId: (0, ey.f)("call_id", { length: 36 }).notNull(), userId: (0, ey.f)("user_id", { length: 36 }), type: (0, ey.f)("type", { length: 16 }).notNull().default("stats"), payload: (0, eB.f)("payload").$type(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_rtc_events_call_idx").on(e2.callId, e2.createdAt)]), eG = (0, C.f)("rtc_signals", { id: (0, eS.f)("id").autoincrement().primaryKey(), callId: (0, ey.f)("call_id", { length: 36 }).notNull(), fromUserId: (0, ey.f)("user_id", { length: 36 }), toUserId: (0, ey.f)("to_user_id", { length: 36 }), kind: (0, ey.f)("kind", { length: 20 }).notNull(), payload: (0, eB.f)("payload").$type(), createdAt: (0, e_.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (e2) => [(0, ex.y)("ngx_rtc_signals_call_idx").on(e2.callId, e2.id), (0, ex.y)("ngx_rtc_signals_created_idx").on(e2.createdAt)]);
+      e.s(["authCodes", 0, eM, "blocks", 0, eU, "chatMembers", 0, eL, "chats", 0, eD, "comments", 0, eE, "contacts", 0, eC, "follows", 0, eA, "likes", 0, eF, "messages", 0, eQ, "networkMeta", 0, ez, "nodes", 0, eK, "notifications", 0, ek, "posts", 0, ej, "reactions", 0, eO, "rtcEvents", 0, eJ, "rtcSessions", 0, eR, "rtcSignals", 0, eG, "sessions", 0, eI, "turnNodes", 0, eV, "userBlocks", 0, eP, "users", 0, eT], 18916);
+      var eY = e.i(18916);
+      let eW = ep(globalThis.__gram50Tidb ?? (t = null, new Proxy({}, { get(e2, s2) {
         let n2 = (() => {
           if (!t) {
             let e3 = process.env.TIDB_DATABASE_URL || process.env.DATABASE_URL;
@@ -83385,31 +83738,31 @@ params: ${i2}`), this.query = t10, this.params = i2, this.cause = s2, Error.capt
           return t;
         })(), r2 = n2[s2];
         return "function" == typeof r2 ? r2.bind(n2) : r2;
-      } })), { schema: eG, logger: false });
-      async function eW(e2, t2) {
+      } })), { schema: eY, logger: false });
+      async function eH(e2, t2) {
         let i2 = Array.isArray(t2) ? t2 : [t2], s2 = [];
         for (let t3 of i2) {
           let i3 = { ...t3 };
           if ("id" in i3) {
             i3.id || (i3.id = (0, e$.N)()), i3.createdAt || (i3.createdAt = /* @__PURE__ */ new Date()), "lastSeen" in i3 && !i3.lastSeen && (i3.lastSeen = /* @__PURE__ */ new Date());
             try {
-              await eY.insert(e2).values(i3);
+              await eW.insert(e2).values(i3);
             } catch (e3) {
               if (!/Duplicate|UNIQUE|duplicate/i.test(String(e3?.message ?? e3))) throw e3;
             }
             s2.push(i3);
           } else {
             i3.createdAt || (i3.createdAt = /* @__PURE__ */ new Date());
-            let t4 = await eY.insert(e2).values(i3).$returningId();
+            let t4 = await eW.insert(e2).values(i3).$returningId();
             s2.push({ ...i3, ...t4[0] ?? {} });
           }
         }
         return s2;
       }
-      async function eH(e2, t2, i2) {
-        return await eY.update(e2).set(t2).where(i2), eY.select().from(e2).where(i2).limit(1);
+      async function eX(e2, t2, i2) {
+        return await eW.update(e2).set(t2).where(i2), eW.select().from(e2).where(i2).limit(1);
       }
-      e.s(["r", 0, eY, "k", 0, eW, "Q", 0, eH], 79371);
+      e.s(["r", 0, eW, "k", 0, eH, "Q", 0, eX], 79371);
     }];
   }
 });
@@ -83429,118 +83782,118 @@ var require_pvqo_qnv_nqm = __commonJS({
     "use strict";
     module.exports = [61525, (e) => {
       "use strict";
-      var t = e.i(47909), r = e.i(74017), a = e.i(96250), s = e.i(59756), i = e.i(61916), n = e.i(74677), o = e.i(69741), l = e.i(16795), u = e.i(87718), d = e.i(95169), c = e.i(47587), p = e.i(66012), h = e.i(70101), f = e.i(26937), w = e.i(10372), m = e.i(93695), g = e.i(9580);
+      var t = e.i(47909), r = e.i(74017), s = e.i(96250), a = e.i(59756), i = e.i(61916), n = e.i(74677), o = e.i(69741), l = e.i(16795), u = e.i(87718), d = e.i(95169), c = e.i(47587), p = e.i(66012), h = e.i(70101), w = e.i(26937), f = e.i(10372), m = e.i(93695), g = e.i(9580);
       e.i(52474);
       var v = e.i(220);
       let R = new t.AppRouteRouteModule({ definition: { kind: r.f.APP_ROUTE, page: "/api/settings/route", pathname: "/api/settings", filename: "route", bundlePath: "" }, distDir: ".next", relativeProjectDir: "", resolvedPagePath: "[project]/src/app/api/settings/route.ts", nextConfigOutput: "standalone", userland: () => e.r(36189), ...{} }), { workAsyncStorage: y, workUnitAsyncStorage: x, serverHooks: E } = R;
       async function b(e2, t2, r2) {
-        r2.requestMeta && (0, s.R)(e2, r2.requestMeta), R.isDev && (0, s.i)(e2, "devRequestTimingInternalsEnd", process.hrtime.bigint());
-        let a2 = "/api/settings/route";
-        a2 = a2.replace(/\/index$/, "") || "/";
+        r2.requestMeta && (0, a.R)(e2, r2.requestMeta), R.isDev && (0, a.i)(e2, "devRequestTimingInternalsEnd", process.hrtime.bigint());
+        let s2 = "/api/settings/route";
+        s2 = s2.replace(/\/index$/, "") || "/";
         let { instrumentation: n2 } = await R.ensureInstrumentation(e2, { deferSpans: true });
-        return R.traceRequest(e2, { tracer: (0, i.v)(), spanName: `${e2.method || "GET"} ${a2}`, httpTarget: e2.url, instrumentation: n2 }, (s2, i2) => A(e2, t2, r2, a2, false, s2, i2));
+        return R.traceRequest(e2, { tracer: (0, i.v)(), spanName: `${e2.method || "GET"} ${s2}`, httpTarget: e2.url, instrumentation: n2 }, (a2, i2) => A(e2, t2, r2, s2, false, a2, i2));
       }
-      async function A(e2, t2, a2, y2, x2, E2, b2) {
+      async function A(e2, t2, s2, y2, x2, E2, b2) {
         let A2 = await R.prepare(e2, t2, { srcPage: y2, multiZoneDraftMode: x2 });
-        if (!A2) return t2.statusCode = 400, t2.end("Bad Request"), null == a2.waitUntil || a2.waitUntil.call(a2, Promise.resolve()), null;
-        let { buildId: C, deploymentId: P, params: T, nextConfig: S, parsedUrl: I, isDraftMode: O, prerenderManifest: U, routerServerContext: k, isOnDemandRevalidate: j, revalidateOnlyGenerated: M, resolvedPathname: q, clientReferenceManifest: H, serverActionsManifest: _, previewProps: D } = A2, L = (0, o.f)(y2), N = !!U.routes[q] && (R.isDev || (0, g.f)(q, R.cacheOwner, U.routes[q])), G = !!(U.dynamicRoutes[L] || N), $ = async () => ((null == k ? void 0 : k.render404) ? await k.render404(e2, t2, I, false) : t2.end("This page could not be found"), null);
-        if (G && !O) {
-          let e3 = U.dynamicRoutes[L];
+        if (!A2) return t2.statusCode = 400, t2.end("Bad Request"), null == s2.waitUntil || s2.waitUntil.call(s2, Promise.resolve()), null;
+        let { buildId: C, deploymentId: P, params: T, nextConfig: I, parsedUrl: S, isDraftMode: k, prerenderManifest: O, routerServerContext: U, isOnDemandRevalidate: j, revalidateOnlyGenerated: M, resolvedPathname: q, clientReferenceManifest: H, serverActionsManifest: _, previewProps: D } = A2, L = (0, o.f)(y2), N = !!O.routes[q] && (R.isDev || (0, g.f)(q, R.cacheOwner, O.routes[q])), G = !!(O.dynamicRoutes[L] || N), $ = async () => ((null == U ? void 0 : U.render404) ? await U.render404(e2, t2, S, false) : t2.end("This page could not be found"), null);
+        if (G && !k) {
+          let e3 = O.dynamicRoutes[L];
           if (e3 && false === e3.fallback && !N) {
-            if (S.adapterPath) return await $();
+            if (I.adapterPath) return await $();
             throw new m.NoFallbackError();
           }
         }
         let B = null;
-        !G || R.isDev || O || (B = "/index" === (B = q) ? "/" : B), _ && H && (0, n.f)({ page: y2, clientReferenceManifest: H, serverActionsManifest: _ });
-        let F = e2.method || "GET", J = (0, i.v)(), K = !!(null == k ? void 0 : k.isWrappedByNextServer), Q = !!(0, s.w)(e2, "minimalMode"), V = (0, s.w)(e2, "incrementalCache") || await R.getIncrementalCache(e2, S, D, U, Q);
+        !G || R.isDev || k || (B = "/index" === (B = q) ? "/" : B), _ && H && (0, n.f)({ page: y2, clientReferenceManifest: H, serverActionsManifest: _ });
+        let F = e2.method || "GET", J = (0, i.v)(), K = !!(null == U ? void 0 : U.isWrappedByNextServer), Q = !!(0, a.w)(e2, "minimalMode"), V = (0, a.w)(e2, "incrementalCache") || await R.getIncrementalCache(e2, I, D, O, Q);
         null == V || V.resetRequestCache(), globalThis.__incrementalCache = V;
-        let W = { params: T, previewProps: D, renderOpts: { experimental: { authInterrupts: !!S.experimental.authInterrupts, useCacheTimeout: S.experimental.useCacheTimeout, durableUseCacheEntries: !!S.experimental.durableUseCacheEntries }, cacheComponents: !!S.cacheComponents, validationLevel: S.experimental.instantInsights.validationLevel, isDraftMode: O, incrementalCache: V, hmrRefreshHash: (0, s.w)(e2, "hmrRefreshHash"), cacheLifeProfiles: S.cacheLife, staticPageGenerationTimeout: S.staticPageGenerationTimeout, waitUntil: a2.waitUntil, onClose: (e3) => {
+        let W = { params: T, previewProps: D, renderOpts: { experimental: { authInterrupts: !!I.experimental.authInterrupts, useCacheTimeout: I.experimental.useCacheTimeout, durableUseCacheEntries: !!I.experimental.durableUseCacheEntries }, cacheComponents: !!I.cacheComponents, validationLevel: I.experimental.instantInsights.validationLevel, isDraftMode: k, incrementalCache: V, hmrRefreshHash: (0, a.w)(e2, "hmrRefreshHash"), cacheLifeProfiles: I.cacheLife, staticPageGenerationTimeout: I.staticPageGenerationTimeout, waitUntil: s2.waitUntil, onClose: (e3) => {
           t2.on("close", e3);
         }, onAfterTaskError: void 0 }, sharedContext: { buildId: C, deploymentId: P } }, X = new l.x(e2), z = new l.e(t2), Z = u.k.fromNodeNextRequest(X, (0, u.t)(t2)), Y = async ({ previousCacheEntry: r2 }) => {
           try {
             if (!Q && j && M && !r2) return t2.statusCode = 404, t2.setHeader("x-nextjs-cache", "REVALIDATED"), t2.end("This page could not be found"), null;
-            let s2 = null === B ? await R.handle(Z, W) : await R.prerender(Z, W);
+            let a2 = null === B ? await R.handle(Z, W) : await R.prerender(Z, W);
             e2.fetchMetrics = W.renderOpts.fetchMetrics;
             let i2 = W.renderOpts.pendingWaitUntil;
-            i2 && a2.waitUntil && (a2.waitUntil(i2), i2 = void 0);
+            i2 && s2.waitUntil && (s2.waitUntil(i2), i2 = void 0);
             let n2 = W.renderOpts.collectedTags;
-            if (!G) return await (0, p.f)(X, z, s2, i2), null;
+            if (!G) return await (0, p.f)(X, z, a2, i2), null;
             {
-              let e3 = await s2.blob(), t3 = (0, h.S)(s2.headers);
-              n2 && (t3[w.M] = n2), !t3["content-type"] && e3.type && (t3["content-type"] = e3.type);
-              let r3 = void 0 !== W.renderOpts.collectedRevalidate && !(W.renderOpts.collectedRevalidate >= w.Q) && W.renderOpts.collectedRevalidate, a3 = void 0 === W.renderOpts.collectedExpire || W.renderOpts.collectedExpire >= w.Q ? false !== r3 && r3 > 0 ? S.expireTime : void 0 : W.renderOpts.collectedExpire;
-              return { value: { kind: v.x.APP_ROUTE, status: s2.status, body: Buffer.from(await e3.arrayBuffer()), headers: t3 }, cacheControl: { revalidate: r3, expire: a3 } };
+              let e3 = await a2.blob(), t3 = (0, h.S)(a2.headers);
+              n2 && (t3[f.M] = n2), !t3["content-type"] && e3.type && (t3["content-type"] = e3.type);
+              let r3 = void 0 !== W.renderOpts.collectedRevalidate && !(W.renderOpts.collectedRevalidate >= f.Q) && W.renderOpts.collectedRevalidate, s3 = void 0 === W.renderOpts.collectedExpire || W.renderOpts.collectedExpire >= f.Q ? false !== r3 && r3 > 0 ? I.expireTime : void 0 : W.renderOpts.collectedExpire;
+              return { value: { kind: v.x.APP_ROUTE, status: a2.status, body: Buffer.from(await e3.arrayBuffer()), headers: t3 }, cacheControl: { revalidate: r3, expire: s3 } };
             }
           } catch (t3) {
-            throw (null == r2 ? void 0 : r2.isStale) && await R.onRequestError(e2, t3, { routerKind: "App Router", routePath: y2, routeType: "route", revalidateReason: (0, c.f)({ isStaticGeneration: null !== B, isOnDemandRevalidate: j }) }, false, k), t3;
+            throw (null == r2 ? void 0 : r2.isStale) && await R.onRequestError(e2, t3, { routerKind: "App Router", routePath: y2, routeType: "route", revalidateReason: (0, c.f)({ isStaticGeneration: null !== B, isOnDemandRevalidate: j }) }, false, U), t3;
           }
-        }, ee = async (s2) => {
+        }, ee = async (a2) => {
           try {
             var n2, o2;
-            let s3 = await R.handleResponse({ req: e2, nextConfig: S, cacheKey: B, routeKind: r.f.APP_ROUTE, isFallback: false, previewProps: D, prerenderManifest: U, isRoutePPREnabled: false, isOnDemandRevalidate: j, revalidateOnlyGenerated: M, responseGenerator: Y, waitUntil: a2.waitUntil, isMinimalMode: Q });
-            if (null !== s3 && "error" in s3) throw s3.error;
+            let a3 = await R.handleResponse({ req: e2, nextConfig: I, cacheKey: B, routeKind: r.f.APP_ROUTE, isFallback: false, previewProps: D, prerenderManifest: O, isRoutePPREnabled: false, isOnDemandRevalidate: j, revalidateOnlyGenerated: M, responseGenerator: Y, waitUntil: s2.waitUntil, isMinimalMode: Q });
+            if (null !== a3 && "error" in a3) throw a3.error;
             if (!G) return;
-            if ((null == s3 || null == (n2 = s3.value) ? void 0 : n2.kind) !== v.x.APP_ROUTE) throw Error(`Invariant: app-route received invalid cache entry ${null == s3 || null == (o2 = s3.value) ? void 0 : o2.kind}`);
-            Q || t2.setHeader("x-nextjs-cache", j ? "REVALIDATED" : s3.isMiss ? "MISS" : s3.isStale ? "STALE" : "HIT"), O && t2.setHeader("Cache-Control", "private, no-cache, no-store, max-age=0, must-revalidate");
-            let i2 = (0, h.G)(s3.value.headers);
-            Q && G || i2.delete(w.M), !s3.cacheControl || t2.getHeader("Cache-Control") || i2.get("Cache-Control") || i2.set("Cache-Control", (0, f.f)(s3.cacheControl)), await (0, p.f)(X, z, new Response(s3.value.body, { headers: i2, status: s3.value.status || 200 }));
+            if ((null == a3 || null == (n2 = a3.value) ? void 0 : n2.kind) !== v.x.APP_ROUTE) throw Error(`Invariant: app-route received invalid cache entry ${null == a3 || null == (o2 = a3.value) ? void 0 : o2.kind}`);
+            Q || t2.setHeader("x-nextjs-cache", j ? "REVALIDATED" : a3.isMiss ? "MISS" : a3.isStale ? "STALE" : "HIT"), k && t2.setHeader("Cache-Control", "private, no-cache, no-store, max-age=0, must-revalidate");
+            let i2 = (0, h.G)(a3.value.headers);
+            Q && G || i2.delete(f.M), !a3.cacheControl || t2.getHeader("Cache-Control") || i2.get("Cache-Control") || i2.set("Cache-Control", (0, w.f)(a3.cacheControl)), await (0, p.f)(X, z, new Response(a3.value.body, { headers: i2, status: a3.value.status || 200 }));
             return;
           } catch (r2) {
-            if (r2 instanceof m.NoFallbackError || await R.onRequestError(e2, r2, { routerKind: "App Router", routePath: L, routeType: "route", revalidateReason: (0, c.f)({ isStaticGeneration: null !== B, isOnDemandRevalidate: j }) }, false, k), G) throw r2;
+            if (r2 instanceof m.NoFallbackError || await R.onRequestError(e2, r2, { routerKind: "App Router", routePath: L, routeType: "route", revalidateReason: (0, c.f)({ isStaticGeneration: null !== B, isOnDemandRevalidate: j }) }, false, U), G) throw r2;
             if (t2.headersSent) {
-              if (s2) {
+              if (a2) {
                 let e3 = r2 instanceof Error ? r2 : Error("Unknown app route error");
-                s2.recordException(e3), s2.setStatus({ code: i.J.ERROR, message: e3.message }), s2.setAttribute("error.type", e3.name);
+                a2.recordException(e3), a2.setStatus({ code: i.J.ERROR, message: e3.message }), a2.setAttribute("error.type", e3.name);
               }
               t2.writableEnded || t2.destroyed || t2.end();
             } else await (0, p.f)(X, z, new Response(null, { status: 500 }));
             return;
           } finally {
             (() => {
-              if (!s2) return;
+              if (!a2) return;
               let e3 = t2.statusCode;
-              s2.setAttributes({ "http.status_code": e3, "next.rsc": false }), e3 && e3 >= 500 && (s2.setStatus({ code: i.J.ERROR }), s2.setAttribute("error.type", e3.toString()));
+              a2.setAttributes({ "http.status_code": e3, "next.rsc": false }), e3 && e3 >= 500 && (a2.setStatus({ code: i.J.ERROR }), a2.setAttribute("error.type", e3.toString()));
               let r2 = J.getRootSpanAttributes();
               if (!r2) return;
               if (r2.get("next.span_type") !== d.q.handleRequest) return console.warn(`Unexpected root span type '${r2.get("next.span_type")}'. Please report this Next.js issue https://github.com/vercel/next.js`);
-              let a3 = r2.get("next.route") || L, n3 = `${F} ${a3}`;
-              s2.setAttributes({ "next.route": a3, "http.route": a3, "next.span_name": n3 }), s2.updateName(n3), b2 && b2 !== s2 && (b2.setAttribute("http.route", a3), b2.updateName(n3));
+              let s3 = r2.get("next.route") || L, n3 = `${F} ${s3}`;
+              a2.setAttributes({ "next.route": s3, "http.route": s3, "next.span_name": n3 }), a2.updateName(n3), b2 && b2 !== a2 && (b2.setAttribute("http.route", s3), b2.updateName(n3));
             })();
           }
         };
         K || void 0 === e2.url || null == E2 || E2.setAttribute("http.target", e2.url), await ee(E2);
       }
       e.s(["handler", 0, b, "patchFetch", 0, function() {
-        return (0, a.f)({ workAsyncStorage: y, workUnitAsyncStorage: x });
+        return (0, s.f)({ workAsyncStorage: y, workUnitAsyncStorage: x });
       }, "routeModule", 0, R, "serverHooks", 0, E, "workAsyncStorage", 0, y, "workUnitAsyncStorage", 0, x]);
     }, 36189, (e) => {
       "use strict";
-      var t = e.i(49129), r = e.i(75225), a = e.i(79371), s = e.i(18916), i = e.i(79832), n = e.i(21991), o = e.i(59861), l = e.i(61923);
+      var t = e.i(75225), r = e.i(49129), s = e.i(79371), a = e.i(18916), i = e.i(79832), n = e.i(21991), o = e.i(59861), l = e.i(61923);
       async function u() {
-        let e2 = await (0, i.f)(), n2 = await a.r.select().from(s.sessions).where((0, r.u)(s.sessions.userId, e2.id)).orderBy((0, t.A)(s.sessions.createdAt)).limit(8);
+        let e2 = await (0, i.f)(), n2 = await s.r.select().from(a.sessions).where((0, t.u)(a.sessions.userId, e2.id)).orderBy((0, r.A)(a.sessions.createdAt)).limit(8);
         return Response.json({ settings: (0, l.E)(e2.settings), defaults: l.I, profile: (0, i.r)(e2), sessions: n2.map((e3) => ({ id: e3.id, device: e3.device, region: e3.region, createdAt: e3.createdAt.toISOString(), expiresAt: e3.expiresAt.toISOString() })) });
       }
       async function d(e2) {
-        let t2 = await (0, i.f)(), u2 = await e2.json().catch(() => ({})), d2 = (0, l.E)({ ...t2.settings, ...u2.settings ?? {} }), c2 = { settings: d2 };
+        let r2 = await (0, i.f)(), u2 = await e2.json().catch(() => ({})), d2 = (0, l.E)({ ...r2.settings, ...u2.settings ?? {} }), c2 = { settings: d2 };
         for (let e3 of ["name", "bio", "city", "avatarUrl", "coverUrl", "phone", "email"]) "string" == typeof u2[e3] && (c2[e3] = u2[e3]);
         if ("string" == typeof u2.username) {
           let e3 = u2.username.trim().toLowerCase().replace(/^@/, "");
           if (!/^[a-z0-9_]{3,24}$/.test(e3)) return Response.json({ error: "Login formati noto'g'ri" }, { status: 400 });
-          let i2 = await a.r.select({ id: s.users.id }).from(s.users).where((0, r.u)(s.users.username, e3)).limit(1);
-          if (i2.length && i2[0].id !== t2.id) return Response.json({ error: "Bu login band" }, { status: 409 });
+          let i2 = await s.r.select({ id: a.users.id }).from(a.users).where((0, t.u)(a.users.username, e3)).limit(1);
+          if (i2.length && i2[0].id !== r2.id) return Response.json({ error: "Bu login band" }, { status: 409 });
           c2.username = e3;
         }
         if ("string" == typeof u2.newPassword && u2.newPassword.length >= 6) {
-          if (!await (0, n.B)(String(u2.currentPassword ?? ""), t2.passwordHash)) return Response.json({ error: "Joriy parol noto'g'ri" }, { status: 403 });
+          if (!await (0, n.B)(String(u2.currentPassword ?? ""), r2.passwordHash)) return Response.json({ error: "Joriy parol noto'g'ri" }, { status: 403 });
           c2.passwordHash = await (0, n.Z)(u2.newPassword);
         }
-        let [p] = await (0, a.Q)(s.users, c2, (0, r.u)(s.users.id, t2.id));
-        return await (0, o.X)({ kind: "profile", refId: t2.id, payload: { event: "profile.updated", keys: Object.keys(u2) } }).catch(() => null), Response.json({ user: { ...(0, i.r)(p), settings: d2 }, settings: d2 });
+        let [p] = await (0, s.Q)(a.users, c2, (0, t.u)(a.users.id, r2.id));
+        return await (0, o.X)({ kind: "profile", refId: r2.id, payload: { event: "profile.updated", keys: Object.keys(u2) } }).catch(() => null), Response.json({ user: { ...(0, i.r)(p), settings: d2 }, settings: d2 });
       }
-      async function c() {
-        let e2 = await (0, i.f)();
-        return await (0, o.X)({ kind: "system", refId: e2.id, payload: { event: "account.deleted", username: e2.username } }).catch(() => null), await a.r.delete(s.messages).where((0, r.u)(s.messages.senderId, e2.id)), await a.r.delete(s.posts).where((0, r.u)(s.posts.authorId, e2.id)), await a.r.delete(s.chatMembers).where((0, r.u)(s.chatMembers.userId, e2.id)), await a.r.delete(s.sessions).where((0, r.u)(s.sessions.userId, e2.id)), await a.r.delete(s.users).where((0, r.u)(s.users.id, e2.id)), await (0, i.F)(), Response.json({ ok: true });
+      async function c(e2) {
+        let r2 = await (0, i.f)(), n2 = await e2.json().catch(() => ({}));
+        return n2.sessionId ? (await s.r.delete(a.sessions).where((0, t.b)((0, t.u)(a.sessions.id, n2.sessionId), (0, t.u)(a.sessions.userId, r2.id))), Response.json({ ok: true, revoked: n2.sessionId })) : (await (0, o.X)({ kind: "system", refId: r2.id, payload: { event: "account.deleted", username: r2.username } }).catch(() => null), await s.r.delete(a.messages).where((0, t.u)(a.messages.senderId, r2.id)), await s.r.delete(a.posts).where((0, t.u)(a.posts.authorId, r2.id)), await s.r.delete(a.chatMembers).where((0, t.u)(a.chatMembers.userId, r2.id)), await s.r.delete(a.sessions).where((0, t.u)(a.sessions.userId, r2.id)), await s.r.delete(a.users).where((0, t.u)(a.users.id, r2.id)), await (0, i.F)(), Response.json({ ok: true }));
       }
       e.s(["DELETE", 0, c, "GET", 0, u, "PATCH", 0, d, "dynamic", 0, "force-dynamic"]);
     }];
@@ -83562,7 +83915,7 @@ var require_mo9m66p6fl = __commonJS({
     "use strict";
     module.exports = [75468, (e) => {
       "use strict";
-      var t = e.i(47909), r = e.i(74017), a = e.i(96250), i = e.i(59756), o = e.i(61916), s = e.i(74677), n = e.i(69741), l = e.i(16795), u = e.i(87718), d = e.i(95169), c = e.i(47587), p = e.i(66012), f = e.i(70101), h = e.i(26937), w = e.i(10372), m = e.i(93695), g = e.i(9580);
+      var t = e.i(47909), r = e.i(74017), a = e.i(96250), i = e.i(59756), o = e.i(61916), n = e.i(74677), s = e.i(69741), l = e.i(16795), u = e.i(87718), d = e.i(95169), c = e.i(47587), p = e.i(66012), f = e.i(70101), h = e.i(26937), w = e.i(10372), m = e.i(93695), g = e.i(9580);
       e.i(52474);
       var R = e.i(220);
       let v = new t.AppRouteRouteModule({ definition: { kind: r.f.APP_ROUTE, page: "/api/users/route", pathname: "/api/users", filename: "route", bundlePath: "" }, distDir: ".next", relativeProjectDir: "", resolvedPagePath: "[project]/src/app/api/users/route.ts", nextConfigOutput: "standalone", userland: () => e.r(52427), ...{} }), { workAsyncStorage: y, workUnitAsyncStorage: x, serverHooks: $ } = v;
@@ -83570,25 +83923,25 @@ var require_mo9m66p6fl = __commonJS({
         r2.requestMeta && (0, i.R)(e2, r2.requestMeta), v.isDev && (0, i.i)(e2, "devRequestTimingInternalsEnd", process.hrtime.bigint());
         let a2 = "/api/users/route";
         a2 = a2.replace(/\/index$/, "") || "/";
-        let { instrumentation: s2 } = await v.ensureInstrumentation(e2, { deferSpans: true });
-        return v.traceRequest(e2, { tracer: (0, o.v)(), spanName: `${e2.method || "GET"} ${a2}`, httpTarget: e2.url, instrumentation: s2 }, (i2, o2) => C(e2, t2, r2, a2, false, i2, o2));
+        let { instrumentation: n2 } = await v.ensureInstrumentation(e2, { deferSpans: true });
+        return v.traceRequest(e2, { tracer: (0, o.v)(), spanName: `${e2.method || "GET"} ${a2}`, httpTarget: e2.url, instrumentation: n2 }, (i2, o2) => C(e2, t2, r2, a2, false, i2, o2));
       }
       async function C(e2, t2, a2, y2, x2, $2, E2) {
         let C2 = await v.prepare(e2, t2, { srcPage: y2, multiZoneDraftMode: x2 });
         if (!C2) return t2.statusCode = 400, t2.end("Bad Request"), null == a2.waitUntil || a2.waitUntil.call(a2, Promise.resolve()), null;
-        let { buildId: P, deploymentId: b, params: T, nextConfig: A, parsedUrl: I, isDraftMode: k, prerenderManifest: S, routerServerContext: O, isOnDemandRevalidate: U, revalidateOnlyGenerated: B, resolvedPathname: j, clientReferenceManifest: _, serverActionsManifest: q, previewProps: M } = C2, D = (0, n.f)(y2), L = !!S.routes[j] && (v.isDev || (0, g.f)(j, v.cacheOwner, S.routes[j])), N = !!(S.dynamicRoutes[D] || L), G = async () => ((null == O ? void 0 : O.render404) ? await O.render404(e2, t2, I, false) : t2.end("This page could not be found"), null);
+        let { buildId: P, deploymentId: b, params: I, nextConfig: T, parsedUrl: A, isDraftMode: k, prerenderManifest: S, routerServerContext: O, isOnDemandRevalidate: U, revalidateOnlyGenerated: B, resolvedPathname: j, clientReferenceManifest: _, serverActionsManifest: q, previewProps: M } = C2, D = (0, s.f)(y2), L = !!S.routes[j] && (v.isDev || (0, g.f)(j, v.cacheOwner, S.routes[j])), N = !!(S.dynamicRoutes[D] || L), G = async () => ((null == O ? void 0 : O.render404) ? await O.render404(e2, t2, A, false) : t2.end("This page could not be found"), null);
         if (N && !k) {
           let e3 = S.dynamicRoutes[D];
           if (e3 && false === e3.fallback && !L) {
-            if (A.adapterPath) return await G();
+            if (T.adapterPath) return await G();
             throw new m.NoFallbackError();
           }
         }
         let H = null;
-        !N || v.isDev || k || (H = "/index" === (H = j) ? "/" : H), q && _ && (0, s.f)({ page: y2, clientReferenceManifest: _, serverActionsManifest: q });
-        let F = e2.method || "GET", J = (0, o.v)(), K = !!(null == O ? void 0 : O.isWrappedByNextServer), Q = !!(0, i.w)(e2, "minimalMode"), V = (0, i.w)(e2, "incrementalCache") || await v.getIncrementalCache(e2, A, M, S, Q);
+        !N || v.isDev || k || (H = "/index" === (H = j) ? "/" : H), q && _ && (0, n.f)({ page: y2, clientReferenceManifest: _, serverActionsManifest: q });
+        let F = e2.method || "GET", J = (0, o.v)(), K = !!(null == O ? void 0 : O.isWrappedByNextServer), Q = !!(0, i.w)(e2, "minimalMode"), V = (0, i.w)(e2, "incrementalCache") || await v.getIncrementalCache(e2, T, M, S, Q);
         null == V || V.resetRequestCache(), globalThis.__incrementalCache = V;
-        let W = { params: T, previewProps: M, renderOpts: { experimental: { authInterrupts: !!A.experimental.authInterrupts, useCacheTimeout: A.experimental.useCacheTimeout, durableUseCacheEntries: !!A.experimental.durableUseCacheEntries }, cacheComponents: !!A.cacheComponents, validationLevel: A.experimental.instantInsights.validationLevel, isDraftMode: k, incrementalCache: V, hmrRefreshHash: (0, i.w)(e2, "hmrRefreshHash"), cacheLifeProfiles: A.cacheLife, staticPageGenerationTimeout: A.staticPageGenerationTimeout, waitUntil: a2.waitUntil, onClose: (e3) => {
+        let W = { params: I, previewProps: M, renderOpts: { experimental: { authInterrupts: !!T.experimental.authInterrupts, useCacheTimeout: T.experimental.useCacheTimeout, durableUseCacheEntries: !!T.experimental.durableUseCacheEntries }, cacheComponents: !!T.cacheComponents, validationLevel: T.experimental.instantInsights.validationLevel, isDraftMode: k, incrementalCache: V, hmrRefreshHash: (0, i.w)(e2, "hmrRefreshHash"), cacheLifeProfiles: T.cacheLife, staticPageGenerationTimeout: T.staticPageGenerationTimeout, waitUntil: a2.waitUntil, onClose: (e3) => {
           t2.on("close", e3);
         }, onAfterTaskError: void 0 }, sharedContext: { buildId: P, deploymentId: b } }, z = new l.x(e2), X = new l.e(t2), Y = u.k.fromNodeNextRequest(z, (0, u.t)(t2)), Z = async ({ previousCacheEntry: r2 }) => {
           try {
@@ -83597,12 +83950,12 @@ var require_mo9m66p6fl = __commonJS({
             e2.fetchMetrics = W.renderOpts.fetchMetrics;
             let o2 = W.renderOpts.pendingWaitUntil;
             o2 && a2.waitUntil && (a2.waitUntil(o2), o2 = void 0);
-            let s2 = W.renderOpts.collectedTags;
+            let n2 = W.renderOpts.collectedTags;
             if (!N) return await (0, p.f)(z, X, i2, o2), null;
             {
               let e3 = await i2.blob(), t3 = (0, f.S)(i2.headers);
-              s2 && (t3[w.M] = s2), !t3["content-type"] && e3.type && (t3["content-type"] = e3.type);
-              let r3 = void 0 !== W.renderOpts.collectedRevalidate && !(W.renderOpts.collectedRevalidate >= w.Q) && W.renderOpts.collectedRevalidate, a3 = void 0 === W.renderOpts.collectedExpire || W.renderOpts.collectedExpire >= w.Q ? false !== r3 && r3 > 0 ? A.expireTime : void 0 : W.renderOpts.collectedExpire;
+              n2 && (t3[w.M] = n2), !t3["content-type"] && e3.type && (t3["content-type"] = e3.type);
+              let r3 = void 0 !== W.renderOpts.collectedRevalidate && !(W.renderOpts.collectedRevalidate >= w.Q) && W.renderOpts.collectedRevalidate, a3 = void 0 === W.renderOpts.collectedExpire || W.renderOpts.collectedExpire >= w.Q ? false !== r3 && r3 > 0 ? T.expireTime : void 0 : W.renderOpts.collectedExpire;
               return { value: { kind: R.x.APP_ROUTE, status: i2.status, body: Buffer.from(await e3.arrayBuffer()), headers: t3 }, cacheControl: { revalidate: r3, expire: a3 } };
             }
           } catch (t3) {
@@ -83610,11 +83963,11 @@ var require_mo9m66p6fl = __commonJS({
           }
         }, ee = async (i2) => {
           try {
-            var s2, n2;
-            let i3 = await v.handleResponse({ req: e2, nextConfig: A, cacheKey: H, routeKind: r.f.APP_ROUTE, isFallback: false, previewProps: M, prerenderManifest: S, isRoutePPREnabled: false, isOnDemandRevalidate: U, revalidateOnlyGenerated: B, responseGenerator: Z, waitUntil: a2.waitUntil, isMinimalMode: Q });
+            var n2, s2;
+            let i3 = await v.handleResponse({ req: e2, nextConfig: T, cacheKey: H, routeKind: r.f.APP_ROUTE, isFallback: false, previewProps: M, prerenderManifest: S, isRoutePPREnabled: false, isOnDemandRevalidate: U, revalidateOnlyGenerated: B, responseGenerator: Z, waitUntil: a2.waitUntil, isMinimalMode: Q });
             if (null !== i3 && "error" in i3) throw i3.error;
             if (!N) return;
-            if ((null == i3 || null == (s2 = i3.value) ? void 0 : s2.kind) !== R.x.APP_ROUTE) throw Error(`Invariant: app-route received invalid cache entry ${null == i3 || null == (n2 = i3.value) ? void 0 : n2.kind}`);
+            if ((null == i3 || null == (n2 = i3.value) ? void 0 : n2.kind) !== R.x.APP_ROUTE) throw Error(`Invariant: app-route received invalid cache entry ${null == i3 || null == (s2 = i3.value) ? void 0 : s2.kind}`);
             Q || t2.setHeader("x-nextjs-cache", U ? "REVALIDATED" : i3.isMiss ? "MISS" : i3.isStale ? "STALE" : "HIT"), k && t2.setHeader("Cache-Control", "private, no-cache, no-store, max-age=0, must-revalidate");
             let o2 = (0, f.G)(i3.value.headers);
             Q && N || o2.delete(w.M), !i3.cacheControl || t2.getHeader("Cache-Control") || o2.get("Cache-Control") || o2.set("Cache-Control", (0, h.f)(i3.cacheControl)), await (0, p.f)(z, X, new Response(i3.value.body, { headers: o2, status: i3.value.status || 200 }));
@@ -83637,8 +83990,8 @@ var require_mo9m66p6fl = __commonJS({
               let r2 = J.getRootSpanAttributes();
               if (!r2) return;
               if (r2.get("next.span_type") !== d.q.handleRequest) return console.warn(`Unexpected root span type '${r2.get("next.span_type")}'. Please report this Next.js issue https://github.com/vercel/next.js`);
-              let a3 = r2.get("next.route") || D, s3 = `${F} ${a3}`;
-              i2.setAttributes({ "next.route": a3, "http.route": a3, "next.span_name": s3 }), i2.updateName(s3), E2 && E2 !== i2 && (E2.setAttribute("http.route", a3), E2.updateName(s3));
+              let a3 = r2.get("next.route") || D, n3 = `${F} ${a3}`;
+              i2.setAttributes({ "next.route": a3, "http.route": a3, "next.span_name": n3 }), i2.updateName(n3), E2 && E2 !== i2 && (E2.setAttribute("http.route", a3), E2.updateName(n3));
             })();
           }
         };
@@ -83649,19 +84002,19 @@ var require_mo9m66p6fl = __commonJS({
       }, "routeModule", 0, v, "serverHooks", 0, $, "workAsyncStorage", 0, y, "workUnitAsyncStorage", 0, x]);
     }, 52427, (e) => {
       "use strict";
-      var t = e.i(49129), r = e.i(75225), a = e.i(18899), i = e.i(79371), o = e.i(18916), s = e.i(79832), n = e.i(97149), l = e.i(61923), u = e.i(20938);
+      var t = e.i(49129), r = e.i(75225), a = e.i(18899), i = e.i(79371), o = e.i(18916), n = e.i(79832), s = e.i(97149), l = e.i(61923), u = e.i(20938);
       async function d(e2) {
         let [t2] = await i.r.select({ followers: a.B`(select count(*) from follows where following_id = ${e2})`, following: a.B`(select count(*) from follows where follower_id = ${e2})`, postsCount: a.B`(select count(*) from ng_posts where author_id = ${e2} and kind <> 'story')` }).from(o.users).where((0, r.u)(o.users.id, e2));
         return t2 ?? { followers: 0, following: 0, postsCount: 0 };
       }
       async function c(e2) {
-        let t2 = await (0, s.f)();
-        return ((await e2.json().catch(() => ({}))).action ?? "read_all") === "read_all" ? (await i.r.update(o.notifications).set({ read: true }).where(a.B`${o.notifications.userId} = ${t2.id} and ${o.notifications.read} = false`), Response.json({ ok: true })) : Response.json({ error: "noma'lum action" }, { status: 400 });
+        let t2 = await (0, n.f)(), s2 = await e2.json().catch(() => ({}));
+        return "clear_notifications" === s2.action ? (await i.r.delete(o.notifications).where((0, r.u)(o.notifications.userId, t2.id)), Response.json({ ok: true, cleared: true })) : (s2.action ?? "read_all") === "read_all" ? (await i.r.update(o.notifications).set({ read: true }).where(a.B`${o.notifications.userId} = ${t2.id} and ${o.notifications.read} = false`), Response.json({ ok: true })) : Response.json({ error: "noma'lum action" }, { status: 400 });
       }
       async function p(e2) {
-        let c2 = new URL(e2.url), p2 = c2.searchParams.get("scope"), f = await (0, s.i)();
+        let c2 = new URL(e2.url), p2 = c2.searchParams.get("scope"), f = await (0, n.i)();
         if ("notifications" === p2) {
-          let e3 = await (0, s.f)(), a2 = await i.r.select().from(o.notifications).where((0, r.u)(o.notifications.userId, e3.id)).orderBy((0, t.A)(o.notifications.createdAt)).limit(30);
+          let e3 = await (0, n.f)(), a2 = await i.r.select().from(o.notifications).where((0, r.u)(o.notifications.userId, e3.id)).orderBy((0, t.A)(o.notifications.createdAt)).limit(30);
           return Response.json({ notifications: a2.map((e4) => ({ id: e4.id, type: e4.type, title: e4.title, body: e4.body, refId: e4.refId, read: e4.read, createdAt: e4.createdAt.toISOString() })), unread: a2.filter((e4) => !e4.read).length });
         }
         let h = c2.searchParams.get("phone");
@@ -83670,21 +84023,21 @@ var require_mo9m66p6fl = __commonJS({
           if (!e3) return Response.json({ error: "Telefon raqam formati noto'g'ri" }, { status: 400 });
           let t2 = (await i.r.select().from(o.users).where((0, r.u)(o.users.phone, e3)).limit(1))[0];
           if (!t2) return Response.json({ error: "Bu raqam 50gram'da ro'yxatdan o'tmagan", found: false, phone: (0, u.k)(e3) }, { status: 404 });
-          let l2 = await d(t2.id), c3 = !!f && (await i.r.select().from(o.follows).where(a.B`${o.follows.followerId} = ${f.id} and ${o.follows.followingId} = ${t2.id}`)).length > 0, p3 = f ? await (0, n.D)(f.id, "feed", { authorId: t2.id, limit: 12 }) : [];
-          return Response.json({ found: true, phone: (0, u.k)(t2.phone ?? e3), user: { ...(0, s.r)(t2), ...l2, isFollowing: c3 }, posts: p3, shorts: [] });
+          let l2 = await d(t2.id), c3 = !!f && (await i.r.select().from(o.follows).where(a.B`${o.follows.followerId} = ${f.id} and ${o.follows.followingId} = ${t2.id}`)).length > 0, p3 = f ? await (0, s.D)(f.id, "feed", { authorId: t2.id, limit: 12 }) : [];
+          return Response.json({ found: true, phone: (0, u.k)(t2.phone ?? e3), user: { ...(0, n.r)(t2), ...l2, isFollowing: c3 }, posts: p3, shorts: [] });
         }
         let w = c2.searchParams.get("username");
         if (w) {
           let e3 = (await i.r.select().from(o.users).where((0, r.u)(o.users.username, w.replace(/^@/, "").toLowerCase())).limit(1))[0];
           if (!e3) return Response.json({ error: "Foydalanuvchi topilmadi" }, { status: 404 });
-          let t2 = await d(e3.id), l2 = !!f && (await i.r.select().from(o.follows).where(a.B`${o.follows.followerId} = ${f.id} and ${o.follows.followingId} = ${e3.id}`)).length > 0, u2 = f ? await (0, n.D)(f.id, "feed", { authorId: e3.id, limit: 12 }) : [], c3 = f ? await (0, n.D)(f.id, "short", { authorId: e3.id, limit: 6 }) : [];
-          return Response.json({ user: { ...(0, s.r)(e3), ...t2, isFollowing: l2 }, posts: u2, shorts: c3 });
+          let t2 = await d(e3.id), l2 = !!f && (await i.r.select().from(o.follows).where(a.B`${o.follows.followerId} = ${f.id} and ${o.follows.followingId} = ${e3.id}`)).length > 0, u2 = f ? await (0, s.D)(f.id, "feed", { authorId: e3.id, limit: 12 }) : [], c3 = f ? await (0, s.D)(f.id, "short", { authorId: e3.id, limit: 6 }) : [];
+          return Response.json({ user: { ...(0, n.r)(e3), ...t2, isFollowing: l2 }, posts: u2, shorts: c3 });
         }
         let m = (c2.searchParams.get("q") ?? "").trim().toLowerCase(), g = await i.r.select().from(o.users).where(m ? a.B`${o.users.username} like ${`%${m}%`} or ${o.users.name} like ${`%${m}%`} or ${o.users.city} like ${`%${m}%`} or ${o.users.phone} like ${`%${m.replace(/\s/g, "")}%`}` : a.B`1=1`).limit(40), R = f ? new Set((await i.r.select().from(o.follows).where((0, r.u)(o.follows.followerId, f.id))).map((e3) => e3.followingId)) : /* @__PURE__ */ new Set(), v = await Promise.all(g.map(async (e3) => {
           let t2 = await d(e3.id);
-          return { ...(0, n.m)(e3, { ...t2, isFollowing: R.has(e3.id) }), isMe: f?.id === e3.id };
+          return { ...(0, s.m)(e3, { ...t2, isFollowing: R.has(e3.id) }), isMe: f?.id === e3.id };
         })), y = await i.r.select({ username: o.users.username, count: a.B`count(*)` }).from(o.posts).innerJoin(o.users, (0, r.u)(o.users.id, o.posts.authorId)).groupBy(o.users.username).orderBy(a.B`count(*) desc`).limit(6);
-        return Response.json({ users: v, trending: y, me: f ? { ...(0, s.r)(f), settings: (0, l.E)(f.settings) } : null });
+        return Response.json({ users: v, trending: y, me: f ? { ...(0, n.r)(f), settings: (0, l.E)(f.settings) } : null });
       }
       e.s(["GET", 0, p, "POST", 0, c, "dynamic", 0, "force-dynamic"]);
     }];
@@ -83706,21 +84059,21 @@ var require_h_ijbpexdf2u = __commonJS({
     "use strict";
     module.exports = [21081, (e) => {
       "use strict";
-      var t = e.i(47909), n = e.i(74017), a = e.i(96250), s = e.i(59756), i = e.i(61916), r = e.i(74677), L = e.i(69741), T = e.i(16795), E = e.i(87718), N = e.i(95169), A = e.i(47587), o = e.i(66012), _ = e.i(70101), c = e.i(26937), d = e.i(10372), l = e.i(93695), u = e.i(9580);
+      var t = e.i(47909), n = e.i(74017), a = e.i(96250), s = e.i(59756), i = e.i(61916), L = e.i(74677), r = e.i(69741), T = e.i(16795), E = e.i(87718), N = e.i(95169), A = e.i(47587), o = e.i(66012), _ = e.i(70101), d = e.i(26937), c = e.i(10372), l = e.i(93695), U = e.i(9580);
       e.i(52474);
-      var U = e.i(220);
+      var u = e.i(220);
       let R = new t.AppRouteRouteModule({ definition: { kind: n.f.APP_ROUTE, page: "/api/vault/route", pathname: "/api/vault", filename: "route", bundlePath: "" }, distDir: ".next", relativeProjectDir: "", resolvedPagePath: "[project]/src/app/api/vault/route.ts", nextConfigOutput: "standalone", userland: () => e.r(21841), ...{} }), { workAsyncStorage: C, workUnitAsyncStorage: O, serverHooks: m } = R;
       async function I(e2, t2, n2) {
         n2.requestMeta && (0, s.R)(e2, n2.requestMeta), R.isDev && (0, s.i)(e2, "devRequestTimingInternalsEnd", process.hrtime.bigint());
         let a2 = "/api/vault/route";
         a2 = a2.replace(/\/index$/, "") || "/";
-        let { instrumentation: r2 } = await R.ensureInstrumentation(e2, { deferSpans: true });
-        return R.traceRequest(e2, { tracer: (0, i.v)(), spanName: `${e2.method || "GET"} ${a2}`, httpTarget: e2.url, instrumentation: r2 }, (s2, i2) => g(e2, t2, n2, a2, false, s2, i2));
+        let { instrumentation: L2 } = await R.ensureInstrumentation(e2, { deferSpans: true });
+        return R.traceRequest(e2, { tracer: (0, i.v)(), spanName: `${e2.method || "GET"} ${a2}`, httpTarget: e2.url, instrumentation: L2 }, (s2, i2) => g(e2, t2, n2, a2, false, s2, i2));
       }
       async function g(e2, t2, a2, C2, O2, m2, I2) {
         let g2 = await R.prepare(e2, t2, { srcPage: C2, multiZoneDraftMode: O2 });
         if (!g2) return t2.statusCode = 400, t2.end("Bad Request"), null == a2.waitUntil || a2.waitUntil.call(a2, Promise.resolve()), null;
-        let { buildId: p, deploymentId: D, params: S, nextConfig: h, parsedUrl: f, isDraftMode: H, prerenderManifest: F, routerServerContext: w, isOnDemandRevalidate: M, revalidateOnlyGenerated: b, resolvedPathname: y, clientReferenceManifest: x, serverActionsManifest: v, previewProps: Y } = g2, B = (0, L.f)(C2), P = !!F.routes[y] && (R.isDev || (0, u.f)(y, R.cacheOwner, F.routes[y])), $ = !!(F.dynamicRoutes[B] || P), k = async () => ((null == w ? void 0 : w.render404) ? await w.render404(e2, t2, f, false) : t2.end("This page could not be found"), null);
+        let { buildId: p, deploymentId: D, params: S, nextConfig: h, parsedUrl: f, isDraftMode: H, prerenderManifest: F, routerServerContext: w, isOnDemandRevalidate: M, revalidateOnlyGenerated: b, resolvedPathname: y, clientReferenceManifest: x, serverActionsManifest: v, previewProps: Y } = g2, B = (0, r.f)(C2), P = !!F.routes[y] && (R.isDev || (0, U.f)(y, R.cacheOwner, F.routes[y])), $ = !!(F.dynamicRoutes[B] || P), k = async () => ((null == w ? void 0 : w.render404) ? await w.render404(e2, t2, f, false) : t2.end("This page could not be found"), null);
         if ($ && !H) {
           let e3 = F.dynamicRoutes[B];
           if (e3 && false === e3.fallback && !P) {
@@ -83729,7 +84082,7 @@ var require_h_ijbpexdf2u = __commonJS({
           }
         }
         let V = null;
-        !$ || R.isDev || H || (V = "/index" === (V = y) ? "/" : V), v && x && (0, r.f)({ page: C2, clientReferenceManifest: x, serverActionsManifest: v });
+        !$ || R.isDev || H || (V = "/index" === (V = y) ? "/" : V), v && x && (0, L.f)({ page: C2, clientReferenceManifest: x, serverActionsManifest: v });
         let K = e2.method || "GET", G = (0, i.v)(), X = !!(null == w ? void 0 : w.isWrappedByNextServer), q = !!(0, s.w)(e2, "minimalMode"), W = (0, s.w)(e2, "incrementalCache") || await R.getIncrementalCache(e2, h, Y, F, q);
         null == W || W.resetRequestCache(), globalThis.__incrementalCache = W;
         let j = { params: S, previewProps: Y, renderOpts: { experimental: { authInterrupts: !!h.experimental.authInterrupts, useCacheTimeout: h.experimental.useCacheTimeout, durableUseCacheEntries: !!h.experimental.durableUseCacheEntries }, cacheComponents: !!h.cacheComponents, validationLevel: h.experimental.instantInsights.validationLevel, isDraftMode: H, incrementalCache: W, hmrRefreshHash: (0, s.w)(e2, "hmrRefreshHash"), cacheLifeProfiles: h.cacheLife, staticPageGenerationTimeout: h.staticPageGenerationTimeout, waitUntil: a2.waitUntil, onClose: (e3) => {
@@ -83741,27 +84094,27 @@ var require_h_ijbpexdf2u = __commonJS({
             e2.fetchMetrics = j.renderOpts.fetchMetrics;
             let i2 = j.renderOpts.pendingWaitUntil;
             i2 && a2.waitUntil && (a2.waitUntil(i2), i2 = void 0);
-            let r2 = j.renderOpts.collectedTags;
+            let L2 = j.renderOpts.collectedTags;
             if (!$) return await (0, o.f)(z, J, s2, i2), null;
             {
               let e3 = await s2.blob(), t3 = (0, _.S)(s2.headers);
-              r2 && (t3[d.M] = r2), !t3["content-type"] && e3.type && (t3["content-type"] = e3.type);
-              let n3 = void 0 !== j.renderOpts.collectedRevalidate && !(j.renderOpts.collectedRevalidate >= d.Q) && j.renderOpts.collectedRevalidate, a3 = void 0 === j.renderOpts.collectedExpire || j.renderOpts.collectedExpire >= d.Q ? false !== n3 && n3 > 0 ? h.expireTime : void 0 : j.renderOpts.collectedExpire;
-              return { value: { kind: U.x.APP_ROUTE, status: s2.status, body: Buffer.from(await e3.arrayBuffer()), headers: t3 }, cacheControl: { revalidate: n3, expire: a3 } };
+              L2 && (t3[c.M] = L2), !t3["content-type"] && e3.type && (t3["content-type"] = e3.type);
+              let n3 = void 0 !== j.renderOpts.collectedRevalidate && !(j.renderOpts.collectedRevalidate >= c.Q) && j.renderOpts.collectedRevalidate, a3 = void 0 === j.renderOpts.collectedExpire || j.renderOpts.collectedExpire >= c.Q ? false !== n3 && n3 > 0 ? h.expireTime : void 0 : j.renderOpts.collectedExpire;
+              return { value: { kind: u.x.APP_ROUTE, status: s2.status, body: Buffer.from(await e3.arrayBuffer()), headers: t3 }, cacheControl: { revalidate: n3, expire: a3 } };
             }
           } catch (t3) {
             throw (null == n2 ? void 0 : n2.isStale) && await R.onRequestError(e2, t3, { routerKind: "App Router", routePath: C2, routeType: "route", revalidateReason: (0, A.f)({ isStaticGeneration: null !== V, isOnDemandRevalidate: M }) }, false, w), t3;
           }
         }, ee = async (s2) => {
           try {
-            var r2, L2;
+            var L2, r2;
             let s3 = await R.handleResponse({ req: e2, nextConfig: h, cacheKey: V, routeKind: n.f.APP_ROUTE, isFallback: false, previewProps: Y, prerenderManifest: F, isRoutePPREnabled: false, isOnDemandRevalidate: M, revalidateOnlyGenerated: b, responseGenerator: Z, waitUntil: a2.waitUntil, isMinimalMode: q });
             if (null !== s3 && "error" in s3) throw s3.error;
             if (!$) return;
-            if ((null == s3 || null == (r2 = s3.value) ? void 0 : r2.kind) !== U.x.APP_ROUTE) throw Error(`Invariant: app-route received invalid cache entry ${null == s3 || null == (L2 = s3.value) ? void 0 : L2.kind}`);
+            if ((null == s3 || null == (L2 = s3.value) ? void 0 : L2.kind) !== u.x.APP_ROUTE) throw Error(`Invariant: app-route received invalid cache entry ${null == s3 || null == (r2 = s3.value) ? void 0 : r2.kind}`);
             q || t2.setHeader("x-nextjs-cache", M ? "REVALIDATED" : s3.isMiss ? "MISS" : s3.isStale ? "STALE" : "HIT"), H && t2.setHeader("Cache-Control", "private, no-cache, no-store, max-age=0, must-revalidate");
             let i2 = (0, _.G)(s3.value.headers);
-            q && $ || i2.delete(d.M), !s3.cacheControl || t2.getHeader("Cache-Control") || i2.get("Cache-Control") || i2.set("Cache-Control", (0, c.f)(s3.cacheControl)), await (0, o.f)(z, J, new Response(s3.value.body, { headers: i2, status: s3.value.status || 200 }));
+            q && $ || i2.delete(c.M), !s3.cacheControl || t2.getHeader("Cache-Control") || i2.get("Cache-Control") || i2.set("Cache-Control", (0, d.f)(s3.cacheControl)), await (0, o.f)(z, J, new Response(s3.value.body, { headers: i2, status: s3.value.status || 200 }));
             return;
           } catch (n2) {
             if (n2 instanceof l.NoFallbackError || await R.onRequestError(e2, n2, { routerKind: "App Router", routePath: B, routeType: "route", revalidateReason: (0, A.f)({ isStaticGeneration: null !== V, isOnDemandRevalidate: M }) }, false, w), $) throw n2;
@@ -83781,8 +84134,8 @@ var require_h_ijbpexdf2u = __commonJS({
               let n2 = G.getRootSpanAttributes();
               if (!n2) return;
               if (n2.get("next.span_type") !== N.q.handleRequest) return console.warn(`Unexpected root span type '${n2.get("next.span_type")}'. Please report this Next.js issue https://github.com/vercel/next.js`);
-              let a3 = n2.get("next.route") || B, r3 = `${K} ${a3}`;
-              s2.setAttributes({ "next.route": a3, "http.route": a3, "next.span_name": r3 }), s2.updateName(r3), I2 && I2 !== s2 && (I2.setAttribute("http.route", a3), I2.updateName(r3));
+              let a3 = n2.get("next.route") || B, L3 = `${K} ${a3}`;
+              s2.setAttributes({ "next.route": a3, "http.route": a3, "next.span_name": L3 }), s2.updateName(L3), I2 && I2 !== s2 && (I2.setAttribute("http.route", a3), I2.updateName(L3));
             })();
           }
         };
@@ -83793,8 +84146,8 @@ var require_h_ijbpexdf2u = __commonJS({
       }, "routeModule", 0, R, "serverHooks", 0, m, "workAsyncStorage", 0, C, "workUnitAsyncStorage", 0, O]);
     }, 21841, (e) => {
       "use strict";
-      var t = e.i(75225), n = e.i(79371), a = e.i(18916), s = e.i(79832), i = e.i(59861), r = e.i(17529), L = e.i(15151), T = e.i(45957), E = e.i(39451), N = e.i(18899);
-      let A = ["SET NAMES utf8mb4", "CREATE TABLE IF NOT EXISTS ng_users (\n  id              CHAR(36)     NOT NULL PRIMARY KEY,\n  username        VARCHAR(32)  NOT NULL,\n  name            VARCHAR(120) NOT NULL,\n  phone           VARCHAR(32)  NULL,\n  phone_verified  TINYINT(1)   NOT NULL DEFAULT 0,\n  migrated        TINYINT(1)   NOT NULL DEFAULT 0,\n  owner           TINYINT(1)   NOT NULL DEFAULT 0,\n  email           VARCHAR(190) NULL,\n  password_hash   VARCHAR(255) NOT NULL,\n  avatar_url      VARCHAR(1024) NULL,\n  cover_url       VARCHAR(1024) NULL,\n  bio             VARCHAR(500) NULL,\n  city            VARCHAR(80)  NULL,\n  verified        TINYINT(1)   NOT NULL DEFAULT 0,\n  premium         TINYINT(1)   NOT NULL DEFAULT 0,\n  status          VARCHAR(16)  NOT NULL DEFAULT 'offline',\n  last_seen       DATETIME(3)  NULL,\n  settings        JSON         NULL,\n  created_at      DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  UNIQUE KEY ngx_uq_users_username (username),\n  UNIQUE KEY ngx_uq_users_phone (phone),\n  KEY ngx_idx_users_city (city)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", "CREATE TABLE IF NOT EXISTS ng_sessions (\n  id         CHAR(36)    NOT NULL PRIMARY KEY,\n  user_id    CHAR(36)    NOT NULL,\n  device     VARCHAR(255) NULL,\n  region     VARCHAR(120) NULL,\n  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  expires_at DATETIME(3) NOT NULL,\n  KEY ngx_idx_sessions_user (user_id, created_at)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", "CREATE TABLE IF NOT EXISTS ng_auth_codes (\n  id         CHAR(36)    NOT NULL PRIMARY KEY,\n  phone      VARCHAR(32) NOT NULL,\n  code_hash  CHAR(64)    NOT NULL,\n  purpose    VARCHAR(16) NOT NULL DEFAULT 'login',\n  channel    VARCHAR(16) NOT NULL DEFAULT 'in-app',\n  attempts   INT         NOT NULL DEFAULT 0,\n  consumed   TINYINT(1)  NOT NULL DEFAULT 0,\n  expires_at DATETIME(3) NOT NULL,\n  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  KEY ngx_idx_auth_codes_phone (phone, created_at)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", "CREATE TABLE IF NOT EXISTS ng_contacts (\n  id         CHAR(36)    NOT NULL PRIMARY KEY,\n  user_id    CHAR(36)    NOT NULL,\n  phone      VARCHAR(32) NOT NULL,\n  name       VARCHAR(160) NULL,\n  source     VARCHAR(16) NOT NULL DEFAULT 'manual',\n  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  UNIQUE KEY ngx_uq_contacts_user_phone (user_id, phone),\n  KEY ngx_idx_contacts_phone (phone)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", "CREATE TABLE IF NOT EXISTS ng_follows (\n  id           CHAR(36)   NOT NULL PRIMARY KEY,\n  follower_id  CHAR(36)   NOT NULL,\n  following_id CHAR(36)   NOT NULL,\n  created_at   DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  UNIQUE KEY ngx_uq_follows_pair (follower_id, following_id),\n  KEY ngx_idx_follows_target (following_id)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", "CREATE TABLE IF NOT EXISTS ng_chats (\n  id              CHAR(36)     NOT NULL PRIMARY KEY,\n  type            VARCHAR(12)  NOT NULL DEFAULT 'direct',\n  title           VARCHAR(200) NULL,\n  avatar_url      VARCHAR(1024) NULL,\n  about           VARCHAR(500) NULL,\n  owner_id        CHAR(36)     NULL,\n  members_count   INT          NOT NULL DEFAULT 1,\n  last_message_at DATETIME(3)  NULL,\n  created_at      DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  KEY ngx_idx_chats_last (last_message_at)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", "CREATE TABLE IF NOT EXISTS ng_chat_members (\n  id           CHAR(36)   NOT NULL PRIMARY KEY,\n  chat_id      CHAR(36)   NOT NULL,\n  user_id      CHAR(36)   NOT NULL,\n  role         VARCHAR(12) NOT NULL DEFAULT 'member',\n  pinned       TINYINT(1) NOT NULL DEFAULT 0,\n  muted        TINYINT(1) NOT NULL DEFAULT 0,\n  last_read_at DATETIME(3) NULL,\n  typing_until DATETIME(3) NULL,\n  joined_at    DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  UNIQUE KEY ngx_uq_chat_members_pair (chat_id, user_id),\n  KEY ngx_idx_chat_members_user (user_id)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", "CREATE TABLE IF NOT EXISTS ng_messages (\n  id              CHAR(36)   NOT NULL PRIMARY KEY,\n  chat_id         CHAR(36)   NOT NULL,\n  sender_id       CHAR(36)   NOT NULL,\n  kind            VARCHAR(12) NOT NULL DEFAULT 'text',\n  body            TEXT       NULL,\n  media_url       VARCHAR(1024) NULL,\n  reply_to_id     CHAR(36)   NULL,\n  forwarded_from  VARCHAR(160) NULL,\n  views           INT        NOT NULL DEFAULT 0,\n  edited          TINYINT(1) NOT NULL DEFAULT 0,\n  deleted         TINYINT(1) NOT NULL DEFAULT 0,\n  block_height    BIGINT     NULL,\n  block_hash      CHAR(64)   NULL,\n  created_at      DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  KEY ngx_idx_messages_chat_created (chat_id, created_at, id),\n  KEY ngx_idx_messages_sender (sender_id, created_at),\n  KEY ngx_idx_messages_reply (reply_to_id)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", "CREATE TABLE IF NOT EXISTS ng_reactions (\n  id         CHAR(36)   NOT NULL PRIMARY KEY,\n  message_id CHAR(36)   NOT NULL,\n  user_id    CHAR(36)   NOT NULL,\n  emoji      VARCHAR(32) NOT NULL DEFAULT '\u2764',\n  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  UNIQUE KEY ngx_uq_reactions_triple (message_id, user_id, emoji),\n  KEY ngx_idx_reactions_msg (message_id)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", "CREATE TABLE IF NOT EXISTS ng_posts (\n  id            CHAR(36)   NOT NULL PRIMARY KEY,\n  author_id     CHAR(36)   NOT NULL,\n  kind          VARCHAR(12) NOT NULL DEFAULT 'feed',\n  caption       TEXT       NULL,\n  media_url     VARCHAR(1024) NOT NULL,\n  thumb_url     VARCHAR(1024) NULL,\n  media_type    VARCHAR(12) NOT NULL DEFAULT 'image',\n  location      VARCHAR(200) NULL,\n  music         VARCHAR(200) NULL,\n  hashtags      JSON       NULL,\n  duration_sec  INT        NULL,\n  views         INT        NOT NULL DEFAULT 0,\n  likes_count   INT        NOT NULL DEFAULT 0,\n  comments_count INT       NOT NULL DEFAULT 0,\n  shares_count  INT        NOT NULL DEFAULT 0,\n  viewers       JSON       NULL,\n  block_hash    CHAR(64)   NULL,\n  expires_at    DATETIME(3) NULL,\n  created_at    DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  KEY ngx_idx_posts_kind_created (kind, created_at),\n  KEY ngx_idx_posts_author (author_id, created_at)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", "CREATE TABLE IF NOT EXISTS ng_comments (\n  id          CHAR(36)  NOT NULL PRIMARY KEY,\n  post_id     CHAR(36)  NOT NULL,\n  user_id     CHAR(36)  NOT NULL,\n  body        TEXT      NOT NULL,\n  likes_count INT       NOT NULL DEFAULT 0,\n  created_at  DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  KEY ngx_idx_comments_post (post_id, created_at)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", "CREATE TABLE IF NOT EXISTS ng_likes (\n  id          CHAR(36)  NOT NULL PRIMARY KEY,\n  user_id     CHAR(36)  NOT NULL,\n  target_id   CHAR(36)  NOT NULL,\n  target_type VARCHAR(12) NOT NULL DEFAULT 'post',\n  created_at  DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  UNIQUE KEY ngx_uq_likes_triple (user_id, target_id, target_type),\n  KEY ngx_idx_likes_target (target_id)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", "CREATE TABLE IF NOT EXISTS ng_notifications (\n  id         CHAR(36)   NOT NULL PRIMARY KEY,\n  user_id    CHAR(36)   NOT NULL,\n  type       VARCHAR(24) NOT NULL DEFAULT 'message',\n  title      VARCHAR(200) NOT NULL,\n  body       VARCHAR(500) NULL,\n  ref_id     CHAR(36)   NULL,\n  `read`     TINYINT(1) NOT NULL DEFAULT 0,\n  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  KEY ngx_idx_notifications_user (user_id, created_at)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", "CREATE TABLE IF NOT EXISTS wm_blocks (\n  height      BIGINT      NOT NULL AUTO_INCREMENT PRIMARY KEY,\n  hash        CHAR(64)    NOT NULL,\n  prev_hash   CHAR(64)    NOT NULL,\n  tx_hash     CHAR(64)    NOT NULL,\n  merkle_root CHAR(64)    NOT NULL,\n  shard_id    VARCHAR(24) NOT NULL,\n  node_id     VARCHAR(48) NOT NULL,\n  kind        VARCHAR(16) NOT NULL DEFAULT 'chat',\n  ref_id      CHAR(36)    NULL,\n  tx_count    INT         NOT NULL DEFAULT 1,\n  size_bytes  INT         NOT NULL DEFAULT 0,\n  latency_ms  INT         NOT NULL DEFAULT 0,\n  sealed_at   DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  KEY ngx_idx_blocks_hash (hash),\n  KEY ngx_idx_blocks_shard (shard_id, height)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", "CREATE TABLE IF NOT EXISTS wm_nodes (\n  id              CHAR(36)    NOT NULL PRIMARY KEY,\n  name            VARCHAR(120) NOT NULL,\n  region          VARCHAR(80) NOT NULL,\n  city            VARCHAR(80) NOT NULL,\n  country         VARCHAR(8)  NOT NULL DEFAULT 'UZ',\n  provider        VARCHAR(24) NOT NULL DEFAULT 'cloudflare',\n  role            VARCHAR(16) NOT NULL DEFAULT 'relay',\n  status          VARCHAR(16) NOT NULL DEFAULT 'healthy',\n  load_pct        DOUBLE      NOT NULL DEFAULT 0,\n  capacity_users  INT         NOT NULL DEFAULT 250,\n  users_served    INT         NOT NULL DEFAULT 0,\n  shards          JSON        NULL,\n  latency_ms      INT         NOT NULL DEFAULT 12,\n  uptime_pct      DOUBLE      NOT NULL DEFAULT 99.98,\n  x               DOUBLE      NOT NULL DEFAULT 0.5,\n  y               DOUBLE      NOT NULL DEFAULT 0.5,\n  last_ping       DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  created_at      DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  KEY ngx_idx_nodes_status (status)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", "CREATE TABLE IF NOT EXISTS wm_network_meta (\n  id               INT     NOT NULL PRIMARY KEY,\n  simulated_users  INT     NOT NULL DEFAULT 0,\n  simulated_calls  INT     NOT NULL DEFAULT 0,\n  epoch            INT     NOT NULL DEFAULT 1,\n  consensus        VARCHAR(80) NOT NULL DEFAULT 'WebMesh BFT \xB7 v3',\n  version          VARCHAR(40) NOT NULL DEFAULT '50gram/1.1.0',\n  updated_at       DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", "CREATE TABLE IF NOT EXISTS turn_nodes (\n  id                  CHAR(36)    NOT NULL PRIMARY KEY,\n  name                VARCHAR(120) NOT NULL,\n  host                VARCHAR(190) NOT NULL,\n  port                INT         NOT NULL DEFAULT 3478,\n  transport           VARCHAR(8)  NOT NULL DEFAULT 'turn',\n  protocol            VARCHAR(8)  NOT NULL DEFAULT 'udp',\n  region              VARCHAR(80) NOT NULL,\n  city                VARCHAR(80) NOT NULL,\n  country             VARCHAR(8)  NOT NULL DEFAULT 'UZ',\n  zone                VARCHAR(32) NOT NULL DEFAULT 'uz-east',\n  provider            VARCHAR(24) NOT NULL DEFAULT 'cloudflare',\n  status              VARCHAR(16) NOT NULL DEFAULT 'online',\n  score               DOUBLE      NOT NULL DEFAULT 100,\n  failures            INT         NOT NULL DEFAULT 0,\n  load_pct            DOUBLE      NOT NULL DEFAULT 0,\n  capacity_concurrent INT         NOT NULL DEFAULT 400,\n  soft_limit          INT         NOT NULL DEFAULT 320,\n  hard_limit          INT         NOT NULL DEFAULT 420,\n  active_sessions     INT         NOT NULL DEFAULT 0,\n  peak_sessions       INT         NOT NULL DEFAULT 0,\n  bitrate_kbps        INT         NOT NULL DEFAULT 0,\n  rtt_ms              INT         NOT NULL DEFAULT 18,\n  loss_pct            DOUBLE      NOT NULL DEFAULT 0,\n  ewma_rtt_ms         DOUBLE      NOT NULL DEFAULT 0,\n  ewma_loss_pct       DOUBLE      NOT NULL DEFAULT 0,\n  priority            INT         NOT NULL DEFAULT 10,\n  secret_ref          VARCHAR(64) NOT NULL DEFAULT 'MEDIAGRID_TURN_SECRET',\n  x                   DOUBLE      NOT NULL DEFAULT 0.5,\n  y                   DOUBLE      NOT NULL DEFAULT 0.5,\n  last_failure_at     DATETIME(3) NULL,\n  last_ping           DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  created_at          DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  KEY ngx_idx_turn_status (status, score)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", "CREATE TABLE IF NOT EXISTS rtc_sessions (\n  id             CHAR(36)   NOT NULL PRIMARY KEY,\n  chat_id        CHAR(36)   NULL,\n  kind           VARCHAR(12) NOT NULL DEFAULT 'video',\n  caller_id      CHAR(36)   NOT NULL,\n  callee_id      CHAR(36)   NULL,\n  status         VARCHAR(12) NOT NULL DEFAULT 'ringing',\n  relay_id       CHAR(36)   NULL,\n  candidate_type VARCHAR(16) NULL,\n  ice_state      VARCHAR(16) NOT NULL DEFAULT 'new',\n  conn_state     VARCHAR(16) NOT NULL DEFAULT 'new',\n  bytes_sent     BIGINT     NOT NULL DEFAULT 0,\n  bytes_recv     BIGINT     NOT NULL DEFAULT 0,\n  avg_rtt_ms     INT        NOT NULL DEFAULT 0,\n  avg_loss_pct   DOUBLE     NOT NULL DEFAULT 0,\n  avg_jitter_ms  DOUBLE     NOT NULL DEFAULT 0,\n  peak_kbps      INT        NOT NULL DEFAULT 0,\n  avg_fps        DOUBLE     NOT NULL DEFAULT 0,\n  heals          INT        NOT NULL DEFAULT 0,\n  restarts       INT        NOT NULL DEFAULT 0,\n  reconnects     INT        NOT NULL DEFAULT 0,\n  freezes        INT        NOT NULL DEFAULT 0,\n  policy_level   VARCHAR(4) NOT NULL DEFAULT 'L0',\n  last_advice    JSON       NULL,\n  relay_history  JSON       NULL,\n  resync_token   VARCHAR(64) NULL,\n  quality        INT        NOT NULL DEFAULT 100,\n  started_at     DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  answered_at    DATETIME(3) NULL,\n  ended_at       DATETIME(3) NULL,\n  ended_reason   VARCHAR(120) NULL,\n  block_hash     CHAR(64)   NULL,\n  KEY ngx_idx_rtc_callee (callee_id, status),\n  KEY ngx_idx_rtc_started (started_at)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", "CREATE TABLE IF NOT EXISTS rtc_events (\n  id         CHAR(36)  NOT NULL PRIMARY KEY,\n  call_id    CHAR(36)  NOT NULL,\n  user_id    CHAR(36)  NULL,\n  type       VARCHAR(16) NOT NULL DEFAULT 'stats',\n  payload    JSON      NULL,\n  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  KEY ngx_idx_rtc_events_call (call_id, created_at)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", "CREATE TABLE IF NOT EXISTS rtc_signals (\n  id         BIGINT      NOT NULL AUTO_INCREMENT PRIMARY KEY,\n  call_id    CHAR(36)    NOT NULL,\n  user_id    CHAR(36)    NULL,\n  to_user_id CHAR(36)    NULL,\n  kind       VARCHAR(20) NOT NULL,\n  payload    JSON        NULL,\n  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  KEY ngx_idx_rtc_signals_call (call_id, id),\n  KEY ngx_idx_rtc_signals_created (created_at)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", "INSERT INTO wm_network_meta (id, simulated_users, simulated_calls, epoch)\nVALUES (1, 0, 0, 1)\nON DUPLICATE KEY UPDATE id = id"];
+      var t = e.i(75225), n = e.i(79371), a = e.i(18916), s = e.i(79832), i = e.i(59861), L = e.i(17529), r = e.i(15151), T = e.i(45957), E = e.i(39451), N = e.i(18899);
+      let A = ["SET NAMES utf8mb4", "CREATE TABLE IF NOT EXISTS ng_users (\n  id              CHAR(36)     NOT NULL PRIMARY KEY,\n  username        VARCHAR(32)  NOT NULL,\n  name            VARCHAR(120) NOT NULL,\n  phone           VARCHAR(32)  NULL,\n  phone_verified  TINYINT(1)   NOT NULL DEFAULT 0,\n  migrated        TINYINT(1)   NOT NULL DEFAULT 0,\n  owner           TINYINT(1)   NOT NULL DEFAULT 0,\n  email           VARCHAR(190) NULL,\n  password_hash   VARCHAR(255) NOT NULL,\n  avatar_url      VARCHAR(1024) NULL,\n  cover_url       VARCHAR(1024) NULL,\n  bio             VARCHAR(500) NULL,\n  city            VARCHAR(80)  NULL,\n  verified        TINYINT(1)   NOT NULL DEFAULT 0,\n  premium         TINYINT(1)   NOT NULL DEFAULT 0,\n  status          VARCHAR(16)  NOT NULL DEFAULT 'offline',\n  last_seen       DATETIME(3)  NULL,\n  settings        JSON         NULL,\n  created_at      DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  UNIQUE KEY ngx_uq_users_username (username),\n  UNIQUE KEY ngx_uq_users_phone (phone),\n  KEY ngx_idx_users_city (city)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", "CREATE TABLE IF NOT EXISTS ng_sessions (\n  id         CHAR(36)    NOT NULL PRIMARY KEY,\n  user_id    CHAR(36)    NOT NULL,\n  device     VARCHAR(255) NULL,\n  region     VARCHAR(120) NULL,\n  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  expires_at DATETIME(3) NOT NULL,\n  KEY ngx_idx_sessions_user (user_id, created_at)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", "CREATE TABLE IF NOT EXISTS ng_auth_codes (\n  id         CHAR(36)    NOT NULL PRIMARY KEY,\n  phone      VARCHAR(32) NOT NULL,\n  code_hash  CHAR(64)    NOT NULL,\n  purpose    VARCHAR(16) NOT NULL DEFAULT 'login',\n  channel    VARCHAR(16) NOT NULL DEFAULT 'in-app',\n  attempts   INT         NOT NULL DEFAULT 0,\n  consumed   TINYINT(1)  NOT NULL DEFAULT 0,\n  expires_at DATETIME(3) NOT NULL,\n  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  KEY ngx_idx_auth_codes_phone (phone, created_at)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", "CREATE TABLE IF NOT EXISTS ng_contacts (\n  id         CHAR(36)    NOT NULL PRIMARY KEY,\n  user_id    CHAR(36)    NOT NULL,\n  phone      VARCHAR(32) NOT NULL,\n  name       VARCHAR(160) NULL,\n  source     VARCHAR(16) NOT NULL DEFAULT 'manual',\n  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  UNIQUE KEY ngx_uq_contacts_user_phone (user_id, phone),\n  KEY ngx_idx_contacts_phone (phone)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", "CREATE TABLE IF NOT EXISTS ng_follows (\n  id           CHAR(36)   NOT NULL PRIMARY KEY,\n  follower_id  CHAR(36)   NOT NULL,\n  following_id CHAR(36)   NOT NULL,\n  created_at   DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  UNIQUE KEY ngx_uq_follows_pair (follower_id, following_id),\n  KEY ngx_idx_follows_target (following_id)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", "CREATE TABLE IF NOT EXISTS ng_chats (\n  id              CHAR(36)     NOT NULL PRIMARY KEY,\n  type            VARCHAR(12)  NOT NULL DEFAULT 'direct',\n  title           VARCHAR(200) NULL,\n  avatar_url      VARCHAR(1024) NULL,\n  about           VARCHAR(500) NULL,\n  owner_id        CHAR(36)     NULL,\n  members_count   INT          NOT NULL DEFAULT 1,\n  last_message_at DATETIME(3)  NULL,\n  created_at      DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  KEY ngx_idx_chats_last (last_message_at)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", "CREATE TABLE IF NOT EXISTS ng_chat_members (\n  id           CHAR(36)   NOT NULL PRIMARY KEY,\n  chat_id      CHAR(36)   NOT NULL,\n  user_id      CHAR(36)   NOT NULL,\n  role         VARCHAR(12) NOT NULL DEFAULT 'member',\n  pinned       TINYINT(1) NOT NULL DEFAULT 0,\n  muted        TINYINT(1) NOT NULL DEFAULT 0,\n  hidden       TINYINT(1) NOT NULL DEFAULT 0,\n  last_read_at DATETIME(3) NULL,\n  typing_until DATETIME(3) NULL,\n  joined_at    DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  UNIQUE KEY ngx_uq_chat_members_pair (chat_id, user_id),\n  KEY ngx_idx_chat_members_user (user_id)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", "CREATE TABLE IF NOT EXISTS ng_messages (\n  id              CHAR(36)   NOT NULL PRIMARY KEY,\n  chat_id         CHAR(36)   NOT NULL,\n  sender_id       CHAR(36)   NOT NULL,\n  kind            VARCHAR(12) NOT NULL DEFAULT 'text',\n  body            TEXT       NULL,\n  media_url       VARCHAR(1024) NULL,\n  reply_to_id     CHAR(36)   NULL,\n  forwarded_from  VARCHAR(160) NULL,\n  views           INT        NOT NULL DEFAULT 0,\n  edited          TINYINT(1) NOT NULL DEFAULT 0,\n  deleted         TINYINT(1) NOT NULL DEFAULT 0,\n  block_height    BIGINT     NULL,\n  block_hash      CHAR(64)   NULL,\n  created_at      DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  KEY ngx_idx_messages_chat_created (chat_id, created_at, id),\n  KEY ngx_idx_messages_sender (sender_id, created_at),\n  KEY ngx_idx_messages_reply (reply_to_id)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", "CREATE TABLE IF NOT EXISTS ng_reactions (\n  id         CHAR(36)   NOT NULL PRIMARY KEY,\n  message_id CHAR(36)   NOT NULL,\n  user_id    CHAR(36)   NOT NULL,\n  emoji      VARCHAR(32) NOT NULL DEFAULT '\u2764',\n  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  UNIQUE KEY ngx_uq_reactions_triple (message_id, user_id, emoji),\n  KEY ngx_idx_reactions_msg (message_id)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", "CREATE TABLE IF NOT EXISTS ng_posts (\n  id            CHAR(36)   NOT NULL PRIMARY KEY,\n  author_id     CHAR(36)   NOT NULL,\n  kind          VARCHAR(12) NOT NULL DEFAULT 'feed',\n  caption       TEXT       NULL,\n  media_url     VARCHAR(1024) NOT NULL,\n  thumb_url     VARCHAR(1024) NULL,\n  media_type    VARCHAR(12) NOT NULL DEFAULT 'image',\n  location      VARCHAR(200) NULL,\n  music         VARCHAR(200) NULL,\n  hashtags      JSON       NULL,\n  duration_sec  INT        NULL,\n  views         INT        NOT NULL DEFAULT 0,\n  likes_count   INT        NOT NULL DEFAULT 0,\n  comments_count INT       NOT NULL DEFAULT 0,\n  shares_count  INT        NOT NULL DEFAULT 0,\n  viewers       JSON       NULL,\n  block_hash    CHAR(64)   NULL,\n  deleted       TINYINT(1) NOT NULL DEFAULT 0,\n  expires_at    DATETIME(3) NULL,\n  created_at    DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  KEY ngx_idx_posts_kind_created (kind, created_at),\n  KEY ngx_idx_posts_author (author_id, created_at)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", "CREATE TABLE IF NOT EXISTS ng_comments (\n  id          CHAR(36)  NOT NULL PRIMARY KEY,\n  post_id     CHAR(36)  NOT NULL,\n  user_id     CHAR(36)  NOT NULL,\n  body        TEXT      NOT NULL,\n  likes_count INT       NOT NULL DEFAULT 0,\n  created_at  DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  KEY ngx_idx_comments_post (post_id, created_at)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", "CREATE TABLE IF NOT EXISTS ng_likes (\n  id          CHAR(36)  NOT NULL PRIMARY KEY,\n  user_id     CHAR(36)  NOT NULL,\n  target_id   CHAR(36)  NOT NULL,\n  target_type VARCHAR(12) NOT NULL DEFAULT 'post',\n  created_at  DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  UNIQUE KEY ngx_uq_likes_triple (user_id, target_id, target_type),\n  KEY ngx_idx_likes_target (target_id)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", "CREATE TABLE IF NOT EXISTS ng_notifications (\n  id         CHAR(36)   NOT NULL PRIMARY KEY,\n  user_id    CHAR(36)   NOT NULL,\n  type       VARCHAR(24) NOT NULL DEFAULT 'message',\n  title      VARCHAR(200) NOT NULL,\n  body       VARCHAR(500) NULL,\n  ref_id     CHAR(36)   NULL,\n  `read`     TINYINT(1) NOT NULL DEFAULT 0,\n  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  KEY ngx_idx_notifications_user (user_id, created_at)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", "CREATE TABLE IF NOT EXISTS wm_blocks (\n  height      BIGINT      NOT NULL AUTO_INCREMENT PRIMARY KEY,\n  hash        CHAR(64)    NOT NULL,\n  prev_hash   CHAR(64)    NOT NULL,\n  tx_hash     CHAR(64)    NOT NULL,\n  merkle_root CHAR(64)    NOT NULL,\n  shard_id    VARCHAR(24) NOT NULL,\n  node_id     VARCHAR(48) NOT NULL,\n  kind        VARCHAR(16) NOT NULL DEFAULT 'chat',\n  ref_id      CHAR(36)    NULL,\n  tx_count    INT         NOT NULL DEFAULT 1,\n  size_bytes  INT         NOT NULL DEFAULT 0,\n  latency_ms  INT         NOT NULL DEFAULT 0,\n  sealed_at   DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  KEY ngx_idx_blocks_hash (hash),\n  KEY ngx_idx_blocks_shard (shard_id, height)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", "CREATE TABLE IF NOT EXISTS wm_nodes (\n  id              CHAR(36)    NOT NULL PRIMARY KEY,\n  name            VARCHAR(120) NOT NULL,\n  region          VARCHAR(80) NOT NULL,\n  city            VARCHAR(80) NOT NULL,\n  country         VARCHAR(8)  NOT NULL DEFAULT 'UZ',\n  provider        VARCHAR(24) NOT NULL DEFAULT 'cloudflare',\n  role            VARCHAR(16) NOT NULL DEFAULT 'relay',\n  status          VARCHAR(16) NOT NULL DEFAULT 'healthy',\n  load_pct        DOUBLE      NOT NULL DEFAULT 0,\n  capacity_users  INT         NOT NULL DEFAULT 250,\n  users_served    INT         NOT NULL DEFAULT 0,\n  shards          JSON        NULL,\n  latency_ms      INT         NOT NULL DEFAULT 12,\n  uptime_pct      DOUBLE      NOT NULL DEFAULT 99.98,\n  x               DOUBLE      NOT NULL DEFAULT 0.5,\n  y               DOUBLE      NOT NULL DEFAULT 0.5,\n  last_ping       DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  created_at      DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  KEY ngx_idx_nodes_status (status)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", "CREATE TABLE IF NOT EXISTS wm_network_meta (\n  id               INT     NOT NULL PRIMARY KEY,\n  simulated_users  INT     NOT NULL DEFAULT 0,\n  simulated_calls  INT     NOT NULL DEFAULT 0,\n  epoch            INT     NOT NULL DEFAULT 1,\n  consensus        VARCHAR(80) NOT NULL DEFAULT 'WebMesh BFT \xB7 v3',\n  version          VARCHAR(40) NOT NULL DEFAULT '50gram/1.1.0',\n  updated_at       DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", "CREATE TABLE IF NOT EXISTS turn_nodes (\n  id                  CHAR(36)    NOT NULL PRIMARY KEY,\n  name                VARCHAR(120) NOT NULL,\n  host                VARCHAR(190) NOT NULL,\n  port                INT         NOT NULL DEFAULT 3478,\n  transport           VARCHAR(8)  NOT NULL DEFAULT 'turn',\n  protocol            VARCHAR(8)  NOT NULL DEFAULT 'udp',\n  region              VARCHAR(80) NOT NULL,\n  city                VARCHAR(80) NOT NULL,\n  country             VARCHAR(8)  NOT NULL DEFAULT 'UZ',\n  zone                VARCHAR(32) NOT NULL DEFAULT 'uz-east',\n  provider            VARCHAR(24) NOT NULL DEFAULT 'cloudflare',\n  status              VARCHAR(16) NOT NULL DEFAULT 'online',\n  score               DOUBLE      NOT NULL DEFAULT 100,\n  failures            INT         NOT NULL DEFAULT 0,\n  load_pct            DOUBLE      NOT NULL DEFAULT 0,\n  capacity_concurrent INT         NOT NULL DEFAULT 400,\n  soft_limit          INT         NOT NULL DEFAULT 320,\n  hard_limit          INT         NOT NULL DEFAULT 420,\n  active_sessions     INT         NOT NULL DEFAULT 0,\n  peak_sessions       INT         NOT NULL DEFAULT 0,\n  bitrate_kbps        INT         NOT NULL DEFAULT 0,\n  rtt_ms              INT         NOT NULL DEFAULT 18,\n  loss_pct            DOUBLE      NOT NULL DEFAULT 0,\n  ewma_rtt_ms         DOUBLE      NOT NULL DEFAULT 0,\n  ewma_loss_pct       DOUBLE      NOT NULL DEFAULT 0,\n  priority            INT         NOT NULL DEFAULT 10,\n  secret_ref          VARCHAR(64) NOT NULL DEFAULT 'MEDIAGRID_TURN_SECRET',\n  x                   DOUBLE      NOT NULL DEFAULT 0.5,\n  y                   DOUBLE      NOT NULL DEFAULT 0.5,\n  last_failure_at     DATETIME(3) NULL,\n  last_ping           DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  created_at          DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  KEY ngx_idx_turn_status (status, score)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", "CREATE TABLE IF NOT EXISTS rtc_sessions (\n  id             CHAR(36)   NOT NULL PRIMARY KEY,\n  chat_id        CHAR(36)   NULL,\n  kind           VARCHAR(12) NOT NULL DEFAULT 'video',\n  caller_id      CHAR(36)   NOT NULL,\n  callee_id      CHAR(36)   NULL,\n  status         VARCHAR(12) NOT NULL DEFAULT 'ringing',\n  relay_id       CHAR(36)   NULL,\n  candidate_type VARCHAR(16) NULL,\n  ice_state      VARCHAR(16) NOT NULL DEFAULT 'new',\n  conn_state     VARCHAR(16) NOT NULL DEFAULT 'new',\n  bytes_sent     BIGINT     NOT NULL DEFAULT 0,\n  bytes_recv     BIGINT     NOT NULL DEFAULT 0,\n  avg_rtt_ms     INT        NOT NULL DEFAULT 0,\n  avg_loss_pct   DOUBLE     NOT NULL DEFAULT 0,\n  avg_jitter_ms  DOUBLE     NOT NULL DEFAULT 0,\n  peak_kbps      INT        NOT NULL DEFAULT 0,\n  avg_fps        DOUBLE     NOT NULL DEFAULT 0,\n  heals          INT        NOT NULL DEFAULT 0,\n  restarts       INT        NOT NULL DEFAULT 0,\n  reconnects     INT        NOT NULL DEFAULT 0,\n  freezes        INT        NOT NULL DEFAULT 0,\n  policy_level   VARCHAR(4) NOT NULL DEFAULT 'L0',\n  last_advice    JSON       NULL,\n  relay_history  JSON       NULL,\n  resync_token   VARCHAR(64) NULL,\n  quality        INT        NOT NULL DEFAULT 100,\n  started_at     DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  answered_at    DATETIME(3) NULL,\n  ended_at       DATETIME(3) NULL,\n  ended_reason   VARCHAR(120) NULL,\n  block_hash     CHAR(64)   NULL,\n  KEY ngx_idx_rtc_callee (callee_id, status),\n  KEY ngx_idx_rtc_started (started_at)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", "CREATE TABLE IF NOT EXISTS rtc_events (\n  id         CHAR(36)  NOT NULL PRIMARY KEY,\n  call_id    CHAR(36)  NOT NULL,\n  user_id    CHAR(36)  NULL,\n  type       VARCHAR(16) NOT NULL DEFAULT 'stats',\n  payload    JSON      NULL,\n  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  KEY ngx_idx_rtc_events_call (call_id, created_at)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", "CREATE TABLE IF NOT EXISTS rtc_signals (\n  id         BIGINT      NOT NULL AUTO_INCREMENT PRIMARY KEY,\n  call_id    CHAR(36)    NOT NULL,\n  user_id    CHAR(36)    NULL,\n  to_user_id CHAR(36)    NULL,\n  kind       VARCHAR(20) NOT NULL,\n  payload    JSON        NULL,\n  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  KEY ngx_idx_rtc_signals_call (call_id, id),\n  KEY ngx_idx_rtc_signals_created (created_at)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", "INSERT INTO wm_network_meta (id, simulated_users, simulated_calls, epoch)\nVALUES (1, 0, 0, 1)\nON DUPLICATE KEY UPDATE id = id"];
       var o = e.i(21991);
       async function _(e2) {
         let t2 = await n.r.execute(N.B.raw(e2));
@@ -83802,30 +84155,30 @@ var require_h_ijbpexdf2u = __commonJS({
         let a2 = t2?.rows;
         return Array.isArray(a2) ? a2 : [];
       }
-      async function c() {
+      async function d() {
         return (await _("SHOW TABLES")).map((e2) => String(Object.values(e2)[0] ?? ""));
       }
-      async function d(e2) {
+      async function c(e2) {
         return (await _(`SELECT column_name AS c, column_type AS t, is_nullable AS n, column_default AS d, extra AS e
      FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = '${e2}' ORDER BY ordinal_position`)).map((e3) => ({ c: String(e3.c ?? ""), t: String(e3.t ?? ""), n: String(e3.n ?? ""), d: null == e3.d ? null : String(e3.d), e: String(e3.e ?? "") }));
       }
       function l(e2, t2) {
         return e2.some((e3) => e3.c === t2);
       }
-      function u(e2, t2, n2 = "NOW(3)") {
+      function U(e2, t2, n2 = "NOW(3)") {
         if (!l(e2, t2)) return n2;
         let a2 = e2.find((e3) => e3.c === t2);
         return /int/i.test(a2.t) ? `CASE WHEN \`${t2}\` IS NULL OR \`${t2}\` = 0 THEN ${n2}
                  WHEN \`${t2}\` > 100000000000 THEN FROM_UNIXTIME(\`${t2}\` / 1000)
                  ELSE FROM_UNIXTIME(\`${t2}\`) END` : `COALESCE(\`${t2}\`, ${n2})`;
       }
-      let U = "REPLACE(REPLACE(REPLACE(REPLACE(COALESCE(phone,''),' ',''),'-',''),'(',''),')','')", R = `CASE
-    WHEN LENGTH(${U}) = 13 AND ${U} LIKE '+998%' THEN ${U}
-    WHEN LENGTH(${U}) = 12 AND ${U} LIKE '998%' THEN CONCAT('+', ${U})
-    WHEN LENGTH(${U}) = 9 AND ${U} LIKE '9%' THEN CONCAT('+998', ${U})
-    WHEN LENGTH(${U}) = 10 AND ${U} LIKE '8%' THEN CONCAT('+998', SUBSTRING(${U}, 2))
-    WHEN ${U} LIKE '+%' THEN ${U}
-    ELSE CONCAT('+', ${U})
+      let u = "REPLACE(REPLACE(REPLACE(REPLACE(COALESCE(phone,''),' ',''),'-',''),'(',''),')','')", R = `CASE
+    WHEN LENGTH(${u}) = 13 AND ${u} LIKE '+998%' THEN ${u}
+    WHEN LENGTH(${u}) = 12 AND ${u} LIKE '998%' THEN CONCAT('+', ${u})
+    WHEN LENGTH(${u}) = 9 AND ${u} LIKE '9%' THEN CONCAT('+998', ${u})
+    WHEN LENGTH(${u}) = 10 AND ${u} LIKE '8%' THEN CONCAT('+998', SUBSTRING(${u}, 2))
+    WHEN ${u} LIKE '+%' THEN ${u}
+    ELSE CONCAT('+', ${u})
   END`;
       async function C() {
         let e2 = [], t2 = [];
@@ -83838,7 +84191,7 @@ var require_h_ijbpexdf2u = __commonJS({
         return { stage: "ddl", created: e2.length, failed: t2.slice(0, 6) };
       }
       async function O() {
-        let e2 = await c(), t2 = 0, a2 = [];
+        let e2 = await d(), t2 = 0, a2 = [];
         for (let s2 of A) {
           let i2 = (function(e3) {
             let t3 = e3.match(/CREATE TABLE IF NOT EXISTS\s+`?(\w+)`?\s*\(([\s\S]*)\)\s*ENGINE/i);
@@ -83859,8 +84212,8 @@ var require_h_ijbpexdf2u = __commonJS({
             return i3(s3), { table: t3[1], cols: n2 };
           })(s2);
           if (!i2 || !e2.includes(i2.table)) continue;
-          let r2 = (await d(i2.table)).map((e3) => e3.c);
-          for (let e3 of i2.cols) if (!r2.includes(e3.name)) try {
+          let L2 = (await c(i2.table)).map((e3) => e3.c);
+          for (let e3 of i2.cols) if (!L2.includes(e3.name)) try {
             await n.r.execute(N.B.raw(`ALTER TABLE \`${i2.table}\` ADD COLUMN IF NOT EXISTS ${e3.def}`)), t2++;
           } catch (t3) {
             a2.push(`${i2.table}.${e3.name}: ${String(t3?.message ?? t3).slice(0, 70)}`);
@@ -83870,20 +84223,20 @@ var require_h_ijbpexdf2u = __commonJS({
       }
       async function m() {
         let e2 = 0;
-        for (let t2 of ["ng_users", "ng_messages", "ng_posts", "ng_chats", "ng_chat_members", "users", "messages", "posts", "chats"]) if ((await c()).includes(t2)) for (let a2 of await d(t2)) "NO" === a2.n && null === a2.d && !/auto_increment/i.test(a2.e) && "id" !== a2.c && (await n.r.execute(N.B.raw(`ALTER TABLE \`${t2}\` MODIFY \`${a2.c}\` ${a2.t} NULL`)).catch(() => void 0), e2++);
+        for (let t2 of ["ng_users", "ng_messages", "ng_posts", "ng_chats", "ng_chat_members", "users", "messages", "posts", "chats"]) if ((await d()).includes(t2)) for (let a2 of await c(t2)) "NO" === a2.n && null === a2.d && !/auto_increment/i.test(a2.e) && "id" !== a2.c && (await n.r.execute(N.B.raw(`ALTER TABLE \`${t2}\` MODIFY \`${a2.c}\` ${a2.t} NULL`)).catch(() => void 0), e2++);
         return { stage: "relax", relaxed: e2 };
       }
       async function I() {
-        let e2 = await c(), t2 = {};
+        let e2 = await d(), t2 = {};
         if (e2.includes("users") && e2.includes("ng_users")) {
-          let e3 = await d("users"), a3 = l(e3, "first_name") ? "NULLIF(TRIM(CONCAT(COALESCE(first_name,''), ' ', COALESCE(last_name,''))), '')" : l(e3, "display_name") ? "COALESCE(NULLIF(display_name,''), username)" : l(e3, "name") ? "COALESCE(NULLIF(name,''), username)" : "username", s3 = l(e3, "avatar_url") ? "avatar_url" : (l(e3, "avatar") && /text|varchar/i.test(String(e3.find((e4) => "avatar" === e4.c)?.t)), "NULL"), i2 = l(e3, "bio") ? "bio" : "NULL", r2 = u(e3, "created_at"), L2 = l(e3, "last_seen") ? u(e3, "last_seen", "NULL") : "NULL", T2 = l(e3, "prefs") ? "COALESCE(NULLIF(prefs,''), '{}')" : "'{}'";
+          let e3 = await c("users"), a3 = l(e3, "first_name") ? "NULLIF(TRIM(CONCAT(COALESCE(first_name,''), ' ', COALESCE(last_name,''))), '')" : l(e3, "display_name") ? "COALESCE(NULLIF(display_name,''), username)" : l(e3, "name") ? "COALESCE(NULLIF(name,''), username)" : "username", s3 = l(e3, "avatar_url") ? "avatar_url" : (l(e3, "avatar") && /text|varchar/i.test(String(e3.find((e4) => "avatar" === e4.c)?.t)), "NULL"), i2 = l(e3, "bio") ? "bio" : "NULL", L2 = U(e3, "created_at"), r2 = l(e3, "last_seen") ? U(e3, "last_seen", "NULL") : "NULL", T2 = l(e3, "prefs") ? "COALESCE(NULLIF(prefs,''), '{}')" : "'{}'";
           try {
             await n.r.execute(N.B.raw(`INSERT INTO ng_users
             (id, username, name, phone, phone_verified, migrated, password_hash, avatar_url, bio, status, settings, created_at, last_seen)
           SELECT CAST(id AS CHAR),
                  COALESCE(NULLIF(username,''), CONCAT('u', SUBSTRING(REPLACE(${R},'+',''), -9))),
                  COALESCE(${a3}, CONCAT('Foydalanuvchi ', CAST(id AS CHAR))),
-                 ${R}, 1, 1, 'pbkdf2$migrated$migrated', ${s3}, ${i2}, 'offline', ${T2}, ${r2}, ${L2}
+                 ${R}, 1, 1, 'pbkdf2$migrated$migrated', ${s3}, ${i2}, 'offline', ${T2}, ${L2}, ${r2}
           FROM users
           ON DUPLICATE KEY UPDATE id = ng_users.id`)), t2.ng_users = "ok";
           } catch (e4) {
@@ -83892,10 +84245,10 @@ var require_h_ijbpexdf2u = __commonJS({
         }
         let a2 = e2.includes("conversations") ? "conversations" : e2.includes("chats") ? "chats" : null;
         if (a2 && e2.includes("ng_chats")) {
-          let e3 = await d(a2), s3 = l(e3, "kind") ? "CASE WHEN kind = 'group' THEN 'group' WHEN kind = 'channel' THEN 'channel' ELSE 'direct' END" : l(e3, "type") ? "COALESCE(type,'direct')" : "'direct'", i2 = l(e3, "title") ? "title" : "NULL";
+          let e3 = await c(a2), s3 = l(e3, "kind") ? "CASE WHEN kind = 'group' THEN 'group' WHEN kind = 'channel' THEN 'channel' ELSE 'direct' END" : l(e3, "type") ? "COALESCE(type,'direct')" : "'direct'", i2 = l(e3, "title") ? "title" : "NULL";
           try {
             await n.r.execute(N.B.raw(`INSERT INTO ng_chats (id, type, title, members_count, created_at, last_message_at)
-          SELECT CAST(id AS CHAR), ${s3}, ${i2}, 1, ${u(e3, "created_at")}, ${u(e3, l(e3, "updated_at") ? "updated_at" : "created_at")}
+          SELECT CAST(id AS CHAR), ${s3}, ${i2}, 1, ${U(e3, "created_at")}, ${U(e3, l(e3, "updated_at") ? "updated_at" : "created_at")}
           FROM \`${a2}\` ON DUPLICATE KEY UPDATE id = ng_chats.id`)), t2.ng_chats = "ok";
           } catch (e4) {
             t2.ng_chats = String(e4?.cause?.sqlMessage ?? e4.message).slice(0, 160);
@@ -83903,40 +84256,40 @@ var require_h_ijbpexdf2u = __commonJS({
         }
         let s2 = e2.includes("conversation_members") ? "conversation_members" : e2.includes("chat_members") ? "chat_members" : null;
         if (s2 && e2.includes("ng_chat_members")) {
-          let e3 = await d(s2), a3 = l(e3, "conversation_id") ? "conversation_id" : "chat_id", i2 = l(e3, "role") ? "CASE WHEN role IN ('owner','admin') THEN role ELSE 'member' END" : "'member'", r2 = l(e3, "pinned") ? "COALESCE(pinned,0)" : "0", L2 = l(e3, "last_read_at") ? u(e3, "last_read_at", "NULL") : "NULL";
+          let e3 = await c(s2), a3 = l(e3, "conversation_id") ? "conversation_id" : "chat_id", i2 = l(e3, "role") ? "CASE WHEN role IN ('owner','admin') THEN role ELSE 'member' END" : "'member'", L2 = l(e3, "pinned") ? "COALESCE(pinned,0)" : "0", r2 = l(e3, "last_read_at") ? U(e3, "last_read_at", "NULL") : "NULL";
           try {
             await n.r.execute(N.B.raw(`INSERT INTO ng_chat_members (id, chat_id, user_id, role, pinned, last_read_at, joined_at)
           SELECT SUBSTRING(SHA2(CONCAT('mig-', CAST(${a3} AS CHAR), '-', CAST(user_id AS CHAR)), 256), 1, 32), CAST(${a3} AS CHAR), CAST(user_id AS CHAR),
-                 ${i2}, ${r2}, ${L2}, ${u(e3, "joined_at")}
+                 ${i2}, ${L2}, ${r2}, ${U(e3, "joined_at")}
           FROM \`${s2}\` ON DUPLICATE KEY UPDATE id = ng_chat_members.id`)), t2.ng_chat_members = "ok";
           } catch (e4) {
             t2.ng_chat_members = String(e4?.cause?.sqlMessage ?? e4.message).slice(0, 160);
           }
         }
         if (e2.includes("messages") && e2.includes("ng_messages")) {
-          let e3 = await d("messages"), a3 = l(e3, "chat_id") ? "chat_id" : l(e3, "conversation_id") ? "conversation_id" : null, s3 = l(e3, "sender_id") ? "sender_id" : l(e3, "user_id") ? "user_id" : l(e3, "author_id") ? "author_id" : null, i2 = l(e3, "body") ? "NULLIF(body,'')" : l(e3, "text") ? "NULLIF(text,'')" : "NULL", r2 = l(e3, "kind") ? "CASE WHEN kind IN ('text','image','video','voice','file') THEN kind ELSE 'text' END" : "'text'", L2 = l(e3, "media_url") ? `CASE WHEN media_url IS NULL OR media_url = '' THEN NULL
+          let e3 = await c("messages"), a3 = l(e3, "chat_id") ? "chat_id" : l(e3, "conversation_id") ? "conversation_id" : null, s3 = l(e3, "sender_id") ? "sender_id" : l(e3, "user_id") ? "user_id" : l(e3, "author_id") ? "author_id" : null, i2 = l(e3, "body") ? "NULLIF(body,'')" : l(e3, "text") ? "NULLIF(text,'')" : "NULL", L2 = l(e3, "kind") ? "CASE WHEN kind IN ('text','image','video','voice','file') THEN kind ELSE 'text' END" : "'text'", r2 = l(e3, "media_url") ? `CASE WHEN media_url IS NULL OR media_url = '' THEN NULL
               WHEN media_url LIKE 'http%' OR media_url LIKE '/%' THEN media_url
               ELSE CONCAT('/api/media?get=', REPLACE(REPLACE(media_url,'/','%2F'),'+','%2B')) END` : "NULL", T2 = l(e3, "reply_to") ? "CAST(reply_to AS CHAR)" : "NULL";
           if (a3 && s3) try {
             await n.r.execute(N.B.raw(`INSERT INTO ng_messages (id, chat_id, sender_id, kind, body, media_url, reply_to_id, edited, created_at)
-            SELECT CAST(id AS CHAR), CAST(${a3} AS CHAR), CAST(${s3} AS CHAR), ${r2}, ${i2}, ${L2}, ${T2},
-                   ${l(e3, "edited_at") ? "IF(edited_at IS NULL,0,1)" : "0"}, ${u(e3, "created_at")}
+            SELECT CAST(id AS CHAR), CAST(${a3} AS CHAR), CAST(${s3} AS CHAR), ${L2}, ${i2}, ${r2}, ${T2},
+                   ${l(e3, "edited_at") ? "IF(edited_at IS NULL,0,1)" : "0"}, ${U(e3, "created_at")}
             FROM messages ON DUPLICATE KEY UPDATE id = ng_messages.id`)), t2.ng_messages = "ok";
           } catch (e4) {
             t2.ng_messages = String(e4?.cause?.sqlMessage ?? e4.message).slice(0, 160);
           }
         }
         if (e2.includes("posts") && e2.includes("ng_posts")) {
-          let e3 = await d("posts"), a3 = l(e3, "user_id") ? "user_id" : l(e3, "author_id") ? "author_id" : null;
+          let e3 = await c("posts"), a3 = l(e3, "user_id") ? "user_id" : l(e3, "author_id") ? "author_id" : null;
           if (a3) try {
             await n.r.execute(N.B.raw(`INSERT INTO ng_posts (id, author_id, kind, caption, media_url, media_type, location, created_at)
             SELECT CAST(p.id AS CHAR), CAST(${a3} AS CHAR), 'feed', NULLIF(caption,''),
                    COALESCE((SELECT pm.url FROM post_media pm WHERE pm.post_id = p.id ORDER BY pm.id LIMIT 1), ''),
-                   'image', ${l(e3, "location") ? "location" : "NULL"}, ${u(e3, "created_at")}
+                   'image', ${l(e3, "location") ? "location" : "NULL"}, ${U(e3, "created_at")}
             FROM posts p ON DUPLICATE KEY UPDATE id = ng_posts.id`)).catch(async () => {
               await n.r.execute(N.B.raw(`INSERT INTO ng_posts (id, author_id, kind, caption, media_url, media_type, location, created_at)
               SELECT CAST(id AS CHAR), CAST(${a3} AS CHAR), 'feed', NULLIF(caption,''), '', 'image',
-                     ${l(e3, "location") ? "location" : "NULL"}, ${u(e3, "created_at")}
+                     ${l(e3, "location") ? "location" : "NULL"}, ${U(e3, "created_at")}
               FROM posts ON DUPLICATE KEY UPDATE id = ng_posts.id`));
             }), t2.ng_posts = "ok";
           } catch (e4) {
@@ -83946,7 +84299,7 @@ var require_h_ijbpexdf2u = __commonJS({
         return await n.r.execute(N.B.raw("UPDATE ng_chats c SET members_count = (SELECT COUNT(*) FROM ng_chat_members m WHERE m.chat_id = c.id)")).catch(() => void 0), await n.r.execute(N.B.raw("UPDATE ng_chats c SET last_message_at = (SELECT MAX(created_at) FROM ng_messages m WHERE m.chat_id = c.id) WHERE EXISTS (SELECT 1 FROM ng_messages m WHERE m.chat_id = c.id)")).catch(() => void 0), await n.r.execute(N.B.raw("UPDATE wm_network_meta SET simulated_users = (SELECT COUNT(*) FROM ng_users), updated_at = NOW(3) WHERE id = 1")).catch(() => void 0), { stage: "migrate", ...t2 };
       }
       async function g() {
-        let e2 = await c(), t2 = {};
+        let e2 = await d(), t2 = {};
         for (let n2 of ["users", "ng_users", "chats", "ng_chats", "ng_chat_members", "messages", "ng_messages", "ng_posts", "ng_sessions", "wm_blocks", "turn_nodes", "rtc_sessions"]) {
           if (!e2.includes(n2)) {
             t2[n2] = -1;
@@ -83959,7 +84312,7 @@ var require_h_ijbpexdf2u = __commonJS({
       }
       async function p() {
         let e2 = {};
-        for (let t3 of ["users", "messages", "conversations", "conversation_members", "chats", "posts"]) e2[t3] = (await d(t3)).slice(0, 18).map((e3) => `${e3.c}:${e3.t}${"NO" === e3.n ? " NOT NULL" : ""}`);
+        for (let t3 of ["users", "messages", "conversations", "conversation_members", "chats", "posts"]) e2[t3] = (await c(t3)).slice(0, 18).map((e3) => `${e3.c}:${e3.t}${"NO" === e3.n ? " NOT NULL" : ""}`);
         let t2 = {};
         for (let [e3, a3] of [["count_no_limit", () => _("SELECT COUNT(*) AS c FROM wm_blocks")], ["inline_limit", () => _("SELECT * FROM wm_blocks ORDER BY height DESC LIMIT 1")], ["drizzle_limit", () => n.r.execute(N.B`SELECT * FROM wm_blocks ORDER BY height DESC LIMIT 1`)], ["drizzle_param_limit", () => n.r.execute(N.B`SELECT * FROM wm_blocks ORDER BY height DESC LIMIT ${1}`)], ["select_users_limit", () => _("SELECT id FROM ng_users LIMIT 2")]]) try {
           await a3(), t2[e3] = "ok";
@@ -83996,7 +84349,7 @@ var require_h_ijbpexdf2u = __commonJS({
         return D("all");
       }
       async function h() {
-        let [e2, t2, n2, a2, s2] = await Promise.all([(0, r.Z)(), (0, L.r)(), (0, i.Y)(), (0, i.m)(400), (0, i.v)(20)]);
+        let [e2, t2, n2, a2, s2] = await Promise.all([(0, L.Z)(), (0, r.r)(), (0, i.Y)(), (0, i.m)(400), (0, i.v)(20)]);
         return { owner: true, architecture: T.N, mesh: { meta: e2.meta, summary: e2.summary, nodes: e2.nodes }, turn: { summary: t2.summary, relays: t2.relays, sessions: t2.sessions }, ledger: { ...n2, size: Number(n2.size) }, integrity: { checked: a2.checked, total: a2.total, integrity: a2.integrity, brokenAt: a2.brokenAt }, blocks: s2.map((e3) => ({ ...e3, sealedAt: e3.sealedAt.toISOString() })), legacy: await (0, E.X)() };
       }
       async function f() {
@@ -84009,7 +84362,7 @@ var require_h_ijbpexdf2u = __commonJS({
           let e3 = ["ddl", "alter", "relax", "migrate", "verify", "inspect", "all"].includes(String(i2.stage)) ? String(i2.stage) : "all", t2 = await D(e3);
           return Response.json({ ok: true, stage: e3, bootstrap: t2 });
         }
-        let r2 = await (0, s.f)();
+        let L2 = await (0, s.f)();
         if ("bootstrap" === i2.action) {
           let e3 = await S();
           return Response.json({ owner: true, bootstrap: e3 });
@@ -84018,7 +84371,7 @@ var require_h_ijbpexdf2u = __commonJS({
           let e3 = await (0, E.g)(false);
           return Response.json({ owner: true, import: e3, legacy: await (0, E.X)() });
         }
-        return "lock" === i2.action ? (await n.r.update(a.users).set({ owner: false }).where((0, t.u)(a.users.id, r2.id)), Response.json({ owner: false })) : String(i2.key ?? "").trim() !== (0, T.s)() ? Response.json({ error: "Kalit noto'g'ri. Bu urinish qayd etildi.", owner: false }, { status: 403 }) : (await n.r.update(a.users).set({ owner: true }).where((0, t.u)(a.users.id, r2.id)), Response.json({ ...await h(), user: { ...(0, s.r)(r2), owner: true } }));
+        return "lock" === i2.action ? (await n.r.update(a.users).set({ owner: false }).where((0, t.u)(a.users.id, L2.id)), Response.json({ owner: false })) : String(i2.key ?? "").trim() !== (0, T.s)() ? Response.json({ error: "Kalit noto'g'ri. Bu urinish qayd etildi.", owner: false }, { status: 403 }) : (await n.r.update(a.users).set({ owner: true }).where((0, t.u)(a.users.id, L2.id)), Response.json({ ...await h(), user: { ...(0, s.r)(L2), owner: true } }));
       }
       e.s(["GET", 0, f, "POST", 0, H, "dynamic", 0, "force-dynamic"], 21841);
     }];
@@ -84030,53 +84383,6 @@ var require_next_internal_server_app_api_vault_route_actions_148f0kyv3da7o = __c
   ".open-next/server-functions/default/.next/server/chunks/_next-internal_server_app_api_vault_route_actions_148f0kyv3da7o.js"(exports, module) {
     "use strict";
     module.exports = [92450, (e, o, d) => {
-    }];
-  }
-});
-
-// .open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0avgmkci5agt1._.js
-var require_root_of_the_server_0avgmkci5agt1 = __commonJS({
-  ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0avgmkci5agt1._.js"(exports, module) {
-    "use strict";
-    module.exports = [20635, (a, b, c) => {
-      b.exports = a.x("next/dist/server/app-render/action-async-storage.external.js", () => require_action_async_storage_external());
-    }, 24725, (a, b, c) => {
-      b.exports = a.x("next/dist/server/app-render/after-task-async-storage.external.js", () => require_after_task_async_storage_external());
-    }, 56704, (a, b, c) => {
-      b.exports = a.x("next/dist/server/app-render/work-async-storage.external.js", () => require_work_async_storage_external());
-    }, 32319, (a, b, c) => {
-      b.exports = a.x("next/dist/server/app-render/work-unit-async-storage.external.js", () => require_work_unit_async_storage_external());
-    }, 59043, (a, b, c) => {
-      b.exports = a.x("next/dist/server/runtime-reacts.external.js", () => require_runtime_reacts_external());
-    }, 66680, (a, b, c) => {
-      b.exports = a.x("node:crypto", () => require("node:crypto"));
-    }, 717, (a, b, c) => {
-      "use strict";
-      b.exports = a.r(24951).vendored["react-rsc"].React;
-    }, 34871, (a) => {
-      "use strict";
-      async function b(a2, c2, d, e = 4e3) {
-        let f = Date.now();
-        try {
-          var g;
-          let b2 = await (g = Promise.resolve(c2()), new Promise((a3, b3) => {
-            let c3 = setTimeout(() => b3(Error(`timeout ${e}ms`)), e);
-            g.then((b4) => {
-              clearTimeout(c3), a3(b4);
-            }, (a4) => {
-              clearTimeout(c3), b3(a4);
-            });
-          }));
-          return { ok: true, data: b2, error: null, ms: Date.now() - f, module: a2 };
-        } catch (c3) {
-          let b2 = c3 instanceof Error ? c3.message : String(c3);
-          return console.error(`[50gram][module:${a2}] izolyatsiya qilindi \u2192 ${b2}`), { ok: false, data: d, error: b2, ms: Date.now() - f, module: a2 };
-        }
-      }
-      async function c(a2, d, e, f = 4e3) {
-        return (await b(a2, d, e, f)).data;
-      }
-      [{ id: "core", name: "Yadro (DB ulanish)", area: "infrastructure", critical: true }, { id: "auth", name: "Autentifikatsiya", area: "account", critical: true }, { id: "chat", name: "Yozishmalar", area: "messenger", critical: true }, { id: "notifications", name: "Bildirishnomalar", area: "messenger", critical: false }, { id: "search", name: "Qidiruv", area: "messenger", critical: false }, { id: "feed", name: "Feed va postlar", area: "social", critical: false }, { id: "stories", name: "Stories", area: "social", critical: false }, { id: "shorts", name: "Shorts video", area: "social", critical: false }, { id: "people", name: "Odamlar va kuzatuv", area: "social", critical: false }, { id: "calls", name: "Qo'ng'iroqlar (media)", area: "realtime", critical: false }, { id: "media", name: "Media uzatish", area: "realtime", critical: false }, { id: "mesh", name: "Tarmoq holati", area: "infrastructure", critical: false }, { id: "settings", name: "Sozlamalar", area: "account", critical: false }, { id: "vault", name: "Ega paneli", area: "infrastructure", critical: false }].reduce((a2, b2) => ({ ...a2, [b2.id]: b2.name }), {}), a.s(["f", 0, c]);
     }];
   }
 });
@@ -84155,6 +84461,53 @@ var require_root_of_the_server_0bor_zwdrqzwt = __commonJS({
       "use strict";
       var b = a.i(9101);
       a.n(b);
+    }];
+  }
+});
+
+// .open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0i48s9g2ardac._.js
+var require_root_of_the_server_0i48s9g2ardac = __commonJS({
+  ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0i48s9g2ardac._.js"(exports, module) {
+    "use strict";
+    module.exports = [20635, (a, b, c) => {
+      b.exports = a.x("next/dist/server/app-render/action-async-storage.external.js", () => require_action_async_storage_external());
+    }, 24725, (a, b, c) => {
+      b.exports = a.x("next/dist/server/app-render/after-task-async-storage.external.js", () => require_after_task_async_storage_external());
+    }, 56704, (a, b, c) => {
+      b.exports = a.x("next/dist/server/app-render/work-async-storage.external.js", () => require_work_async_storage_external());
+    }, 32319, (a, b, c) => {
+      b.exports = a.x("next/dist/server/app-render/work-unit-async-storage.external.js", () => require_work_unit_async_storage_external());
+    }, 59043, (a, b, c) => {
+      b.exports = a.x("next/dist/server/runtime-reacts.external.js", () => require_runtime_reacts_external());
+    }, 66680, (a, b, c) => {
+      b.exports = a.x("node:crypto", () => require("node:crypto"));
+    }, 717, (a, b, c) => {
+      "use strict";
+      b.exports = a.r(24951).vendored["react-rsc"].React;
+    }, 34871, (a) => {
+      "use strict";
+      async function b(a2, c2, d, e = 4e3) {
+        let f = Date.now();
+        try {
+          var g;
+          let b2 = await (g = Promise.resolve(c2()), new Promise((a3, b3) => {
+            let c3 = setTimeout(() => b3(Error(`timeout ${e}ms`)), e);
+            g.then((b4) => {
+              clearTimeout(c3), a3(b4);
+            }, (a4) => {
+              clearTimeout(c3), b3(a4);
+            });
+          }));
+          return { ok: true, data: b2, error: null, ms: Date.now() - f, module: a2 };
+        } catch (c3) {
+          let b2 = c3 instanceof Error ? c3.message : String(c3);
+          return console.error(`[50gram][module:${a2}] izolyatsiya qilindi \u2192 ${b2}`), { ok: false, data: d, error: b2, ms: Date.now() - f, module: a2 };
+        }
+      }
+      async function c(a2, d, e, f = 4e3) {
+        return (await b(a2, d, e, f)).data;
+      }
+      [{ id: "core", name: "Yadro (DB ulanish)", area: "infrastructure", critical: true }, { id: "auth", name: "Autentifikatsiya", area: "account", critical: true }, { id: "chat", name: "Yozishmalar", area: "messenger", critical: true }, { id: "notifications", name: "Bildirishnomalar", area: "messenger", critical: false }, { id: "search", name: "Qidiruv", area: "messenger", critical: false }, { id: "feed", name: "Feed va postlar", area: "social", critical: false }, { id: "stories", name: "Stories", area: "social", critical: false }, { id: "shorts", name: "Shorts video", area: "social", critical: false }, { id: "people", name: "Odamlar va kuzatuv", area: "social", critical: false }, { id: "calls", name: "Qo'ng'iroqlar (media)", area: "realtime", critical: false }, { id: "media", name: "Media uzatish", area: "realtime", critical: false }, { id: "mesh", name: "Tarmoq holati", area: "infrastructure", critical: false }, { id: "settings", name: "Sozlamalar", area: "account", critical: false }, { id: "vault", name: "Ega paneli", area: "infrastructure", critical: false }].reduce((a2, b2) => ({ ...a2, [b2.id]: b2.name }), {}), a.s(["f", 0, c]);
     }];
   }
 });
@@ -87150,10 +87503,10 @@ params: ${c2}`), this.query = b2, this.params = c2, this.cause = d2, Error.captu
       a.s(["N", 0, aD, "E", 0, function(a2) {
         return (0, aB.createHash)("sha256").update(a2).digest("hex");
       }], 58179);
-      let aE = () => aD(), aF = (0, G.f)("ng_users", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), username: (0, as.f)("username", { length: 32 }).notNull(), name: (0, as.f)("name", { length: 120 }).notNull(), phone: (0, as.f)("phone", { length: 32 }), phoneVerified: (0, aw.f)("phone_verified").notNull().default(false), migrated: (0, aw.f)("migrated").notNull().default(false), owner: (0, aw.f)("owner").notNull().default(false), email: (0, as.f)("email", { length: 190 }), passwordHash: (0, as.f)("password_hash", { length: 255 }).notNull(), avatarUrl: (0, as.f)("avatar_url", { length: 1024 }), coverUrl: (0, as.f)("cover_url", { length: 1024 }), bio: (0, as.f)("bio", { length: 500 }), city: (0, as.f)("city", { length: 80 }), verified: (0, aw.f)("verified").notNull().default(false), premium: (0, aw.f)("premium").notNull().default(false), status: (0, as.f)("status", { length: 16 }).notNull().default("offline"), lastSeen: (0, az.f)("last_seen", { mode: "date" }), settings: (0, ay.f)("settings").$type(), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.v)("ngx_users_username_idx").on(a2.username), (0, aA.v)("ngx_users_phone_idx").on(a2.phone), (0, aA.y)("ngx_users_city_idx").on(a2.city)]), aG = (0, G.f)("ng_sessions", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), userId: (0, as.f)("user_id", { length: 36 }).notNull(), device: (0, as.f)("device", { length: 255 }), region: (0, as.f)("region", { length: 120 }), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow(), expiresAt: (0, az.f)("expires_at", { mode: "date" }).notNull() }, (a2) => [(0, aA.y)("ngx_sessions_user_idx").on(a2.userId, a2.createdAt)]), aH = (0, G.f)("ng_auth_codes", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), phone: (0, as.f)("phone", { length: 32 }).notNull(), codeHash: (0, as.f)("code_hash", { length: 64 }).notNull(), purpose: (0, as.f)("purpose", { length: 16 }).notNull().default("login"), channel: (0, as.f)("channel", { length: 16 }).notNull().default("in-app"), attempts: (0, au.f)("attempts").notNull().default(0), consumed: (0, aw.f)("consumed").notNull().default(false), expiresAt: (0, az.f)("expires_at", { mode: "date" }).notNull(), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_auth_codes_phone_idx").on(a2.phone, a2.createdAt)]), aI = (0, G.f)("ng_contacts", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), userId: (0, as.f)("user_id", { length: 36 }).notNull(), phone: (0, as.f)("phone", { length: 32 }).notNull(), name: (0, as.f)("name", { length: 160 }), source: (0, as.f)("source", { length: 16 }).notNull().default("manual"), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.v)("ngx_contacts_user_phone_idx").on(a2.userId, a2.phone), (0, aA.y)("ngx_contacts_phone_idx").on(a2.phone)]), aJ = (0, G.f)("ng_follows", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), followerId: (0, as.f)("follower_id", { length: 36 }).notNull(), followingId: (0, as.f)("following_id", { length: 36 }).notNull(), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.v)("ngx_follows_pair_idx").on(a2.followerId, a2.followingId), (0, aA.y)("ngx_follows_target_idx").on(a2.followingId)]), aK = (0, G.f)("ng_chats", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), type: (0, as.f)("type", { length: 12 }).notNull().default("direct"), title: (0, as.f)("title", { length: 200 }), avatarUrl: (0, as.f)("avatar_url", { length: 1024 }), about: (0, as.f)("about", { length: 500 }), ownerId: (0, as.f)("owner_id", { length: 36 }), membersCount: (0, au.f)("members_count").notNull().default(1), lastMessageAt: (0, az.f)("last_message_at", { mode: "date" }), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_chats_last_idx").on(a2.lastMessageAt)]), aL = (0, G.f)("ng_chat_members", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), chatId: (0, as.f)("chat_id", { length: 36 }).notNull(), userId: (0, as.f)("user_id", { length: 36 }).notNull(), role: (0, as.f)("role", { length: 12 }).notNull().default("member"), pinned: (0, aw.f)("pinned").notNull().default(false), muted: (0, aw.f)("muted").notNull().default(false), lastReadAt: (0, az.f)("last_read_at", { mode: "date" }), typingUntil: (0, az.f)("typing_until", { mode: "date" }), joinedAt: (0, az.f)("joined_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.v)("ngx_chat_members_pair_idx").on(a2.chatId, a2.userId), (0, aA.y)("ngx_chat_members_user_idx").on(a2.userId)]), aM = (0, G.f)("ng_messages", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), chatId: (0, as.f)("chat_id", { length: 36 }).notNull(), senderId: (0, as.f)("sender_id", { length: 36 }).notNull(), kind: (0, as.f)("kind", { length: 12 }).notNull().default("text"), body: (0, at.n)("body"), mediaUrl: (0, as.f)("media_url", { length: 1024 }), replyToId: (0, as.f)("reply_to_id", { length: 36 }), forwardedFrom: (0, as.f)("forwarded_from", { length: 160 }), views: (0, au.f)("views").notNull().default(0), edited: (0, aw.f)("edited").notNull().default(false), deleted: (0, aw.f)("deleted").notNull().default(false), blockHeight: (0, au.f)("block_height"), blockHash: (0, as.f)("block_hash", { length: 64 }), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_messages_chat_idx").on(a2.chatId, a2.createdAt, a2.id), (0, aA.y)("ngx_messages_sender_idx").on(a2.senderId, a2.createdAt), (0, aA.y)("ngx_messages_reply_idx").on(a2.replyToId)]), aN = (0, G.f)("ng_reactions", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), messageId: (0, as.f)("message_id", { length: 36 }).notNull(), userId: (0, as.f)("user_id", { length: 36 }).notNull(), emoji: (0, as.f)("emoji", { length: 32 }).notNull().default("\u2764"), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.v)("ngx_reactions_pair_idx").on(a2.messageId, a2.userId, a2.emoji), (0, aA.y)("ngx_reactions_msg_idx").on(a2.messageId)]), aO = (0, G.f)("ng_posts", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), authorId: (0, as.f)("author_id", { length: 36 }).notNull(), kind: (0, as.f)("kind", { length: 12 }).notNull().default("feed"), caption: (0, at.n)("caption"), mediaUrl: (0, as.f)("media_url", { length: 1024 }).notNull(), thumbUrl: (0, as.f)("thumb_url", { length: 1024 }), mediaType: (0, as.f)("media_type", { length: 12 }).notNull().default("image"), location: (0, as.f)("location", { length: 200 }), music: (0, as.f)("music", { length: 200 }), hashtags: (0, ay.f)("hashtags").$type(), durationSec: (0, au.f)("duration_sec"), views: (0, au.f)("views").notNull().default(0), likesCount: (0, au.f)("likes_count").notNull().default(0), commentsCount: (0, au.f)("comments_count").notNull().default(0), sharesCount: (0, au.f)("shares_count").notNull().default(0), viewers: (0, ay.f)("viewers").$type(), blockHash: (0, as.f)("block_hash", { length: 64 }), expiresAt: (0, az.f)("expires_at", { mode: "date" }), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_posts_kind_idx").on(a2.kind, a2.createdAt), (0, aA.y)("ngx_posts_author_idx").on(a2.authorId, a2.createdAt)]), aP = (0, G.f)("ng_comments", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), postId: (0, as.f)("post_id", { length: 36 }).notNull(), userId: (0, as.f)("user_id", { length: 36 }).notNull(), body: (0, at.n)("body").notNull(), likesCount: (0, au.f)("likes_count").notNull().default(0), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_comments_post_idx").on(a2.postId, a2.createdAt)]), aQ = (0, G.f)("ng_likes", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), userId: (0, as.f)("user_id", { length: 36 }).notNull(), targetId: (0, as.f)("target_id", { length: 36 }).notNull(), targetType: (0, as.f)("target_type", { length: 12 }).notNull().default("post"), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.v)("ngx_likes_pair_idx").on(a2.userId, a2.targetId, a2.targetType), (0, aA.y)("ngx_likes_target_idx").on(a2.targetId)]), aR = (0, G.f)("ng_notifications", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), userId: (0, as.f)("user_id", { length: 36 }).notNull(), type: (0, as.f)("type", { length: 24 }).notNull().default("message"), title: (0, as.f)("title", { length: 200 }).notNull(), body: (0, as.f)("body", { length: 500 }), refId: (0, as.f)("ref_id", { length: 36 }), read: (0, aw.f)("read").notNull().default(false), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_notifications_user_idx").on(a2.userId, a2.createdAt)]), aS = (0, G.f)("wm_blocks", { height: (0, au.f)("height").autoincrement().primaryKey(), hash: (0, as.f)("hash", { length: 64 }).notNull(), prevHash: (0, as.f)("prev_hash", { length: 64 }).notNull(), txHash: (0, as.f)("tx_hash", { length: 64 }).notNull(), merkleRoot: (0, as.f)("merkle_root", { length: 64 }).notNull(), shardId: (0, as.f)("shard_id", { length: 24 }).notNull(), nodeId: (0, as.f)("node_id", { length: 48 }).notNull(), kind: (0, as.f)("kind", { length: 16 }).notNull().default("chat"), refId: (0, as.f)("ref_id", { length: 36 }), txCount: (0, au.f)("tx_count").notNull().default(1), sizeBytes: (0, au.f)("size_bytes").notNull().default(0), latencyMs: (0, au.f)("latency_ms").notNull().default(0), sealedAt: (0, az.f)("sealed_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_blocks_hash_idx").on(a2.hash), (0, aA.y)("ngx_blocks_shard_idx").on(a2.shardId, a2.height)]), aT = (0, G.f)("wm_nodes", { id: (0, as.f)("id", { length: 36 }).primaryKey(), name: (0, as.f)("name", { length: 120 }).notNull(), region: (0, as.f)("region", { length: 80 }).notNull(), city: (0, as.f)("city", { length: 80 }).notNull(), country: (0, as.f)("country", { length: 8 }).notNull().default("UZ"), provider: (0, as.f)("provider", { length: 24 }).notNull().default("cloudflare"), role: (0, as.f)("role", { length: 16 }).notNull().default("relay"), status: (0, as.f)("status", { length: 16 }).notNull().default("healthy"), loadPct: (0, ax.f)("load_pct").notNull().default(0), capacityUsers: (0, au.f)("capacity_users").notNull().default(250), usersServed: (0, au.f)("users_served").notNull().default(0), shards: (0, ay.f)("shards").$type(), latencyMs: (0, au.f)("latency_ms").notNull().default(12), uptimePct: (0, ax.f)("uptime_pct").notNull().default(99.98), x: (0, ax.f)("x").notNull().default(0.5), y: (0, ax.f)("y").notNull().default(0.5), lastPing: (0, az.f)("last_ping", { mode: "date" }).notNull().defaultNow(), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_nodes_status_idx").on(a2.status)]), aU = (0, G.f)("wm_network_meta", { id: (0, au.f)("id").primaryKey().default(1), simulatedUsers: (0, au.f)("simulated_users").notNull().default(0), simulatedCalls: (0, au.f)("simulated_calls").notNull().default(0), epoch: (0, au.f)("epoch").notNull().default(1), consensus: (0, as.f)("consensus", { length: 80 }).notNull().default("WebMesh BFT \xB7 v3"), version: (0, as.f)("version", { length: 40 }).notNull().default("50gram/1.1.0"), updatedAt: (0, az.f)("updated_at", { mode: "date" }).notNull().defaultNow() }), aV = (0, G.f)("turn_nodes", { id: (0, as.f)("id", { length: 36 }).primaryKey(), name: (0, as.f)("name", { length: 120 }).notNull(), host: (0, as.f)("host", { length: 190 }).notNull(), port: (0, au.f)("port").notNull().default(3478), transport: (0, as.f)("transport", { length: 8 }).notNull().default("turn"), protocol: (0, as.f)("protocol", { length: 8 }).notNull().default("udp"), region: (0, as.f)("region", { length: 80 }).notNull(), city: (0, as.f)("city", { length: 80 }).notNull(), country: (0, as.f)("country", { length: 8 }).notNull().default("UZ"), zone: (0, as.f)("zone", { length: 32 }).notNull().default("uz-east"), provider: (0, as.f)("provider", { length: 24 }).notNull().default("cloudflare"), status: (0, as.f)("status", { length: 16 }).notNull().default("online"), score: (0, ax.f)("score").notNull().default(100), failures: (0, au.f)("failures").notNull().default(0), softLimit: (0, au.f)("soft_limit").notNull().default(320), hardLimit: (0, au.f)("hard_limit").notNull().default(420), loadPct: (0, ax.f)("load_pct").notNull().default(0), capacityConcurrent: (0, au.f)("capacity_concurrent").notNull().default(400), activeSessions: (0, au.f)("active_sessions").notNull().default(0), peakSessions: (0, au.f)("peak_sessions").notNull().default(0), bitrateKbps: (0, au.f)("bitrate_kbps").notNull().default(0), rttMs: (0, au.f)("rtt_ms").notNull().default(18), lossPct: (0, ax.f)("loss_pct").notNull().default(0), ewmaRttMs: (0, ax.f)("ewma_rtt_ms").notNull().default(0), ewmaLossPct: (0, ax.f)("ewma_loss_pct").notNull().default(0), priority: (0, au.f)("priority").notNull().default(10), secretRef: (0, as.f)("secret_ref", { length: 64 }).notNull().default("MEDIAGRID_TURN_SECRET"), x: (0, ax.f)("x").notNull().default(0.5), y: (0, ax.f)("y").notNull().default(0.5), lastFailureAt: (0, az.f)("last_failure_at", { mode: "date" }), lastPing: (0, az.f)("last_ping", { mode: "date" }).notNull().defaultNow(), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_turn_status_idx").on(a2.status, a2.score)]), aW = (0, G.f)("rtc_sessions", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), chatId: (0, as.f)("chat_id", { length: 36 }), kind: (0, as.f)("kind", { length: 12 }).notNull().default("video"), callerId: (0, as.f)("caller_id", { length: 36 }).notNull(), calleeId: (0, as.f)("callee_id", { length: 36 }), status: (0, as.f)("status", { length: 12 }).notNull().default("ringing"), relayId: (0, as.f)("relay_id", { length: 36 }), candidateType: (0, as.f)("candidate_type", { length: 16 }), iceState: (0, as.f)("ice_state", { length: 16 }).notNull().default("new"), connState: (0, as.f)("conn_state", { length: 16 }).notNull().default("new"), bytesSent: (0, av.f)("bytes_sent", { mode: "number" }).notNull().default(0), bytesRecv: (0, av.f)("bytes_recv", { mode: "number" }).notNull().default(0), avgRttMs: (0, au.f)("avg_rtt_ms").notNull().default(0), avgLossPct: (0, ax.f)("avg_loss_pct").notNull().default(0), avgJitterMs: (0, ax.f)("avg_jitter_ms").notNull().default(0), peakKbps: (0, au.f)("peak_kbps").notNull().default(0), avgFps: (0, ax.f)("avg_fps").notNull().default(0), heals: (0, au.f)("heals").notNull().default(0), restarts: (0, au.f)("restarts").notNull().default(0), reconnects: (0, au.f)("reconnects").notNull().default(0), freezes: (0, au.f)("freezes").notNull().default(0), policyLevel: (0, as.f)("policy_level", { length: 4 }).notNull().default("L0"), lastAdvice: (0, ay.f)("last_advice").$type(), relayHistory: (0, ay.f)("relay_history").$type(), resyncToken: (0, as.f)("resync_token", { length: 64 }), quality: (0, au.f)("quality").notNull().default(100), startedAt: (0, az.f)("started_at", { mode: "date" }).notNull().defaultNow(), answeredAt: (0, az.f)("answered_at", { mode: "date" }), endedAt: (0, az.f)("ended_at", { mode: "date" }), endedReason: (0, as.f)("ended_reason", { length: 120 }), blockHash: (0, as.f)("block_hash", { length: 64 }) }, (a2) => [(0, aA.y)("ngx_rtc_sessions_callee_idx").on(a2.calleeId, a2.status), (0, aA.y)("ngx_rtc_sessions_started_idx").on(a2.startedAt)]), aX = (0, G.f)("rtc_events", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), callId: (0, as.f)("call_id", { length: 36 }).notNull(), userId: (0, as.f)("user_id", { length: 36 }), type: (0, as.f)("type", { length: 16 }).notNull().default("stats"), payload: (0, ay.f)("payload").$type(), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_rtc_events_call_idx").on(a2.callId, a2.createdAt)]), aY = (0, G.f)("rtc_signals", { id: (0, au.f)("id").autoincrement().primaryKey(), callId: (0, as.f)("call_id", { length: 36 }).notNull(), fromUserId: (0, as.f)("user_id", { length: 36 }), toUserId: (0, as.f)("to_user_id", { length: 36 }), kind: (0, as.f)("kind", { length: 20 }).notNull(), payload: (0, ay.f)("payload").$type(), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_rtc_signals_call_idx").on(a2.callId, a2.id), (0, aA.y)("ngx_rtc_signals_created_idx").on(a2.createdAt)]);
-      a.s(["authCodes", 0, aH, "blocks", 0, aS, "chatMembers", 0, aL, "chats", 0, aK, "comments", 0, aP, "contacts", 0, aI, "follows", 0, aJ, "likes", 0, aQ, "messages", 0, aM, "networkMeta", 0, aU, "nodes", 0, aT, "notifications", 0, aR, "posts", 0, aO, "reactions", 0, aN, "rtcEvents", 0, aX, "rtcSessions", 0, aW, "rtcSignals", 0, aY, "sessions", 0, aG, "turnNodes", 0, aV, "users", 0, aF], 37137);
-      var aZ = a.i(37137);
-      let a$ = ar(globalThis.__gram50Tidb ?? (b = null, new Proxy({}, { get(a2, d2) {
+      let aE = () => aD(), aF = (0, G.f)("ng_users", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), username: (0, as.f)("username", { length: 32 }).notNull(), name: (0, as.f)("name", { length: 120 }).notNull(), phone: (0, as.f)("phone", { length: 32 }), phoneVerified: (0, aw.f)("phone_verified").notNull().default(false), migrated: (0, aw.f)("migrated").notNull().default(false), owner: (0, aw.f)("owner").notNull().default(false), email: (0, as.f)("email", { length: 190 }), passwordHash: (0, as.f)("password_hash", { length: 255 }).notNull(), avatarUrl: (0, as.f)("avatar_url", { length: 1024 }), coverUrl: (0, as.f)("cover_url", { length: 1024 }), bio: (0, as.f)("bio", { length: 500 }), city: (0, as.f)("city", { length: 80 }), verified: (0, aw.f)("verified").notNull().default(false), premium: (0, aw.f)("premium").notNull().default(false), status: (0, as.f)("status", { length: 16 }).notNull().default("offline"), lastSeen: (0, az.f)("last_seen", { mode: "date" }), settings: (0, ay.f)("settings").$type(), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.v)("ngx_users_username_idx").on(a2.username), (0, aA.v)("ngx_users_phone_idx").on(a2.phone), (0, aA.y)("ngx_users_city_idx").on(a2.city)]), aG = (0, G.f)("ng_sessions", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), userId: (0, as.f)("user_id", { length: 36 }).notNull(), device: (0, as.f)("device", { length: 255 }), region: (0, as.f)("region", { length: 120 }), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow(), expiresAt: (0, az.f)("expires_at", { mode: "date" }).notNull() }, (a2) => [(0, aA.y)("ngx_sessions_user_idx").on(a2.userId, a2.createdAt)]), aH = (0, G.f)("ng_auth_codes", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), phone: (0, as.f)("phone", { length: 32 }).notNull(), codeHash: (0, as.f)("code_hash", { length: 64 }).notNull(), purpose: (0, as.f)("purpose", { length: 16 }).notNull().default("login"), channel: (0, as.f)("channel", { length: 16 }).notNull().default("in-app"), attempts: (0, au.f)("attempts").notNull().default(0), consumed: (0, aw.f)("consumed").notNull().default(false), expiresAt: (0, az.f)("expires_at", { mode: "date" }).notNull(), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_auth_codes_phone_idx").on(a2.phone, a2.createdAt)]), aI = (0, G.f)("ng_contacts", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), userId: (0, as.f)("user_id", { length: 36 }).notNull(), phone: (0, as.f)("phone", { length: 32 }).notNull(), name: (0, as.f)("name", { length: 160 }), source: (0, as.f)("source", { length: 16 }).notNull().default("manual"), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.v)("ngx_contacts_user_phone_idx").on(a2.userId, a2.phone), (0, aA.y)("ngx_contacts_phone_idx").on(a2.phone)]), aJ = (0, G.f)("ng_follows", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), followerId: (0, as.f)("follower_id", { length: 36 }).notNull(), followingId: (0, as.f)("following_id", { length: 36 }).notNull(), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.v)("ngx_follows_pair_idx").on(a2.followerId, a2.followingId), (0, aA.y)("ngx_follows_target_idx").on(a2.followingId)]), aK = (0, G.f)("ng_chats", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), type: (0, as.f)("type", { length: 12 }).notNull().default("direct"), title: (0, as.f)("title", { length: 200 }), avatarUrl: (0, as.f)("avatar_url", { length: 1024 }), about: (0, as.f)("about", { length: 500 }), ownerId: (0, as.f)("owner_id", { length: 36 }), membersCount: (0, au.f)("members_count").notNull().default(1), lastMessageAt: (0, az.f)("last_message_at", { mode: "date" }), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_chats_last_idx").on(a2.lastMessageAt)]), aL = (0, G.f)("ng_chat_members", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), chatId: (0, as.f)("chat_id", { length: 36 }).notNull(), userId: (0, as.f)("user_id", { length: 36 }).notNull(), role: (0, as.f)("role", { length: 12 }).notNull().default("member"), pinned: (0, aw.f)("pinned").notNull().default(false), muted: (0, aw.f)("muted").notNull().default(false), hidden: (0, aw.f)("hidden").notNull().default(false), lastReadAt: (0, az.f)("last_read_at", { mode: "date" }), typingUntil: (0, az.f)("typing_until", { mode: "date" }), joinedAt: (0, az.f)("joined_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.v)("ngx_chat_members_pair_idx").on(a2.chatId, a2.userId), (0, aA.y)("ngx_chat_members_user_idx").on(a2.userId)]), aM = (0, G.f)("ng_messages", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), chatId: (0, as.f)("chat_id", { length: 36 }).notNull(), senderId: (0, as.f)("sender_id", { length: 36 }).notNull(), kind: (0, as.f)("kind", { length: 12 }).notNull().default("text"), body: (0, at.n)("body"), mediaUrl: (0, as.f)("media_url", { length: 1024 }), replyToId: (0, as.f)("reply_to_id", { length: 36 }), forwardedFrom: (0, as.f)("forwarded_from", { length: 160 }), views: (0, au.f)("views").notNull().default(0), edited: (0, aw.f)("edited").notNull().default(false), deleted: (0, aw.f)("deleted").notNull().default(false), blockHeight: (0, au.f)("block_height"), blockHash: (0, as.f)("block_hash", { length: 64 }), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_messages_chat_idx").on(a2.chatId, a2.createdAt, a2.id), (0, aA.y)("ngx_messages_sender_idx").on(a2.senderId, a2.createdAt), (0, aA.y)("ngx_messages_reply_idx").on(a2.replyToId)]), aN = (0, G.f)("ng_reactions", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), messageId: (0, as.f)("message_id", { length: 36 }).notNull(), userId: (0, as.f)("user_id", { length: 36 }).notNull(), emoji: (0, as.f)("emoji", { length: 32 }).notNull().default("\u2764"), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.v)("ngx_reactions_pair_idx").on(a2.messageId, a2.userId, a2.emoji), (0, aA.y)("ngx_reactions_msg_idx").on(a2.messageId)]), aO = (0, G.f)("ng_posts", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), authorId: (0, as.f)("author_id", { length: 36 }).notNull(), kind: (0, as.f)("kind", { length: 12 }).notNull().default("feed"), caption: (0, at.n)("caption"), mediaUrl: (0, as.f)("media_url", { length: 1024 }).notNull(), thumbUrl: (0, as.f)("thumb_url", { length: 1024 }), mediaType: (0, as.f)("media_type", { length: 12 }).notNull().default("image"), location: (0, as.f)("location", { length: 200 }), music: (0, as.f)("music", { length: 200 }), hashtags: (0, ay.f)("hashtags").$type(), durationSec: (0, au.f)("duration_sec"), views: (0, au.f)("views").notNull().default(0), likesCount: (0, au.f)("likes_count").notNull().default(0), commentsCount: (0, au.f)("comments_count").notNull().default(0), sharesCount: (0, au.f)("shares_count").notNull().default(0), viewers: (0, ay.f)("viewers").$type(), blockHash: (0, as.f)("block_hash", { length: 64 }), deleted: (0, aw.f)("deleted").notNull().default(false), expiresAt: (0, az.f)("expires_at", { mode: "date" }), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_posts_kind_idx").on(a2.kind, a2.createdAt), (0, aA.y)("ngx_posts_author_idx").on(a2.authorId, a2.createdAt)]), aP = (0, G.f)("ng_comments", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), postId: (0, as.f)("post_id", { length: 36 }).notNull(), userId: (0, as.f)("user_id", { length: 36 }).notNull(), body: (0, at.n)("body").notNull(), likesCount: (0, au.f)("likes_count").notNull().default(0), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_comments_post_idx").on(a2.postId, a2.createdAt)]), aQ = (0, G.f)("ng_likes", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), userId: (0, as.f)("user_id", { length: 36 }).notNull(), targetId: (0, as.f)("target_id", { length: 36 }).notNull(), targetType: (0, as.f)("target_type", { length: 12 }).notNull().default("post"), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.v)("ngx_likes_pair_idx").on(a2.userId, a2.targetId, a2.targetType), (0, aA.y)("ngx_likes_target_idx").on(a2.targetId)]), aR = (0, G.f)("ng_blocks", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), userId: (0, as.f)("user_id", { length: 36 }).notNull(), blockedId: (0, as.f)("blocked_id", { length: 36 }).notNull(), reason: (0, as.f)("reason", { length: 200 }), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.v)("ngx_blocks_pair").on(a2.userId, a2.blockedId), (0, aA.y)("ngx_blocks_user").on(a2.userId)]), aS = (0, G.f)("ng_notifications", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), userId: (0, as.f)("user_id", { length: 36 }).notNull(), type: (0, as.f)("type", { length: 24 }).notNull().default("message"), title: (0, as.f)("title", { length: 200 }).notNull(), body: (0, as.f)("body", { length: 500 }), refId: (0, as.f)("ref_id", { length: 36 }), read: (0, aw.f)("read").notNull().default(false), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_notifications_user_idx").on(a2.userId, a2.createdAt)]), aT = (0, G.f)("wm_blocks", { height: (0, au.f)("height").autoincrement().primaryKey(), hash: (0, as.f)("hash", { length: 64 }).notNull(), prevHash: (0, as.f)("prev_hash", { length: 64 }).notNull(), txHash: (0, as.f)("tx_hash", { length: 64 }).notNull(), merkleRoot: (0, as.f)("merkle_root", { length: 64 }).notNull(), shardId: (0, as.f)("shard_id", { length: 24 }).notNull(), nodeId: (0, as.f)("node_id", { length: 48 }).notNull(), kind: (0, as.f)("kind", { length: 16 }).notNull().default("chat"), refId: (0, as.f)("ref_id", { length: 36 }), txCount: (0, au.f)("tx_count").notNull().default(1), sizeBytes: (0, au.f)("size_bytes").notNull().default(0), latencyMs: (0, au.f)("latency_ms").notNull().default(0), sealedAt: (0, az.f)("sealed_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_blocks_hash_idx").on(a2.hash), (0, aA.y)("ngx_blocks_shard_idx").on(a2.shardId, a2.height)]), aU = (0, G.f)("wm_nodes", { id: (0, as.f)("id", { length: 36 }).primaryKey(), name: (0, as.f)("name", { length: 120 }).notNull(), region: (0, as.f)("region", { length: 80 }).notNull(), city: (0, as.f)("city", { length: 80 }).notNull(), country: (0, as.f)("country", { length: 8 }).notNull().default("UZ"), provider: (0, as.f)("provider", { length: 24 }).notNull().default("cloudflare"), role: (0, as.f)("role", { length: 16 }).notNull().default("relay"), status: (0, as.f)("status", { length: 16 }).notNull().default("healthy"), loadPct: (0, ax.f)("load_pct").notNull().default(0), capacityUsers: (0, au.f)("capacity_users").notNull().default(250), usersServed: (0, au.f)("users_served").notNull().default(0), shards: (0, ay.f)("shards").$type(), latencyMs: (0, au.f)("latency_ms").notNull().default(12), uptimePct: (0, ax.f)("uptime_pct").notNull().default(99.98), x: (0, ax.f)("x").notNull().default(0.5), y: (0, ax.f)("y").notNull().default(0.5), lastPing: (0, az.f)("last_ping", { mode: "date" }).notNull().defaultNow(), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_nodes_status_idx").on(a2.status)]), aV = (0, G.f)("wm_network_meta", { id: (0, au.f)("id").primaryKey().default(1), simulatedUsers: (0, au.f)("simulated_users").notNull().default(0), simulatedCalls: (0, au.f)("simulated_calls").notNull().default(0), epoch: (0, au.f)("epoch").notNull().default(1), consensus: (0, as.f)("consensus", { length: 80 }).notNull().default("WebMesh BFT \xB7 v3"), version: (0, as.f)("version", { length: 40 }).notNull().default("50gram/1.1.0"), updatedAt: (0, az.f)("updated_at", { mode: "date" }).notNull().defaultNow() }), aW = (0, G.f)("turn_nodes", { id: (0, as.f)("id", { length: 36 }).primaryKey(), name: (0, as.f)("name", { length: 120 }).notNull(), host: (0, as.f)("host", { length: 190 }).notNull(), port: (0, au.f)("port").notNull().default(3478), transport: (0, as.f)("transport", { length: 8 }).notNull().default("turn"), protocol: (0, as.f)("protocol", { length: 8 }).notNull().default("udp"), region: (0, as.f)("region", { length: 80 }).notNull(), city: (0, as.f)("city", { length: 80 }).notNull(), country: (0, as.f)("country", { length: 8 }).notNull().default("UZ"), zone: (0, as.f)("zone", { length: 32 }).notNull().default("uz-east"), provider: (0, as.f)("provider", { length: 24 }).notNull().default("cloudflare"), status: (0, as.f)("status", { length: 16 }).notNull().default("online"), score: (0, ax.f)("score").notNull().default(100), failures: (0, au.f)("failures").notNull().default(0), softLimit: (0, au.f)("soft_limit").notNull().default(320), hardLimit: (0, au.f)("hard_limit").notNull().default(420), loadPct: (0, ax.f)("load_pct").notNull().default(0), capacityConcurrent: (0, au.f)("capacity_concurrent").notNull().default(400), activeSessions: (0, au.f)("active_sessions").notNull().default(0), peakSessions: (0, au.f)("peak_sessions").notNull().default(0), bitrateKbps: (0, au.f)("bitrate_kbps").notNull().default(0), rttMs: (0, au.f)("rtt_ms").notNull().default(18), lossPct: (0, ax.f)("loss_pct").notNull().default(0), ewmaRttMs: (0, ax.f)("ewma_rtt_ms").notNull().default(0), ewmaLossPct: (0, ax.f)("ewma_loss_pct").notNull().default(0), priority: (0, au.f)("priority").notNull().default(10), secretRef: (0, as.f)("secret_ref", { length: 64 }).notNull().default("MEDIAGRID_TURN_SECRET"), x: (0, ax.f)("x").notNull().default(0.5), y: (0, ax.f)("y").notNull().default(0.5), lastFailureAt: (0, az.f)("last_failure_at", { mode: "date" }), lastPing: (0, az.f)("last_ping", { mode: "date" }).notNull().defaultNow(), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_turn_status_idx").on(a2.status, a2.score)]), aX = (0, G.f)("rtc_sessions", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), chatId: (0, as.f)("chat_id", { length: 36 }), kind: (0, as.f)("kind", { length: 12 }).notNull().default("video"), callerId: (0, as.f)("caller_id", { length: 36 }).notNull(), calleeId: (0, as.f)("callee_id", { length: 36 }), status: (0, as.f)("status", { length: 12 }).notNull().default("ringing"), relayId: (0, as.f)("relay_id", { length: 36 }), candidateType: (0, as.f)("candidate_type", { length: 16 }), iceState: (0, as.f)("ice_state", { length: 16 }).notNull().default("new"), connState: (0, as.f)("conn_state", { length: 16 }).notNull().default("new"), bytesSent: (0, av.f)("bytes_sent", { mode: "number" }).notNull().default(0), bytesRecv: (0, av.f)("bytes_recv", { mode: "number" }).notNull().default(0), avgRttMs: (0, au.f)("avg_rtt_ms").notNull().default(0), avgLossPct: (0, ax.f)("avg_loss_pct").notNull().default(0), avgJitterMs: (0, ax.f)("avg_jitter_ms").notNull().default(0), peakKbps: (0, au.f)("peak_kbps").notNull().default(0), avgFps: (0, ax.f)("avg_fps").notNull().default(0), heals: (0, au.f)("heals").notNull().default(0), restarts: (0, au.f)("restarts").notNull().default(0), reconnects: (0, au.f)("reconnects").notNull().default(0), freezes: (0, au.f)("freezes").notNull().default(0), policyLevel: (0, as.f)("policy_level", { length: 4 }).notNull().default("L0"), lastAdvice: (0, ay.f)("last_advice").$type(), relayHistory: (0, ay.f)("relay_history").$type(), resyncToken: (0, as.f)("resync_token", { length: 64 }), quality: (0, au.f)("quality").notNull().default(100), startedAt: (0, az.f)("started_at", { mode: "date" }).notNull().defaultNow(), answeredAt: (0, az.f)("answered_at", { mode: "date" }), endedAt: (0, az.f)("ended_at", { mode: "date" }), endedReason: (0, as.f)("ended_reason", { length: 120 }), blockHash: (0, as.f)("block_hash", { length: 64 }) }, (a2) => [(0, aA.y)("ngx_rtc_sessions_callee_idx").on(a2.calleeId, a2.status), (0, aA.y)("ngx_rtc_sessions_started_idx").on(a2.startedAt)]), aY = (0, G.f)("rtc_events", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), callId: (0, as.f)("call_id", { length: 36 }).notNull(), userId: (0, as.f)("user_id", { length: 36 }), type: (0, as.f)("type", { length: 16 }).notNull().default("stats"), payload: (0, ay.f)("payload").$type(), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_rtc_events_call_idx").on(a2.callId, a2.createdAt)]), aZ = (0, G.f)("rtc_signals", { id: (0, au.f)("id").autoincrement().primaryKey(), callId: (0, as.f)("call_id", { length: 36 }).notNull(), fromUserId: (0, as.f)("user_id", { length: 36 }), toUserId: (0, as.f)("to_user_id", { length: 36 }), kind: (0, as.f)("kind", { length: 20 }).notNull(), payload: (0, ay.f)("payload").$type(), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_rtc_signals_call_idx").on(a2.callId, a2.id), (0, aA.y)("ngx_rtc_signals_created_idx").on(a2.createdAt)]);
+      a.s(["authCodes", 0, aH, "blocks", 0, aT, "chatMembers", 0, aL, "chats", 0, aK, "comments", 0, aP, "contacts", 0, aI, "follows", 0, aJ, "likes", 0, aQ, "messages", 0, aM, "networkMeta", 0, aV, "nodes", 0, aU, "notifications", 0, aS, "posts", 0, aO, "reactions", 0, aN, "rtcEvents", 0, aY, "rtcSessions", 0, aX, "rtcSignals", 0, aZ, "sessions", 0, aG, "turnNodes", 0, aW, "userBlocks", 0, aR, "users", 0, aF], 37137);
+      var a$ = a.i(37137);
+      let a_ = ar(globalThis.__gram50Tidb ?? (b = null, new Proxy({}, { get(a2, d2) {
         let e2 = (() => {
           if (!b) {
             let a3 = process.env.TIDB_DATABASE_URL || process.env.DATABASE_URL;
@@ -87163,28 +87516,28 @@ params: ${c2}`), this.query = b2, this.params = c2, this.cause = d2, Error.captu
           return b;
         })(), f2 = e2[d2];
         return "function" == typeof f2 ? f2.bind(e2) : f2;
-      } })), { schema: aZ, logger: false });
-      async function a_(a2, b2) {
+      } })), { schema: a$, logger: false });
+      async function a0(a2, b2) {
         let c2 = Array.isArray(b2) ? b2 : [b2], d2 = [];
         for (let b3 of c2) {
           let c3 = { ...b3 };
           if ("id" in c3) {
             c3.id || (c3.id = aD()), c3.createdAt || (c3.createdAt = /* @__PURE__ */ new Date()), "lastSeen" in c3 && !c3.lastSeen && (c3.lastSeen = /* @__PURE__ */ new Date());
             try {
-              await a$.insert(a2).values(c3);
+              await a_.insert(a2).values(c3);
             } catch (a3) {
               if (!/Duplicate|UNIQUE|duplicate/i.test(String(a3?.message ?? a3))) throw a3;
             }
             d2.push(c3);
           } else {
             c3.createdAt || (c3.createdAt = /* @__PURE__ */ new Date());
-            let b4 = await a$.insert(a2).values(c3).$returningId();
+            let b4 = await a_.insert(a2).values(c3).$returningId();
             d2.push({ ...c3, ...b4[0] ?? {} });
           }
         }
         return d2;
       }
-      a.s(["r", 0, a$, "k", 0, a_], 94758);
+      a.s(["r", 0, a_, "k", 0, a0], 94758);
     }];
   }
 });
@@ -94505,7 +94858,26 @@ var require_src_components_ChatsClient_tsx_0w1tzatwamdus = __commonJS({
         }, className: "input max-h-32 flex-1 resize-none !py-2.5", placeholder: "Xabar yozing\u2026" }), (0, b.jsx)("button", { onClick: () => Z(), disabled: !w.trim(), className: "btn btn-primary !px-3.5 !py-2.5", title: "Yuborish", children: (0, b.jsx)(f.W, { name: w.trim() ? "send" : "mic", size: 18 }) })] }), (0, b.jsx)("p", { className: "mx-auto mt-2 max-w-3xl text-[10px]", style: { color: "var(--text-mute)" }, children: "Enter \u2014 yuborish \xB7 Shift+Enter \u2014 yangi qator \xB7 ikki marta bosish \u2014 \u2764 reaksiya" })] })] }) : (0, b.jsxs)("div", { className: "flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center", children: [(0, b.jsx)("span", { className: "spinslow grid h-24 w-24 place-items-center rounded-full", style: { background: "color-mix(in srgb,var(--accent) 10%, transparent)", color: "var(--accent)" }, children: (0, b.jsx)(f.W, { name: "mesh", size: 40 }) }), (0, b.jsx)("p", { className: "font-display text-lg font-bold", children: "Chatni tanlang" }), (0, b.jsx)("p", { className: "max-w-sm text-[13px]", style: { color: "var(--text-dim)" }, children: "Chapdan suhbatni oching yoki yangi guruh yarating. Yozishmalaringiz shifrlangan holda saqlanadi." }), (0, b.jsxs)("button", { onClick: () => F(true), className: "btn btn-primary mt-1", children: [(0, b.jsx)(f.W, { name: "plus", size: 15 }), " Yangi chat"] })] }) }), (0, b.jsxs)(e.n, { open: E, onClose: () => F(false), title: "Yangi guruh yaratish", children: [(0, b.jsx)("label", { className: "mb-1.5 block text-[11px] font-bold uppercase tracking-wide", style: { color: "var(--text-mute)" }, children: "Guruh nomi" }), (0, b.jsx)("input", { className: "input mb-4", value: G, onChange: (a3) => H(a3.target.value), placeholder: "Masalan: Oilaviy chat" }), (0, b.jsxs)("p", { className: "mb-2 text-[11px] font-bold uppercase tracking-wide", style: { color: "var(--text-mute)" }, children: ["A'zolar (", I.length, " tanlandi)"] }), (0, b.jsx)("div", { className: "scroll-thin max-h-64 space-y-1 overflow-y-auto pr-1", children: o.map((a3) => {
           let c2 = I.includes(a3.id);
           return (0, b.jsxs)("button", { onClick: () => J((b2) => c2 ? b2.filter((b3) => b3 !== a3.id) : [...b2, a3.id]), className: "flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors hover:bg-[var(--surface-2)]", style: { background: c2 ? "color-mix(in srgb,var(--accent) 12%, transparent)" : "transparent" }, children: [(0, b.jsx)(e.E, { name: a3.name, src: a3.avatarUrl, size: 36 }), (0, b.jsxs)("span", { className: "min-w-0 flex-1", children: [(0, b.jsx)("span", { className: "block truncate text-[13px] font-semibold", children: a3.name }), (0, b.jsxs)("span", { className: "block truncate text-[11px]", style: { color: "var(--text-mute)" }, children: ["@", a3.username, " \xB7 ", a3.city] })] }), (0, b.jsx)("span", { className: "grid h-5 w-5 place-items-center rounded-md border", style: { borderColor: c2 ? "var(--accent)" : "var(--border-strong)", background: c2 ? "var(--accent)" : "transparent", color: "var(--accent-ink)" }, children: c2 && (0, b.jsx)(f.W, { name: "check", size: 12 }) })] }, a3.id);
-        }) }), (0, b.jsxs)("div", { className: "mt-4 flex justify-end gap-2", children: [(0, b.jsx)("button", { onClick: () => F(false), className: "btn", children: "Bekor qilish" }), (0, b.jsxs)("button", { onClick: aa, className: "btn btn-primary", children: [(0, b.jsx)(f.W, { name: "plus", size: 15 }), " Yaratish"] })] })] }), (0, b.jsx)(e.n, { open: K, onClose: () => L(false), title: U?.title ?? "", children: U && (0, b.jsxs)("div", { className: "space-y-4", children: [(0, b.jsxs)("div", { className: "flex items-center gap-4", children: [(0, b.jsx)(e.E, { name: U.title, src: U.avatarUrl, size: 64 }), (0, b.jsxs)("div", { children: [(0, b.jsx)("p", { className: "font-display text-lg font-bold", children: U.title }), (0, b.jsxs)("p", { className: "text-[12px]", style: { color: "var(--text-dim)" }, children: ["direct" === U.type ? "Shaxsiy chat" : "group" === U.type ? "Guruh" : "Kanal", " \xB7 ", U.membersCount, " a'zo"] })] })] }), U.about && (0, b.jsx)("p", { className: "text-[13px]", style: { color: "var(--text-dim)" }, children: U.about }), (0, b.jsx)("div", { className: "grid grid-cols-3 gap-2 text-center", children: [["Xabar", String(u.length)], ["Himoyalangan", String(u.filter((a3) => a3.blockHash).length)], ["Media", String(u.filter((a3) => a3.mediaUrl).length)]].map(([a3, c2]) => (0, b.jsxs)("div", { className: "rounded-xl px-2 py-3", style: { background: "var(--surface-2)" }, children: [(0, b.jsx)("p", { className: "font-display text-lg font-bold", children: c2 }), (0, b.jsx)("p", { className: "text-[10px] uppercase tracking-wide", style: { color: "var(--text-mute)" }, children: a3 })] }, a3)) }), (0, b.jsxs)("div", { children: [(0, b.jsx)("p", { className: "mb-2 text-[11px] font-bold uppercase tracking-wide", style: { color: "var(--text-mute)" }, children: "A'zolar" }), (0, b.jsx)("div", { className: "space-y-1", children: U.members.map((a3) => (0, b.jsxs)("div", { className: "flex items-center gap-3 rounded-xl px-2 py-1.5", children: [(0, b.jsx)(e.E, { name: a3.name, src: a3.avatarUrl, size: 32, status: a3.status }), (0, b.jsx)("span", { className: "text-[13px] font-semibold", children: a3.name }), (0, b.jsxs)("span", { className: "ml-auto text-[11px]", style: { color: "var(--text-mute)" }, children: ["@", a3.username] })] }, a3.id)) })] })] }) })] });
+        }) }), (0, b.jsxs)("div", { className: "mt-4 flex justify-end gap-2", children: [(0, b.jsx)("button", { onClick: () => F(false), className: "btn", children: "Bekor qilish" }), (0, b.jsxs)("button", { onClick: aa, className: "btn btn-primary", children: [(0, b.jsx)(f.W, { name: "plus", size: 15 }), " Yaratish"] })] })] }), (0, b.jsx)(e.n, { open: K, onClose: () => L(false), title: U?.title ?? "", children: U && (0, b.jsxs)("div", { className: "space-y-4", children: [(0, b.jsxs)("div", { className: "flex items-center gap-4", children: [(0, b.jsx)(e.E, { name: U.title, src: U.avatarUrl, size: 64 }), (0, b.jsxs)("div", { children: [(0, b.jsx)("p", { className: "font-display text-lg font-bold", children: U.title }), (0, b.jsxs)("p", { className: "text-[12px]", style: { color: "var(--text-dim)" }, children: ["direct" === U.type ? "Shaxsiy chat" : "group" === U.type ? "Guruh" : "Kanal", " \xB7 ", U.membersCount, " a'zo"] })] })] }), U.about && (0, b.jsx)("p", { className: "text-[13px]", style: { color: "var(--text-dim)" }, children: U.about }), (0, b.jsxs)("div", { className: "grid gap-2 sm:grid-cols-2", children: [(0, b.jsxs)("button", { onClick: async () => {
+          if (U) try {
+            "direct" === U.type && U.peer ? (await (0, g.k)("/api/blocks", { method: "POST", body: { userId: U.peer.id } }), k(`${U.peer.name} bloklandi \u2014 endi sizga yoz\u0430 olmaydi`, "ok")) : (await (0, g.k)(`/api/chats/${U.id}`, { method: "POST", body: { action: "clear" } }), k("Tarix tozalandi", "ok")), L(false), W(U.id), V();
+          } catch (a3) {
+            k(a3 instanceof Error ? a3.message : "Bajarilmadi", "err");
+          }
+        }, className: "btn !py-2 text-[12.5px]", children: [(0, b.jsx)(f.W, { name: "direct" === U.type ? "lock" : "trash", size: 15 }), "direct" === U.type ? "Bloklash" : "Tarixni tozalash"] }), (0, b.jsxs)("button", { onClick: async () => {
+          if (U) try {
+            let a3 = "direct" === U.type ? "hide" : "leave";
+            await (0, g.k)(`/api/chats/${U.id}?mode=${a3}`, { method: "DELETE" }), k("hide" === a3 ? "Chat ro'yxatdan o'chirildi" : "Guruh tark etildi", "ok"), L(false), t(null), V();
+          } catch (a3) {
+            k(a3 instanceof Error ? a3.message : "O'chirilmadi", "err");
+          }
+        }, className: "btn !py-2 text-[12.5px]", style: { borderColor: "color-mix(in srgb,var(--danger) 40%, transparent)", color: "var(--danger)" }, children: [(0, b.jsx)(f.W, { name: "trash", size: 15 }), "direct" === U.type ? "Chatni o'chirish" : "Guruhni tark etish"] }), "direct" === U.type && U.peer && (0, b.jsxs)("button", { onClick: async () => {
+          try {
+            await (0, g.k)(`/api/chats/${U.id}`, { method: "POST", body: { action: "clear" } }), k("Yozishmalar tozalandi", "ok"), L(false), W(U.id);
+          } catch (a3) {
+            k(a3 instanceof Error ? a3.message : "Tozalanmadi", "err");
+          }
+        }, className: "btn !py-2 text-[12.5px] sm:col-span-2", children: [(0, b.jsx)(f.W, { name: "refresh", size: 15 }), " Yozishmalar tarixini tozalash"] })] }), (0, b.jsx)("div", { className: "grid grid-cols-3 gap-2 text-center", children: [["Xabar", String(u.length)], ["Himoyalangan", String(u.filter((a3) => a3.blockHash).length)], ["Media", String(u.filter((a3) => a3.mediaUrl).length)]].map(([a3, c2]) => (0, b.jsxs)("div", { className: "rounded-xl px-2 py-3", style: { background: "var(--surface-2)" }, children: [(0, b.jsx)("p", { className: "font-display text-lg font-bold", children: c2 }), (0, b.jsx)("p", { className: "text-[10px] uppercase tracking-wide", style: { color: "var(--text-mute)" }, children: a3 })] }, a3)) }), (0, b.jsxs)("div", { children: [(0, b.jsx)("p", { className: "mb-2 text-[11px] font-bold uppercase tracking-wide", style: { color: "var(--text-mute)" }, children: "A'zolar" }), (0, b.jsx)("div", { className: "space-y-1", children: U.members.map((a3) => (0, b.jsxs)("div", { className: "flex items-center gap-3 rounded-xl px-2 py-1.5", children: [(0, b.jsx)(e.E, { name: a3.name, src: a3.avatarUrl, size: 32, status: a3.status }), (0, b.jsx)("span", { className: "text-[13px] font-semibold", children: a3.name }), (0, b.jsxs)("span", { className: "ml-auto text-[11px]", style: { color: "var(--text-mute)" }, children: ["@", a3.username] })] }, a3.id)) })] })] }) })] });
       }]);
     }];
   }
@@ -95689,9 +96061,21 @@ var require_src_components_FeedClient_tsx_0wd6dkshak1ro = __commonJS({
           return () => clearInterval(b2);
         }, [H]);
         let L = (0, c.useMemo)(() => p.slice(0, 12), [p]);
-        return (0, b.jsxs)("div", { className: "mx-auto grid max-w-6xl gap-6 px-3 py-5 lg:grid-cols-[minmax(0,1fr)_300px] lg:px-6", children: [(0, b.jsxs)("div", { className: "min-w-0", children: [(0, b.jsx)("div", { className: "card mb-5 p-3", children: (0, b.jsxs)("div", { className: "no-bar flex gap-3 overflow-x-auto", children: [(0, b.jsxs)("button", { onClick: () => u("story"), className: "flex w-[70px] shrink-0 flex-col items-center gap-1.5", children: [(0, b.jsx)("span", { className: "grid h-[62px] w-[62px] place-items-center rounded-full border-2 border-dashed", style: { borderColor: "var(--accent)", color: "var(--accent)" }, children: (0, b.jsx)(f.W, { name: "plus", size: 22 }) }), (0, b.jsx)("span", { className: "text-[11px]", style: { color: "var(--text-dim)" }, children: "Story" })] }), L.map((a3, c2) => (0, b.jsxs)("button", { onClick: () => s(c2), className: "flex w-[70px] shrink-0 flex-col items-center gap-1.5", children: [(0, b.jsx)(e.E, { name: a3.author.name, src: a3.author.avatarUrl, size: 62, ring: "story" }), (0, b.jsx)("span", { className: "w-full truncate text-center text-[11px]", style: { color: "var(--text-dim)" }, children: a3.author.id === k?.id ? "Siz" : a3.author.name.split(" ")[0] })] }, a3.id))] }) }), (0, b.jsxs)("div", { className: "card mb-5 flex items-center gap-3 p-3", children: [(0, b.jsx)(e.E, { name: k?.name ?? "", src: k?.avatarUrl, size: 40 }), (0, b.jsxs)("button", { onClick: () => u("feed"), className: "input flex-1 !cursor-pointer text-left", style: { color: "var(--text-mute)" }, children: [k?.name.split(" ")[0], ", nima yangiliklar?"] }), (0, b.jsx)("button", { onClick: () => u("feed"), className: "btn btn-ghost !px-2.5", title: "Post", children: (0, b.jsx)(f.W, { name: "image", size: 18, style: { color: "var(--accent)" } }) }), (0, b.jsx)("button", { onClick: () => j.push("/app/shorts"), className: "btn btn-ghost !px-2.5", title: "Shorts", children: (0, b.jsx)(f.W, { name: "shorts", size: 18, style: { color: "#ff5d73" } }) })] }), 0 === n.length && (0, b.jsx)("div", { className: "card p-10 text-center text-sm", style: { color: "var(--text-dim)" }, children: "Hozircha post yo'q \u2014 birinchi bo'ling!" }), (0, b.jsx)("div", { className: "space-y-5", children: n.map((a3, c2) => (0, b.jsxs)("article", { className: "card overflow-hidden", style: { animation: m.motion ? `rise .45s ${0.05 * Math.min(c2, 6)}s both` : void 0 }, children: [(0, b.jsxs)("header", { className: "flex items-center gap-3 px-4 py-3", children: [(0, b.jsx)(e.E, { name: a3.author.name, src: a3.author.avatarUrl, size: 40, verified: a3.author.verified, onClick: () => j.push(`/app/u/${a3.author.username}`) }), (0, b.jsxs)("div", { className: "min-w-0 flex-1", children: [(0, b.jsxs)("p", { className: "flex items-center gap-1.5 text-[13.5px] font-bold", children: [(0, b.jsx)("button", { onClick: () => j.push(`/app/u/${a3.author.username}`), className: "hover:underline", children: a3.author.name }), a3.author.premium && (0, b.jsx)("span", { className: "chip !py-0 !text-[9px]", style: { color: "#ffb020", borderColor: "rgba(255,176,32,.3)" }, children: "PREMIUM" })] }), (0, b.jsxs)("p", { className: "flex items-center gap-1.5 text-[11px]", style: { color: "var(--text-mute)" }, children: [(0, g.f)(a3.createdAt), a3.location && (0, b.jsxs)(b.Fragment, { children: [(0, b.jsx)("span", { children: "\xB7" }), (0, b.jsx)(f.W, { name: "map", size: 10 }), a3.location] })] })] }), (0, b.jsx)("button", { onClick: () => l("Post havolasi nusxalandi", "ok"), className: "btn btn-ghost !px-2", children: (0, b.jsx)(f.W, { name: "more", size: 17 }) })] }), a3.caption && (0, b.jsxs)("p", { className: "px-4 pb-3 text-[13.5px] leading-relaxed", children: [a3.caption, " ", a3.hashtags.map((a4) => (0, b.jsxs)("span", { className: "font-semibold", style: { color: "var(--accent)" }, children: [" ", "#", a4] }, a4))] }), (0, b.jsx)("div", { className: "relative bg-black/40", children: "video" === a3.mediaType ? (0, b.jsx)("video", { src: a3.mediaUrl, poster: a3.thumbUrl ?? void 0, controls: m.autoplayVideo, autoPlay: m.autoplayVideo, muted: true, loop: true, playsInline: true, className: "max-h-[560px] w-full object-cover" }) : (0, b.jsx)("img", { src: a3.mediaUrl, alt: a3.caption ?? "", onDoubleClick: () => !a3.liked && I(a3), className: "max-h-[560px] w-full cursor-pointer object-cover", loading: "lazy" }) }), (0, b.jsxs)("div", { className: "flex items-center gap-1 px-3 py-2", children: [(0, b.jsx)("button", { onClick: () => I(a3), className: "btn btn-ghost !px-2.5", style: { color: a3.liked ? "#ff5d73" : "var(--text-dim)" }, children: (0, b.jsx)(f.W, { name: "heart", size: 21, className: a3.liked ? "pop" : void 0 }) }), (0, b.jsx)("button", { onClick: () => C(a3), className: "btn btn-ghost !px-2.5", style: { color: "var(--text-dim)" }, children: (0, b.jsx)(f.W, { name: "comment", size: 21 }) }), (0, b.jsx)("button", { onClick: async () => {
+        return (0, b.jsxs)("div", { className: "mx-auto grid max-w-6xl gap-6 px-3 py-5 lg:grid-cols-[minmax(0,1fr)_300px] lg:px-6", children: [(0, b.jsxs)("div", { className: "min-w-0", children: [(0, b.jsx)("div", { className: "card mb-5 p-3", children: (0, b.jsxs)("div", { className: "no-bar flex gap-3 overflow-x-auto", children: [(0, b.jsxs)("button", { onClick: () => u("story"), className: "flex w-[70px] shrink-0 flex-col items-center gap-1.5", children: [(0, b.jsx)("span", { className: "grid h-[62px] w-[62px] place-items-center rounded-full border-2 border-dashed", style: { borderColor: "var(--accent)", color: "var(--accent)" }, children: (0, b.jsx)(f.W, { name: "plus", size: 22 }) }), (0, b.jsx)("span", { className: "text-[11px]", style: { color: "var(--text-dim)" }, children: "Story" })] }), L.map((a3, c2) => (0, b.jsxs)("button", { onClick: () => s(c2), className: "flex w-[70px] shrink-0 flex-col items-center gap-1.5", children: [(0, b.jsx)(e.E, { name: a3.author.name, src: a3.author.avatarUrl, size: 62, ring: "story" }), (0, b.jsx)("span", { className: "w-full truncate text-center text-[11px]", style: { color: "var(--text-dim)" }, children: a3.author.id === k?.id ? "Siz" : a3.author.name.split(" ")[0] })] }, a3.id))] }) }), (0, b.jsxs)("div", { className: "card mb-5 flex items-center gap-3 p-3", children: [(0, b.jsx)(e.E, { name: k?.name ?? "", src: k?.avatarUrl, size: 40 }), (0, b.jsxs)("button", { onClick: () => u("feed"), className: "input flex-1 !cursor-pointer text-left", style: { color: "var(--text-mute)" }, children: [k?.name.split(" ")[0], ", nima yangiliklar?"] }), (0, b.jsx)("button", { onClick: () => u("feed"), className: "btn btn-ghost !px-2.5", title: "Post", children: (0, b.jsx)(f.W, { name: "image", size: 18, style: { color: "var(--accent)" } }) }), (0, b.jsx)("button", { onClick: () => j.push("/app/shorts"), className: "btn btn-ghost !px-2.5", title: "Shorts", children: (0, b.jsx)(f.W, { name: "shorts", size: 18, style: { color: "#ff5d73" } }) })] }), 0 === n.length && (0, b.jsx)("div", { className: "card p-10 text-center text-sm", style: { color: "var(--text-dim)" }, children: "Hozircha post yo'q \u2014 birinchi bo'ling!" }), (0, b.jsx)("div", { className: "space-y-5", children: n.map((a3, c2) => (0, b.jsxs)("article", { className: "card overflow-hidden", style: { animation: m.motion ? `rise .45s ${0.05 * Math.min(c2, 6)}s both` : void 0 }, children: [(0, b.jsxs)("header", { className: "flex items-center gap-3 px-4 py-3", children: [(0, b.jsx)(e.E, { name: a3.author.name, src: a3.author.avatarUrl, size: 40, verified: a3.author.verified, onClick: () => j.push(`/app/u/${a3.author.username}`) }), (0, b.jsxs)("div", { className: "min-w-0 flex-1", children: [(0, b.jsxs)("p", { className: "flex items-center gap-1.5 text-[13.5px] font-bold", children: [(0, b.jsx)("button", { onClick: () => j.push(`/app/u/${a3.author.username}`), className: "hover:underline", children: a3.author.name }), a3.author.premium && (0, b.jsx)("span", { className: "chip !py-0 !text-[9px]", style: { color: "#ffb020", borderColor: "rgba(255,176,32,.3)" }, children: "PREMIUM" })] }), (0, b.jsxs)("p", { className: "flex items-center gap-1.5 text-[11px]", style: { color: "var(--text-mute)" }, children: [(0, g.f)(a3.createdAt), a3.location && (0, b.jsxs)(b.Fragment, { children: [(0, b.jsx)("span", { children: "\xB7" }), (0, b.jsx)(f.W, { name: "map", size: 10 }), a3.location] })] })] }), a3.author.id === k?.id && (0, b.jsx)("button", { onClick: async () => {
+          try {
+            await (0, g.k)("/api/interactions", { method: "POST", body: { action: "delete_post", targetId: a3.id } }), o((b2) => b2.filter((b3) => b3.id !== a3.id)), l("Post o'chirildi", "ok");
+          } catch (a4) {
+            l(a4 instanceof Error ? a4.message : "O'chirilmadi", "err");
+          }
+        }, className: "btn btn-ghost !px-2", title: "Postni o'chirish", children: (0, b.jsx)(f.W, { name: "trash", size: 17, style: { color: "var(--danger)" } }) }), (0, b.jsx)("button", { onClick: () => l("Post havolasi nusxalandi", "ok"), className: "btn btn-ghost !px-2", children: (0, b.jsx)(f.W, { name: "more", size: 17 }) })] }), a3.caption && (0, b.jsxs)("p", { className: "px-4 pb-3 text-[13.5px] leading-relaxed", children: [a3.caption, " ", a3.hashtags.map((a4) => (0, b.jsxs)("span", { className: "font-semibold", style: { color: "var(--accent)" }, children: [" ", "#", a4] }, a4))] }), (0, b.jsx)("div", { className: "relative bg-black/40", children: "video" === a3.mediaType ? (0, b.jsx)("video", { src: a3.mediaUrl, poster: a3.thumbUrl ?? void 0, controls: m.autoplayVideo, autoPlay: m.autoplayVideo, muted: true, loop: true, playsInline: true, className: "max-h-[560px] w-full object-cover" }) : (0, b.jsx)("img", { src: a3.mediaUrl, alt: a3.caption ?? "", onDoubleClick: () => !a3.liked && I(a3), className: "max-h-[560px] w-full cursor-pointer object-cover", loading: "lazy" }) }), (0, b.jsxs)("div", { className: "flex items-center gap-1 px-3 py-2", children: [(0, b.jsx)("button", { onClick: () => I(a3), className: "btn btn-ghost !px-2.5", style: { color: a3.liked ? "#ff5d73" : "var(--text-dim)" }, children: (0, b.jsx)(f.W, { name: "heart", size: 21, className: a3.liked ? "pop" : void 0 }) }), (0, b.jsx)("button", { onClick: () => C(a3), className: "btn btn-ghost !px-2.5", style: { color: "var(--text-dim)" }, children: (0, b.jsx)(f.W, { name: "comment", size: 21 }) }), (0, b.jsx)("button", { onClick: async () => {
           await (0, g.k)("/api/interactions", { method: "POST", body: { action: "share", targetId: a3.id } }).catch(() => void 0), o((b2) => b2.map((b3) => b3.id === a3.id ? { ...b3, sharesCount: b3.sharesCount + 1 } : b3)), l("Ulashildi \xB7 havola nusxalandi", "ok");
-        }, className: "btn btn-ghost !px-2.5", style: { color: "var(--text-dim)" }, children: (0, b.jsx)(f.W, { name: "share", size: 20 }) }), (0, b.jsx)("button", { onClick: () => l("Saqlangan postlarga qo'shildi", "ok"), className: "btn btn-ghost ml-auto !px-2.5", style: { color: "var(--text-dim)" }, children: (0, b.jsx)(f.W, { name: "bookmark", size: 20 }) })] }), (0, b.jsxs)("div", { className: "px-4 pb-3", children: [(0, b.jsxs)("p", { className: "text-[13px] font-bold", children: [(0, g.M)(a3.likesCount), " ta yoqtirish \xB7 ", (0, b.jsxs)("span", { style: { color: "var(--text-dim)" }, children: [(0, g.M)(a3.views), " ko'rish"] })] }), a3.comments.slice(0, 2).map((a4) => (0, b.jsxs)("p", { className: "mt-1 truncate text-[12.5px]", children: [(0, b.jsx)("button", { onClick: () => j.push(`/app/u/${a4.user.username}`), className: "font-bold hover:underline", children: a4.user.name }), " ", (0, b.jsx)("span", { style: { color: "var(--text-dim)" }, children: a4.body })] }, a4.id)), a3.commentsCount > 2 && (0, b.jsxs)("button", { onClick: () => C(a3), className: "mt-1 text-[12px] font-semibold", style: { color: "var(--text-mute)" }, children: ["Barcha ", a3.commentsCount, " izohni ko'rish"] }), (0, b.jsxs)("p", { className: "mt-2 flex items-center gap-1.5 text-[10px]", style: { color: "var(--text-mute)" }, children: [(0, b.jsx)(f.W, { name: "lock", size: 11 }), " himoyalangan"] })] })] }, a3.id)) })] }), (0, b.jsx)("aside", { className: "hidden lg:block", children: (0, b.jsxs)("div", { className: "sticky top-4 space-y-4", children: [(0, b.jsxs)("div", { className: "card flex items-center gap-3 p-3", children: [(0, b.jsx)(e.E, { name: k?.name ?? "", src: k?.avatarUrl, size: 46, status: "online", verified: k?.verified, onClick: () => k && j.push(`/app/u/${k.username}`) }), (0, b.jsxs)("div", { className: "min-w-0", children: [(0, b.jsx)("p", { className: "truncate text-[13.5px] font-bold", children: k?.name }), (0, b.jsxs)("p", { className: "truncate text-[11px]", style: { color: "var(--text-mute)" }, children: ["@", k?.username] })] }), (0, b.jsx)("button", { onClick: () => j.push("/app/settings"), className: "btn btn-ghost ml-auto !px-2", children: (0, b.jsx)(f.W, { name: "settings", size: 16 }) })] }), (0, b.jsxs)("div", { className: "card p-4", children: [(0, b.jsx)("p", { className: "mb-3 text-[11px] font-bold uppercase tracking-[0.1em]", style: { color: "var(--text-mute)" }, children: "Trenddagi hashtaglar" }), (0, b.jsxs)("div", { className: "flex flex-wrap gap-1.5", children: [Array.from(new Set(n.flatMap((a3) => a3.hashtags))).slice(0, 10).map((a3) => (0, b.jsxs)("span", { className: "chip cursor-pointer transition-colors hover:!text-[var(--accent)]", children: ["#", a3] }, a3)), 0 === n.flatMap((a3) => a3.hashtags).length && (0, b.jsx)("p", { className: "text-xs", style: { color: "var(--text-mute)" }, children: "Hozircha trend yo'q" })] })] }), (0, b.jsxs)("div", { className: "card p-4", children: [(0, b.jsx)("p", { className: "mb-3 text-[11px] font-bold uppercase tracking-[0.1em]", style: { color: "var(--text-mute)" }, children: "Takliflar" }), (0, b.jsx)("div", { className: "space-y-3", children: p.slice(0, 5).map((a3) => (0, b.jsxs)("div", { className: "flex items-center gap-2.5", children: [(0, b.jsx)(e.E, { name: a3.author.name, src: a3.author.avatarUrl, size: 34, onClick: () => j.push(`/app/u/${a3.author.username}`) }), (0, b.jsxs)("div", { className: "min-w-0 flex-1", children: [(0, b.jsx)("p", { className: "truncate text-[12.5px] font-semibold", children: a3.author.name }), (0, b.jsx)("p", { className: "truncate text-[10.5px]", style: { color: "var(--text-mute)" }, children: a3.author.city ?? "@user" })] }), (0, b.jsx)("button", { onClick: () => j.push(`/app/u/${a3.author.username}`), className: "text-[11px] font-bold", style: { color: "var(--accent)" }, children: "Kuzatish" })] }, a3.id)) })] })] }) }), null !== r && (0, b.jsx)(h, { stories: p, index: r, onClose: () => s(null), onIndex: s }), (0, b.jsx)(e.n, { open: !!B, onClose: () => C(null), title: "Izohlar", children: B && (0, b.jsxs)("div", { className: "space-y-4", children: [(0, b.jsxs)("div", { className: "scroll-thin max-h-72 space-y-3 overflow-y-auto pr-1", children: [0 === B.comments.length && (0, b.jsx)("p", { className: "py-6 text-center text-xs", style: { color: "var(--text-mute)" }, children: "Birinchi izohni siz qoldiring" }), B.comments.map((a3) => (0, b.jsxs)("div", { className: "flex gap-2.5", children: [(0, b.jsx)(e.E, { name: a3.user.name, src: a3.user.avatarUrl, size: 32 }), (0, b.jsxs)("div", { className: "min-w-0 flex-1 rounded-2xl px-3 py-2", style: { background: "var(--surface-2)" }, children: [(0, b.jsx)("p", { className: "text-[12.5px] font-bold", children: a3.user.name }), (0, b.jsx)("p", { className: "text-[13px]", children: a3.body }), (0, b.jsxs)("p", { className: "mt-1 flex items-center gap-3 text-[10px]", style: { color: "var(--text-mute)" }, children: [(0, g.f)(a3.createdAt), (0, b.jsxs)("span", { className: "flex items-center gap-1", children: [(0, b.jsx)(f.W, { name: "heart", size: 10 }), a3.likesCount] }), (0, b.jsx)("button", { className: "font-semibold", children: "Javob" })] })] })] }, a3.id))] }), (0, b.jsxs)("div", { className: "flex items-center gap-2", children: [(0, b.jsx)(e.E, { name: k?.name ?? "", src: k?.avatarUrl, size: 32 }), (0, b.jsx)("input", { className: "input flex-1", value: D, onChange: (a3) => E(a3.target.value), onKeyDown: (a3) => "Enter" === a3.key && J(), placeholder: "Izoh qoldiring\u2026" }), (0, b.jsx)("button", { onClick: J, disabled: F || !D.trim(), className: "btn btn-primary !px-3", children: (0, b.jsx)(f.W, { name: "send", size: 16 }) })] })] }) }), (0, b.jsx)(e.n, { open: null !== t, onClose: () => u(null), title: "story" === t ? "Story joylash" : "Yangi post", children: (0, b.jsxs)("div", { className: "space-y-3", children: [(0, b.jsxs)("label", { className: "block", children: [(0, b.jsx)("span", { className: "mb-1.5 block text-[11px] font-bold uppercase tracking-wide", style: { color: "var(--text-mute)" }, children: "Media havolasi (rasm/video)" }), (0, b.jsx)("input", { className: "input", value: x, onChange: (a3) => y(a3.target.value), placeholder: "https://images.pexels.com/\u2026" })] }), x && (0, b.jsx)("div", { className: "overflow-hidden rounded-xl", style: { background: "var(--surface-2)" }, children: x.match(/\.(mp4|webm|mov)/i) ? (0, b.jsx)("video", { src: x, controls: true, className: "max-h-64 w-full object-cover" }) : (0, b.jsx)("img", { src: x, alt: "", className: "max-h-64 w-full object-cover" }) }), (0, b.jsxs)("label", { className: "block", children: [(0, b.jsx)("span", { className: "mb-1.5 block text-[11px] font-bold uppercase tracking-wide", style: { color: "var(--text-mute)" }, children: "Sarlavha" }), (0, b.jsx)("textarea", { className: "input min-h-[80px] resize-none", value: v, onChange: (a3) => w(a3.target.value), placeholder: "Nima bo'ldi? #hashtag qo'shing" })] }), (0, b.jsxs)("label", { className: "block", children: [(0, b.jsx)("span", { className: "mb-1.5 block text-[11px] font-bold uppercase tracking-wide", style: { color: "var(--text-mute)" }, children: "Joylashuv" }), (0, b.jsx)("input", { className: "input", value: z, onChange: (a3) => A(a3.target.value), placeholder: "Samarqand \xB7 Registon" })] }), (0, b.jsxs)("label", { className: "btn w-full !py-2 text-[12.5px]", children: [(0, b.jsx)(f.W, { name: "clip", size: 15 }), " Qurilmadan fayl yuklash (R2 xotira)", (0, b.jsx)("input", { type: "file", accept: "image/*,video/*", className: "hidden", onChange: async (a3) => {
+        }, className: "btn btn-ghost !px-2.5", style: { color: "var(--text-dim)" }, children: (0, b.jsx)(f.W, { name: "share", size: 20 }) }), (0, b.jsx)("button", { onClick: () => l("Saqlangan postlarga qo'shildi", "ok"), className: "btn btn-ghost ml-auto !px-2.5", style: { color: "var(--text-dim)" }, children: (0, b.jsx)(f.W, { name: "bookmark", size: 20 }) })] }), (0, b.jsxs)("div", { className: "px-4 pb-3", children: [(0, b.jsxs)("p", { className: "text-[13px] font-bold", children: [(0, g.M)(a3.likesCount), " ta yoqtirish \xB7 ", (0, b.jsxs)("span", { style: { color: "var(--text-dim)" }, children: [(0, g.M)(a3.views), " ko'rish"] })] }), a3.comments.slice(0, 2).map((a4) => (0, b.jsxs)("p", { className: "mt-1 truncate text-[12.5px]", children: [(0, b.jsx)("button", { onClick: () => j.push(`/app/u/${a4.user.username}`), className: "font-bold hover:underline", children: a4.user.name }), " ", (0, b.jsx)("span", { style: { color: "var(--text-dim)" }, children: a4.body })] }, a4.id)), a3.commentsCount > 2 && (0, b.jsxs)("button", { onClick: () => C(a3), className: "mt-1 text-[12px] font-semibold", style: { color: "var(--text-mute)" }, children: ["Barcha ", a3.commentsCount, " izohni ko'rish"] }), (0, b.jsxs)("p", { className: "mt-2 flex items-center gap-1.5 text-[10px]", style: { color: "var(--text-mute)" }, children: [(0, b.jsx)(f.W, { name: "lock", size: 11 }), " himoyalangan"] })] })] }, a3.id)) })] }), (0, b.jsx)("aside", { className: "hidden lg:block", children: (0, b.jsxs)("div", { className: "sticky top-4 space-y-4", children: [(0, b.jsxs)("div", { className: "card flex items-center gap-3 p-3", children: [(0, b.jsx)(e.E, { name: k?.name ?? "", src: k?.avatarUrl, size: 46, status: "online", verified: k?.verified, onClick: () => k && j.push(`/app/u/${k.username}`) }), (0, b.jsxs)("div", { className: "min-w-0", children: [(0, b.jsx)("p", { className: "truncate text-[13.5px] font-bold", children: k?.name }), (0, b.jsxs)("p", { className: "truncate text-[11px]", style: { color: "var(--text-mute)" }, children: ["@", k?.username] })] }), (0, b.jsx)("button", { onClick: () => j.push("/app/settings"), className: "btn btn-ghost ml-auto !px-2", children: (0, b.jsx)(f.W, { name: "settings", size: 16 }) })] }), (0, b.jsxs)("div", { className: "card p-4", children: [(0, b.jsx)("p", { className: "mb-3 text-[11px] font-bold uppercase tracking-[0.1em]", style: { color: "var(--text-mute)" }, children: "Trenddagi hashtaglar" }), (0, b.jsxs)("div", { className: "flex flex-wrap gap-1.5", children: [Array.from(new Set(n.flatMap((a3) => a3.hashtags))).slice(0, 10).map((a3) => (0, b.jsxs)("span", { className: "chip cursor-pointer transition-colors hover:!text-[var(--accent)]", children: ["#", a3] }, a3)), 0 === n.flatMap((a3) => a3.hashtags).length && (0, b.jsx)("p", { className: "text-xs", style: { color: "var(--text-mute)" }, children: "Hozircha trend yo'q" })] })] }), (0, b.jsxs)("div", { className: "card p-4", children: [(0, b.jsx)("p", { className: "mb-3 text-[11px] font-bold uppercase tracking-[0.1em]", style: { color: "var(--text-mute)" }, children: "Takliflar" }), (0, b.jsx)("div", { className: "space-y-3", children: p.slice(0, 5).map((a3) => (0, b.jsxs)("div", { className: "flex items-center gap-2.5", children: [(0, b.jsx)(e.E, { name: a3.author.name, src: a3.author.avatarUrl, size: 34, onClick: () => j.push(`/app/u/${a3.author.username}`) }), (0, b.jsxs)("div", { className: "min-w-0 flex-1", children: [(0, b.jsx)("p", { className: "truncate text-[12.5px] font-semibold", children: a3.author.name }), (0, b.jsx)("p", { className: "truncate text-[10.5px]", style: { color: "var(--text-mute)" }, children: a3.author.city ?? "@user" })] }), (0, b.jsx)("button", { onClick: () => j.push(`/app/u/${a3.author.username}`), className: "text-[11px] font-bold", style: { color: "var(--accent)" }, children: "Kuzatish" })] }, a3.id)) })] })] }) }), null !== r && (0, b.jsx)(h, { stories: p, index: r, onClose: () => s(null), onIndex: s }), (0, b.jsx)(e.n, { open: !!B, onClose: () => C(null), title: "Izohlar", children: B && (0, b.jsxs)("div", { className: "space-y-4", children: [(0, b.jsxs)("div", { className: "scroll-thin max-h-72 space-y-3 overflow-y-auto pr-1", children: [0 === B.comments.length && (0, b.jsx)("p", { className: "py-6 text-center text-xs", style: { color: "var(--text-mute)" }, children: "Birinchi izohni siz qoldiring" }), B.comments.map((a3) => (0, b.jsxs)("div", { className: "flex gap-2.5", children: [(0, b.jsx)(e.E, { name: a3.user.name, src: a3.user.avatarUrl, size: 32 }), (0, b.jsxs)("div", { className: "min-w-0 flex-1 rounded-2xl px-3 py-2", style: { background: "var(--surface-2)" }, children: [(0, b.jsx)("p", { className: "text-[12.5px] font-bold", children: a3.user.name }), (0, b.jsx)("p", { className: "text-[13px]", children: a3.body }), (0, b.jsxs)("p", { className: "mt-1 flex items-center gap-3 text-[10px]", style: { color: "var(--text-mute)" }, children: [(0, g.f)(a3.createdAt), (0, b.jsxs)("span", { className: "flex items-center gap-1", children: [(0, b.jsx)(f.W, { name: "heart", size: 10 }), a3.likesCount] }), (0, b.jsx)("button", { className: "font-semibold", children: "Javob" }), a3.user.id === k?.id && (0, b.jsx)("button", { className: "font-semibold", style: { color: "var(--danger)" }, onClick: async () => {
+          try {
+            await (0, g.k)("/api/interactions", { method: "POST", body: { action: "delete_comment", targetId: a3.id } }), C((b2) => b2 ? { ...b2, comments: b2.comments.filter((b3) => b3.id !== a3.id) } : b2), o((b2) => b2.map((b3) => b3.id === B?.id ? { ...b3, comments: b3.comments.filter((b4) => b4.id !== a3.id) } : b3)), l("Izoh o'chirildi", "ok");
+          } catch (a4) {
+            l(a4 instanceof Error ? a4.message : "O'chirilmadi", "err");
+          }
+        }, children: "O'chirish" })] })] })] }, a3.id))] }), (0, b.jsxs)("div", { className: "flex items-center gap-2", children: [(0, b.jsx)(e.E, { name: k?.name ?? "", src: k?.avatarUrl, size: 32 }), (0, b.jsx)("input", { className: "input flex-1", value: D, onChange: (a3) => E(a3.target.value), onKeyDown: (a3) => "Enter" === a3.key && J(), placeholder: "Izoh qoldiring\u2026" }), (0, b.jsx)("button", { onClick: J, disabled: F || !D.trim(), className: "btn btn-primary !px-3", children: (0, b.jsx)(f.W, { name: "send", size: 16 }) })] })] }) }), (0, b.jsx)(e.n, { open: null !== t, onClose: () => u(null), title: "story" === t ? "Story joylash" : "Yangi post", children: (0, b.jsxs)("div", { className: "space-y-3", children: [(0, b.jsxs)("label", { className: "block", children: [(0, b.jsx)("span", { className: "mb-1.5 block text-[11px] font-bold uppercase tracking-wide", style: { color: "var(--text-mute)" }, children: "Media havolasi (rasm/video)" }), (0, b.jsx)("input", { className: "input", value: x, onChange: (a3) => y(a3.target.value), placeholder: "https://images.pexels.com/\u2026" })] }), x && (0, b.jsx)("div", { className: "overflow-hidden rounded-xl", style: { background: "var(--surface-2)" }, children: x.match(/\.(mp4|webm|mov)/i) ? (0, b.jsx)("video", { src: x, controls: true, className: "max-h-64 w-full object-cover" }) : (0, b.jsx)("img", { src: x, alt: "", className: "max-h-64 w-full object-cover" }) }), (0, b.jsxs)("label", { className: "block", children: [(0, b.jsx)("span", { className: "mb-1.5 block text-[11px] font-bold uppercase tracking-wide", style: { color: "var(--text-mute)" }, children: "Sarlavha" }), (0, b.jsx)("textarea", { className: "input min-h-[80px] resize-none", value: v, onChange: (a3) => w(a3.target.value), placeholder: "Nima bo'ldi? #hashtag qo'shing" })] }), (0, b.jsxs)("label", { className: "block", children: [(0, b.jsx)("span", { className: "mb-1.5 block text-[11px] font-bold uppercase tracking-wide", style: { color: "var(--text-mute)" }, children: "Joylashuv" }), (0, b.jsx)("input", { className: "input", value: z, onChange: (a3) => A(a3.target.value), placeholder: "Samarqand \xB7 Registon" })] }), (0, b.jsxs)("label", { className: "btn w-full !py-2 text-[12.5px]", children: [(0, b.jsx)(f.W, { name: "clip", size: 15 }), " Qurilmadan fayl yuklash (R2 xotira)", (0, b.jsx)("input", { type: "file", accept: "image/*,video/*", className: "hidden", onChange: async (a3) => {
           let b2 = a3.target.files?.[0];
           if (a3.target.value = "", b2) try {
             let a4 = await new Promise((a5, c3) => {
@@ -96292,47 +96676,71 @@ var require_src_components_SettingsClient_tsx_0ql8_t46vhfj1 = __commonJS({
       "use strict";
       var b = a.i(87924), c = a.i(72131), d = a.i(38246), e = a.i(50944), f = a.i(99480), g = a.i(7190), h = a.i(56173), i = a.i(39726), j = a.i(53407);
       let k = [{ id: "midnight", label: "Yarim tun", bg: "#0b1015", fg: "#14c8a0", hint: "Standart qora-ko'k" }, { id: "carbon", label: "Karbon", bg: "#12151a", fg: "#f2ede4", hint: "Iliq kulrang" }, { id: "daylight", label: "Kunduz", bg: "#f4f6f8", fg: "#101720", hint: "Yorug' rejim" }, { id: "aurora", label: "Aurora", bg: "#0a0f22", fg: "#a06bff", hint: "Chuqur binafsha" }], l = [{ key: "profile", label: "s.profile", icon: "users" }, { key: "appearance", label: "s.appearance", icon: "palette" }, { key: "chat", label: "s.chat", icon: "chat" }, { key: "privacy", label: "s.privacy", icon: "lock" }, { key: "notifications", label: "s.notifications", icon: "bell" }, { key: "network", label: "s.network", icon: "mesh" }, { key: "security", label: "s.security", icon: "shield" }, { key: "language", label: "s.language", icon: "globe" }, { key: "about", label: "s.about", icon: "sparkle" }];
-      function m({ title: a2, hint: c2, children: d2 }) {
+      function m() {
+        let [a2, d2] = (0, c.useState)([]), { toast: e2 } = (0, f.m)(), g2 = (0, c.useCallback)(async () => {
+          try {
+            let a3 = await (0, h.k)("/api/blocks");
+            d2(a3.blocked ?? []);
+          } catch {
+          }
+        }, []);
+        return ((0, c.useEffect)(() => {
+          g2();
+        }, [g2]), a2.length) ? (0, b.jsx)("div", { className: "space-y-2", children: a2.map((a3) => (0, b.jsxs)("div", { className: "flex items-center gap-3 rounded-xl px-3 py-2", style: { background: "var(--surface-2)" }, children: [(0, b.jsx)(f.E, { name: a3.user?.name ?? "?", src: a3.user?.avatarUrl, size: 34 }), (0, b.jsxs)("div", { className: "min-w-0 flex-1", children: [(0, b.jsx)("p", { className: "truncate text-[13px] font-semibold", children: a3.user?.name ?? "Foydalanuvchi" }), (0, b.jsxs)("p", { className: "truncate text-[10.5px]", style: { color: "var(--text-mute)" }, children: ["@", a3.user?.username ?? "\u2014"] })] }), (0, b.jsx)("button", { onClick: async () => {
+          try {
+            await (0, h.k)("/api/blocks", { method: "DELETE", body: { userId: a3.blockedId } }), d2((b2) => b2.filter((b3) => b3.id !== a3.id)), e2("Blok bekor qilindi", "ok");
+          } catch (a4) {
+            e2(a4 instanceof Error ? a4.message : "Bajarilmadi", "err");
+          }
+        }, className: "btn !px-3 !py-1.5 text-[12px]", children: "Bekor qilish" })] }, a3.id)) }) : (0, b.jsx)("p", { className: "py-2 text-[12.5px]", style: { color: "var(--text-mute)" }, children: "Siz hech kimni bloklamagansiz." });
+      }
+      function n({ title: a2, hint: c2, children: d2 }) {
         return (0, b.jsxs)("section", { className: "card p-5", children: [(0, b.jsxs)("header", { className: "mb-3", children: [(0, b.jsx)("h2", { className: "font-display text-[15px] font-bold", children: a2 }), c2 && (0, b.jsx)("p", { className: "mt-0.5 text-[11.5px]", style: { color: "var(--text-dim)" }, children: c2 })] }), d2] });
       }
-      function n({ label: a2, children: c2 }) {
+      function o({ label: a2, children: c2 }) {
         return (0, b.jsxs)("label", { className: "block", children: [(0, b.jsx)("span", { className: "mb-1.5 block text-[10.5px] font-bold uppercase tracking-[0.08em]", style: { color: "var(--text-mute)" }, children: a2 }), c2] });
       }
       a.s(["SettingsClient", 0, function({ sessions: a2 }) {
-        let o = (0, e.useRouter)(), { user: p, settings: q, update: r, saveProfile: s, toast: t } = (0, f.m)(), [u, v] = (0, c.useState)("profile"), [w, x] = (0, c.useState)({ name: p?.name ?? "", username: p?.username ?? "", bio: p?.bio ?? "", city: p?.city ?? "", phone: "", email: "", avatarUrl: p?.avatarUrl ?? "", coverUrl: p?.coverUrl ?? "" }), [y, z] = (0, c.useState)({ currentPassword: "", newPassword: "" }), [A, B] = (0, c.useState)(false), [C, D] = (0, c.useState)(""), [E, F] = (0, c.useState)(false), G = (0, c.useMemo)(() => (a3) => (0, j.V)(a3, q.language), [q.language]);
-        async function H() {
-          F(true);
-          try {
-            await s({ name: w.name, username: w.username, bio: w.bio, city: w.city, phone: w.phone, email: w.email, avatarUrl: w.avatarUrl, coverUrl: w.coverUrl });
-          } catch (a3) {
-            t(a3 instanceof Error ? a3.message : "Saqlanmadi", "err");
-          } finally {
-            F(false);
-          }
-        }
+        let p = (0, e.useRouter)(), { user: q, settings: r, update: s, saveProfile: t, toast: u } = (0, f.m)(), [v, w] = (0, c.useState)("profile"), [x, y] = (0, c.useState)({ name: q?.name ?? "", username: q?.username ?? "", bio: q?.bio ?? "", city: q?.city ?? "", phone: "", email: "", avatarUrl: q?.avatarUrl ?? "", coverUrl: q?.coverUrl ?? "" }), [z, A] = (0, c.useState)({ currentPassword: "", newPassword: "" }), [B, C] = (0, c.useState)(false), [D, E] = (0, c.useState)(""), [F, G] = (0, c.useState)(false), H = (0, c.useMemo)(() => (a3) => (0, j.V)(a3, r.language), [r.language]);
         async function I() {
-          if (y.newPassword.length < 6) return t("Yangi parol kamida 6 belgi", "err");
-          F(true);
+          G(true);
           try {
-            await s({ currentPassword: y.currentPassword, newPassword: y.newPassword }), z({ currentPassword: "", newPassword: "" }), t("Parol yangilandi", "ok");
+            await t({ name: x.name, username: x.username, bio: x.bio, city: x.city, phone: x.phone, email: x.email, avatarUrl: x.avatarUrl, coverUrl: x.coverUrl });
           } catch (a3) {
-            t(a3 instanceof Error ? a3.message : "Parol o'zgarmadi", "err");
+            u(a3 instanceof Error ? a3.message : "Saqlanmadi", "err");
           } finally {
-            F(false);
+            G(false);
           }
         }
         async function J() {
-          F(true);
+          if (z.newPassword.length < 6) return u("Yangi parol kamida 6 belgi", "err");
+          G(true);
           try {
-            await (0, h.k)("/api/settings", { method: "DELETE" }), o.push("/"), o.refresh();
+            await t({ currentPassword: z.currentPassword, newPassword: z.newPassword }), A({ currentPassword: "", newPassword: "" }), u("Parol yangilandi", "ok");
           } catch (a3) {
-            t(a3 instanceof Error ? a3.message : "O'chirilmadi", "err"), F(false);
+            u(a3 instanceof Error ? a3.message : "Parol o'zgarmadi", "err");
+          } finally {
+            G(false);
           }
         }
         async function K() {
-          await (0, h.k)("/api/auth", { method: "POST", body: { action: "logout" } }).catch(() => void 0), o.push("/login"), o.refresh();
+          G(true);
+          try {
+            await (0, h.k)("/api/settings", { method: "DELETE" }), p.push("/"), p.refresh();
+          } catch (a3) {
+            u(a3 instanceof Error ? a3.message : "O'chirilmadi", "err"), G(false);
+          }
         }
-        return (0, b.jsxs)("div", { className: "mx-auto max-w-6xl px-4 py-6 lg:px-6", children: [(0, b.jsxs)("header", { className: "mb-5", children: [(0, b.jsx)("h1", { className: "font-display text-2xl font-bold", children: G("nav.settings") }), (0, b.jsx)("p", { className: "mt-1 text-[13px]", style: { color: "var(--text-dim)" }, children: "30+ parametr \u2014 hammasi bir zumda qo'llanadi va profilingizga yoziladi." })] }), (0, b.jsxs)("div", { className: "grid gap-5 lg:grid-cols-[236px_minmax(0,1fr)]", children: [(0, b.jsx)("nav", { className: "card h-fit p-2 lg:sticky lg:top-4", children: (0, b.jsx)("div", { className: "no-bar flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible", children: l.map((a3) => (0, b.jsxs)("button", { onClick: () => v(a3.key), className: "flex shrink-0 items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[13px] font-semibold transition-colors", style: u === a3.key ? { background: "color-mix(in srgb,var(--accent) 14%, transparent)", color: "var(--accent)" } : { color: "var(--text-dim)" }, children: [(0, b.jsx)(g.W, { name: a3.icon, size: 17 }), (0, b.jsx)("span", { className: "whitespace-nowrap", children: G(a3.label) })] }, a3.key)) }) }), (0, b.jsxs)("div", { className: "min-w-0 space-y-4", children: ["profile" === u && (0, b.jsxs)(m, { title: G("s.profile"), hint: "Bu ma'lumotlar boshqa foydalanuvchilarga ko'rinadi.", children: [(0, b.jsxs)("div", { className: "mb-5 flex flex-wrap items-center gap-4", children: [(0, b.jsx)(f.E, { name: w.name, src: w.avatarUrl, size: 72, status: "online", verified: p?.verified }), (0, b.jsxs)("div", { className: "min-w-[220px] flex-1 space-y-2", children: [(0, b.jsx)(n, { label: "Avatar havolasi", children: (0, b.jsx)("input", { className: "input", value: w.avatarUrl, onChange: (a3) => x({ ...w, avatarUrl: a3.target.value }), placeholder: "https://\u2026" }) }), (0, b.jsx)(n, { label: "Muqova havolasi", children: (0, b.jsx)("input", { className: "input", value: w.coverUrl, onChange: (a3) => x({ ...w, coverUrl: a3.target.value }), placeholder: "https://\u2026" }) })] })] }), (0, b.jsxs)("div", { className: "grid gap-3 sm:grid-cols-2", children: [(0, b.jsx)(n, { label: "Ism", children: (0, b.jsx)("input", { className: "input", value: w.name, onChange: (a3) => x({ ...w, name: a3.target.value }) }) }), (0, b.jsx)(n, { label: "Login", children: (0, b.jsx)("input", { className: "input", value: w.username, onChange: (a3) => x({ ...w, username: a3.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "") }) }) }), (0, b.jsx)(n, { label: "Telefon", children: (0, b.jsx)("input", { className: "input", value: w.phone, onChange: (a3) => x({ ...w, phone: a3.target.value }), placeholder: "+998 90 000 50 50" }) }), (0, b.jsx)(n, { label: "Email", children: (0, b.jsx)("input", { className: "input", value: w.email, onChange: (a3) => x({ ...w, email: a3.target.value }), placeholder: "siz@50gram.uz" }) }), (0, b.jsx)(n, { label: "Shahar", children: (0, b.jsx)("input", { className: "input", value: w.city, onChange: (a3) => x({ ...w, city: a3.target.value }) }) }), (0, b.jsxs)("div", { className: "sm:col-span-2", children: [(0, b.jsx)(n, { label: "Bio", children: (0, b.jsx)("textarea", { className: "input min-h-[76px] resize-none", value: w.bio, onChange: (a3) => x({ ...w, bio: a3.target.value }), maxLength: 160 }) }), (0, b.jsxs)("p", { className: "mt-1 text-right text-[10px]", style: { color: "var(--text-mute)" }, children: [w.bio.length, "/160"] })] })] }), (0, b.jsxs)("div", { className: "mt-4 flex justify-end gap-2", children: [(0, b.jsx)(d.default, { href: `/app/u/${p?.username}`, className: "btn", children: "Profilni ko'rish" }), (0, b.jsxs)("button", { onClick: H, disabled: E, className: "btn btn-primary", children: [(0, b.jsx)(g.W, { name: "check", size: 15 }), G("a.save")] })] })] }), "appearance" === u && (0, b.jsxs)(b.Fragment, { children: [(0, b.jsx)(m, { title: G("c.theme"), hint: "To'rt xil palitra \u2014 barcha komponentlar bir zumda o'zgaradi.", children: (0, b.jsx)("div", { className: "grid gap-3 sm:grid-cols-2 xl:grid-cols-4", children: k.map((a3) => (0, b.jsxs)("button", { onClick: () => r({ theme: a3.id }), className: "overflow-hidden rounded-2xl border text-left transition-transform hover:-translate-y-0.5", style: { borderColor: q.theme === a3.id ? "var(--accent)" : "var(--border)" }, children: [(0, b.jsxs)("span", { className: "flex h-16 items-end gap-1.5 p-2.5", style: { background: a3.bg }, children: [(0, b.jsx)("span", { className: "h-6 w-10 rounded-md", style: { background: a3.fg } }), (0, b.jsx)("span", { className: "h-6 w-6 rounded-md", style: { background: "rgba(255,255,255,.14)" } }), (0, b.jsx)("span", { className: "h-6 w-14 rounded-md", style: { background: "rgba(255,255,255,.08)" } })] }), (0, b.jsxs)("span", { className: "block px-3 py-2", children: [(0, b.jsx)("span", { className: "block text-[13px] font-bold", children: a3.label }), (0, b.jsx)("span", { className: "block text-[10.5px]", style: { color: "var(--text-mute)" }, children: a3.hint })] })] }, a3.id)) }) }), (0, b.jsx)(m, { title: G("c.accent"), children: (0, b.jsx)("div", { className: "flex flex-wrap gap-2.5", children: i.j.map((a3) => (0, b.jsxs)("button", { onClick: () => r({ accent: a3.value }), className: "group flex flex-col items-center gap-1.5", title: a3.label, children: [(0, b.jsx)("span", { className: "grid h-11 w-11 place-items-center rounded-2xl transition-transform group-hover:scale-110", style: { background: a3.value, boxShadow: q.accent === a3.value ? `0 0 0 3px var(--surface), 0 0 0 5px ${a3.value}` : "none" }, children: q.accent === a3.value && (0, b.jsx)(g.W, { name: "check", size: 16, style: { color: "#08120f" } }) }), (0, b.jsx)("span", { className: "text-[10px]", style: { color: "var(--text-mute)" }, children: a3.label })] }, a3.id)) }) }), (0, b.jsx)(m, { title: G("c.wallpaper"), children: (0, b.jsx)("div", { className: "grid gap-3 sm:grid-cols-3 lg:grid-cols-5", children: i.N.map((a3) => (0, b.jsxs)("button", { onClick: () => r({ wallpaper: a3.id }), className: "overflow-hidden rounded-xl border transition-transform hover:-translate-y-0.5", style: { borderColor: q.wallpaper === a3.id ? "var(--accent)" : "var(--border)" }, children: [(0, b.jsx)("span", { className: "block h-16 w-full", style: { backgroundImage: a3.css } }), (0, b.jsx)("span", { className: "block px-2 py-1.5 text-[11px] font-semibold", children: a3.label })] }, a3.id)) }) }), (0, b.jsx)(m, { title: "Matn va zichlik", children: (0, b.jsxs)("div", { className: "space-y-4", children: [(0, b.jsxs)("div", { children: [(0, b.jsx)("p", { className: "mb-2 text-[13px] font-semibold", children: G("c.font") }), (0, b.jsx)(f.k, { value: q.fontScale, min: 85, max: 125, step: 5, onChange: (a3) => r({ fontScale: a3 }), suffix: "%" })] }), (0, b.jsxs)("div", { children: [(0, b.jsx)("p", { className: "mb-2 text-[13px] font-semibold", children: G("c.density") }), (0, b.jsx)(f.K, { value: q.density, onChange: (a3) => r({ density: a3 }), options: [{ value: "cozy", label: "Keng" }, { value: "compact", label: "Zich" }] })] }), (0, b.jsxs)("div", { children: [(0, b.jsx)("p", { className: "mb-2 text-[13px] font-semibold", children: G("c.bubble") }), (0, b.jsx)(f.K, { value: q.bubbleStyle, onChange: (a3) => r({ bubbleStyle: a3 }), options: [{ value: "rounded", label: "Yumaloq" }, { value: "soft", label: "Yumshoq" }, { value: "sharp", label: "Keskin" }] })] }), (0, b.jsx)(f.z, { title: G("c.glass"), hint: "Panel va kartalarda blur effekti", children: (0, b.jsx)(f._, { checked: q.glass, onChange: (a3) => r({ glass: a3 }) }) }), (0, b.jsx)(f.z, { title: G("c.motion"), hint: "O'tishlar, animatsiya va silliq scroll", children: (0, b.jsx)(f._, { checked: q.motion, onChange: (a3) => r({ motion: a3 }) }) })] }) })] }), "chat" === u && (0, b.jsxs)(m, { title: G("s.chat"), hint: "Yozishma tajribasini o'zingizga moslang.", children: [(0, b.jsx)(f.z, { title: G("c.enter"), hint: "O'chirilgan bo'lsa \u2014 Ctrl/Cmd + Enter", children: (0, b.jsx)(f._, { checked: q.enterToSend, onChange: (a3) => r({ enterToSend: a3 }) }) }), (0, b.jsx)(f.z, { title: G("c.receipts"), hint: "\u2713\u2713 belgilarini yuborish va qabul qilish", children: (0, b.jsx)(f._, { checked: q.readReceipts, onChange: (a3) => r({ readReceipts: a3 }) }) }), (0, b.jsx)(f.z, { title: G("c.typing"), hint: "Siz yozayotganda boshqalarga ko'rinadi", children: (0, b.jsx)(f._, { checked: q.typingIndicator, onChange: (a3) => r({ typingIndicator: a3 }) }) }), (0, b.jsx)(f.z, { title: G("c.preview"), hint: "Bildirishnomada xabar matnini ko'rsatish", children: (0, b.jsx)(f._, { checked: q.previewMessages, onChange: (a3) => r({ previewMessages: a3 }) }) })] }), "privacy" === u && (0, b.jsxs)(m, { title: G("s.privacy"), hint: "Kim sizni ko'rishi va yozishi mumkinligini boshqaring.", children: [(0, b.jsx)(f.z, { title: G("c.private"), hint: "Faqat kuzatuvchilaringiz postlaringizni ko'radi", children: (0, b.jsx)(f._, { checked: q.privateAccount, onChange: (a3) => r({ privateAccount: a3 }) }) }), (0, b.jsx)(f.z, { title: G("c.lastseen"), hint: "Oxirgi faollik vaqti ko'rinadi", children: (0, b.jsx)(f._, { checked: q.lastSeenVisible, onChange: (a3) => r({ lastSeenVisible: a3 }) }) }), (0, b.jsxs)("div", { className: "py-3", children: [(0, b.jsx)("p", { className: "mb-2 text-sm font-semibold", children: G("c.who") }), (0, b.jsx)(f.K, { size: "sm", value: q.whoCanMessage, onChange: (a3) => r({ whoCanMessage: a3 }), options: [{ value: "everyone", label: "Hammasi" }, { value: "contacts", label: "Kontaktlar" }, { value: "nobody", label: "Hech kim" }] })] })] }), "notifications" === u && (0, b.jsxs)(m, { title: G("s.notifications"), children: [(0, b.jsx)(f.z, { title: G("c.notify"), hint: "Xabar, layk, izoh va kuzatuv", children: (0, b.jsx)(f._, { checked: q.notifications, onChange: (a3) => r({ notifications: a3 }) }) }), (0, b.jsx)(f.z, { title: G("c.sound"), hint: "Qisqa sinyal ovozi", children: (0, b.jsx)(f._, { checked: q.sound, onChange: (a3) => r({ sound: a3 }) }) }), (0, b.jsxs)("div", { className: "py-4 text-[12.5px]", style: { color: "var(--text-dim)" }, children: [(0, b.jsx)("p", { className: "mb-2 font-semibold", style: { color: "var(--text)" }, children: "Kanal bo'yicha" }), (0, b.jsx)("div", { className: "space-y-2", children: [["Shaxsiy chat", true], ["Guruhlar", true], ["Kanallar", false], ["Feed faolligi", true]].map(([a3, c2]) => (0, b.jsxs)("div", { className: "flex items-center justify-between rounded-xl px-3 py-2", style: { background: "var(--surface-2)" }, children: [(0, b.jsx)("span", { children: String(a3) }), (0, b.jsx)("span", { className: "chip !text-[10px]", style: { color: c2 ? "var(--accent)" : "var(--text-mute)" }, children: c2 ? "yoqilgan" : "o'chirilgan" })] }, String(a3))) })] })] }), "network" === u && (0, b.jsxs)(b.Fragment, { children: [(0, b.jsxs)(m, { title: G("s.network"), hint: "Ulanish va media parametrlari.", children: [(0, b.jsx)(f.z, { title: G("c.meshsync"), hint: "Ma'lumotlarni xavfsiz sinxronlash", children: (0, b.jsx)(f._, { checked: q.meshSync, onChange: (a3) => r({ meshSync: a3 }) }) }), (0, b.jsx)(f.z, { title: G("c.sealing"), hint: "Har bir xabar shifrlangan holda saqlanadi", children: (0, b.jsx)(f._, { checked: q.chainSealing, onChange: (a3) => r({ chainSealing: a3 }) }) }), (0, b.jsx)(f.z, { title: G("c.saver"), hint: "Media sifatini pasaytirish, prefetch'ni o'chirish", children: (0, b.jsx)(f._, { checked: q.dataSaver, onChange: (a3) => r({ dataSaver: a3 }) }) }), (0, b.jsx)(f.z, { title: G("c.autoplay"), hint: "Shorts va feed'dagi videolarni avtomatik ijro", children: (0, b.jsx)(f._, { checked: q.autoplayVideo, onChange: (a3) => r({ autoplayVideo: a3 }) }) })] }), (0, b.jsxs)("div", { className: "card flex flex-wrap items-center gap-3 p-4", children: [(0, b.jsx)("span", { className: "grid h-10 w-10 place-items-center rounded-xl", style: { background: "color-mix(in srgb,var(--accent) 14%, transparent)", color: "var(--accent)" }, children: (0, b.jsx)(g.W, { name: "mesh", size: 19 }) }), (0, b.jsxs)("div", { className: "min-w-[200px] flex-1", children: [(0, b.jsx)("p", { className: "text-[13px] font-bold", children: "Tizim holati" }), (0, b.jsx)("p", { className: "text-[11.5px]", style: { color: "var(--text-dim)" }, children: "Xizmatlar holati, javob tezligi va qo'ng'iroq sifati" })] }), (0, b.jsxs)(d.default, { href: "/app/mesh", className: "btn btn-primary !py-2 text-[12.5px]", children: ["Ochish ", (0, b.jsx)(g.W, { name: "chevron", size: 14 })] })] })] }), "security" === u && (0, b.jsxs)(b.Fragment, { children: [(0, b.jsx)(m, { title: G("s.security"), children: (0, b.jsx)(f.z, { title: G("c.2fa"), hint: "Kirishda qo'shimcha kod so'raladi", children: (0, b.jsx)(f._, { checked: q.twoFactor, onChange: (a3) => r({ twoFactor: a3 }) }) }) }), (0, b.jsxs)(m, { title: "Parolni almashtirish", hint: "Parol xavfsiz shifrlangan holda saqlanadi \u2014 ochiq matn hech qayerda ko'rinmaydi.", children: [(0, b.jsxs)("div", { className: "grid gap-3 sm:grid-cols-2", children: [(0, b.jsx)(n, { label: "Joriy parol", children: (0, b.jsx)("input", { type: "password", className: "input", value: y.currentPassword, onChange: (a3) => z({ ...y, currentPassword: a3.target.value }) }) }), (0, b.jsx)(n, { label: "Yangi parol", children: (0, b.jsx)("input", { type: "password", className: "input", value: y.newPassword, onChange: (a3) => z({ ...y, newPassword: a3.target.value }) }) })] }), (0, b.jsx)("div", { className: "mt-3 flex justify-end", children: (0, b.jsxs)("button", { onClick: I, disabled: E, className: "btn btn-primary !py-2 text-[12.5px]", children: [(0, b.jsx)(g.W, { name: "lock", size: 14 }), "Yangilash"] }) })] }), (0, b.jsx)(m, { title: "Faol sessiyalar", hint: `${a2.length} ta qurilma`, children: (0, b.jsxs)("div", { className: "space-y-2", children: [a2.map((a3) => (0, b.jsxs)("div", { className: "flex items-center gap-3 rounded-xl px-3 py-2.5", style: { background: "var(--surface-2)" }, children: [(0, b.jsx)("span", { className: "grid h-9 w-9 place-items-center rounded-xl", style: { background: "var(--surface-3)", color: "var(--accent)" }, children: (0, b.jsx)(g.W, { name: "globe", size: 16 }) }), (0, b.jsxs)("div", { className: "min-w-0 flex-1", children: [(0, b.jsx)("p", { className: "truncate text-[12.5px] font-semibold", children: a3.region ?? "noma'lum region" }), (0, b.jsxs)("p", { className: "truncate text-[10.5px]", style: { color: "var(--text-mute)" }, children: [(a3.device ?? "web").slice(0, 60), " \xB7 ", (0, h.f)(a3.createdAt)] })] }), (0, b.jsx)("span", { className: "chip !text-[10px]", style: { color: "var(--accent)" }, children: "faol" })] }, a3.id)), 0 === a2.length && (0, b.jsx)("p", { className: "py-4 text-center text-xs", style: { color: "var(--text-mute)" }, children: "Sessiya yo'q" })] }) }), (0, b.jsx)(m, { title: "Maxfiy bo'lim", hint: "Faqat loyiha egasi maxfiy kalit bilan kira oladi.", children: (0, b.jsxs)(d.default, { href: "/app/vault", className: "btn !py-2 text-[12.5px]", children: [(0, b.jsx)(g.W, { name: "lock", size: 14 }), " Vault'ni ochish"] }) }), (0, b.jsxs)(m, { title: G("s.danger"), hint: "Bu amallar qaytarilmaydi.", children: [(0, b.jsxs)("div", { className: "flex flex-wrap gap-2", children: [(0, b.jsxs)("button", { onClick: K, className: "btn !py-2 text-[12.5px]", children: [(0, b.jsx)(g.W, { name: "logout", size: 15 }), G("a.logout")] }), (0, b.jsxs)("button", { onClick: () => B(true), className: "btn !py-2 text-[12.5px]", style: { borderColor: "color-mix(in srgb,var(--danger) 40%, transparent)", color: "var(--danger)" }, children: [(0, b.jsx)(g.W, { name: "trash", size: 15 }), G("a.delete")] })] }), (0, b.jsx)("p", { className: "mt-3 text-[11.5px]", style: { color: "var(--text-mute)" }, children: "Hisob o'chirilganda barcha xabarlar, postlar, qo'ng'iroqlar tarixi va kuzatuvlar butunlay o'chiriladi." })] })] }), "language" === u && (0, b.jsx)(m, { title: G("s.language"), hint: "Interfeys tili \u2014 navigatsiya va sozlamalar bo'limlari darhol tarjima qilinadi.", children: (0, b.jsx)("div", { className: "grid gap-3 sm:grid-cols-3", children: j.J.map((a3) => (0, b.jsxs)("button", { onClick: () => r({ language: a3.id }), className: "rounded-2xl border px-4 py-4 text-left transition-transform hover:-translate-y-0.5", style: { borderColor: q.language === a3.id ? "var(--accent)" : "var(--border)", background: q.language === a3.id ? "color-mix(in srgb,var(--accent) 10%, transparent)" : "var(--surface-2)" }, children: [(0, b.jsx)("span", { className: "text-2xl", children: a3.flag }), (0, b.jsx)("p", { className: "mt-1.5 text-[14px] font-bold", children: a3.label }), (0, b.jsx)("p", { className: "text-[11px]", style: { color: "var(--text-mute)" }, children: "uz" === a3.id ? "Lotin yozuvi" : "ru" === a3.id ? "\u041A\u0438\u0440\u0438\u043B\u043B\u0438\u0446\u0430/\u043B\u0430\u0442\u0438\u043D\u0438\u0446\u0430" : "Latin script" })] }, a3.id)) }) }), "about" === u && (0, b.jsxs)(b.Fragment, { children: [(0, b.jsxs)(m, { title: G("s.about"), children: [(0, b.jsx)("div", { className: "grid gap-3 sm:grid-cols-2", children: [["Versiya", "50gram 1.0.0"], ["Himoya", "Ucdan-ucgacha shifrlash"], ["Saqlash", "Shifrlangan holda, sizning nazoratingizda"], ["Qo'ng'iroq", "Aqlli tiklash \xB7 audio-first"], ["Yangilanish kanali", "Barqaror (stable)"], ["Litsenziya", "50gram Commercial"]].map(([a3, c2]) => (0, b.jsxs)("div", { className: "rounded-xl px-3 py-2.5", style: { background: "var(--surface-2)" }, children: [(0, b.jsx)("p", { className: "text-[10.5px] uppercase tracking-wide", style: { color: "var(--text-mute)" }, children: a3 }), (0, b.jsx)("p", { className: "text-[13px] font-semibold", children: c2 })] }, a3)) }), (0, b.jsxs)("div", { className: "mt-4 flex flex-wrap gap-2", children: [(0, b.jsx)(d.default, { href: "/", className: "btn !py-2 text-[12.5px]", children: "Bosh sahifa" }), (0, b.jsx)(d.default, { href: "/app/mesh", className: "btn !py-2 text-[12.5px]", children: "To'r paneli" }), (0, b.jsx)(d.default, { href: "/app/people", className: "btn !py-2 text-[12.5px]", children: "Odamlar" })] })] }), (0, b.jsxs)("div", { className: "card p-4 text-center", children: [(0, b.jsxs)("p", { className: "font-display text-lg font-bold", children: ["50", (0, b.jsx)("span", { style: { color: "var(--accent)" }, children: "gram" }), "."] }), (0, b.jsx)("p", { className: "mt-1 text-[11.5px]", style: { color: "var(--text-dim)" }, children: "O'zbekiston uchun qurilgan super-messenger \xB7 chat + feed + shorts + qo'ng'iroqlar" })] })] })] })] }), (0, b.jsxs)(f.n, { open: A, onClose: () => B(false), title: "Hisobni o'chirish", footer: (0, b.jsxs)(b.Fragment, { children: [(0, b.jsx)("button", { onClick: () => B(false), className: "btn", children: G("a.cancel") }), (0, b.jsxs)("button", { onClick: J, disabled: "O'CHIRISH" !== C || E, className: "btn", style: { background: "var(--danger)", color: "#fff", borderColor: "transparent", opacity: "O'CHIRISH" === C ? 1 : 0.5 }, children: [(0, b.jsx)(g.W, { name: "trash", size: 15 }), " Butunlay o'chirish"] })] }), children: [(0, b.jsxs)("p", { className: "text-[13px]", style: { color: "var(--text-dim)" }, children: ["Barcha chatlaringiz, postlaringiz va kuzatuvlaringiz o'chiriladi. Tasdiqlash uchun quyidagi maydonga", " ", (0, b.jsx)("b", { style: { color: "var(--danger)" }, children: "O'CHIRISH" }), " deb yozing."] }), (0, b.jsx)("input", { className: "input mt-3", value: C, onChange: (a3) => D(a3.target.value), placeholder: "O'CHIRISH" })] })] });
+        async function L() {
+          await (0, h.k)("/api/auth", { method: "POST", body: { action: "logout" } }).catch(() => void 0), p.push("/login"), p.refresh();
+        }
+        return (0, b.jsxs)("div", { className: "mx-auto max-w-6xl px-4 py-6 lg:px-6", children: [(0, b.jsxs)("header", { className: "mb-5", children: [(0, b.jsx)("h1", { className: "font-display text-2xl font-bold", children: H("nav.settings") }), (0, b.jsx)("p", { className: "mt-1 text-[13px]", style: { color: "var(--text-dim)" }, children: "30+ parametr \u2014 hammasi bir zumda qo'llanadi va profilingizga yoziladi." })] }), (0, b.jsxs)("div", { className: "grid gap-5 lg:grid-cols-[236px_minmax(0,1fr)]", children: [(0, b.jsx)("nav", { className: "card h-fit p-2 lg:sticky lg:top-4", children: (0, b.jsx)("div", { className: "no-bar flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible", children: l.map((a3) => (0, b.jsxs)("button", { onClick: () => w(a3.key), className: "flex shrink-0 items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[13px] font-semibold transition-colors", style: v === a3.key ? { background: "color-mix(in srgb,var(--accent) 14%, transparent)", color: "var(--accent)" } : { color: "var(--text-dim)" }, children: [(0, b.jsx)(g.W, { name: a3.icon, size: 17 }), (0, b.jsx)("span", { className: "whitespace-nowrap", children: H(a3.label) })] }, a3.key)) }) }), (0, b.jsxs)("div", { className: "min-w-0 space-y-4", children: ["profile" === v && (0, b.jsxs)(n, { title: H("s.profile"), hint: "Bu ma'lumotlar boshqa foydalanuvchilarga ko'rinadi.", children: [(0, b.jsxs)("div", { className: "mb-5 flex flex-wrap items-center gap-4", children: [(0, b.jsx)(f.E, { name: x.name, src: x.avatarUrl, size: 72, status: "online", verified: q?.verified }), (0, b.jsxs)("div", { className: "min-w-[220px] flex-1 space-y-2", children: [(0, b.jsx)(o, { label: "Avatar havolasi", children: (0, b.jsx)("input", { className: "input", value: x.avatarUrl, onChange: (a3) => y({ ...x, avatarUrl: a3.target.value }), placeholder: "https://\u2026" }) }), (0, b.jsx)(o, { label: "Muqova havolasi", children: (0, b.jsx)("input", { className: "input", value: x.coverUrl, onChange: (a3) => y({ ...x, coverUrl: a3.target.value }), placeholder: "https://\u2026" }) })] })] }), (0, b.jsxs)("div", { className: "grid gap-3 sm:grid-cols-2", children: [(0, b.jsx)(o, { label: "Ism", children: (0, b.jsx)("input", { className: "input", value: x.name, onChange: (a3) => y({ ...x, name: a3.target.value }) }) }), (0, b.jsx)(o, { label: "Login", children: (0, b.jsx)("input", { className: "input", value: x.username, onChange: (a3) => y({ ...x, username: a3.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "") }) }) }), (0, b.jsx)(o, { label: "Telefon", children: (0, b.jsx)("input", { className: "input", value: x.phone, onChange: (a3) => y({ ...x, phone: a3.target.value }), placeholder: "+998 90 000 50 50" }) }), (0, b.jsx)(o, { label: "Email", children: (0, b.jsx)("input", { className: "input", value: x.email, onChange: (a3) => y({ ...x, email: a3.target.value }), placeholder: "siz@50gram.uz" }) }), (0, b.jsx)(o, { label: "Shahar", children: (0, b.jsx)("input", { className: "input", value: x.city, onChange: (a3) => y({ ...x, city: a3.target.value }) }) }), (0, b.jsxs)("div", { className: "sm:col-span-2", children: [(0, b.jsx)(o, { label: "Bio", children: (0, b.jsx)("textarea", { className: "input min-h-[76px] resize-none", value: x.bio, onChange: (a3) => y({ ...x, bio: a3.target.value }), maxLength: 160 }) }), (0, b.jsxs)("p", { className: "mt-1 text-right text-[10px]", style: { color: "var(--text-mute)" }, children: [x.bio.length, "/160"] })] })] }), (0, b.jsxs)("div", { className: "mt-4 flex justify-end gap-2", children: [(0, b.jsx)(d.default, { href: `/app/u/${q?.username}`, className: "btn", children: "Profilni ko'rish" }), (0, b.jsxs)("button", { onClick: I, disabled: F, className: "btn btn-primary", children: [(0, b.jsx)(g.W, { name: "check", size: 15 }), H("a.save")] })] })] }), "appearance" === v && (0, b.jsxs)(b.Fragment, { children: [(0, b.jsx)(n, { title: H("c.theme"), hint: "To'rt xil palitra \u2014 barcha komponentlar bir zumda o'zgaradi.", children: (0, b.jsx)("div", { className: "grid gap-3 sm:grid-cols-2 xl:grid-cols-4", children: k.map((a3) => (0, b.jsxs)("button", { onClick: () => s({ theme: a3.id }), className: "overflow-hidden rounded-2xl border text-left transition-transform hover:-translate-y-0.5", style: { borderColor: r.theme === a3.id ? "var(--accent)" : "var(--border)" }, children: [(0, b.jsxs)("span", { className: "flex h-16 items-end gap-1.5 p-2.5", style: { background: a3.bg }, children: [(0, b.jsx)("span", { className: "h-6 w-10 rounded-md", style: { background: a3.fg } }), (0, b.jsx)("span", { className: "h-6 w-6 rounded-md", style: { background: "rgba(255,255,255,.14)" } }), (0, b.jsx)("span", { className: "h-6 w-14 rounded-md", style: { background: "rgba(255,255,255,.08)" } })] }), (0, b.jsxs)("span", { className: "block px-3 py-2", children: [(0, b.jsx)("span", { className: "block text-[13px] font-bold", children: a3.label }), (0, b.jsx)("span", { className: "block text-[10.5px]", style: { color: "var(--text-mute)" }, children: a3.hint })] })] }, a3.id)) }) }), (0, b.jsx)(n, { title: H("c.accent"), children: (0, b.jsx)("div", { className: "flex flex-wrap gap-2.5", children: i.j.map((a3) => (0, b.jsxs)("button", { onClick: () => s({ accent: a3.value }), className: "group flex flex-col items-center gap-1.5", title: a3.label, children: [(0, b.jsx)("span", { className: "grid h-11 w-11 place-items-center rounded-2xl transition-transform group-hover:scale-110", style: { background: a3.value, boxShadow: r.accent === a3.value ? `0 0 0 3px var(--surface), 0 0 0 5px ${a3.value}` : "none" }, children: r.accent === a3.value && (0, b.jsx)(g.W, { name: "check", size: 16, style: { color: "#08120f" } }) }), (0, b.jsx)("span", { className: "text-[10px]", style: { color: "var(--text-mute)" }, children: a3.label })] }, a3.id)) }) }), (0, b.jsx)(n, { title: H("c.wallpaper"), children: (0, b.jsx)("div", { className: "grid gap-3 sm:grid-cols-3 lg:grid-cols-5", children: i.N.map((a3) => (0, b.jsxs)("button", { onClick: () => s({ wallpaper: a3.id }), className: "overflow-hidden rounded-xl border transition-transform hover:-translate-y-0.5", style: { borderColor: r.wallpaper === a3.id ? "var(--accent)" : "var(--border)" }, children: [(0, b.jsx)("span", { className: "block h-16 w-full", style: { backgroundImage: a3.css } }), (0, b.jsx)("span", { className: "block px-2 py-1.5 text-[11px] font-semibold", children: a3.label })] }, a3.id)) }) }), (0, b.jsx)(n, { title: "Matn va zichlik", children: (0, b.jsxs)("div", { className: "space-y-4", children: [(0, b.jsxs)("div", { children: [(0, b.jsx)("p", { className: "mb-2 text-[13px] font-semibold", children: H("c.font") }), (0, b.jsx)(f.k, { value: r.fontScale, min: 85, max: 125, step: 5, onChange: (a3) => s({ fontScale: a3 }), suffix: "%" })] }), (0, b.jsxs)("div", { children: [(0, b.jsx)("p", { className: "mb-2 text-[13px] font-semibold", children: H("c.density") }), (0, b.jsx)(f.K, { value: r.density, onChange: (a3) => s({ density: a3 }), options: [{ value: "cozy", label: "Keng" }, { value: "compact", label: "Zich" }] })] }), (0, b.jsxs)("div", { children: [(0, b.jsx)("p", { className: "mb-2 text-[13px] font-semibold", children: H("c.bubble") }), (0, b.jsx)(f.K, { value: r.bubbleStyle, onChange: (a3) => s({ bubbleStyle: a3 }), options: [{ value: "rounded", label: "Yumaloq" }, { value: "soft", label: "Yumshoq" }, { value: "sharp", label: "Keskin" }] })] }), (0, b.jsx)(f.z, { title: H("c.glass"), hint: "Panel va kartalarda blur effekti", children: (0, b.jsx)(f._, { checked: r.glass, onChange: (a3) => s({ glass: a3 }) }) }), (0, b.jsx)(f.z, { title: H("c.motion"), hint: "O'tishlar, animatsiya va silliq scroll", children: (0, b.jsx)(f._, { checked: r.motion, onChange: (a3) => s({ motion: a3 }) }) })] }) })] }), "chat" === v && (0, b.jsxs)(n, { title: H("s.chat"), hint: "Yozishma tajribasini o'zingizga moslang.", children: [(0, b.jsx)(f.z, { title: H("c.enter"), hint: "O'chirilgan bo'lsa \u2014 Ctrl/Cmd + Enter", children: (0, b.jsx)(f._, { checked: r.enterToSend, onChange: (a3) => s({ enterToSend: a3 }) }) }), (0, b.jsx)(f.z, { title: H("c.receipts"), hint: "\u2713\u2713 belgilarini yuborish va qabul qilish", children: (0, b.jsx)(f._, { checked: r.readReceipts, onChange: (a3) => s({ readReceipts: a3 }) }) }), (0, b.jsx)(f.z, { title: H("c.typing"), hint: "Siz yozayotganda boshqalarga ko'rinadi", children: (0, b.jsx)(f._, { checked: r.typingIndicator, onChange: (a3) => s({ typingIndicator: a3 }) }) }), (0, b.jsx)(f.z, { title: H("c.preview"), hint: "Bildirishnomada xabar matnini ko'rsatish", children: (0, b.jsx)(f._, { checked: r.previewMessages, onChange: (a3) => s({ previewMessages: a3 }) }) })] }), "privacy" === v && (0, b.jsxs)(n, { title: H("s.privacy"), hint: "Kim sizni ko'rishi va yozishi mumkinligini boshqaring.", children: [(0, b.jsx)(f.z, { title: H("c.private"), hint: "Faqat kuzatuvchilaringiz postlaringizni ko'radi", children: (0, b.jsx)(f._, { checked: r.privateAccount, onChange: (a3) => s({ privateAccount: a3 }) }) }), (0, b.jsx)(f.z, { title: H("c.lastseen"), hint: "Oxirgi faollik vaqti ko'rinadi", children: (0, b.jsx)(f._, { checked: r.lastSeenVisible, onChange: (a3) => s({ lastSeenVisible: a3 }) }) }), (0, b.jsxs)("div", { className: "py-3", children: [(0, b.jsx)("p", { className: "mb-2 text-sm font-semibold", children: H("c.who") }), (0, b.jsx)(f.K, { size: "sm", value: r.whoCanMessage, onChange: (a3) => s({ whoCanMessage: a3 }), options: [{ value: "everyone", label: "Hammasi" }, { value: "contacts", label: "Kontaktlar" }, { value: "nobody", label: "Hech kim" }] })] })] }), "notifications" === v && (0, b.jsxs)(n, { title: H("s.notifications"), children: [(0, b.jsx)(f.z, { title: H("c.notify"), hint: "Xabar, layk, izoh va kuzatuv", children: (0, b.jsx)(f._, { checked: r.notifications, onChange: (a3) => s({ notifications: a3 }) }) }), (0, b.jsx)(f.z, { title: H("c.sound"), hint: "Qisqa sinyal ovozi", children: (0, b.jsx)(f._, { checked: r.sound, onChange: (a3) => s({ sound: a3 }) }) }), (0, b.jsxs)("div", { className: "py-4 text-[12.5px]", style: { color: "var(--text-dim)" }, children: [(0, b.jsx)("p", { className: "mb-2 font-semibold", style: { color: "var(--text)" }, children: "Kanal bo'yicha" }), (0, b.jsx)("div", { className: "space-y-2", children: [["Shaxsiy chat", true], ["Guruhlar", true], ["Kanallar", false], ["Feed faolligi", true]].map(([a3, c2]) => (0, b.jsxs)("div", { className: "flex items-center justify-between rounded-xl px-3 py-2", style: { background: "var(--surface-2)" }, children: [(0, b.jsx)("span", { children: String(a3) }), (0, b.jsx)("span", { className: "chip !text-[10px]", style: { color: c2 ? "var(--accent)" : "var(--text-mute)" }, children: c2 ? "yoqilgan" : "o'chirilgan" })] }, String(a3))) })] })] }), "network" === v && (0, b.jsxs)(b.Fragment, { children: [(0, b.jsxs)(n, { title: H("s.network"), hint: "Ulanish va media parametrlari.", children: [(0, b.jsx)(f.z, { title: H("c.meshsync"), hint: "Ma'lumotlarni xavfsiz sinxronlash", children: (0, b.jsx)(f._, { checked: r.meshSync, onChange: (a3) => s({ meshSync: a3 }) }) }), (0, b.jsx)(f.z, { title: H("c.sealing"), hint: "Har bir xabar shifrlangan holda saqlanadi", children: (0, b.jsx)(f._, { checked: r.chainSealing, onChange: (a3) => s({ chainSealing: a3 }) }) }), (0, b.jsx)(f.z, { title: H("c.saver"), hint: "Media sifatini pasaytirish, prefetch'ni o'chirish", children: (0, b.jsx)(f._, { checked: r.dataSaver, onChange: (a3) => s({ dataSaver: a3 }) }) }), (0, b.jsx)(f.z, { title: H("c.autoplay"), hint: "Shorts va feed'dagi videolarni avtomatik ijro", children: (0, b.jsx)(f._, { checked: r.autoplayVideo, onChange: (a3) => s({ autoplayVideo: a3 }) }) })] }), (0, b.jsxs)("div", { className: "card flex flex-wrap items-center gap-3 p-4", children: [(0, b.jsx)("span", { className: "grid h-10 w-10 place-items-center rounded-xl", style: { background: "color-mix(in srgb,var(--accent) 14%, transparent)", color: "var(--accent)" }, children: (0, b.jsx)(g.W, { name: "mesh", size: 19 }) }), (0, b.jsxs)("div", { className: "min-w-[200px] flex-1", children: [(0, b.jsx)("p", { className: "text-[13px] font-bold", children: "Tizim holati" }), (0, b.jsx)("p", { className: "text-[11.5px]", style: { color: "var(--text-dim)" }, children: "Xizmatlar holati, javob tezligi va qo'ng'iroq sifati" })] }), (0, b.jsxs)(d.default, { href: "/app/mesh", className: "btn btn-primary !py-2 text-[12.5px]", children: ["Ochish ", (0, b.jsx)(g.W, { name: "chevron", size: 14 })] })] })] }), "security" === v && (0, b.jsxs)(b.Fragment, { children: [(0, b.jsx)(n, { title: H("s.security"), children: (0, b.jsx)(f.z, { title: H("c.2fa"), hint: "Kirishda qo'shimcha kod so'raladi", children: (0, b.jsx)(f._, { checked: r.twoFactor, onChange: (a3) => s({ twoFactor: a3 }) }) }) }), (0, b.jsxs)(n, { title: "Parolni almashtirish", hint: "Parol xavfsiz shifrlangan holda saqlanadi \u2014 ochiq matn hech qayerda ko'rinmaydi.", children: [(0, b.jsxs)("div", { className: "grid gap-3 sm:grid-cols-2", children: [(0, b.jsx)(o, { label: "Joriy parol", children: (0, b.jsx)("input", { type: "password", className: "input", value: z.currentPassword, onChange: (a3) => A({ ...z, currentPassword: a3.target.value }) }) }), (0, b.jsx)(o, { label: "Yangi parol", children: (0, b.jsx)("input", { type: "password", className: "input", value: z.newPassword, onChange: (a3) => A({ ...z, newPassword: a3.target.value }) }) })] }), (0, b.jsx)("div", { className: "mt-3 flex justify-end", children: (0, b.jsxs)("button", { onClick: J, disabled: F, className: "btn btn-primary !py-2 text-[12.5px]", children: [(0, b.jsx)(g.W, { name: "lock", size: 14 }), "Yangilash"] }) })] }), (0, b.jsx)(n, { title: "Faol sessiyalar", hint: `${a2.length} ta qurilma`, children: (0, b.jsxs)("div", { className: "space-y-2", children: [a2.map((a3) => (0, b.jsxs)("div", { className: "flex items-center gap-3 rounded-xl px-3 py-2.5", style: { background: "var(--surface-2)" }, children: [(0, b.jsx)("span", { className: "grid h-9 w-9 place-items-center rounded-xl", style: { background: "var(--surface-3)", color: "var(--accent)" }, children: (0, b.jsx)(g.W, { name: "globe", size: 16 }) }), (0, b.jsxs)("div", { className: "min-w-0 flex-1", children: [(0, b.jsx)("p", { className: "truncate text-[12.5px] font-semibold", children: a3.region ?? "noma'lum region" }), (0, b.jsxs)("p", { className: "truncate text-[10.5px]", style: { color: "var(--text-mute)" }, children: [(a3.device ?? "web").slice(0, 60), " \xB7 ", (0, h.f)(a3.createdAt)] })] }), (0, b.jsx)("span", { className: "chip !text-[10px]", style: { color: "var(--accent)" }, children: "faol" }), (0, b.jsx)("button", { onClick: async () => {
+          try {
+            await fetch("/api/settings", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sessionId: a3.id }) }), u("Sessiya yopildi", "ok"), setTimeout(() => window.location.reload(), 600);
+          } catch {
+            u("Sessiya yopilmadi", "err");
+          }
+        }, className: "btn !px-2 !py-1 text-[11px]", title: "Bu qurilmani chiqarish", children: (0, b.jsx)(g.W, { name: "logout", size: 12 }) })] }, a3.id)), 0 === a2.length && (0, b.jsx)("p", { className: "py-4 text-center text-xs", style: { color: "var(--text-mute)" }, children: "Sessiya yo'q" })] }) }), (0, b.jsx)(n, { title: "Bloklangan foydalanuvchilar", hint: "Ular sizga yoz\u0430 olmaydi, profilingizni ko'rmaydi va qo'ng'iroq qila olmaydi.", children: (0, b.jsx)(m, {}) }), (0, b.jsx)(n, { title: "Maxfiy bo'lim", hint: "Faqat loyiha egasi maxfiy kalit bilan kira oladi.", children: (0, b.jsxs)(d.default, { href: "/app/vault", className: "btn !py-2 text-[12.5px]", children: [(0, b.jsx)(g.W, { name: "lock", size: 14 }), " Vault'ni ochish"] }) }), (0, b.jsxs)(n, { title: H("s.danger"), hint: "Bu amallar qaytarilmaydi.", children: [(0, b.jsxs)("div", { className: "flex flex-wrap gap-2", children: [(0, b.jsxs)("button", { onClick: L, className: "btn !py-2 text-[12.5px]", children: [(0, b.jsx)(g.W, { name: "logout", size: 15 }), H("a.logout")] }), (0, b.jsxs)("button", { onClick: () => C(true), className: "btn !py-2 text-[12.5px]", style: { borderColor: "color-mix(in srgb,var(--danger) 40%, transparent)", color: "var(--danger)" }, children: [(0, b.jsx)(g.W, { name: "trash", size: 15 }), H("a.delete")] })] }), (0, b.jsx)("p", { className: "mt-3 text-[11.5px]", style: { color: "var(--text-mute)" }, children: "Hisob o'chirilganda barcha xabarlar, postlar, qo'ng'iroqlar tarixi va kuzatuvlar butunlay o'chiriladi." })] })] }), "language" === v && (0, b.jsx)(n, { title: H("s.language"), hint: "Interfeys tili \u2014 navigatsiya va sozlamalar bo'limlari darhol tarjima qilinadi.", children: (0, b.jsx)("div", { className: "grid gap-3 sm:grid-cols-3", children: j.J.map((a3) => (0, b.jsxs)("button", { onClick: () => s({ language: a3.id }), className: "rounded-2xl border px-4 py-4 text-left transition-transform hover:-translate-y-0.5", style: { borderColor: r.language === a3.id ? "var(--accent)" : "var(--border)", background: r.language === a3.id ? "color-mix(in srgb,var(--accent) 10%, transparent)" : "var(--surface-2)" }, children: [(0, b.jsx)("span", { className: "text-2xl", children: a3.flag }), (0, b.jsx)("p", { className: "mt-1.5 text-[14px] font-bold", children: a3.label }), (0, b.jsx)("p", { className: "text-[11px]", style: { color: "var(--text-mute)" }, children: "uz" === a3.id ? "Lotin yozuvi" : "ru" === a3.id ? "\u041A\u0438\u0440\u0438\u043B\u043B\u0438\u0446\u0430/\u043B\u0430\u0442\u0438\u043D\u0438\u0446\u0430" : "Latin script" })] }, a3.id)) }) }), "about" === v && (0, b.jsxs)(b.Fragment, { children: [(0, b.jsxs)(n, { title: H("s.about"), children: [(0, b.jsx)("div", { className: "grid gap-3 sm:grid-cols-2", children: [["Versiya", "50gram 1.0.0"], ["Himoya", "Ucdan-ucgacha shifrlash"], ["Saqlash", "Shifrlangan holda, sizning nazoratingizda"], ["Qo'ng'iroq", "Aqlli tiklash \xB7 audio-first"], ["Yangilanish kanali", "Barqaror (stable)"], ["Litsenziya", "50gram Commercial"]].map(([a3, c2]) => (0, b.jsxs)("div", { className: "rounded-xl px-3 py-2.5", style: { background: "var(--surface-2)" }, children: [(0, b.jsx)("p", { className: "text-[10.5px] uppercase tracking-wide", style: { color: "var(--text-mute)" }, children: a3 }), (0, b.jsx)("p", { className: "text-[13px] font-semibold", children: c2 })] }, a3)) }), (0, b.jsxs)("div", { className: "mt-4 flex flex-wrap gap-2", children: [(0, b.jsx)(d.default, { href: "/", className: "btn !py-2 text-[12.5px]", children: "Bosh sahifa" }), (0, b.jsx)(d.default, { href: "/app/mesh", className: "btn !py-2 text-[12.5px]", children: "To'r paneli" }), (0, b.jsx)(d.default, { href: "/app/people", className: "btn !py-2 text-[12.5px]", children: "Odamlar" })] })] }), (0, b.jsxs)("div", { className: "card p-4 text-center", children: [(0, b.jsxs)("p", { className: "font-display text-lg font-bold", children: ["50", (0, b.jsx)("span", { style: { color: "var(--accent)" }, children: "gram" }), "."] }), (0, b.jsx)("p", { className: "mt-1 text-[11.5px]", style: { color: "var(--text-dim)" }, children: "O'zbekiston uchun qurilgan super-messenger \xB7 chat + feed + shorts + qo'ng'iroqlar" })] })] })] })] }), (0, b.jsxs)(f.n, { open: B, onClose: () => C(false), title: "Hisobni o'chirish", footer: (0, b.jsxs)(b.Fragment, { children: [(0, b.jsx)("button", { onClick: () => C(false), className: "btn", children: H("a.cancel") }), (0, b.jsxs)("button", { onClick: K, disabled: "O'CHIRISH" !== D || F, className: "btn", style: { background: "var(--danger)", color: "#fff", borderColor: "transparent", opacity: "O'CHIRISH" === D ? 1 : 0.5 }, children: [(0, b.jsx)(g.W, { name: "trash", size: 15 }), " Butunlay o'chirish"] })] }), children: [(0, b.jsxs)("p", { className: "text-[13px]", style: { color: "var(--text-dim)" }, children: ["Barcha chatlaringiz, postlaringiz va kuzatuvlaringiz o'chiriladi. Tasdiqlash uchun quyidagi maydonga", " ", (0, b.jsx)("b", { style: { color: "var(--danger)" }, children: "O'CHIRISH" }), " deb yozing."] }), (0, b.jsx)("input", { className: "input mt-3", value: D, onChange: (a3) => E(a3.target.value), placeholder: "O'CHIRISH" })] })] });
       }]);
     }];
   }
@@ -96621,8 +97029,8 @@ var require_src_components_ProfileClient_tsx_0xdx7nkc95dx4 = __commonJS({
       "use strict";
       var b = a.i(87924), c = a.i(72131), d = a.i(50944), e = a.i(38246), f = a.i(99480), g = a.i(7190), h = a.i(56173);
       a.s(["ProfileClient", 0, function({ profile: a2, posts: i, shorts: j }) {
-        let k = (0, d.useRouter)(), { user: l, toast: m } = (0, f.m)(), [n, o] = (0, c.useState)("posts"), [p, q] = (0, c.useState)(!!a2.isFollowing), [r, s] = (0, c.useState)(a2.followers), [t, u] = (0, c.useState)(null), [v, w] = (0, c.useState)(false), x = l?.id === a2.id;
-        async function y() {
+        let k = (0, d.useRouter)(), { user: l, toast: m } = (0, f.m)(), [n, o] = (0, c.useState)("posts"), [p, q] = (0, c.useState)(!!a2.isFollowing), [r, s] = (0, c.useState)(a2.followers), [t, u] = (0, c.useState)(null), [v, w] = (0, c.useState)(false), [x, y] = (0, c.useState)(false), z = l?.id === a2.id;
+        async function A() {
           w(true);
           try {
             let b2 = await (0, h.k)("/api/interactions", { method: "POST", body: { action: p ? "unfollow" : "follow", targetId: a2.id } });
@@ -96633,7 +97041,7 @@ var require_src_components_ProfileClient_tsx_0xdx7nkc95dx4 = __commonJS({
             w(false);
           }
         }
-        async function z() {
+        async function B() {
           try {
             let b2 = await (0, h.k)("/api/chats", { method: "POST", body: { type: "direct", peerId: a2.id } });
             k.push(`/app/chats?c=${b2.id}`);
@@ -96641,8 +97049,15 @@ var require_src_components_ProfileClient_tsx_0xdx7nkc95dx4 = __commonJS({
             m(a3 instanceof Error ? a3.message : "Chat ochilmadi", "err");
           }
         }
-        let A = "shorts" === n ? j : i;
-        return (0, b.jsxs)("div", { className: "mx-auto max-w-5xl px-4 py-6 lg:px-6", children: [(0, b.jsxs)("div", { className: "card overflow-hidden", children: [(0, b.jsxs)("div", { className: "relative h-44 sm:h-56", style: { background: a2.coverUrl ? void 0 : "linear-gradient(120deg, color-mix(in srgb,var(--accent) 40%, #0b1015), #0b1015)" }, children: [a2.coverUrl && (0, b.jsx)("img", { src: a2.coverUrl, alt: "", className: "h-full w-full object-cover" }), (0, b.jsx)("div", { className: "absolute inset-0", style: { background: "linear-gradient(180deg, transparent 30%, color-mix(in srgb,var(--surface) 96%, transparent))" } }), (0, b.jsx)("button", { onClick: () => k.back(), className: "btn absolute left-3 top-3 !bg-black/40 !text-white backdrop-blur", children: (0, b.jsx)(g.W, { name: "arrowLeft", size: 16 }) })] }), (0, b.jsxs)("div", { className: "px-5 pb-5", children: [(0, b.jsxs)("div", { className: "-mt-12 flex flex-wrap items-end gap-4", children: [(0, b.jsx)(f.E, { name: a2.name, src: a2.avatarUrl, size: 96, ring: "accent", verified: a2.verified, status: a2.status }), (0, b.jsxs)("div", { className: "min-w-0 flex-1", children: [(0, b.jsxs)("h1", { className: "flex flex-wrap items-center gap-2 font-display text-2xl font-bold", children: [a2.name, a2.premium && (0, b.jsxs)("span", { className: "chip !text-[10px]", style: { color: "#ffb020", borderColor: "rgba(255,176,32,.35)" }, children: [(0, b.jsx)(g.W, { name: "sparkle", size: 11 }), " PREMIUM"] })] }), (0, b.jsxs)("p", { className: "text-[13px]", style: { color: "var(--text-mute)" }, children: ["@", a2.username, a2.city ? ` \xB7 ${a2.city}` : ""] })] }), (0, b.jsx)("div", { className: "flex gap-2", children: x ? (0, b.jsxs)(e.default, { href: "/app/settings", className: "btn", children: [(0, b.jsx)(g.W, { name: "settings", size: 15 }), " Profilni tahrirlash"] }) : (0, b.jsxs)(b.Fragment, { children: [(0, b.jsxs)("button", { onClick: y, disabled: v, className: "btn", style: p ? {} : { background: "var(--accent)", color: "var(--accent-ink)", borderColor: "transparent" }, children: [(0, b.jsx)(g.W, { name: p ? "check" : "plus", size: 15 }), " ", p ? "Kuzatilmoqda" : "Kuzatish"] }), (0, b.jsxs)("button", { onClick: z, className: "btn btn-primary", children: [(0, b.jsx)(g.W, { name: "send", size: 15 }), " Xabar"] })] }) })] }), a2.bio && (0, b.jsx)("p", { className: "mt-4 max-w-2xl text-[13.5px] leading-relaxed", children: a2.bio }), (0, b.jsxs)("div", { className: "mt-4 flex flex-wrap gap-6", children: [[[(0, h.M)(i.length + j.length), "post"], [(0, h.M)(r), "kuzatuvchi"], [(0, h.M)(a2.following), "kuzatilgan"]].map(([a3, c2]) => (0, b.jsxs)("div", { children: [(0, b.jsx)("p", { className: "font-display text-lg font-bold tabular-nums", children: a3 }), (0, b.jsx)("p", { className: "text-[11px] uppercase tracking-wide", style: { color: "var(--text-mute)" }, children: c2 })] }, c2)), (0, b.jsxs)("div", { className: "ml-auto flex items-center gap-1.5 self-center text-[11px]", style: { color: "var(--text-mute)" }, children: [(0, b.jsx)(g.W, { name: "clock", size: 12 }), " ", a2.createdAt ? `${(0, h.f)(a2.createdAt)}dan beri` : "50gram'da"] })] })] })] }), (0, b.jsx)("div", { className: "mt-5 flex gap-1 border-b", style: { borderColor: "var(--border)" }, children: [["posts", "Postlar", "image"], ["shorts", "Shorts", "shorts"], ["about", "Haqida", "users"]].map(([a3, c2, d2]) => (0, b.jsxs)("button", { onClick: () => o(a3), className: "flex items-center gap-2 border-b-2 px-4 py-2.5 text-[13px] font-bold transition-colors", style: { borderColor: n === a3 ? "var(--accent)" : "transparent", color: n === a3 ? "var(--accent)" : "var(--text-dim)" }, children: [(0, b.jsx)(g.W, { name: d2, size: 15 }), " ", c2] }, a3)) }), "about" === n ? (0, b.jsx)("div", { className: "card mt-4 grid gap-4 p-5 sm:grid-cols-2", children: [["Login", `@${a2.username}`], ["Ism", a2.name], ["Shahar", a2.city ?? "\u2014"], ["Holat", "online" === a2.status ? "onlayn" : "away" === a2.status ? "band" : "oflayn"], ["Kuzatuvchilar", String(r)], ["Kuzatilganlar", String(a2.following)], ["Postlar", String(i.length + j.length)], ["Tekshirilgan", a2.verified ? "ha" : "yo'q"]].map(([a3, c2]) => (0, b.jsxs)("div", { className: "flex items-center justify-between rounded-xl px-3 py-2.5", style: { background: "var(--surface-2)" }, children: [(0, b.jsx)("span", { className: "text-[12px]", style: { color: "var(--text-dim)" }, children: a3 }), (0, b.jsx)("span", { className: "text-[13px] font-semibold", children: c2 })] }, a3)) }) : 0 === A.length ? (0, b.jsxs)("div", { className: "card mt-4 p-12 text-center", children: [(0, b.jsxs)("p", { className: "text-sm font-bold", children: ["Hozircha ", "shorts" === n ? "shorts" : "post", " yo'q"] }), (0, b.jsx)("p", { className: "mt-1 text-xs", style: { color: "var(--text-dim)" }, children: x ? "Feed bo'limidan birinchi postingizni joylang." : "Bu foydalanuvchi hali joylamagan." })] }) : (0, b.jsx)("div", { className: "mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3", children: A.map((a3, c2) => (0, b.jsxs)("button", { onClick: () => u(a3), className: "group relative aspect-[4/5] overflow-hidden rounded-2xl", style: { background: "var(--surface-2)", animation: `rise .4s ${0.04 * Math.min(c2, 9)}s both` }, children: ["video" === a3.mediaType ? (0, b.jsx)("video", { src: a3.mediaUrl, poster: a3.thumbUrl ?? void 0, muted: true, playsInline: true, preload: "metadata", className: "h-full w-full object-cover" }) : (0, b.jsx)("img", { src: a3.mediaUrl, alt: a3.caption ?? "", className: "h-full w-full object-cover transition-transform duration-500 group-hover:scale-105", loading: "lazy" }), (0, b.jsx)("span", { className: "absolute inset-0 opacity-0 transition-opacity group-hover:opacity-100", style: { background: "linear-gradient(180deg, transparent 45%, rgba(0,0,0,.75))" } }), (0, b.jsxs)("span", { className: "absolute inset-x-2 bottom-2 flex items-center gap-3 text-[11px] font-bold text-white opacity-0 transition-opacity group-hover:opacity-100", children: [(0, b.jsxs)("span", { className: "flex items-center gap-1", children: [(0, b.jsx)(g.W, { name: "heart", size: 12 }), (0, h.M)(a3.likesCount)] }), (0, b.jsxs)("span", { className: "flex items-center gap-1", children: [(0, b.jsx)(g.W, { name: "comment", size: 12 }), (0, h.M)(a3.commentsCount)] }), (0, b.jsxs)("span", { className: "ml-auto flex items-center gap-1", children: [(0, b.jsx)(g.W, { name: "eye", size: 12 }), (0, h.M)(a3.views)] })] }), "short" === a3.kind && (0, b.jsx)("span", { className: "absolute right-2 top-2 grid h-6 w-6 place-items-center rounded-full bg-black/45 text-white", children: (0, b.jsx)(g.W, { name: "play", size: 11 }) })] }, a3.id)) }), (0, b.jsx)(f.n, { open: !!t, onClose: () => u(null), wide: true, children: t && (0, b.jsxs)("div", { className: "grid gap-4 sm:grid-cols-[minmax(0,1fr)_240px]", children: [(0, b.jsx)("div", { className: "overflow-hidden rounded-2xl", style: { background: "#000" }, children: "video" === t.mediaType ? (0, b.jsx)("video", { src: t.mediaUrl, controls: true, autoPlay: true, muted: true, className: "max-h-[60vh] w-full object-contain" }) : (0, b.jsx)("img", { src: t.mediaUrl, alt: "", className: "max-h-[60vh] w-full object-contain" }) }), (0, b.jsxs)("div", { className: "flex flex-col", children: [(0, b.jsxs)("div", { className: "flex items-center gap-2.5 border-b pb-3", style: { borderColor: "var(--border)" }, children: [(0, b.jsx)(f.E, { name: t.author.name, src: t.author.avatarUrl, size: 36, verified: t.author.verified }), (0, b.jsxs)("div", { className: "min-w-0", children: [(0, b.jsx)("p", { className: "truncate text-[13px] font-bold", children: t.author.name }), (0, b.jsxs)("p", { className: "truncate text-[10.5px]", style: { color: "var(--text-mute)" }, children: [(0, h.f)(t.createdAt), t.location ? ` \xB7 ${t.location}` : ""] })] })] }), t.caption && (0, b.jsx)("p", { className: "mt-3 text-[13px] leading-relaxed", children: t.caption }), (0, b.jsxs)("div", { className: "scroll-thin mt-3 max-h-48 flex-1 space-y-2.5 overflow-y-auto pr-1", children: [0 === t.comments.length && (0, b.jsx)("p", { className: "text-[11.5px]", style: { color: "var(--text-mute)" }, children: "Izoh yo'q" }), t.comments.map((a3) => (0, b.jsxs)("div", { className: "flex gap-2", children: [(0, b.jsx)(f.E, { name: a3.user.name, src: a3.user.avatarUrl, size: 26 }), (0, b.jsxs)("div", { className: "min-w-0", children: [(0, b.jsx)("p", { className: "text-[12px] font-bold", children: a3.user.name }), (0, b.jsx)("p", { className: "text-[12.5px]", children: a3.body })] })] }, a3.id))] }), (0, b.jsxs)("div", { className: "mt-3 flex items-center gap-3 border-t pt-3 text-[12px]", style: { borderColor: "var(--border)" }, children: [(0, b.jsxs)("button", { onClick: async () => {
+        let C = "shorts" === n ? j : i;
+        return (0, b.jsxs)("div", { className: "mx-auto max-w-5xl px-4 py-6 lg:px-6", children: [(0, b.jsxs)("div", { className: "card overflow-hidden", children: [(0, b.jsxs)("div", { className: "relative h-44 sm:h-56", style: { background: a2.coverUrl ? void 0 : "linear-gradient(120deg, color-mix(in srgb,var(--accent) 40%, #0b1015), #0b1015)" }, children: [a2.coverUrl && (0, b.jsx)("img", { src: a2.coverUrl, alt: "", className: "h-full w-full object-cover" }), (0, b.jsx)("div", { className: "absolute inset-0", style: { background: "linear-gradient(180deg, transparent 30%, color-mix(in srgb,var(--surface) 96%, transparent))" } }), (0, b.jsx)("button", { onClick: () => k.back(), className: "btn absolute left-3 top-3 !bg-black/40 !text-white backdrop-blur", children: (0, b.jsx)(g.W, { name: "arrowLeft", size: 16 }) })] }), (0, b.jsxs)("div", { className: "px-5 pb-5", children: [(0, b.jsxs)("div", { className: "-mt-12 flex flex-wrap items-end gap-4", children: [(0, b.jsx)(f.E, { name: a2.name, src: a2.avatarUrl, size: 96, ring: "accent", verified: a2.verified, status: a2.status }), (0, b.jsxs)("div", { className: "min-w-0 flex-1", children: [(0, b.jsxs)("h1", { className: "flex flex-wrap items-center gap-2 font-display text-2xl font-bold", children: [a2.name, a2.premium && (0, b.jsxs)("span", { className: "chip !text-[10px]", style: { color: "#ffb020", borderColor: "rgba(255,176,32,.35)" }, children: [(0, b.jsx)(g.W, { name: "sparkle", size: 11 }), " PREMIUM"] })] }), (0, b.jsxs)("p", { className: "text-[13px]", style: { color: "var(--text-mute)" }, children: ["@", a2.username, a2.city ? ` \xB7 ${a2.city}` : ""] })] }), (0, b.jsx)("div", { className: "flex gap-2", children: z ? (0, b.jsxs)(e.default, { href: "/app/settings", className: "btn", children: [(0, b.jsx)(g.W, { name: "settings", size: 15 }), " Profilni tahrirlash"] }) : (0, b.jsxs)(b.Fragment, { children: [(0, b.jsxs)("button", { onClick: A, disabled: v, className: "btn", style: p ? {} : { background: "var(--accent)", color: "var(--accent-ink)", borderColor: "transparent" }, children: [(0, b.jsx)(g.W, { name: p ? "check" : "plus", size: 15 }), " ", p ? "Kuzatilmoqda" : "Kuzatish"] }), (0, b.jsxs)("button", { onClick: B, className: "btn btn-primary", children: [(0, b.jsx)(g.W, { name: "send", size: 15 }), " Xabar"] }), (0, b.jsxs)("button", { onClick: async () => {
+          try {
+            let b2 = await (0, h.k)("/api/blocks", { method: x ? "DELETE" : "POST", body: { userId: a2.id } });
+            y(b2.blocked), m(b2.blocked ? `${a2.name} bloklandi` : "Blok bekor qilindi", "ok");
+          } catch (a3) {
+            m(a3 instanceof Error ? a3.message : "Bajarilmadi", "err");
+          }
+        }, className: "btn", title: x ? "Blokni bekor qilish" : "Bloklash", style: x ? { borderColor: "color-mix(in srgb,var(--danger) 45%, transparent)", color: "var(--danger)" } : void 0, children: [(0, b.jsx)(g.W, { name: "lock", size: 15 }), " ", x ? "Blokda" : "Bloklash"] })] }) })] }), a2.bio && (0, b.jsx)("p", { className: "mt-4 max-w-2xl text-[13.5px] leading-relaxed", children: a2.bio }), (0, b.jsxs)("div", { className: "mt-4 flex flex-wrap gap-6", children: [[[(0, h.M)(i.length + j.length), "post"], [(0, h.M)(r), "kuzatuvchi"], [(0, h.M)(a2.following), "kuzatilgan"]].map(([a3, c2]) => (0, b.jsxs)("div", { children: [(0, b.jsx)("p", { className: "font-display text-lg font-bold tabular-nums", children: a3 }), (0, b.jsx)("p", { className: "text-[11px] uppercase tracking-wide", style: { color: "var(--text-mute)" }, children: c2 })] }, c2)), (0, b.jsxs)("div", { className: "ml-auto flex items-center gap-1.5 self-center text-[11px]", style: { color: "var(--text-mute)" }, children: [(0, b.jsx)(g.W, { name: "clock", size: 12 }), " ", a2.createdAt ? `${(0, h.f)(a2.createdAt)}dan beri` : "50gram'da"] })] })] })] }), (0, b.jsx)("div", { className: "mt-5 flex gap-1 border-b", style: { borderColor: "var(--border)" }, children: [["posts", "Postlar", "image"], ["shorts", "Shorts", "shorts"], ["about", "Haqida", "users"]].map(([a3, c2, d2]) => (0, b.jsxs)("button", { onClick: () => o(a3), className: "flex items-center gap-2 border-b-2 px-4 py-2.5 text-[13px] font-bold transition-colors", style: { borderColor: n === a3 ? "var(--accent)" : "transparent", color: n === a3 ? "var(--accent)" : "var(--text-dim)" }, children: [(0, b.jsx)(g.W, { name: d2, size: 15 }), " ", c2] }, a3)) }), "about" === n ? (0, b.jsx)("div", { className: "card mt-4 grid gap-4 p-5 sm:grid-cols-2", children: [["Login", `@${a2.username}`], ["Ism", a2.name], ["Shahar", a2.city ?? "\u2014"], ["Holat", "online" === a2.status ? "onlayn" : "away" === a2.status ? "band" : "oflayn"], ["Kuzatuvchilar", String(r)], ["Kuzatilganlar", String(a2.following)], ["Postlar", String(i.length + j.length)], ["Tekshirilgan", a2.verified ? "ha" : "yo'q"]].map(([a3, c2]) => (0, b.jsxs)("div", { className: "flex items-center justify-between rounded-xl px-3 py-2.5", style: { background: "var(--surface-2)" }, children: [(0, b.jsx)("span", { className: "text-[12px]", style: { color: "var(--text-dim)" }, children: a3 }), (0, b.jsx)("span", { className: "text-[13px] font-semibold", children: c2 })] }, a3)) }) : 0 === C.length ? (0, b.jsxs)("div", { className: "card mt-4 p-12 text-center", children: [(0, b.jsxs)("p", { className: "text-sm font-bold", children: ["Hozircha ", "shorts" === n ? "shorts" : "post", " yo'q"] }), (0, b.jsx)("p", { className: "mt-1 text-xs", style: { color: "var(--text-dim)" }, children: z ? "Feed bo'limidan birinchi postingizni joylang." : "Bu foydalanuvchi hali joylamagan." })] }) : (0, b.jsx)("div", { className: "mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3", children: C.map((a3, c2) => (0, b.jsxs)("button", { onClick: () => u(a3), className: "group relative aspect-[4/5] overflow-hidden rounded-2xl", style: { background: "var(--surface-2)", animation: `rise .4s ${0.04 * Math.min(c2, 9)}s both` }, children: ["video" === a3.mediaType ? (0, b.jsx)("video", { src: a3.mediaUrl, poster: a3.thumbUrl ?? void 0, muted: true, playsInline: true, preload: "metadata", className: "h-full w-full object-cover" }) : (0, b.jsx)("img", { src: a3.mediaUrl, alt: a3.caption ?? "", className: "h-full w-full object-cover transition-transform duration-500 group-hover:scale-105", loading: "lazy" }), (0, b.jsx)("span", { className: "absolute inset-0 opacity-0 transition-opacity group-hover:opacity-100", style: { background: "linear-gradient(180deg, transparent 45%, rgba(0,0,0,.75))" } }), (0, b.jsxs)("span", { className: "absolute inset-x-2 bottom-2 flex items-center gap-3 text-[11px] font-bold text-white opacity-0 transition-opacity group-hover:opacity-100", children: [(0, b.jsxs)("span", { className: "flex items-center gap-1", children: [(0, b.jsx)(g.W, { name: "heart", size: 12 }), (0, h.M)(a3.likesCount)] }), (0, b.jsxs)("span", { className: "flex items-center gap-1", children: [(0, b.jsx)(g.W, { name: "comment", size: 12 }), (0, h.M)(a3.commentsCount)] }), (0, b.jsxs)("span", { className: "ml-auto flex items-center gap-1", children: [(0, b.jsx)(g.W, { name: "eye", size: 12 }), (0, h.M)(a3.views)] })] }), "short" === a3.kind && (0, b.jsx)("span", { className: "absolute right-2 top-2 grid h-6 w-6 place-items-center rounded-full bg-black/45 text-white", children: (0, b.jsx)(g.W, { name: "play", size: 11 }) })] }, a3.id)) }), (0, b.jsx)(f.n, { open: !!t, onClose: () => u(null), wide: true, children: t && (0, b.jsxs)("div", { className: "grid gap-4 sm:grid-cols-[minmax(0,1fr)_240px]", children: [(0, b.jsx)("div", { className: "overflow-hidden rounded-2xl", style: { background: "#000" }, children: "video" === t.mediaType ? (0, b.jsx)("video", { src: t.mediaUrl, controls: true, autoPlay: true, muted: true, className: "max-h-[60vh] w-full object-contain" }) : (0, b.jsx)("img", { src: t.mediaUrl, alt: "", className: "max-h-[60vh] w-full object-contain" }) }), (0, b.jsxs)("div", { className: "flex flex-col", children: [(0, b.jsxs)("div", { className: "flex items-center gap-2.5 border-b pb-3", style: { borderColor: "var(--border)" }, children: [(0, b.jsx)(f.E, { name: t.author.name, src: t.author.avatarUrl, size: 36, verified: t.author.verified }), (0, b.jsxs)("div", { className: "min-w-0", children: [(0, b.jsx)("p", { className: "truncate text-[13px] font-bold", children: t.author.name }), (0, b.jsxs)("p", { className: "truncate text-[10.5px]", style: { color: "var(--text-mute)" }, children: [(0, h.f)(t.createdAt), t.location ? ` \xB7 ${t.location}` : ""] })] })] }), t.caption && (0, b.jsx)("p", { className: "mt-3 text-[13px] leading-relaxed", children: t.caption }), (0, b.jsxs)("div", { className: "scroll-thin mt-3 max-h-48 flex-1 space-y-2.5 overflow-y-auto pr-1", children: [0 === t.comments.length && (0, b.jsx)("p", { className: "text-[11.5px]", style: { color: "var(--text-mute)" }, children: "Izoh yo'q" }), t.comments.map((a3) => (0, b.jsxs)("div", { className: "flex gap-2", children: [(0, b.jsx)(f.E, { name: a3.user.name, src: a3.user.avatarUrl, size: 26 }), (0, b.jsxs)("div", { className: "min-w-0", children: [(0, b.jsx)("p", { className: "text-[12px] font-bold", children: a3.user.name }), (0, b.jsx)("p", { className: "text-[12.5px]", children: a3.body })] })] }, a3.id))] }), (0, b.jsxs)("div", { className: "mt-3 flex items-center gap-3 border-t pt-3 text-[12px]", style: { borderColor: "var(--border)" }, children: [(0, b.jsxs)("button", { onClick: async () => {
           await (0, h.k)("/api/interactions", { method: "POST", body: { action: "like", targetId: t.id } }).catch(() => void 0), u((a3) => a3 ? { ...a3, liked: !a3.liked, likesCount: a3.likesCount + (a3.liked ? -1 : 1) } : a3);
         }, className: "flex items-center gap-1.5 font-bold", style: { color: t.liked ? "#ff5d73" : "var(--text-dim)" }, children: [(0, b.jsx)(g.W, { name: "heart", size: 17 }), " ", (0, h.M)(t.likesCount)] }), (0, b.jsxs)("span", { className: "flex items-center gap-1.5", style: { color: "var(--text-dim)" }, children: [(0, b.jsx)(g.W, { name: "comment", size: 16 }), " ", (0, h.M)(t.commentsCount)] }), (0, b.jsxs)("span", { className: "ml-auto flex items-center gap-1 text-[10px]", style: { color: "var(--text-mute)" }, children: [(0, b.jsx)(g.W, { name: "lock", size: 11 }), " himoyalangan"] })] })] })] }) })] });
       }]);
@@ -96793,9 +97208,9 @@ var require_src_components_VaultClient_tsx_01d_f8885lejg = __commonJS({
   }
 });
 
-// .open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0355gcx7xegr-._.js
-var require_root_of_the_server_0355gcx7xegr = __commonJS({
-  ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0355gcx7xegr-._.js"(exports, module) {
+// .open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__1_a0qwdixbnbl._.js
+var require_root_of_the_server_1_a0qwdixbnbl = __commonJS({
+  ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__1_a0qwdixbnbl._.js"(exports, module) {
     "use strict";
     module.exports = [54799, (a, b, c) => {
       b.exports = a.x("crypto", () => require("crypto"));
@@ -97073,9 +97488,9 @@ var require_src_components_icons_tsx_0z29dtgi_7oxb = __commonJS({
   }
 });
 
-// .open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0j90b9sdohtqq._.js
-var require_root_of_the_server_0j90b9sdohtqq = __commonJS({
-  ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0j90b9sdohtqq._.js"(exports, module) {
+// .open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__1dlj-_h_6ysdm._.js
+var require_root_of_the_server_1dlj_h_6ysdm = __commonJS({
+  ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__1dlj-_h_6ysdm._.js"(exports, module) {
     "use strict";
     module.exports = [54799, (a, b, c) => {
       b.exports = a.x("crypto", () => require("crypto"));
@@ -100232,10 +100647,10 @@ params: ${c2}`), this.query = b2, this.params = c2, this.cause = d2, Error.captu
       a.s(["N", 0, aD, "E", 0, function(a2) {
         return (0, aB.createHash)("sha256").update(a2).digest("hex");
       }], 58179);
-      let aE = () => aD(), aF = (0, G.f)("ng_users", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), username: (0, as.f)("username", { length: 32 }).notNull(), name: (0, as.f)("name", { length: 120 }).notNull(), phone: (0, as.f)("phone", { length: 32 }), phoneVerified: (0, aw.f)("phone_verified").notNull().default(false), migrated: (0, aw.f)("migrated").notNull().default(false), owner: (0, aw.f)("owner").notNull().default(false), email: (0, as.f)("email", { length: 190 }), passwordHash: (0, as.f)("password_hash", { length: 255 }).notNull(), avatarUrl: (0, as.f)("avatar_url", { length: 1024 }), coverUrl: (0, as.f)("cover_url", { length: 1024 }), bio: (0, as.f)("bio", { length: 500 }), city: (0, as.f)("city", { length: 80 }), verified: (0, aw.f)("verified").notNull().default(false), premium: (0, aw.f)("premium").notNull().default(false), status: (0, as.f)("status", { length: 16 }).notNull().default("offline"), lastSeen: (0, az.f)("last_seen", { mode: "date" }), settings: (0, ay.f)("settings").$type(), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.v)("ngx_users_username_idx").on(a2.username), (0, aA.v)("ngx_users_phone_idx").on(a2.phone), (0, aA.y)("ngx_users_city_idx").on(a2.city)]), aG = (0, G.f)("ng_sessions", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), userId: (0, as.f)("user_id", { length: 36 }).notNull(), device: (0, as.f)("device", { length: 255 }), region: (0, as.f)("region", { length: 120 }), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow(), expiresAt: (0, az.f)("expires_at", { mode: "date" }).notNull() }, (a2) => [(0, aA.y)("ngx_sessions_user_idx").on(a2.userId, a2.createdAt)]), aH = (0, G.f)("ng_auth_codes", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), phone: (0, as.f)("phone", { length: 32 }).notNull(), codeHash: (0, as.f)("code_hash", { length: 64 }).notNull(), purpose: (0, as.f)("purpose", { length: 16 }).notNull().default("login"), channel: (0, as.f)("channel", { length: 16 }).notNull().default("in-app"), attempts: (0, au.f)("attempts").notNull().default(0), consumed: (0, aw.f)("consumed").notNull().default(false), expiresAt: (0, az.f)("expires_at", { mode: "date" }).notNull(), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_auth_codes_phone_idx").on(a2.phone, a2.createdAt)]), aI = (0, G.f)("ng_contacts", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), userId: (0, as.f)("user_id", { length: 36 }).notNull(), phone: (0, as.f)("phone", { length: 32 }).notNull(), name: (0, as.f)("name", { length: 160 }), source: (0, as.f)("source", { length: 16 }).notNull().default("manual"), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.v)("ngx_contacts_user_phone_idx").on(a2.userId, a2.phone), (0, aA.y)("ngx_contacts_phone_idx").on(a2.phone)]), aJ = (0, G.f)("ng_follows", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), followerId: (0, as.f)("follower_id", { length: 36 }).notNull(), followingId: (0, as.f)("following_id", { length: 36 }).notNull(), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.v)("ngx_follows_pair_idx").on(a2.followerId, a2.followingId), (0, aA.y)("ngx_follows_target_idx").on(a2.followingId)]), aK = (0, G.f)("ng_chats", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), type: (0, as.f)("type", { length: 12 }).notNull().default("direct"), title: (0, as.f)("title", { length: 200 }), avatarUrl: (0, as.f)("avatar_url", { length: 1024 }), about: (0, as.f)("about", { length: 500 }), ownerId: (0, as.f)("owner_id", { length: 36 }), membersCount: (0, au.f)("members_count").notNull().default(1), lastMessageAt: (0, az.f)("last_message_at", { mode: "date" }), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_chats_last_idx").on(a2.lastMessageAt)]), aL = (0, G.f)("ng_chat_members", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), chatId: (0, as.f)("chat_id", { length: 36 }).notNull(), userId: (0, as.f)("user_id", { length: 36 }).notNull(), role: (0, as.f)("role", { length: 12 }).notNull().default("member"), pinned: (0, aw.f)("pinned").notNull().default(false), muted: (0, aw.f)("muted").notNull().default(false), lastReadAt: (0, az.f)("last_read_at", { mode: "date" }), typingUntil: (0, az.f)("typing_until", { mode: "date" }), joinedAt: (0, az.f)("joined_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.v)("ngx_chat_members_pair_idx").on(a2.chatId, a2.userId), (0, aA.y)("ngx_chat_members_user_idx").on(a2.userId)]), aM = (0, G.f)("ng_messages", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), chatId: (0, as.f)("chat_id", { length: 36 }).notNull(), senderId: (0, as.f)("sender_id", { length: 36 }).notNull(), kind: (0, as.f)("kind", { length: 12 }).notNull().default("text"), body: (0, at.n)("body"), mediaUrl: (0, as.f)("media_url", { length: 1024 }), replyToId: (0, as.f)("reply_to_id", { length: 36 }), forwardedFrom: (0, as.f)("forwarded_from", { length: 160 }), views: (0, au.f)("views").notNull().default(0), edited: (0, aw.f)("edited").notNull().default(false), deleted: (0, aw.f)("deleted").notNull().default(false), blockHeight: (0, au.f)("block_height"), blockHash: (0, as.f)("block_hash", { length: 64 }), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_messages_chat_idx").on(a2.chatId, a2.createdAt, a2.id), (0, aA.y)("ngx_messages_sender_idx").on(a2.senderId, a2.createdAt), (0, aA.y)("ngx_messages_reply_idx").on(a2.replyToId)]), aN = (0, G.f)("ng_reactions", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), messageId: (0, as.f)("message_id", { length: 36 }).notNull(), userId: (0, as.f)("user_id", { length: 36 }).notNull(), emoji: (0, as.f)("emoji", { length: 32 }).notNull().default("\u2764"), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.v)("ngx_reactions_pair_idx").on(a2.messageId, a2.userId, a2.emoji), (0, aA.y)("ngx_reactions_msg_idx").on(a2.messageId)]), aO = (0, G.f)("ng_posts", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), authorId: (0, as.f)("author_id", { length: 36 }).notNull(), kind: (0, as.f)("kind", { length: 12 }).notNull().default("feed"), caption: (0, at.n)("caption"), mediaUrl: (0, as.f)("media_url", { length: 1024 }).notNull(), thumbUrl: (0, as.f)("thumb_url", { length: 1024 }), mediaType: (0, as.f)("media_type", { length: 12 }).notNull().default("image"), location: (0, as.f)("location", { length: 200 }), music: (0, as.f)("music", { length: 200 }), hashtags: (0, ay.f)("hashtags").$type(), durationSec: (0, au.f)("duration_sec"), views: (0, au.f)("views").notNull().default(0), likesCount: (0, au.f)("likes_count").notNull().default(0), commentsCount: (0, au.f)("comments_count").notNull().default(0), sharesCount: (0, au.f)("shares_count").notNull().default(0), viewers: (0, ay.f)("viewers").$type(), blockHash: (0, as.f)("block_hash", { length: 64 }), expiresAt: (0, az.f)("expires_at", { mode: "date" }), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_posts_kind_idx").on(a2.kind, a2.createdAt), (0, aA.y)("ngx_posts_author_idx").on(a2.authorId, a2.createdAt)]), aP = (0, G.f)("ng_comments", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), postId: (0, as.f)("post_id", { length: 36 }).notNull(), userId: (0, as.f)("user_id", { length: 36 }).notNull(), body: (0, at.n)("body").notNull(), likesCount: (0, au.f)("likes_count").notNull().default(0), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_comments_post_idx").on(a2.postId, a2.createdAt)]), aQ = (0, G.f)("ng_likes", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), userId: (0, as.f)("user_id", { length: 36 }).notNull(), targetId: (0, as.f)("target_id", { length: 36 }).notNull(), targetType: (0, as.f)("target_type", { length: 12 }).notNull().default("post"), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.v)("ngx_likes_pair_idx").on(a2.userId, a2.targetId, a2.targetType), (0, aA.y)("ngx_likes_target_idx").on(a2.targetId)]), aR = (0, G.f)("ng_notifications", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), userId: (0, as.f)("user_id", { length: 36 }).notNull(), type: (0, as.f)("type", { length: 24 }).notNull().default("message"), title: (0, as.f)("title", { length: 200 }).notNull(), body: (0, as.f)("body", { length: 500 }), refId: (0, as.f)("ref_id", { length: 36 }), read: (0, aw.f)("read").notNull().default(false), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_notifications_user_idx").on(a2.userId, a2.createdAt)]), aS = (0, G.f)("wm_blocks", { height: (0, au.f)("height").autoincrement().primaryKey(), hash: (0, as.f)("hash", { length: 64 }).notNull(), prevHash: (0, as.f)("prev_hash", { length: 64 }).notNull(), txHash: (0, as.f)("tx_hash", { length: 64 }).notNull(), merkleRoot: (0, as.f)("merkle_root", { length: 64 }).notNull(), shardId: (0, as.f)("shard_id", { length: 24 }).notNull(), nodeId: (0, as.f)("node_id", { length: 48 }).notNull(), kind: (0, as.f)("kind", { length: 16 }).notNull().default("chat"), refId: (0, as.f)("ref_id", { length: 36 }), txCount: (0, au.f)("tx_count").notNull().default(1), sizeBytes: (0, au.f)("size_bytes").notNull().default(0), latencyMs: (0, au.f)("latency_ms").notNull().default(0), sealedAt: (0, az.f)("sealed_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_blocks_hash_idx").on(a2.hash), (0, aA.y)("ngx_blocks_shard_idx").on(a2.shardId, a2.height)]), aT = (0, G.f)("wm_nodes", { id: (0, as.f)("id", { length: 36 }).primaryKey(), name: (0, as.f)("name", { length: 120 }).notNull(), region: (0, as.f)("region", { length: 80 }).notNull(), city: (0, as.f)("city", { length: 80 }).notNull(), country: (0, as.f)("country", { length: 8 }).notNull().default("UZ"), provider: (0, as.f)("provider", { length: 24 }).notNull().default("cloudflare"), role: (0, as.f)("role", { length: 16 }).notNull().default("relay"), status: (0, as.f)("status", { length: 16 }).notNull().default("healthy"), loadPct: (0, ax.f)("load_pct").notNull().default(0), capacityUsers: (0, au.f)("capacity_users").notNull().default(250), usersServed: (0, au.f)("users_served").notNull().default(0), shards: (0, ay.f)("shards").$type(), latencyMs: (0, au.f)("latency_ms").notNull().default(12), uptimePct: (0, ax.f)("uptime_pct").notNull().default(99.98), x: (0, ax.f)("x").notNull().default(0.5), y: (0, ax.f)("y").notNull().default(0.5), lastPing: (0, az.f)("last_ping", { mode: "date" }).notNull().defaultNow(), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_nodes_status_idx").on(a2.status)]), aU = (0, G.f)("wm_network_meta", { id: (0, au.f)("id").primaryKey().default(1), simulatedUsers: (0, au.f)("simulated_users").notNull().default(0), simulatedCalls: (0, au.f)("simulated_calls").notNull().default(0), epoch: (0, au.f)("epoch").notNull().default(1), consensus: (0, as.f)("consensus", { length: 80 }).notNull().default("WebMesh BFT \xB7 v3"), version: (0, as.f)("version", { length: 40 }).notNull().default("50gram/1.1.0"), updatedAt: (0, az.f)("updated_at", { mode: "date" }).notNull().defaultNow() }), aV = (0, G.f)("turn_nodes", { id: (0, as.f)("id", { length: 36 }).primaryKey(), name: (0, as.f)("name", { length: 120 }).notNull(), host: (0, as.f)("host", { length: 190 }).notNull(), port: (0, au.f)("port").notNull().default(3478), transport: (0, as.f)("transport", { length: 8 }).notNull().default("turn"), protocol: (0, as.f)("protocol", { length: 8 }).notNull().default("udp"), region: (0, as.f)("region", { length: 80 }).notNull(), city: (0, as.f)("city", { length: 80 }).notNull(), country: (0, as.f)("country", { length: 8 }).notNull().default("UZ"), zone: (0, as.f)("zone", { length: 32 }).notNull().default("uz-east"), provider: (0, as.f)("provider", { length: 24 }).notNull().default("cloudflare"), status: (0, as.f)("status", { length: 16 }).notNull().default("online"), score: (0, ax.f)("score").notNull().default(100), failures: (0, au.f)("failures").notNull().default(0), softLimit: (0, au.f)("soft_limit").notNull().default(320), hardLimit: (0, au.f)("hard_limit").notNull().default(420), loadPct: (0, ax.f)("load_pct").notNull().default(0), capacityConcurrent: (0, au.f)("capacity_concurrent").notNull().default(400), activeSessions: (0, au.f)("active_sessions").notNull().default(0), peakSessions: (0, au.f)("peak_sessions").notNull().default(0), bitrateKbps: (0, au.f)("bitrate_kbps").notNull().default(0), rttMs: (0, au.f)("rtt_ms").notNull().default(18), lossPct: (0, ax.f)("loss_pct").notNull().default(0), ewmaRttMs: (0, ax.f)("ewma_rtt_ms").notNull().default(0), ewmaLossPct: (0, ax.f)("ewma_loss_pct").notNull().default(0), priority: (0, au.f)("priority").notNull().default(10), secretRef: (0, as.f)("secret_ref", { length: 64 }).notNull().default("MEDIAGRID_TURN_SECRET"), x: (0, ax.f)("x").notNull().default(0.5), y: (0, ax.f)("y").notNull().default(0.5), lastFailureAt: (0, az.f)("last_failure_at", { mode: "date" }), lastPing: (0, az.f)("last_ping", { mode: "date" }).notNull().defaultNow(), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_turn_status_idx").on(a2.status, a2.score)]), aW = (0, G.f)("rtc_sessions", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), chatId: (0, as.f)("chat_id", { length: 36 }), kind: (0, as.f)("kind", { length: 12 }).notNull().default("video"), callerId: (0, as.f)("caller_id", { length: 36 }).notNull(), calleeId: (0, as.f)("callee_id", { length: 36 }), status: (0, as.f)("status", { length: 12 }).notNull().default("ringing"), relayId: (0, as.f)("relay_id", { length: 36 }), candidateType: (0, as.f)("candidate_type", { length: 16 }), iceState: (0, as.f)("ice_state", { length: 16 }).notNull().default("new"), connState: (0, as.f)("conn_state", { length: 16 }).notNull().default("new"), bytesSent: (0, av.f)("bytes_sent", { mode: "number" }).notNull().default(0), bytesRecv: (0, av.f)("bytes_recv", { mode: "number" }).notNull().default(0), avgRttMs: (0, au.f)("avg_rtt_ms").notNull().default(0), avgLossPct: (0, ax.f)("avg_loss_pct").notNull().default(0), avgJitterMs: (0, ax.f)("avg_jitter_ms").notNull().default(0), peakKbps: (0, au.f)("peak_kbps").notNull().default(0), avgFps: (0, ax.f)("avg_fps").notNull().default(0), heals: (0, au.f)("heals").notNull().default(0), restarts: (0, au.f)("restarts").notNull().default(0), reconnects: (0, au.f)("reconnects").notNull().default(0), freezes: (0, au.f)("freezes").notNull().default(0), policyLevel: (0, as.f)("policy_level", { length: 4 }).notNull().default("L0"), lastAdvice: (0, ay.f)("last_advice").$type(), relayHistory: (0, ay.f)("relay_history").$type(), resyncToken: (0, as.f)("resync_token", { length: 64 }), quality: (0, au.f)("quality").notNull().default(100), startedAt: (0, az.f)("started_at", { mode: "date" }).notNull().defaultNow(), answeredAt: (0, az.f)("answered_at", { mode: "date" }), endedAt: (0, az.f)("ended_at", { mode: "date" }), endedReason: (0, as.f)("ended_reason", { length: 120 }), blockHash: (0, as.f)("block_hash", { length: 64 }) }, (a2) => [(0, aA.y)("ngx_rtc_sessions_callee_idx").on(a2.calleeId, a2.status), (0, aA.y)("ngx_rtc_sessions_started_idx").on(a2.startedAt)]), aX = (0, G.f)("rtc_events", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), callId: (0, as.f)("call_id", { length: 36 }).notNull(), userId: (0, as.f)("user_id", { length: 36 }), type: (0, as.f)("type", { length: 16 }).notNull().default("stats"), payload: (0, ay.f)("payload").$type(), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_rtc_events_call_idx").on(a2.callId, a2.createdAt)]), aY = (0, G.f)("rtc_signals", { id: (0, au.f)("id").autoincrement().primaryKey(), callId: (0, as.f)("call_id", { length: 36 }).notNull(), fromUserId: (0, as.f)("user_id", { length: 36 }), toUserId: (0, as.f)("to_user_id", { length: 36 }), kind: (0, as.f)("kind", { length: 20 }).notNull(), payload: (0, ay.f)("payload").$type(), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_rtc_signals_call_idx").on(a2.callId, a2.id), (0, aA.y)("ngx_rtc_signals_created_idx").on(a2.createdAt)]);
-      a.s(["authCodes", 0, aH, "blocks", 0, aS, "chatMembers", 0, aL, "chats", 0, aK, "comments", 0, aP, "contacts", 0, aI, "follows", 0, aJ, "likes", 0, aQ, "messages", 0, aM, "networkMeta", 0, aU, "nodes", 0, aT, "notifications", 0, aR, "posts", 0, aO, "reactions", 0, aN, "rtcEvents", 0, aX, "rtcSessions", 0, aW, "rtcSignals", 0, aY, "sessions", 0, aG, "turnNodes", 0, aV, "users", 0, aF], 37137);
-      var aZ = a.i(37137);
-      let a$ = ar(globalThis.__gram50Tidb ?? (b = null, new Proxy({}, { get(a2, d2) {
+      let aE = () => aD(), aF = (0, G.f)("ng_users", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), username: (0, as.f)("username", { length: 32 }).notNull(), name: (0, as.f)("name", { length: 120 }).notNull(), phone: (0, as.f)("phone", { length: 32 }), phoneVerified: (0, aw.f)("phone_verified").notNull().default(false), migrated: (0, aw.f)("migrated").notNull().default(false), owner: (0, aw.f)("owner").notNull().default(false), email: (0, as.f)("email", { length: 190 }), passwordHash: (0, as.f)("password_hash", { length: 255 }).notNull(), avatarUrl: (0, as.f)("avatar_url", { length: 1024 }), coverUrl: (0, as.f)("cover_url", { length: 1024 }), bio: (0, as.f)("bio", { length: 500 }), city: (0, as.f)("city", { length: 80 }), verified: (0, aw.f)("verified").notNull().default(false), premium: (0, aw.f)("premium").notNull().default(false), status: (0, as.f)("status", { length: 16 }).notNull().default("offline"), lastSeen: (0, az.f)("last_seen", { mode: "date" }), settings: (0, ay.f)("settings").$type(), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.v)("ngx_users_username_idx").on(a2.username), (0, aA.v)("ngx_users_phone_idx").on(a2.phone), (0, aA.y)("ngx_users_city_idx").on(a2.city)]), aG = (0, G.f)("ng_sessions", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), userId: (0, as.f)("user_id", { length: 36 }).notNull(), device: (0, as.f)("device", { length: 255 }), region: (0, as.f)("region", { length: 120 }), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow(), expiresAt: (0, az.f)("expires_at", { mode: "date" }).notNull() }, (a2) => [(0, aA.y)("ngx_sessions_user_idx").on(a2.userId, a2.createdAt)]), aH = (0, G.f)("ng_auth_codes", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), phone: (0, as.f)("phone", { length: 32 }).notNull(), codeHash: (0, as.f)("code_hash", { length: 64 }).notNull(), purpose: (0, as.f)("purpose", { length: 16 }).notNull().default("login"), channel: (0, as.f)("channel", { length: 16 }).notNull().default("in-app"), attempts: (0, au.f)("attempts").notNull().default(0), consumed: (0, aw.f)("consumed").notNull().default(false), expiresAt: (0, az.f)("expires_at", { mode: "date" }).notNull(), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_auth_codes_phone_idx").on(a2.phone, a2.createdAt)]), aI = (0, G.f)("ng_contacts", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), userId: (0, as.f)("user_id", { length: 36 }).notNull(), phone: (0, as.f)("phone", { length: 32 }).notNull(), name: (0, as.f)("name", { length: 160 }), source: (0, as.f)("source", { length: 16 }).notNull().default("manual"), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.v)("ngx_contacts_user_phone_idx").on(a2.userId, a2.phone), (0, aA.y)("ngx_contacts_phone_idx").on(a2.phone)]), aJ = (0, G.f)("ng_follows", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), followerId: (0, as.f)("follower_id", { length: 36 }).notNull(), followingId: (0, as.f)("following_id", { length: 36 }).notNull(), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.v)("ngx_follows_pair_idx").on(a2.followerId, a2.followingId), (0, aA.y)("ngx_follows_target_idx").on(a2.followingId)]), aK = (0, G.f)("ng_chats", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), type: (0, as.f)("type", { length: 12 }).notNull().default("direct"), title: (0, as.f)("title", { length: 200 }), avatarUrl: (0, as.f)("avatar_url", { length: 1024 }), about: (0, as.f)("about", { length: 500 }), ownerId: (0, as.f)("owner_id", { length: 36 }), membersCount: (0, au.f)("members_count").notNull().default(1), lastMessageAt: (0, az.f)("last_message_at", { mode: "date" }), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_chats_last_idx").on(a2.lastMessageAt)]), aL = (0, G.f)("ng_chat_members", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), chatId: (0, as.f)("chat_id", { length: 36 }).notNull(), userId: (0, as.f)("user_id", { length: 36 }).notNull(), role: (0, as.f)("role", { length: 12 }).notNull().default("member"), pinned: (0, aw.f)("pinned").notNull().default(false), muted: (0, aw.f)("muted").notNull().default(false), hidden: (0, aw.f)("hidden").notNull().default(false), lastReadAt: (0, az.f)("last_read_at", { mode: "date" }), typingUntil: (0, az.f)("typing_until", { mode: "date" }), joinedAt: (0, az.f)("joined_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.v)("ngx_chat_members_pair_idx").on(a2.chatId, a2.userId), (0, aA.y)("ngx_chat_members_user_idx").on(a2.userId)]), aM = (0, G.f)("ng_messages", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), chatId: (0, as.f)("chat_id", { length: 36 }).notNull(), senderId: (0, as.f)("sender_id", { length: 36 }).notNull(), kind: (0, as.f)("kind", { length: 12 }).notNull().default("text"), body: (0, at.n)("body"), mediaUrl: (0, as.f)("media_url", { length: 1024 }), replyToId: (0, as.f)("reply_to_id", { length: 36 }), forwardedFrom: (0, as.f)("forwarded_from", { length: 160 }), views: (0, au.f)("views").notNull().default(0), edited: (0, aw.f)("edited").notNull().default(false), deleted: (0, aw.f)("deleted").notNull().default(false), blockHeight: (0, au.f)("block_height"), blockHash: (0, as.f)("block_hash", { length: 64 }), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_messages_chat_idx").on(a2.chatId, a2.createdAt, a2.id), (0, aA.y)("ngx_messages_sender_idx").on(a2.senderId, a2.createdAt), (0, aA.y)("ngx_messages_reply_idx").on(a2.replyToId)]), aN = (0, G.f)("ng_reactions", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), messageId: (0, as.f)("message_id", { length: 36 }).notNull(), userId: (0, as.f)("user_id", { length: 36 }).notNull(), emoji: (0, as.f)("emoji", { length: 32 }).notNull().default("\u2764"), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.v)("ngx_reactions_pair_idx").on(a2.messageId, a2.userId, a2.emoji), (0, aA.y)("ngx_reactions_msg_idx").on(a2.messageId)]), aO = (0, G.f)("ng_posts", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), authorId: (0, as.f)("author_id", { length: 36 }).notNull(), kind: (0, as.f)("kind", { length: 12 }).notNull().default("feed"), caption: (0, at.n)("caption"), mediaUrl: (0, as.f)("media_url", { length: 1024 }).notNull(), thumbUrl: (0, as.f)("thumb_url", { length: 1024 }), mediaType: (0, as.f)("media_type", { length: 12 }).notNull().default("image"), location: (0, as.f)("location", { length: 200 }), music: (0, as.f)("music", { length: 200 }), hashtags: (0, ay.f)("hashtags").$type(), durationSec: (0, au.f)("duration_sec"), views: (0, au.f)("views").notNull().default(0), likesCount: (0, au.f)("likes_count").notNull().default(0), commentsCount: (0, au.f)("comments_count").notNull().default(0), sharesCount: (0, au.f)("shares_count").notNull().default(0), viewers: (0, ay.f)("viewers").$type(), blockHash: (0, as.f)("block_hash", { length: 64 }), deleted: (0, aw.f)("deleted").notNull().default(false), expiresAt: (0, az.f)("expires_at", { mode: "date" }), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_posts_kind_idx").on(a2.kind, a2.createdAt), (0, aA.y)("ngx_posts_author_idx").on(a2.authorId, a2.createdAt)]), aP = (0, G.f)("ng_comments", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), postId: (0, as.f)("post_id", { length: 36 }).notNull(), userId: (0, as.f)("user_id", { length: 36 }).notNull(), body: (0, at.n)("body").notNull(), likesCount: (0, au.f)("likes_count").notNull().default(0), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_comments_post_idx").on(a2.postId, a2.createdAt)]), aQ = (0, G.f)("ng_likes", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), userId: (0, as.f)("user_id", { length: 36 }).notNull(), targetId: (0, as.f)("target_id", { length: 36 }).notNull(), targetType: (0, as.f)("target_type", { length: 12 }).notNull().default("post"), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.v)("ngx_likes_pair_idx").on(a2.userId, a2.targetId, a2.targetType), (0, aA.y)("ngx_likes_target_idx").on(a2.targetId)]), aR = (0, G.f)("ng_blocks", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), userId: (0, as.f)("user_id", { length: 36 }).notNull(), blockedId: (0, as.f)("blocked_id", { length: 36 }).notNull(), reason: (0, as.f)("reason", { length: 200 }), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.v)("ngx_blocks_pair").on(a2.userId, a2.blockedId), (0, aA.y)("ngx_blocks_user").on(a2.userId)]), aS = (0, G.f)("ng_notifications", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), userId: (0, as.f)("user_id", { length: 36 }).notNull(), type: (0, as.f)("type", { length: 24 }).notNull().default("message"), title: (0, as.f)("title", { length: 200 }).notNull(), body: (0, as.f)("body", { length: 500 }), refId: (0, as.f)("ref_id", { length: 36 }), read: (0, aw.f)("read").notNull().default(false), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_notifications_user_idx").on(a2.userId, a2.createdAt)]), aT = (0, G.f)("wm_blocks", { height: (0, au.f)("height").autoincrement().primaryKey(), hash: (0, as.f)("hash", { length: 64 }).notNull(), prevHash: (0, as.f)("prev_hash", { length: 64 }).notNull(), txHash: (0, as.f)("tx_hash", { length: 64 }).notNull(), merkleRoot: (0, as.f)("merkle_root", { length: 64 }).notNull(), shardId: (0, as.f)("shard_id", { length: 24 }).notNull(), nodeId: (0, as.f)("node_id", { length: 48 }).notNull(), kind: (0, as.f)("kind", { length: 16 }).notNull().default("chat"), refId: (0, as.f)("ref_id", { length: 36 }), txCount: (0, au.f)("tx_count").notNull().default(1), sizeBytes: (0, au.f)("size_bytes").notNull().default(0), latencyMs: (0, au.f)("latency_ms").notNull().default(0), sealedAt: (0, az.f)("sealed_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_blocks_hash_idx").on(a2.hash), (0, aA.y)("ngx_blocks_shard_idx").on(a2.shardId, a2.height)]), aU = (0, G.f)("wm_nodes", { id: (0, as.f)("id", { length: 36 }).primaryKey(), name: (0, as.f)("name", { length: 120 }).notNull(), region: (0, as.f)("region", { length: 80 }).notNull(), city: (0, as.f)("city", { length: 80 }).notNull(), country: (0, as.f)("country", { length: 8 }).notNull().default("UZ"), provider: (0, as.f)("provider", { length: 24 }).notNull().default("cloudflare"), role: (0, as.f)("role", { length: 16 }).notNull().default("relay"), status: (0, as.f)("status", { length: 16 }).notNull().default("healthy"), loadPct: (0, ax.f)("load_pct").notNull().default(0), capacityUsers: (0, au.f)("capacity_users").notNull().default(250), usersServed: (0, au.f)("users_served").notNull().default(0), shards: (0, ay.f)("shards").$type(), latencyMs: (0, au.f)("latency_ms").notNull().default(12), uptimePct: (0, ax.f)("uptime_pct").notNull().default(99.98), x: (0, ax.f)("x").notNull().default(0.5), y: (0, ax.f)("y").notNull().default(0.5), lastPing: (0, az.f)("last_ping", { mode: "date" }).notNull().defaultNow(), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_nodes_status_idx").on(a2.status)]), aV = (0, G.f)("wm_network_meta", { id: (0, au.f)("id").primaryKey().default(1), simulatedUsers: (0, au.f)("simulated_users").notNull().default(0), simulatedCalls: (0, au.f)("simulated_calls").notNull().default(0), epoch: (0, au.f)("epoch").notNull().default(1), consensus: (0, as.f)("consensus", { length: 80 }).notNull().default("WebMesh BFT \xB7 v3"), version: (0, as.f)("version", { length: 40 }).notNull().default("50gram/1.1.0"), updatedAt: (0, az.f)("updated_at", { mode: "date" }).notNull().defaultNow() }), aW = (0, G.f)("turn_nodes", { id: (0, as.f)("id", { length: 36 }).primaryKey(), name: (0, as.f)("name", { length: 120 }).notNull(), host: (0, as.f)("host", { length: 190 }).notNull(), port: (0, au.f)("port").notNull().default(3478), transport: (0, as.f)("transport", { length: 8 }).notNull().default("turn"), protocol: (0, as.f)("protocol", { length: 8 }).notNull().default("udp"), region: (0, as.f)("region", { length: 80 }).notNull(), city: (0, as.f)("city", { length: 80 }).notNull(), country: (0, as.f)("country", { length: 8 }).notNull().default("UZ"), zone: (0, as.f)("zone", { length: 32 }).notNull().default("uz-east"), provider: (0, as.f)("provider", { length: 24 }).notNull().default("cloudflare"), status: (0, as.f)("status", { length: 16 }).notNull().default("online"), score: (0, ax.f)("score").notNull().default(100), failures: (0, au.f)("failures").notNull().default(0), softLimit: (0, au.f)("soft_limit").notNull().default(320), hardLimit: (0, au.f)("hard_limit").notNull().default(420), loadPct: (0, ax.f)("load_pct").notNull().default(0), capacityConcurrent: (0, au.f)("capacity_concurrent").notNull().default(400), activeSessions: (0, au.f)("active_sessions").notNull().default(0), peakSessions: (0, au.f)("peak_sessions").notNull().default(0), bitrateKbps: (0, au.f)("bitrate_kbps").notNull().default(0), rttMs: (0, au.f)("rtt_ms").notNull().default(18), lossPct: (0, ax.f)("loss_pct").notNull().default(0), ewmaRttMs: (0, ax.f)("ewma_rtt_ms").notNull().default(0), ewmaLossPct: (0, ax.f)("ewma_loss_pct").notNull().default(0), priority: (0, au.f)("priority").notNull().default(10), secretRef: (0, as.f)("secret_ref", { length: 64 }).notNull().default("MEDIAGRID_TURN_SECRET"), x: (0, ax.f)("x").notNull().default(0.5), y: (0, ax.f)("y").notNull().default(0.5), lastFailureAt: (0, az.f)("last_failure_at", { mode: "date" }), lastPing: (0, az.f)("last_ping", { mode: "date" }).notNull().defaultNow(), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_turn_status_idx").on(a2.status, a2.score)]), aX = (0, G.f)("rtc_sessions", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), chatId: (0, as.f)("chat_id", { length: 36 }), kind: (0, as.f)("kind", { length: 12 }).notNull().default("video"), callerId: (0, as.f)("caller_id", { length: 36 }).notNull(), calleeId: (0, as.f)("callee_id", { length: 36 }), status: (0, as.f)("status", { length: 12 }).notNull().default("ringing"), relayId: (0, as.f)("relay_id", { length: 36 }), candidateType: (0, as.f)("candidate_type", { length: 16 }), iceState: (0, as.f)("ice_state", { length: 16 }).notNull().default("new"), connState: (0, as.f)("conn_state", { length: 16 }).notNull().default("new"), bytesSent: (0, av.f)("bytes_sent", { mode: "number" }).notNull().default(0), bytesRecv: (0, av.f)("bytes_recv", { mode: "number" }).notNull().default(0), avgRttMs: (0, au.f)("avg_rtt_ms").notNull().default(0), avgLossPct: (0, ax.f)("avg_loss_pct").notNull().default(0), avgJitterMs: (0, ax.f)("avg_jitter_ms").notNull().default(0), peakKbps: (0, au.f)("peak_kbps").notNull().default(0), avgFps: (0, ax.f)("avg_fps").notNull().default(0), heals: (0, au.f)("heals").notNull().default(0), restarts: (0, au.f)("restarts").notNull().default(0), reconnects: (0, au.f)("reconnects").notNull().default(0), freezes: (0, au.f)("freezes").notNull().default(0), policyLevel: (0, as.f)("policy_level", { length: 4 }).notNull().default("L0"), lastAdvice: (0, ay.f)("last_advice").$type(), relayHistory: (0, ay.f)("relay_history").$type(), resyncToken: (0, as.f)("resync_token", { length: 64 }), quality: (0, au.f)("quality").notNull().default(100), startedAt: (0, az.f)("started_at", { mode: "date" }).notNull().defaultNow(), answeredAt: (0, az.f)("answered_at", { mode: "date" }), endedAt: (0, az.f)("ended_at", { mode: "date" }), endedReason: (0, as.f)("ended_reason", { length: 120 }), blockHash: (0, as.f)("block_hash", { length: 64 }) }, (a2) => [(0, aA.y)("ngx_rtc_sessions_callee_idx").on(a2.calleeId, a2.status), (0, aA.y)("ngx_rtc_sessions_started_idx").on(a2.startedAt)]), aY = (0, G.f)("rtc_events", { id: (0, as.f)("id", { length: 36 }).primaryKey().$defaultFn(aE), callId: (0, as.f)("call_id", { length: 36 }).notNull(), userId: (0, as.f)("user_id", { length: 36 }), type: (0, as.f)("type", { length: 16 }).notNull().default("stats"), payload: (0, ay.f)("payload").$type(), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_rtc_events_call_idx").on(a2.callId, a2.createdAt)]), aZ = (0, G.f)("rtc_signals", { id: (0, au.f)("id").autoincrement().primaryKey(), callId: (0, as.f)("call_id", { length: 36 }).notNull(), fromUserId: (0, as.f)("user_id", { length: 36 }), toUserId: (0, as.f)("to_user_id", { length: 36 }), kind: (0, as.f)("kind", { length: 20 }).notNull(), payload: (0, ay.f)("payload").$type(), createdAt: (0, az.f)("created_at", { mode: "date" }).notNull().defaultNow() }, (a2) => [(0, aA.y)("ngx_rtc_signals_call_idx").on(a2.callId, a2.id), (0, aA.y)("ngx_rtc_signals_created_idx").on(a2.createdAt)]);
+      a.s(["authCodes", 0, aH, "blocks", 0, aT, "chatMembers", 0, aL, "chats", 0, aK, "comments", 0, aP, "contacts", 0, aI, "follows", 0, aJ, "likes", 0, aQ, "messages", 0, aM, "networkMeta", 0, aV, "nodes", 0, aU, "notifications", 0, aS, "posts", 0, aO, "reactions", 0, aN, "rtcEvents", 0, aY, "rtcSessions", 0, aX, "rtcSignals", 0, aZ, "sessions", 0, aG, "turnNodes", 0, aW, "userBlocks", 0, aR, "users", 0, aF], 37137);
+      var a$ = a.i(37137);
+      let a_ = ar(globalThis.__gram50Tidb ?? (b = null, new Proxy({}, { get(a2, d2) {
         let e2 = (() => {
           if (!b) {
             let a3 = process.env.TIDB_DATABASE_URL || process.env.DATABASE_URL;
@@ -100245,28 +100660,28 @@ params: ${c2}`), this.query = b2, this.params = c2, this.cause = d2, Error.captu
           return b;
         })(), f2 = e2[d2];
         return "function" == typeof f2 ? f2.bind(e2) : f2;
-      } })), { schema: aZ, logger: false });
-      async function a_(a2, b2) {
+      } })), { schema: a$, logger: false });
+      async function a0(a2, b2) {
         let c2 = Array.isArray(b2) ? b2 : [b2], d2 = [];
         for (let b3 of c2) {
           let c3 = { ...b3 };
           if ("id" in c3) {
             c3.id || (c3.id = aD()), c3.createdAt || (c3.createdAt = /* @__PURE__ */ new Date()), "lastSeen" in c3 && !c3.lastSeen && (c3.lastSeen = /* @__PURE__ */ new Date());
             try {
-              await a$.insert(a2).values(c3);
+              await a_.insert(a2).values(c3);
             } catch (a3) {
               if (!/Duplicate|UNIQUE|duplicate/i.test(String(a3?.message ?? a3))) throw a3;
             }
             d2.push(c3);
           } else {
             c3.createdAt || (c3.createdAt = /* @__PURE__ */ new Date());
-            let b4 = await a$.insert(a2).values(c3).$returningId();
+            let b4 = await a_.insert(a2).values(c3).$returningId();
             d2.push({ ...c3, ...b4[0] ?? {} });
           }
         }
         return d2;
       }
-      a.s(["r", 0, a$, "k", 0, a_], 94758);
+      a.s(["r", 0, a_, "k", 0, a0], 94758);
     }];
   }
 });
@@ -101133,8 +101548,8 @@ var require_turbopack_runtime = __commonJS({
       switch (chunkPath) {
         case "server/chunks/ssr/[root-of-the-server]__0-43bkul252ly._.js":
           return require_root_of_the_server_0_43bkul252ly();
-        case "server/chunks/ssr/[root-of-the-server]__0ruwdr2corj-8._.js":
-          return require_root_of_the_server_0ruwdr2corj_8();
+        case "server/chunks/ssr/[root-of-the-server]__0aweb9wdzhuva._.js":
+          return require_root_of_the_server_0aweb9wdzhuva();
         case "server/chunks/ssr/[root-of-the-server]__1ftbsf7kcx7l0._.js":
           return require_root_of_the_server_1ftbsf7kcx7l0();
         case "server/chunks/ssr/[root-of-the-server]__1lj3ividuvpx7._.js":
@@ -101161,8 +101576,8 @@ var require_turbopack_runtime = __commonJS({
           return require_node_modules_next_dist_compiled_edge_runtime_cookies_index_1kiz_an963mbg();
         case "server/chunks/ssr/node_modules_next_dist_esm_build_templates_app-page_0k6_l1jr3jsqq.js":
           return require_node_modules_next_dist_esm_build_templates_app_page_0k6_l1jr3jsqq();
-        case "server/chunks/ssr/[root-of-the-server]__0e4r8nifm7acf._.js":
-          return require_root_of_the_server_0e4r8nifm7acf();
+        case "server/chunks/ssr/[root-of-the-server]__0aa2929udndo-._.js":
+          return require_root_of_the_server_0aa2929udndo();
         case "server/chunks/ssr/[root-of-the-server]__0o1q76o51d6k5._.js":
           return require_root_of_the_server_0o1q76o51d6k5();
         case "server/chunks/ssr/[root-of-the-server]__0py1t7q9ntzgc._.js":
@@ -101195,6 +101610,12 @@ var require_turbopack_runtime = __commonJS({
           return require_src_lib_legacy_ts_1aflj7nc_8y4d();
         case "server/chunks/src_lib_mesh_ts_0-scj_hpkp6k6._.js":
           return require_src_lib_mesh_ts_0_scj_hpkp6k6();
+        case "server/chunks/[root-of-the-server]__123nzbjyzxq3t._.js":
+          return require_root_of_the_server_123nzbjyzxq3t();
+        case "server/chunks/_0dktmia6tfepv._.js":
+          return require_dktmia6tfepv();
+        case "server/chunks/_next-internal_server_app_api_blocks_route_actions_1tutolhjqtv2k.js":
+          return require_next_internal_server_app_api_blocks_route_actions_1tutolhjqtv2k();
         case "server/chunks/1oeh_server_app_api_chats_[chatId]_messages_route_actions_0k7rb2os8_9fj.js":
           return require_oeh_server_app_api_chats_chatId_messages_route_actions_0k7rb2os8_9fj();
         case "server/chunks/[externals]__0mae3n-rvojgm._.js":
@@ -101203,6 +101624,10 @@ var require_turbopack_runtime = __commonJS({
           return require_e6dc3ppiqb_s();
         case "server/chunks/src_lib_dto_ts_1fl5p4-ac9i8a._.js":
           return require_src_lib_dto_ts_1fl5p4_ac9i8a();
+        case "server/chunks/_1t77sn028ddno._.js":
+          return require_t77sn028ddno();
+        case "server/chunks/_next-internal_server_app_api_chats_[chatId]_route_actions_0csutxmb4yxdo.js":
+          return require_next_internal_server_app_api_chats_chatId_route_actions_0csutxmb4yxdo();
         case "server/chunks/_1qajwoo36c_fo._.js":
           return require_qajwoo36c_fo();
         case "server/chunks/_next-internal_server_app_api_chats_route_actions_1rzpjmid6frxe.js":
@@ -101273,10 +101698,10 @@ var require_turbopack_runtime = __commonJS({
           return require_h_ijbpexdf2u();
         case "server/chunks/_next-internal_server_app_api_vault_route_actions_148f0kyv3da7o.js":
           return require_next_internal_server_app_api_vault_route_actions_148f0kyv3da7o();
-        case "server/chunks/ssr/[root-of-the-server]__0avgmkci5agt1._.js":
-          return require_root_of_the_server_0avgmkci5agt1();
         case "server/chunks/ssr/[root-of-the-server]__0bor-zwdrqzwt._.js":
           return require_root_of_the_server_0bor_zwdrqzwt();
+        case "server/chunks/ssr/[root-of-the-server]__0i48s9g2ardac._.js":
+          return require_root_of_the_server_0i48s9g2ardac();
         case "server/chunks/ssr/_05v04vna1angp._.js":
           return require_v04vna1angp();
         case "server/chunks/ssr/_1kqwpjk9wujqp._.js":
@@ -101419,8 +101844,8 @@ var require_turbopack_runtime = __commonJS({
           return require_node_modules_next_dist_esm_build_templates_app_page_0lsps9mfnc8e2();
         case "server/chunks/ssr/src_components_VaultClient_tsx_01d_f8885lejg._.js":
           return require_src_components_VaultClient_tsx_01d_f8885lejg();
-        case "server/chunks/ssr/[root-of-the-server]__0355gcx7xegr-._.js":
-          return require_root_of_the_server_0355gcx7xegr();
+        case "server/chunks/ssr/[root-of-the-server]__1_a0qwdixbnbl._.js":
+          return require_root_of_the_server_1_a0qwdixbnbl();
         case "server/chunks/ssr/_next-internal_server_app_login_page_actions_04fnjo0ny9dmg.js":
           return require_next_internal_server_app_login_page_actions_04fnjo0ny9dmg();
         case "server/chunks/ssr/node_modules_next_dist_esm_build_templates_app-page_1ca3_9jpc-i13.js":
@@ -101433,8 +101858,8 @@ var require_turbopack_runtime = __commonJS({
           return require_src_components_AuthCard_tsx_0wbxmcuu5r792();
         case "server/chunks/ssr/src_components_icons_tsx_0z29dtgi_7oxb._.js":
           return require_src_components_icons_tsx_0z29dtgi_7oxb();
-        case "server/chunks/ssr/[root-of-the-server]__0j90b9sdohtqq._.js":
-          return require_root_of_the_server_0j90b9sdohtqq();
+        case "server/chunks/ssr/[root-of-the-server]__1dlj-_h_6ysdm._.js":
+          return require_root_of_the_server_1dlj_h_6ysdm();
         case "server/chunks/ssr/_1ni102z7zgjvb._.js":
           return require_ni102z7zgjvb();
         case "server/chunks/ssr/_1o_2-gl9bdf91._.js":
@@ -102132,8 +102557,8 @@ var require_turbopack_runtime2 = __commonJS({
       switch (chunkPath) {
         case "server/chunks/ssr/[root-of-the-server]__0-43bkul252ly._.js":
           return require_root_of_the_server_0_43bkul252ly();
-        case "server/chunks/ssr/[root-of-the-server]__0ruwdr2corj-8._.js":
-          return require_root_of_the_server_0ruwdr2corj_8();
+        case "server/chunks/ssr/[root-of-the-server]__0aweb9wdzhuva._.js":
+          return require_root_of_the_server_0aweb9wdzhuva();
         case "server/chunks/ssr/[root-of-the-server]__1ftbsf7kcx7l0._.js":
           return require_root_of_the_server_1ftbsf7kcx7l0();
         case "server/chunks/ssr/[root-of-the-server]__1lj3ividuvpx7._.js":
@@ -102160,8 +102585,8 @@ var require_turbopack_runtime2 = __commonJS({
           return require_node_modules_next_dist_compiled_edge_runtime_cookies_index_1kiz_an963mbg();
         case "server/chunks/ssr/node_modules_next_dist_esm_build_templates_app-page_0k6_l1jr3jsqq.js":
           return require_node_modules_next_dist_esm_build_templates_app_page_0k6_l1jr3jsqq();
-        case "server/chunks/ssr/[root-of-the-server]__0e4r8nifm7acf._.js":
-          return require_root_of_the_server_0e4r8nifm7acf();
+        case "server/chunks/ssr/[root-of-the-server]__0aa2929udndo-._.js":
+          return require_root_of_the_server_0aa2929udndo();
         case "server/chunks/ssr/[root-of-the-server]__0o1q76o51d6k5._.js":
           return require_root_of_the_server_0o1q76o51d6k5();
         case "server/chunks/ssr/[root-of-the-server]__0py1t7q9ntzgc._.js":
@@ -102194,6 +102619,12 @@ var require_turbopack_runtime2 = __commonJS({
           return require_src_lib_legacy_ts_1aflj7nc_8y4d();
         case "server/chunks/src_lib_mesh_ts_0-scj_hpkp6k6._.js":
           return require_src_lib_mesh_ts_0_scj_hpkp6k6();
+        case "server/chunks/[root-of-the-server]__123nzbjyzxq3t._.js":
+          return require_root_of_the_server_123nzbjyzxq3t();
+        case "server/chunks/_0dktmia6tfepv._.js":
+          return require_dktmia6tfepv();
+        case "server/chunks/_next-internal_server_app_api_blocks_route_actions_1tutolhjqtv2k.js":
+          return require_next_internal_server_app_api_blocks_route_actions_1tutolhjqtv2k();
         case "server/chunks/1oeh_server_app_api_chats_[chatId]_messages_route_actions_0k7rb2os8_9fj.js":
           return require_oeh_server_app_api_chats_chatId_messages_route_actions_0k7rb2os8_9fj();
         case "server/chunks/[externals]__0mae3n-rvojgm._.js":
@@ -102202,6 +102633,10 @@ var require_turbopack_runtime2 = __commonJS({
           return require_e6dc3ppiqb_s();
         case "server/chunks/src_lib_dto_ts_1fl5p4-ac9i8a._.js":
           return require_src_lib_dto_ts_1fl5p4_ac9i8a();
+        case "server/chunks/_1t77sn028ddno._.js":
+          return require_t77sn028ddno();
+        case "server/chunks/_next-internal_server_app_api_chats_[chatId]_route_actions_0csutxmb4yxdo.js":
+          return require_next_internal_server_app_api_chats_chatId_route_actions_0csutxmb4yxdo();
         case "server/chunks/_1qajwoo36c_fo._.js":
           return require_qajwoo36c_fo();
         case "server/chunks/_next-internal_server_app_api_chats_route_actions_1rzpjmid6frxe.js":
@@ -102272,10 +102707,10 @@ var require_turbopack_runtime2 = __commonJS({
           return require_h_ijbpexdf2u();
         case "server/chunks/_next-internal_server_app_api_vault_route_actions_148f0kyv3da7o.js":
           return require_next_internal_server_app_api_vault_route_actions_148f0kyv3da7o();
-        case "server/chunks/ssr/[root-of-the-server]__0avgmkci5agt1._.js":
-          return require_root_of_the_server_0avgmkci5agt1();
         case "server/chunks/ssr/[root-of-the-server]__0bor-zwdrqzwt._.js":
           return require_root_of_the_server_0bor_zwdrqzwt();
+        case "server/chunks/ssr/[root-of-the-server]__0i48s9g2ardac._.js":
+          return require_root_of_the_server_0i48s9g2ardac();
         case "server/chunks/ssr/_05v04vna1angp._.js":
           return require_v04vna1angp();
         case "server/chunks/ssr/_1kqwpjk9wujqp._.js":
@@ -102418,8 +102853,8 @@ var require_turbopack_runtime2 = __commonJS({
           return require_node_modules_next_dist_esm_build_templates_app_page_0lsps9mfnc8e2();
         case "server/chunks/ssr/src_components_VaultClient_tsx_01d_f8885lejg._.js":
           return require_src_components_VaultClient_tsx_01d_f8885lejg();
-        case "server/chunks/ssr/[root-of-the-server]__0355gcx7xegr-._.js":
-          return require_root_of_the_server_0355gcx7xegr();
+        case "server/chunks/ssr/[root-of-the-server]__1_a0qwdixbnbl._.js":
+          return require_root_of_the_server_1_a0qwdixbnbl();
         case "server/chunks/ssr/_next-internal_server_app_login_page_actions_04fnjo0ny9dmg.js":
           return require_next_internal_server_app_login_page_actions_04fnjo0ny9dmg();
         case "server/chunks/ssr/node_modules_next_dist_esm_build_templates_app-page_1ca3_9jpc-i13.js":
@@ -102432,8 +102867,8 @@ var require_turbopack_runtime2 = __commonJS({
           return require_src_components_AuthCard_tsx_0wbxmcuu5r792();
         case "server/chunks/ssr/src_components_icons_tsx_0z29dtgi_7oxb._.js":
           return require_src_components_icons_tsx_0z29dtgi_7oxb();
-        case "server/chunks/ssr/[root-of-the-server]__0j90b9sdohtqq._.js":
-          return require_root_of_the_server_0j90b9sdohtqq();
+        case "server/chunks/ssr/[root-of-the-server]__1dlj-_h_6ysdm._.js":
+          return require_root_of_the_server_1dlj_h_6ysdm();
         case "server/chunks/ssr/_1ni102z7zgjvb._.js":
           return require_ni102z7zgjvb();
         case "server/chunks/ssr/_1o_2-gl9bdf91._.js":
@@ -102492,7 +102927,7 @@ var require_page = __commonJS({
     R.c("server/chunks/ssr/node_modules_next_dist_client_components_builtin_forbidden_0symwr9mbf-fh.js");
     R.c("server/chunks/ssr/node_modules_next_dist_client_components_builtin_unauthorized_0l_sp0xky89qu.js");
     R.c("server/chunks/ssr/node_modules_next_dist_1c5t_vsn6u8fr._.js");
-    R.c("server/chunks/ssr/[root-of-the-server]__0avgmkci5agt1._.js");
+    R.c("server/chunks/ssr/[root-of-the-server]__0i48s9g2ardac._.js");
     R.c("server/chunks/ssr/src_0e81xpx5lydm2._.js");
     R.c("server/chunks/ssr/node_modules_next_dist_compiled_@edge-runtime_cookies_index_1kiz_an963mbg.js");
     R.c("server/chunks/ssr/node_modules_next_dist_1et9oq9q9-y3v._.js");
@@ -102505,8 +102940,24 @@ var require_page = __commonJS({
   }
 });
 
-// .open-next/server-functions/default/.next/server/app/api/messages/[id]/route.js
+// .open-next/server-functions/default/.next/server/app/api/chats/[chatId]/route.js
 var require_route2 = __commonJS({
+  ".open-next/server-functions/default/.next/server/app/api/chats/[chatId]/route.js"(exports, module) {
+    "use strict";
+    var R = require_turbopack_runtime2()("server/app/api/chats/[chatId]/route.js");
+    R.c("server/chunks/[externals]__0mae3n-rvojgm._.js");
+    R.c("server/chunks/_1t77sn028ddno._.js");
+    R.c("server/chunks/_0rruveslt6asl._.js");
+    R.c("server/chunks/[root-of-the-server]__0acg_8kcqr1gn._.js");
+    R.c("server/chunks/_1wls_p3bv7foq._.js");
+    R.c("server/chunks/_next-internal_server_app_api_chats_[chatId]_route_actions_0csutxmb4yxdo.js");
+    R.m(23061);
+    module.exports = R.m(23061).exports;
+  }
+});
+
+// .open-next/server-functions/default/.next/server/app/api/messages/[id]/route.js
+var require_route3 = __commonJS({
   ".open-next/server-functions/default/.next/server/app/api/messages/[id]/route.js"(exports, module) {
     "use strict";
     var R = require_turbopack_runtime2()("server/app/api/messages/[id]/route.js");
@@ -102523,7 +102974,7 @@ var require_route2 = __commonJS({
 });
 
 // .open-next/server-functions/default/.next/server/app/api/download/apk/route.js
-var require_route3 = __commonJS({
+var require_route4 = __commonJS({
   ".open-next/server-functions/default/.next/server/app/api/download/apk/route.js"(exports, module) {
     "use strict";
     var R = require_turbopack_runtime2()("server/app/api/download/apk/route.js");
@@ -102538,19 +102989,19 @@ var require_route3 = __commonJS({
 });
 
 // .open-next/server-functions/default/.next/server/app/api/interactions/route.js
-var require_route4 = __commonJS({
+var require_route5 = __commonJS({
   ".open-next/server-functions/default/.next/server/app/api/interactions/route.js"(exports, module) {
     "use strict";
     var R = require_turbopack_runtime2()("server/app/api/interactions/route.js");
-    R.c("server/chunks/[externals]__0mae3n-rvojgm._.js");
+    R.c("server/chunks/[root-of-the-server]__123nzbjyzxq3t._.js");
     R.c("server/chunks/src_lib_authflow_ts_1e1udiv8_fkjo._.js");
     R.c("server/chunks/src_lib_ledger_ts_0jud-dh8fbqye._.js");
     R.c("server/chunks/src_lib_dto_ts_1fl5p4-ac9i8a._.js");
-    R.c("server/chunks/src_lib_legacy_ts_1aflj7nc_8y4d._.js");
     R.c("server/chunks/_1wls_p3bv7foq._.js");
     R.c("server/chunks/_0rruveslt6asl._.js");
     R.c("server/chunks/[root-of-the-server]__0acg_8kcqr1gn._.js");
     R.c("server/chunks/_1kfynno9m3s5u._.js");
+    R.c("server/chunks/src_lib_legacy_ts_1aflj7nc_8y4d._.js");
     R.c("server/chunks/_next-internal_server_app_api_interactions_route_actions_1kxc-fk3dx0io.js");
     R.m(41788);
     module.exports = R.m(41788).exports;
@@ -102558,18 +103009,18 @@ var require_route4 = __commonJS({
 });
 
 // .open-next/server-functions/default/.next/server/app/api/rtc/[action]/route.js
-var require_route5 = __commonJS({
+var require_route6 = __commonJS({
   ".open-next/server-functions/default/.next/server/app/api/rtc/[action]/route.js"(exports, module) {
     "use strict";
     var R = require_turbopack_runtime2()("server/app/api/rtc/[action]/route.js");
-    R.c("server/chunks/[externals]__0mae3n-rvojgm._.js");
-    R.c("server/chunks/src_lib_vault_ts_06wv3hzfl8094._.js");
+    R.c("server/chunks/[root-of-the-server]__123nzbjyzxq3t._.js");
     R.c("server/chunks/src_lib_ledger_ts_0jud-dh8fbqye._.js");
+    R.c("server/chunks/_1wls_p3bv7foq._.js");
+    R.c("server/chunks/src_lib_vault_ts_06wv3hzfl8094._.js");
     R.c("server/chunks/src_lib_rtc_ts_152y4e2gfle5l._.js");
-    R.c("server/chunks/_0hxl3rde58b84._.js");
     R.c("server/chunks/[root-of-the-server]__0acg_8kcqr1gn._.js");
     R.c("server/chunks/_0-si01cxatzj3._.js");
-    R.c("server/chunks/_1wls_p3bv7foq._.js");
+    R.c("server/chunks/_0hxl3rde58b84._.js");
     R.c("server/chunks/_next-internal_server_app_api_rtc_[action]_route_actions_02o_7-6c7de1n.js");
     R.m(14743);
     module.exports = R.m(14743).exports;
@@ -102592,7 +103043,7 @@ var require_page2 = __commonJS({
     R.c("server/chunks/ssr/node_modules_next_dist_client_components_builtin_forbidden_0symwr9mbf-fh.js");
     R.c("server/chunks/ssr/node_modules_next_dist_client_components_builtin_unauthorized_0l_sp0xky89qu.js");
     R.c("server/chunks/ssr/node_modules_next_dist_1c5t_vsn6u8fr._.js");
-    R.c("server/chunks/ssr/[root-of-the-server]__0avgmkci5agt1._.js");
+    R.c("server/chunks/ssr/[root-of-the-server]__0i48s9g2ardac._.js");
     R.c("server/chunks/ssr/src_0e81xpx5lydm2._.js");
     R.c("server/chunks/ssr/node_modules_next_dist_compiled_@edge-runtime_cookies_index_1kiz_an963mbg.js");
     R.c("server/chunks/ssr/node_modules_next_dist_1et9oq9q9-y3v._.js");
@@ -102621,7 +103072,7 @@ var require_page3 = __commonJS({
     R.c("server/chunks/ssr/node_modules_next_dist_client_components_builtin_forbidden_0symwr9mbf-fh.js");
     R.c("server/chunks/ssr/node_modules_next_dist_client_components_builtin_unauthorized_0l_sp0xky89qu.js");
     R.c("server/chunks/ssr/node_modules_next_dist_1c5t_vsn6u8fr._.js");
-    R.c("server/chunks/ssr/[root-of-the-server]__0avgmkci5agt1._.js");
+    R.c("server/chunks/ssr/[root-of-the-server]__0i48s9g2ardac._.js");
     R.c("server/chunks/ssr/src_0e81xpx5lydm2._.js");
     R.c("server/chunks/ssr/node_modules_next_dist_compiled_@edge-runtime_cookies_index_1kiz_an963mbg.js");
     R.c("server/chunks/ssr/node_modules_next_dist_1et9oq9q9-y3v._.js");
@@ -102649,7 +103100,7 @@ var require_page4 = __commonJS({
     R.c("server/chunks/ssr/node_modules_next_dist_client_components_builtin_forbidden_0symwr9mbf-fh.js");
     R.c("server/chunks/ssr/node_modules_next_dist_client_components_builtin_unauthorized_0l_sp0xky89qu.js");
     R.c("server/chunks/ssr/node_modules_next_dist_1c5t_vsn6u8fr._.js");
-    R.c("server/chunks/ssr/[root-of-the-server]__0avgmkci5agt1._.js");
+    R.c("server/chunks/ssr/[root-of-the-server]__0i48s9g2ardac._.js");
     R.c("server/chunks/ssr/src_0e81xpx5lydm2._.js");
     R.c("server/chunks/ssr/node_modules_next_dist_compiled_@edge-runtime_cookies_index_1kiz_an963mbg.js");
     R.c("server/chunks/ssr/node_modules_next_dist_1et9oq9q9-y3v._.js");
@@ -102667,7 +103118,7 @@ var require_page5 = __commonJS({
   ".open-next/server-functions/default/.next/server/app/_global-error/page.js"(exports, module) {
     "use strict";
     var R = require_turbopack_runtime()("server/app/_global-error/page.js");
-    R.c("server/chunks/ssr/[root-of-the-server]__0e4r8nifm7acf._.js");
+    R.c("server/chunks/ssr/[root-of-the-server]__0aa2929udndo-._.js");
     R.c("server/chunks/ssr/node_modules_0gxlxpuufujz9._.js");
     R.c("server/chunks/ssr/node_modules_next_dist_esm_build_templates_app-page_19--w_z4y02i7.js");
     R.c("server/chunks/ssr/[root-of-the-server]__1lj3ividuvpx7._.js");
@@ -102681,7 +103132,7 @@ var require_page5 = __commonJS({
 });
 
 // .open-next/server-functions/default/.next/server/app/api/contacts/route.js
-var require_route6 = __commonJS({
+var require_route7 = __commonJS({
   ".open-next/server-functions/default/.next/server/app/api/contacts/route.js"(exports, module) {
     "use strict";
     var R = require_turbopack_runtime2()("server/app/api/contacts/route.js");
@@ -102701,7 +103152,7 @@ var require_route6 = __commonJS({
 });
 
 // .open-next/server-functions/default/.next/server/app/api/settings/route.js
-var require_route7 = __commonJS({
+var require_route8 = __commonJS({
   ".open-next/server-functions/default/.next/server/app/api/settings/route.js"(exports, module) {
     "use strict";
     var R = require_turbopack_runtime2()("server/app/api/settings/route.js");
@@ -102709,7 +103160,7 @@ var require_route7 = __commonJS({
     R.c("server/chunks/_1wls_p3bv7foq._.js");
     R.c("server/chunks/src_lib_ledger_ts_0jud-dh8fbqye._.js");
     R.c("server/chunks/[root-of-the-server]__0acg_8kcqr1gn._.js");
-    R.c("server/chunks/_0_isnmgm95cce._.js");
+    R.c("server/chunks/_0-si01cxatzj3._.js");
     R.c("server/chunks/_1pvqo-qnv-nqm._.js");
     R.c("server/chunks/_next-internal_server_app_api_settings_route_actions_1bpm9acuq1z18.js");
     R.m(61525);
@@ -102733,7 +103184,7 @@ var require_page6 = __commonJS({
     R.c("server/chunks/ssr/node_modules_next_dist_client_components_builtin_forbidden_0symwr9mbf-fh.js");
     R.c("server/chunks/ssr/node_modules_next_dist_client_components_builtin_unauthorized_0l_sp0xky89qu.js");
     R.c("server/chunks/ssr/node_modules_next_dist_1c5t_vsn6u8fr._.js");
-    R.c("server/chunks/ssr/[root-of-the-server]__0avgmkci5agt1._.js");
+    R.c("server/chunks/ssr/[root-of-the-server]__0i48s9g2ardac._.js");
     R.c("server/chunks/ssr/src_0e81xpx5lydm2._.js");
     R.c("server/chunks/ssr/node_modules_next_dist_compiled_@edge-runtime_cookies_index_1kiz_an963mbg.js");
     R.c("server/chunks/ssr/node_modules_next_dist_1et9oq9q9-y3v._.js");
@@ -102760,7 +103211,7 @@ var require_page7 = __commonJS({
     R.c("server/chunks/ssr/node_modules_next_dist_client_components_builtin_forbidden_0symwr9mbf-fh.js");
     R.c("server/chunks/ssr/node_modules_next_dist_client_components_builtin_unauthorized_0l_sp0xky89qu.js");
     R.c("server/chunks/ssr/node_modules_next_dist_1c5t_vsn6u8fr._.js");
-    R.c("server/chunks/ssr/[root-of-the-server]__0avgmkci5agt1._.js");
+    R.c("server/chunks/ssr/[root-of-the-server]__0i48s9g2ardac._.js");
     R.c("server/chunks/ssr/src_0e81xpx5lydm2._.js");
     R.c("server/chunks/ssr/node_modules_next_dist_compiled_@edge-runtime_cookies_index_1kiz_an963mbg.js");
     R.c("server/chunks/ssr/node_modules_next_dist_1et9oq9q9-y3v._.js");
@@ -102773,8 +103224,24 @@ var require_page7 = __commonJS({
   }
 });
 
+// .open-next/server-functions/default/.next/server/app/api/blocks/route.js
+var require_route9 = __commonJS({
+  ".open-next/server-functions/default/.next/server/app/api/blocks/route.js"(exports, module) {
+    "use strict";
+    var R = require_turbopack_runtime2()("server/app/api/blocks/route.js");
+    R.c("server/chunks/[root-of-the-server]__123nzbjyzxq3t._.js");
+    R.c("server/chunks/_0dktmia6tfepv._.js");
+    R.c("server/chunks/_1wls_p3bv7foq._.js");
+    R.c("server/chunks/_0rruveslt6asl._.js");
+    R.c("server/chunks/[root-of-the-server]__0acg_8kcqr1gn._.js");
+    R.c("server/chunks/_next-internal_server_app_api_blocks_route_actions_1tutolhjqtv2k.js");
+    R.m(54626);
+    module.exports = R.m(54626).exports;
+  }
+});
+
 // .open-next/server-functions/default/.next/server/app/api/health/route.js
-var require_route8 = __commonJS({
+var require_route10 = __commonJS({
   ".open-next/server-functions/default/.next/server/app/api/health/route.js"(exports, module) {
     "use strict";
     var R = require_turbopack_runtime2()("server/app/api/health/route.js");
@@ -102790,7 +103257,7 @@ var require_route8 = __commonJS({
 });
 
 // .open-next/server-functions/default/.next/server/app/api/search/route.js
-var require_route9 = __commonJS({
+var require_route11 = __commonJS({
   ".open-next/server-functions/default/.next/server/app/api/search/route.js"(exports, module) {
     "use strict";
     var R = require_turbopack_runtime2()("server/app/api/search/route.js");
@@ -102812,7 +103279,7 @@ var require_page8 = __commonJS({
     "use strict";
     var R = require_turbopack_runtime()("server/app/_not-found/page.js");
     R.c("server/chunks/ssr/node_modules_next_dist_esm_build_templates_app-page_0k6_l1jr3jsqq.js");
-    R.c("server/chunks/ssr/[root-of-the-server]__0ruwdr2corj-8._.js");
+    R.c("server/chunks/ssr/[root-of-the-server]__0aweb9wdzhuva._.js");
     R.c("server/chunks/ssr/node_modules_next_dist_compiled_@edge-runtime_cookies_index_1kiz_an963mbg.js");
     R.c("server/chunks/ssr/[root-of-the-server]__1lj3ividuvpx7._.js");
     R.c("server/chunks/ssr/node_modules_next_dist_0-amwqbrge23p._.js");
@@ -102827,7 +103294,7 @@ var require_page8 = __commonJS({
 });
 
 // .open-next/server-functions/default/.next/server/app/api/chats/route.js
-var require_route10 = __commonJS({
+var require_route12 = __commonJS({
   ".open-next/server-functions/default/.next/server/app/api/chats/route.js"(exports, module) {
     "use strict";
     var R = require_turbopack_runtime2()("server/app/api/chats/route.js");
@@ -102847,7 +103314,7 @@ var require_route10 = __commonJS({
 });
 
 // .open-next/server-functions/default/.next/server/app/api/media/route.js
-var require_route11 = __commonJS({
+var require_route13 = __commonJS({
   ".open-next/server-functions/default/.next/server/app/api/media/route.js"(exports, module) {
     "use strict";
     var R = require_turbopack_runtime2()("server/app/api/media/route.js");
@@ -102865,7 +103332,7 @@ var require_route11 = __commonJS({
 });
 
 // .open-next/server-functions/default/.next/server/app/api/users/route.js
-var require_route12 = __commonJS({
+var require_route14 = __commonJS({
   ".open-next/server-functions/default/.next/server/app/api/users/route.js"(exports, module) {
     "use strict";
     var R = require_turbopack_runtime2()("server/app/api/users/route.js");
@@ -102883,7 +103350,7 @@ var require_route12 = __commonJS({
 });
 
 // .open-next/server-functions/default/.next/server/app/api/vault/route.js
-var require_route13 = __commonJS({
+var require_route15 = __commonJS({
   ".open-next/server-functions/default/.next/server/app/api/vault/route.js"(exports, module) {
     "use strict";
     var R = require_turbopack_runtime2()("server/app/api/vault/route.js");
@@ -102919,7 +103386,7 @@ var require_page9 = __commonJS({
     R.c("server/chunks/ssr/node_modules_next_dist_client_components_builtin_forbidden_0symwr9mbf-fh.js");
     R.c("server/chunks/ssr/node_modules_next_dist_client_components_builtin_unauthorized_0l_sp0xky89qu.js");
     R.c("server/chunks/ssr/node_modules_next_dist_1c5t_vsn6u8fr._.js");
-    R.c("server/chunks/ssr/[root-of-the-server]__0avgmkci5agt1._.js");
+    R.c("server/chunks/ssr/[root-of-the-server]__0i48s9g2ardac._.js");
     R.c("server/chunks/ssr/src_0e81xpx5lydm2._.js");
     R.c("server/chunks/ssr/node_modules_next_dist_compiled_@edge-runtime_cookies_index_1kiz_an963mbg.js");
     R.c("server/chunks/ssr/node_modules_next_dist_1et9oq9q9-y3v._.js");
@@ -102947,7 +103414,7 @@ var require_page10 = __commonJS({
     R.c("server/chunks/ssr/node_modules_next_dist_client_components_builtin_forbidden_0symwr9mbf-fh.js");
     R.c("server/chunks/ssr/node_modules_next_dist_client_components_builtin_unauthorized_0l_sp0xky89qu.js");
     R.c("server/chunks/ssr/node_modules_next_dist_1c5t_vsn6u8fr._.js");
-    R.c("server/chunks/ssr/[root-of-the-server]__0avgmkci5agt1._.js");
+    R.c("server/chunks/ssr/[root-of-the-server]__0i48s9g2ardac._.js");
     R.c("server/chunks/ssr/src_0e81xpx5lydm2._.js");
     R.c("server/chunks/ssr/node_modules_next_dist_compiled_@edge-runtime_cookies_index_1kiz_an963mbg.js");
     R.c("server/chunks/ssr/node_modules_next_dist_1et9oq9q9-y3v._.js");
@@ -102961,7 +103428,7 @@ var require_page10 = __commonJS({
 });
 
 // .open-next/server-functions/default/.next/server/app/api/auth/route.js
-var require_route14 = __commonJS({
+var require_route16 = __commonJS({
   ".open-next/server-functions/default/.next/server/app/api/auth/route.js"(exports, module) {
     "use strict";
     var R = require_turbopack_runtime2()("server/app/api/auth/route.js");
@@ -102981,7 +103448,7 @@ var require_route14 = __commonJS({
 });
 
 // .open-next/server-functions/default/.next/server/app/api/feed/route.js
-var require_route15 = __commonJS({
+var require_route17 = __commonJS({
   ".open-next/server-functions/default/.next/server/app/api/feed/route.js"(exports, module) {
     "use strict";
     var R = require_turbopack_runtime2()("server/app/api/feed/route.js");
@@ -102999,7 +103466,7 @@ var require_route15 = __commonJS({
 });
 
 // .open-next/server-functions/default/.next/server/app/api/mesh/route.js
-var require_route16 = __commonJS({
+var require_route18 = __commonJS({
   ".open-next/server-functions/default/.next/server/app/api/mesh/route.js"(exports, module) {
     "use strict";
     var R = require_turbopack_runtime2()("server/app/api/mesh/route.js");
@@ -103033,7 +103500,7 @@ var require_page11 = __commonJS({
     R.c("server/chunks/ssr/node_modules_next_dist_client_components_builtin_forbidden_0symwr9mbf-fh.js");
     R.c("server/chunks/ssr/node_modules_next_dist_client_components_builtin_unauthorized_0l_sp0xky89qu.js");
     R.c("server/chunks/ssr/node_modules_next_dist_1c5t_vsn6u8fr._.js");
-    R.c("server/chunks/ssr/[root-of-the-server]__0avgmkci5agt1._.js");
+    R.c("server/chunks/ssr/[root-of-the-server]__0i48s9g2ardac._.js");
     R.c("server/chunks/ssr/src_0e81xpx5lydm2._.js");
     R.c("server/chunks/ssr/node_modules_next_dist_compiled_@edge-runtime_cookies_index_1kiz_an963mbg.js");
     R.c("server/chunks/ssr/node_modules_next_dist_1et9oq9q9-y3v._.js");
@@ -103061,7 +103528,7 @@ var require_page12 = __commonJS({
     R.c("server/chunks/ssr/node_modules_next_dist_client_components_builtin_forbidden_0symwr9mbf-fh.js");
     R.c("server/chunks/ssr/node_modules_next_dist_client_components_builtin_unauthorized_0l_sp0xky89qu.js");
     R.c("server/chunks/ssr/node_modules_next_dist_1c5t_vsn6u8fr._.js");
-    R.c("server/chunks/ssr/[root-of-the-server]__0avgmkci5agt1._.js");
+    R.c("server/chunks/ssr/[root-of-the-server]__0i48s9g2ardac._.js");
     R.c("server/chunks/ssr/src_0e81xpx5lydm2._.js");
     R.c("server/chunks/ssr/node_modules_next_dist_compiled_@edge-runtime_cookies_index_1kiz_an963mbg.js");
     R.c("server/chunks/ssr/node_modules_next_dist_1et9oq9q9-y3v._.js");
@@ -103088,7 +103555,7 @@ var require_page13 = __commonJS({
     R.c("server/chunks/ssr/node_modules_next_dist_client_components_builtin_forbidden_0symwr9mbf-fh.js");
     R.c("server/chunks/ssr/node_modules_next_dist_client_components_builtin_unauthorized_0l_sp0xky89qu.js");
     R.c("server/chunks/ssr/node_modules_next_dist_1c5t_vsn6u8fr._.js");
-    R.c("server/chunks/ssr/[root-of-the-server]__0avgmkci5agt1._.js");
+    R.c("server/chunks/ssr/[root-of-the-server]__0i48s9g2ardac._.js");
     R.c("server/chunks/ssr/src_0e81xpx5lydm2._.js");
     R.c("server/chunks/ssr/node_modules_next_dist_compiled_@edge-runtime_cookies_index_1kiz_an963mbg.js");
     R.c("server/chunks/ssr/node_modules_next_dist_1et9oq9q9-y3v._.js");
@@ -103116,7 +103583,7 @@ var require_page14 = __commonJS({
     R.c("server/chunks/ssr/node_modules_next_dist_client_components_builtin_forbidden_0symwr9mbf-fh.js");
     R.c("server/chunks/ssr/node_modules_next_dist_client_components_builtin_unauthorized_0l_sp0xky89qu.js");
     R.c("server/chunks/ssr/node_modules_next_dist_1c5t_vsn6u8fr._.js");
-    R.c("server/chunks/ssr/[root-of-the-server]__0avgmkci5agt1._.js");
+    R.c("server/chunks/ssr/[root-of-the-server]__0i48s9g2ardac._.js");
     R.c("server/chunks/ssr/src_0e81xpx5lydm2._.js");
     R.c("server/chunks/ssr/node_modules_next_dist_compiled_@edge-runtime_cookies_index_1kiz_an963mbg.js");
     R.c("server/chunks/ssr/node_modules_next_dist_1et9oq9q9-y3v._.js");
@@ -103144,7 +103611,7 @@ var require_page15 = __commonJS({
     R.c("server/chunks/ssr/node_modules_next_dist_client_components_builtin_forbidden_0symwr9mbf-fh.js");
     R.c("server/chunks/ssr/node_modules_next_dist_client_components_builtin_unauthorized_0l_sp0xky89qu.js");
     R.c("server/chunks/ssr/node_modules_next_dist_1c5t_vsn6u8fr._.js");
-    R.c("server/chunks/ssr/[root-of-the-server]__0avgmkci5agt1._.js");
+    R.c("server/chunks/ssr/[root-of-the-server]__0i48s9g2ardac._.js");
     R.c("server/chunks/ssr/src_0e81xpx5lydm2._.js");
     R.c("server/chunks/ssr/node_modules_next_dist_compiled_@edge-runtime_cookies_index_1kiz_an963mbg.js");
     R.c("server/chunks/ssr/node_modules_next_dist_1et9oq9q9-y3v._.js");
@@ -103164,7 +103631,7 @@ var require_page16 = __commonJS({
     var R = require_turbopack_runtime()("server/app/register/page.js");
     R.c("server/chunks/ssr/node_modules_next_dist_esm_build_templates_app-page_0ya_r6b_xr93f.js");
     R.c("server/chunks/ssr/src_app_register_page_tsx_1z0gb6fx9x9p6._.js");
-    R.c("server/chunks/ssr/[root-of-the-server]__0355gcx7xegr-._.js");
+    R.c("server/chunks/ssr/[root-of-the-server]__1_a0qwdixbnbl._.js");
     R.c("server/chunks/ssr/src_lib_vault_ts_0ys2ta3tt04d3._.js");
     R.c("server/chunks/ssr/src_components_icons_tsx_0z29dtgi_7oxb._.js");
     R.c("server/chunks/ssr/node_modules_next_dist_compiled_@edge-runtime_cookies_index_1kiz_an963mbg.js");
@@ -103192,7 +103659,7 @@ var require_page17 = __commonJS({
     var R = require_turbopack_runtime()("server/app/login/page.js");
     R.c("server/chunks/ssr/node_modules_next_dist_esm_build_templates_app-page_1ca3_9jpc-i13.js");
     R.c("server/chunks/ssr/src_app_login_page_tsx_1jtq4qxz5u37k._.js");
-    R.c("server/chunks/ssr/[root-of-the-server]__0355gcx7xegr-._.js");
+    R.c("server/chunks/ssr/[root-of-the-server]__1_a0qwdixbnbl._.js");
     R.c("server/chunks/ssr/src_lib_vault_ts_0ys2ta3tt04d3._.js");
     R.c("server/chunks/ssr/src_components_icons_tsx_0z29dtgi_7oxb._.js");
     R.c("server/chunks/ssr/node_modules_next_dist_compiled_@edge-runtime_cookies_index_1kiz_an963mbg.js");
@@ -103227,7 +103694,7 @@ var require_page18 = __commonJS({
     R.c("server/chunks/ssr/node_modules_next_dist_client_components_builtin_forbidden_0symwr9mbf-fh.js");
     R.c("server/chunks/ssr/node_modules_next_dist_client_components_builtin_unauthorized_0l_sp0xky89qu.js");
     R.c("server/chunks/ssr/node_modules_next_dist_1c5t_vsn6u8fr._.js");
-    R.c("server/chunks/ssr/[root-of-the-server]__0avgmkci5agt1._.js");
+    R.c("server/chunks/ssr/[root-of-the-server]__0i48s9g2ardac._.js");
     R.c("server/chunks/ssr/src_0e81xpx5lydm2._.js");
     R.c("server/chunks/ssr/node_modules_next_dist_compiled_@edge-runtime_cookies_index_1kiz_an963mbg.js");
     R.c("server/chunks/ssr/node_modules_next_dist_1et9oq9q9-y3v._.js");
@@ -103246,7 +103713,7 @@ var require_page19 = __commonJS({
     "use strict";
     var R = require_turbopack_runtime()("server/app/page.js");
     R.c("server/chunks/ssr/node_modules_next_dist_esm_build_templates_app-page_0min3q4oeyf8a.js");
-    R.c("server/chunks/ssr/[root-of-the-server]__0j90b9sdohtqq._.js");
+    R.c("server/chunks/ssr/[root-of-the-server]__1dlj-_h_6ysdm._.js");
     R.c("server/chunks/ssr/_1ni102z7zgjvb._.js");
     R.c("server/chunks/ssr/node_modules_next_dist_compiled_@edge-runtime_cookies_index_1kiz_an963mbg.js");
     R.c("server/chunks/ssr/src_components_icons_tsx_0z29dtgi_7oxb._.js");
@@ -103383,17 +103850,20 @@ var require_require = __commonJS({
         if (pagePath.replaceAll("/", "/").endsWith("app/app/console/diagnostics/page.js")) {
           return require_page();
         }
-        if (pagePath.replaceAll("/", "/").endsWith("app/api/messages/[id]/route.js")) {
+        if (pagePath.replaceAll("/", "/").endsWith("app/api/chats/[chatId]/route.js")) {
           return require_route2();
         }
-        if (pagePath.replaceAll("/", "/").endsWith("app/api/download/apk/route.js")) {
+        if (pagePath.replaceAll("/", "/").endsWith("app/api/messages/[id]/route.js")) {
           return require_route3();
         }
-        if (pagePath.replaceAll("/", "/").endsWith("app/api/interactions/route.js")) {
+        if (pagePath.replaceAll("/", "/").endsWith("app/api/download/apk/route.js")) {
           return require_route4();
         }
-        if (pagePath.replaceAll("/", "/").endsWith("app/api/rtc/[action]/route.js")) {
+        if (pagePath.replaceAll("/", "/").endsWith("app/api/interactions/route.js")) {
           return require_route5();
+        }
+        if (pagePath.replaceAll("/", "/").endsWith("app/api/rtc/[action]/route.js")) {
+          return require_route6();
         }
         if (pagePath.replaceAll("/", "/").endsWith("app/app/console/media/page.js")) {
           return require_page2();
@@ -103408,10 +103878,10 @@ var require_require = __commonJS({
           return require_page5();
         }
         if (pagePath.replaceAll("/", "/").endsWith("app/api/contacts/route.js")) {
-          return require_route6();
+          return require_route7();
         }
         if (pagePath.replaceAll("/", "/").endsWith("app/api/settings/route.js")) {
-          return require_route7();
+          return require_route8();
         }
         if (pagePath.replaceAll("/", "/").endsWith("app/app/contacts/page.js")) {
           return require_page6();
@@ -103419,26 +103889,29 @@ var require_require = __commonJS({
         if (pagePath.replaceAll("/", "/").endsWith("app/app/settings/page.js")) {
           return require_page7();
         }
+        if (pagePath.replaceAll("/", "/").endsWith("app/api/blocks/route.js")) {
+          return require_route9();
+        }
         if (pagePath.replaceAll("/", "/").endsWith("app/api/health/route.js")) {
-          return require_route8();
+          return require_route10();
         }
         if (pagePath.replaceAll("/", "/").endsWith("app/api/search/route.js")) {
-          return require_route9();
+          return require_route11();
         }
         if (pagePath.replaceAll("/", "/").endsWith("app/_not-found/page.js")) {
           return require_page8();
         }
         if (pagePath.replaceAll("/", "/").endsWith("app/api/chats/route.js")) {
-          return require_route10();
-        }
-        if (pagePath.replaceAll("/", "/").endsWith("app/api/media/route.js")) {
-          return require_route11();
-        }
-        if (pagePath.replaceAll("/", "/").endsWith("app/api/users/route.js")) {
           return require_route12();
         }
-        if (pagePath.replaceAll("/", "/").endsWith("app/api/vault/route.js")) {
+        if (pagePath.replaceAll("/", "/").endsWith("app/api/media/route.js")) {
           return require_route13();
+        }
+        if (pagePath.replaceAll("/", "/").endsWith("app/api/users/route.js")) {
+          return require_route14();
+        }
+        if (pagePath.replaceAll("/", "/").endsWith("app/api/vault/route.js")) {
+          return require_route15();
         }
         if (pagePath.replaceAll("/", "/").endsWith("app/app/people/page.js")) {
           return require_page9();
@@ -103447,13 +103920,13 @@ var require_require = __commonJS({
           return require_page10();
         }
         if (pagePath.replaceAll("/", "/").endsWith("app/api/auth/route.js")) {
-          return require_route14();
+          return require_route16();
         }
         if (pagePath.replaceAll("/", "/").endsWith("app/api/feed/route.js")) {
-          return require_route15();
+          return require_route17();
         }
         if (pagePath.replaceAll("/", "/").endsWith("app/api/mesh/route.js")) {
-          return require_route16();
+          return require_route18();
         }
         if (pagePath.replaceAll("/", "/").endsWith("app/app/chats/page.js")) {
           return require_page11();
@@ -123339,17 +123812,17 @@ var NEXT_DIR = path.join("", ".next");
 var OPEN_NEXT_DIR = path.join("", ".open-next");
 debug({ NEXT_DIR, OPEN_NEXT_DIR });
 var NextConfig = { "env": {}, "webpack": null, "typescript": { "ignoreBuildErrors": false }, "typedRoutes": false, "distDir": ".next", "cleanDistDir": true, "assetPrefix": "", "cacheMaxMemorySize": 52428800, "configOrigin": "next.config.ts", "useFileSystemPublicRoutes": true, "generateEtags": true, "pageExtensions": ["tsx", "ts", "jsx", "js"], "instrumentationClientInject": [], "poweredByHeader": true, "compress": true, "images": { "deviceSizes": [640, 750, 828, 1080, 1200, 1920, 2048, 3840], "imageSizes": [32, 48, 64, 96, 128, 256, 384], "path": "/_next/image", "loader": "default", "loaderFile": "", "domains": [], "disableStaticImages": false, "minimumCacheTTL": 14400, "formats": ["image/webp"], "maximumRedirects": 3, "maximumResponseBody": 5e7, "dangerouslyAllowLocalIP": false, "dangerouslyAllowSVG": false, "contentSecurityPolicy": "script-src 'none'; frame-src 'none'; sandbox;", "contentDispositionType": "attachment", "localPatterns": [{ "pathname": "**", "search": "" }], "remotePatterns": [], "qualities": [75], "unoptimized": false, "customCacheHandler": false }, "devIndicators": { "position": "bottom-left" }, "onDemandEntries": { "maxInactiveAge": 6e4, "pagesBufferLength": 5 }, "basePath": "", "sassOptions": {}, "trailingSlash": false, "i18n": null, "productionBrowserSourceMaps": false, "excludeDefaultMomentLocales": true, "reactProductionProfiling": false, "reactStrictMode": null, "reactMaxHeadersLength": 6e3, "httpAgentOptions": { "keepAlive": true }, "logging": { "serverFunctions": true, "browserToTerminal": "warn" }, "compiler": {}, "expireTime": 31536e3, "staticPageGenerationTimeout": 60, "output": "standalone", "modularizeImports": { "@mui/icons-material": { "transform": "@mui/icons-material/{{member}}" }, "lodash": { "transform": "lodash/{{member}}" } }, "outputFileTracingRoot": "/app", "enablePrerenderSourceMaps": true, "cacheComponents": false, "cacheLife": { "default": { "stale": 300, "revalidate": 900, "expire": 4294967294 }, "seconds": { "stale": 30, "revalidate": 1, "expire": 60 }, "minutes": { "stale": 300, "revalidate": 60, "expire": 3600 }, "hours": { "stale": 300, "revalidate": 3600, "expire": 86400 }, "days": { "stale": 300, "revalidate": 86400, "expire": 604800 }, "weeks": { "stale": 300, "revalidate": 604800, "expire": 2592e3 }, "max": { "stale": 300, "revalidate": 2592e3, "expire": 31536e3 } }, "cacheHandlers": {}, "deprecated": {}, "experimental": { "agentUpgrade": "security", "agentFeedback": false, "coldCacheBadge": false, "collapseAdapterRoutes": true, "devValidationWorker": true, "useSkewCookie": false, "cssChunking": true, "multiZoneDraftMode": false, "appNavFailHandling": false, "parallelRouteMetadata": false, "prerenderEarlyExit": true, "serverMinification": true, "linkNoTouchStart": false, "caseSensitiveRoutes": false, "cachedNavigations": false, "dynamicOnHover": false, "reactBrowserBailout": true, "useOffline": false, "varyParams": true, "optimisticRouting": true, "concurrentRouterQueue": false, "instrumentationClientRouterTransitionEvents": false, "prefetchInlining": { "maxSize": 2048, "maxBundleSize": 10240 }, "preloadEntriesOnStart": true, "clientRouterFilter": true, "clientRouterFilterRedirects": false, "fetchCacheKeyPrefix": "", "proxyPrefetch": "flexible", "optimisticClientCache": true, "manualClientBasePath": false, "cpus": 3, "memoryBasedWorkersCount": false, "imgOptConcurrency": null, "imgOptOperationCache": null, "imgOptTimeoutInSeconds": 7, "imgOptMaxInputPixels": 268402689, "imgOptSequentialRead": null, "imgOptMozjpeg": true, "isrFlushToDisk": true, "workerThreads": false, "optimizeCss": false, "nextScriptWorkers": false, "scrollRestoration": false, "externalDir": false, "devMemoryThresholdRestart": true, "disableOptimizedLoading": false, "gzipSize": true, "craCompat": false, "esmExternals": true, "fullySpecified": false, "swcTraceProfiling": false, "forceSwcTransforms": false, "requestInsights": false, "largePageDataBytes": 128e3, "typedEnv": false, "parallelServerCompiles": false, "parallelServerBuildTraces": false, "ppr": false, "authInterrupts": false, "webpackMemoryOptimizations": false, "optimizeServerReact": true, "strictRouteTypes": false, "useTypeScriptCli": true, "removeUncaughtErrorAndRejectionListeners": false, "validateRSCRequestHeaders": true, "staleTimes": { "dynamic": 0, "static": 300 }, "reactDebugChannel": true, "serverComponentsHmrCache": true, "serverComponentsHmrCancellation": false, "staticGenerationMaxConcurrency": 8, "staticGenerationMinPagesPerWorker": 25, "transitionIndicator": false, "gestureTransition": false, "inlineCss": false, "useCache": false, "useCacheStaticRootParamTracking": false, "globalNotFound": false, "explicitParallelRouteChildren": true, "strictRouteMatching": true, "browserDebugInfoInTerminal": "warn", "lockDistDir": true, "disableResumeDataCacheCompression": false, "proxyClientMaxBodySize": 10485760, "hideLogsAfterAbort": false, "mcpServer": true, "exposeRuntimeErrorsToHMR": false, "turbopackFileSystemCacheForDev": true, "turbopackFileSystemCacheForBuild": true, "turbopackStaleOutputMaxAge": 6048e5, "turbopackInferModuleSideEffects": true, "turbopackPluginRuntimeStrategy": "childProcesses", "turbopackSharedRuntime": true, "turbopackMemoryEvictionMode": "auto", "optimizePackageImports": ["lucide-react", "date-fns", "lodash-es", "ramda", "antd", "react-bootstrap", "ahooks", "@ant-design/icons", "@headlessui/react", "@headlessui-float/react", "@heroicons/react/20/solid", "@heroicons/react/24/solid", "@heroicons/react/24/outline", "@visx/visx", "@tremor/react", "rxjs", "@mui/material", "@mui/icons-material", "recharts", "react-use", "effect", "@effect/schema", "@effect/platform", "@effect/platform-node", "@effect/platform-browser", "@effect/platform-bun", "@effect/sql", "@effect/sql-mssql", "@effect/sql-mysql2", "@effect/sql-pg", "@effect/sql-sqlite-node", "@effect/sql-sqlite-bun", "@effect/sql-sqlite-wasm", "@effect/sql-sqlite-react-native", "@effect/rpc", "@effect/rpc-http", "@effect/typeclass", "@effect/experimental", "@effect/opentelemetry", "@material-ui/core", "@material-ui/icons", "@tabler/icons-react", "mui-core", "react-icons/ai", "react-icons/bi", "react-icons/bs", "react-icons/cg", "react-icons/ci", "react-icons/di", "react-icons/fa", "react-icons/fa6", "react-icons/fc", "react-icons/fi", "react-icons/gi", "react-icons/go", "react-icons/gr", "react-icons/hi", "react-icons/hi2", "react-icons/im", "react-icons/io", "react-icons/io5", "react-icons/lia", "react-icons/lib", "react-icons/lu", "react-icons/md", "react-icons/pi", "react-icons/ri", "react-icons/rx", "react-icons/si", "react-icons/sl", "react-icons/tb", "react-icons/tfi", "react-icons/ti", "react-icons/vsc", "react-icons/wi"], "useCacheTimeout": 54, "instantInsights": { "validationLevel": "warning" }, "trustHostHeader": false, "isExperimentalCompile": false }, "htmlLimitedBots": "[\\w-]+-Google|Google-[\\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight", "bundlePagesRouterDependencies": false, "configFileName": "next.config.ts", "repoRoot": "/app", "turbopack": { "root": "/app" }, "distDirRoot": ".next" };
-var BuildId = "-839nnC8RM50AB-GDu3My";
+var BuildId = "c6u0pfmHwt4XtB8THJ_jG";
 var HtmlPages = ["/404", "/500"];
-var RoutesManifest = { "basePath": "", "caseSensitive": false, "rewrites": { "beforeFiles": [], "afterFiles": [], "fallback": [] }, "redirects": [{ "source": "/:path+/", "destination": "/:path+", "internal": true, "priority": true, "statusCode": 308, "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))/$" }], "routes": { "static": [{ "page": "/", "regex": "^/(?:/)?$", "routeKeys": {}, "namedRegex": "^/(?:/)?$" }, { "page": "/_global-error", "regex": "^/_global\\-error(?:/)?$", "routeKeys": {}, "namedRegex": "^/_global\\-error(?:/)?$" }, { "page": "/_not-found", "regex": "^/_not\\-found(?:/)?$", "routeKeys": {}, "namedRegex": "^/_not\\-found(?:/)?$" }, { "page": "/api/auth", "regex": "^/api/auth(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/auth(?:/)?$" }, { "page": "/api/chats", "regex": "^/api/chats(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/chats(?:/)?$" }, { "page": "/api/contacts", "regex": "^/api/contacts(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/contacts(?:/)?$" }, { "page": "/api/download/apk", "regex": "^/api/download/apk(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/download/apk(?:/)?$" }, { "page": "/api/feed", "regex": "^/api/feed(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/feed(?:/)?$" }, { "page": "/api/health", "regex": "^/api/health(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/health(?:/)?$" }, { "page": "/api/interactions", "regex": "^/api/interactions(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/interactions(?:/)?$" }, { "page": "/api/media", "regex": "^/api/media(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/media(?:/)?$" }, { "page": "/api/mesh", "regex": "^/api/mesh(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/mesh(?:/)?$" }, { "page": "/api/search", "regex": "^/api/search(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/search(?:/)?$" }, { "page": "/api/settings", "regex": "^/api/settings(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/settings(?:/)?$" }, { "page": "/api/users", "regex": "^/api/users(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/users(?:/)?$" }, { "page": "/api/vault", "regex": "^/api/vault(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/vault(?:/)?$" }, { "page": "/app", "regex": "^/app(?:/)?$", "routeKeys": {}, "namedRegex": "^/app(?:/)?$" }, { "page": "/app/chats", "regex": "^/app/chats(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/chats(?:/)?$" }, { "page": "/app/console/diagnostics", "regex": "^/app/console/diagnostics(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/console/diagnostics(?:/)?$" }, { "page": "/app/console/media", "regex": "^/app/console/media(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/console/media(?:/)?$" }, { "page": "/app/console/mesh", "regex": "^/app/console/mesh(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/console/mesh(?:/)?$" }, { "page": "/app/contacts", "regex": "^/app/contacts(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/contacts(?:/)?$" }, { "page": "/app/feed", "regex": "^/app/feed(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/feed(?:/)?$" }, { "page": "/app/media", "regex": "^/app/media(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/media(?:/)?$" }, { "page": "/app/mesh", "regex": "^/app/mesh(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/mesh(?:/)?$" }, { "page": "/app/people", "regex": "^/app/people(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/people(?:/)?$" }, { "page": "/app/settings", "regex": "^/app/settings(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/settings(?:/)?$" }, { "page": "/app/shorts", "regex": "^/app/shorts(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/shorts(?:/)?$" }, { "page": "/app/vault", "regex": "^/app/vault(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/vault(?:/)?$" }, { "page": "/login", "regex": "^/login(?:/)?$", "routeKeys": {}, "namedRegex": "^/login(?:/)?$" }, { "page": "/register", "regex": "^/register(?:/)?$", "routeKeys": {}, "namedRegex": "^/register(?:/)?$" }], "dynamic": [{ "page": "/api/chats/[chatId]/messages", "regex": "^/api/chats/([^/]+?)/messages(?:/)?$", "routeKeys": { "nxtPchatId": "nxtPchatId" }, "namedRegex": "^/api/chats/(?<nxtPchatId>[^/]+?)/messages(?:/)?$" }, { "page": "/api/messages/[id]", "regex": "^/api/messages/([^/]+?)(?:/)?$", "routeKeys": { "nxtPid": "nxtPid" }, "namedRegex": "^/api/messages/(?<nxtPid>[^/]+?)(?:/)?$" }, { "page": "/api/rtc/[action]", "regex": "^/api/rtc/([^/]+?)(?:/)?$", "routeKeys": { "nxtPaction": "nxtPaction" }, "namedRegex": "^/api/rtc/(?<nxtPaction>[^/]+?)(?:/)?$" }, { "page": "/app/u/[username]", "regex": "^/app/u/([^/]+?)(?:/)?$", "routeKeys": { "nxtPusername": "nxtPusername" }, "namedRegex": "^/app/u/(?<nxtPusername>[^/]+?)(?:/)?$" }], "data": { "static": [], "dynamic": [] } }, "locales": [] };
-var PrerenderManifest = { "version": 4, "routes": { "/_global-error": { "routeType": "page", "response": "complete", "compute": "static", "htmlSize": 8891, "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/_global-error", "dataRoute": "/_global-error.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/_not-found": { "initialStatus": 404, "routeType": "page", "response": "complete", "compute": "static", "htmlSize": 10660, "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/_not-found", "dataRoute": "/_not-found.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] } }, "dynamicRoutes": {}, "notFoundRoutes": [], "preview": { "previewModeId": "93cc5f709ed2437c239f084d1a3a76a0", "previewModeSigningKey": "2b779693a88c1514025fb96c28271c2328e50dcbe9db30752d5af241e5697b00", "previewModeEncryptionKey": "769667555106a50fa959c956950d608a6badd8b99915d2641504aca448f1c5a3" } };
+var RoutesManifest = { "basePath": "", "caseSensitive": false, "rewrites": { "beforeFiles": [], "afterFiles": [], "fallback": [] }, "redirects": [{ "source": "/:path+/", "destination": "/:path+", "internal": true, "priority": true, "statusCode": 308, "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))/$" }], "routes": { "static": [{ "page": "/", "regex": "^/(?:/)?$", "routeKeys": {}, "namedRegex": "^/(?:/)?$" }, { "page": "/_global-error", "regex": "^/_global\\-error(?:/)?$", "routeKeys": {}, "namedRegex": "^/_global\\-error(?:/)?$" }, { "page": "/_not-found", "regex": "^/_not\\-found(?:/)?$", "routeKeys": {}, "namedRegex": "^/_not\\-found(?:/)?$" }, { "page": "/api/auth", "regex": "^/api/auth(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/auth(?:/)?$" }, { "page": "/api/blocks", "regex": "^/api/blocks(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/blocks(?:/)?$" }, { "page": "/api/chats", "regex": "^/api/chats(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/chats(?:/)?$" }, { "page": "/api/contacts", "regex": "^/api/contacts(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/contacts(?:/)?$" }, { "page": "/api/download/apk", "regex": "^/api/download/apk(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/download/apk(?:/)?$" }, { "page": "/api/feed", "regex": "^/api/feed(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/feed(?:/)?$" }, { "page": "/api/health", "regex": "^/api/health(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/health(?:/)?$" }, { "page": "/api/interactions", "regex": "^/api/interactions(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/interactions(?:/)?$" }, { "page": "/api/media", "regex": "^/api/media(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/media(?:/)?$" }, { "page": "/api/mesh", "regex": "^/api/mesh(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/mesh(?:/)?$" }, { "page": "/api/search", "regex": "^/api/search(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/search(?:/)?$" }, { "page": "/api/settings", "regex": "^/api/settings(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/settings(?:/)?$" }, { "page": "/api/users", "regex": "^/api/users(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/users(?:/)?$" }, { "page": "/api/vault", "regex": "^/api/vault(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/vault(?:/)?$" }, { "page": "/app", "regex": "^/app(?:/)?$", "routeKeys": {}, "namedRegex": "^/app(?:/)?$" }, { "page": "/app/chats", "regex": "^/app/chats(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/chats(?:/)?$" }, { "page": "/app/console/diagnostics", "regex": "^/app/console/diagnostics(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/console/diagnostics(?:/)?$" }, { "page": "/app/console/media", "regex": "^/app/console/media(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/console/media(?:/)?$" }, { "page": "/app/console/mesh", "regex": "^/app/console/mesh(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/console/mesh(?:/)?$" }, { "page": "/app/contacts", "regex": "^/app/contacts(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/contacts(?:/)?$" }, { "page": "/app/feed", "regex": "^/app/feed(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/feed(?:/)?$" }, { "page": "/app/media", "regex": "^/app/media(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/media(?:/)?$" }, { "page": "/app/mesh", "regex": "^/app/mesh(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/mesh(?:/)?$" }, { "page": "/app/people", "regex": "^/app/people(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/people(?:/)?$" }, { "page": "/app/settings", "regex": "^/app/settings(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/settings(?:/)?$" }, { "page": "/app/shorts", "regex": "^/app/shorts(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/shorts(?:/)?$" }, { "page": "/app/vault", "regex": "^/app/vault(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/vault(?:/)?$" }, { "page": "/login", "regex": "^/login(?:/)?$", "routeKeys": {}, "namedRegex": "^/login(?:/)?$" }, { "page": "/register", "regex": "^/register(?:/)?$", "routeKeys": {}, "namedRegex": "^/register(?:/)?$" }], "dynamic": [{ "page": "/api/chats/[chatId]", "regex": "^/api/chats/([^/]+?)(?:/)?$", "routeKeys": { "nxtPchatId": "nxtPchatId" }, "namedRegex": "^/api/chats/(?<nxtPchatId>[^/]+?)(?:/)?$" }, { "page": "/api/chats/[chatId]/messages", "regex": "^/api/chats/([^/]+?)/messages(?:/)?$", "routeKeys": { "nxtPchatId": "nxtPchatId" }, "namedRegex": "^/api/chats/(?<nxtPchatId>[^/]+?)/messages(?:/)?$" }, { "page": "/api/messages/[id]", "regex": "^/api/messages/([^/]+?)(?:/)?$", "routeKeys": { "nxtPid": "nxtPid" }, "namedRegex": "^/api/messages/(?<nxtPid>[^/]+?)(?:/)?$" }, { "page": "/api/rtc/[action]", "regex": "^/api/rtc/([^/]+?)(?:/)?$", "routeKeys": { "nxtPaction": "nxtPaction" }, "namedRegex": "^/api/rtc/(?<nxtPaction>[^/]+?)(?:/)?$" }, { "page": "/app/u/[username]", "regex": "^/app/u/([^/]+?)(?:/)?$", "routeKeys": { "nxtPusername": "nxtPusername" }, "namedRegex": "^/app/u/(?<nxtPusername>[^/]+?)(?:/)?$" }], "data": { "static": [], "dynamic": [] } }, "locales": [] };
+var PrerenderManifest = { "version": 4, "routes": { "/_global-error": { "routeType": "page", "response": "complete", "compute": "static", "htmlSize": 8891, "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/_global-error", "dataRoute": "/_global-error.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/_not-found": { "initialStatus": 404, "routeType": "page", "response": "complete", "compute": "static", "htmlSize": 10660, "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/_not-found", "dataRoute": "/_not-found.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] } }, "dynamicRoutes": {}, "notFoundRoutes": [], "preview": { "previewModeId": "d481c2ed08bf6e44a48b9b211c2f22d7", "previewModeSigningKey": "ad1fa17069129fde0eb26f1474e05325ac15d15c8b850b30781172d3db02a0f0", "previewModeEncryptionKey": "2468c92d18cbf325657b289a119f236f6d4fbab6c3e429ff2a0d19cd198a9db4" } };
 var MiddlewareManifest = { "version": 3, "middleware": {}, "sortedMiddleware": [], "functions": {} };
-var AppPathsManifest = { "/_global-error/page": "app/_global-error/page.js", "/_not-found/page": "app/_not-found/page.js", "/api/auth/route": "app/api/auth/route.js", "/api/chats/[chatId]/messages/route": "app/api/chats/[chatId]/messages/route.js", "/api/chats/route": "app/api/chats/route.js", "/api/contacts/route": "app/api/contacts/route.js", "/api/download/apk/route": "app/api/download/apk/route.js", "/api/feed/route": "app/api/feed/route.js", "/api/health/route": "app/api/health/route.js", "/api/interactions/route": "app/api/interactions/route.js", "/api/media/route": "app/api/media/route.js", "/api/mesh/route": "app/api/mesh/route.js", "/api/messages/[id]/route": "app/api/messages/[id]/route.js", "/api/rtc/[action]/route": "app/api/rtc/[action]/route.js", "/api/search/route": "app/api/search/route.js", "/api/settings/route": "app/api/settings/route.js", "/api/users/route": "app/api/users/route.js", "/api/vault/route": "app/api/vault/route.js", "/app/chats/page": "app/app/chats/page.js", "/app/console/diagnostics/page": "app/app/console/diagnostics/page.js", "/app/console/media/page": "app/app/console/media/page.js", "/app/console/mesh/page": "app/app/console/mesh/page.js", "/app/contacts/page": "app/app/contacts/page.js", "/app/feed/page": "app/app/feed/page.js", "/app/media/page": "app/app/media/page.js", "/app/mesh/page": "app/app/mesh/page.js", "/app/page": "app/app/page.js", "/app/people/page": "app/app/people/page.js", "/app/settings/page": "app/app/settings/page.js", "/app/shorts/page": "app/app/shorts/page.js", "/app/u/[username]/page": "app/app/u/[username]/page.js", "/app/vault/page": "app/app/vault/page.js", "/login/page": "app/login/page.js", "/page": "app/page.js", "/register/page": "app/register/page.js" };
-var AppPathRoutesManifest = { "/_global-error/page": "/_global-error", "/_not-found/page": "/_not-found", "/api/auth/route": "/api/auth", "/api/chats/[chatId]/messages/route": "/api/chats/[chatId]/messages", "/api/chats/route": "/api/chats", "/api/contacts/route": "/api/contacts", "/api/download/apk/route": "/api/download/apk", "/api/feed/route": "/api/feed", "/api/health/route": "/api/health", "/api/interactions/route": "/api/interactions", "/api/media/route": "/api/media", "/api/mesh/route": "/api/mesh", "/api/messages/[id]/route": "/api/messages/[id]", "/api/rtc/[action]/route": "/api/rtc/[action]", "/api/search/route": "/api/search", "/api/settings/route": "/api/settings", "/api/users/route": "/api/users", "/api/vault/route": "/api/vault", "/app/chats/page": "/app/chats", "/app/console/diagnostics/page": "/app/console/diagnostics", "/app/console/media/page": "/app/console/media", "/app/console/mesh/page": "/app/console/mesh", "/app/contacts/page": "/app/contacts", "/app/feed/page": "/app/feed", "/app/media/page": "/app/media", "/app/mesh/page": "/app/mesh", "/app/page": "/app", "/app/people/page": "/app/people", "/app/settings/page": "/app/settings", "/app/shorts/page": "/app/shorts", "/app/u/[username]/page": "/app/u/[username]", "/app/vault/page": "/app/vault", "/login/page": "/login", "/page": "/", "/register/page": "/register" };
+var AppPathsManifest = { "/_global-error/page": "app/_global-error/page.js", "/_not-found/page": "app/_not-found/page.js", "/api/auth/route": "app/api/auth/route.js", "/api/blocks/route": "app/api/blocks/route.js", "/api/chats/[chatId]/messages/route": "app/api/chats/[chatId]/messages/route.js", "/api/chats/[chatId]/route": "app/api/chats/[chatId]/route.js", "/api/chats/route": "app/api/chats/route.js", "/api/contacts/route": "app/api/contacts/route.js", "/api/download/apk/route": "app/api/download/apk/route.js", "/api/feed/route": "app/api/feed/route.js", "/api/health/route": "app/api/health/route.js", "/api/interactions/route": "app/api/interactions/route.js", "/api/media/route": "app/api/media/route.js", "/api/mesh/route": "app/api/mesh/route.js", "/api/messages/[id]/route": "app/api/messages/[id]/route.js", "/api/rtc/[action]/route": "app/api/rtc/[action]/route.js", "/api/search/route": "app/api/search/route.js", "/api/settings/route": "app/api/settings/route.js", "/api/users/route": "app/api/users/route.js", "/api/vault/route": "app/api/vault/route.js", "/app/chats/page": "app/app/chats/page.js", "/app/console/diagnostics/page": "app/app/console/diagnostics/page.js", "/app/console/media/page": "app/app/console/media/page.js", "/app/console/mesh/page": "app/app/console/mesh/page.js", "/app/contacts/page": "app/app/contacts/page.js", "/app/feed/page": "app/app/feed/page.js", "/app/media/page": "app/app/media/page.js", "/app/mesh/page": "app/app/mesh/page.js", "/app/page": "app/app/page.js", "/app/people/page": "app/app/people/page.js", "/app/settings/page": "app/app/settings/page.js", "/app/shorts/page": "app/app/shorts/page.js", "/app/u/[username]/page": "app/app/u/[username]/page.js", "/app/vault/page": "app/app/vault/page.js", "/login/page": "app/login/page.js", "/page": "app/page.js", "/register/page": "app/register/page.js" };
+var AppPathRoutesManifest = { "/_global-error/page": "/_global-error", "/_not-found/page": "/_not-found", "/api/auth/route": "/api/auth", "/api/blocks/route": "/api/blocks", "/api/chats/[chatId]/messages/route": "/api/chats/[chatId]/messages", "/api/chats/[chatId]/route": "/api/chats/[chatId]", "/api/chats/route": "/api/chats", "/api/contacts/route": "/api/contacts", "/api/download/apk/route": "/api/download/apk", "/api/feed/route": "/api/feed", "/api/health/route": "/api/health", "/api/interactions/route": "/api/interactions", "/api/media/route": "/api/media", "/api/mesh/route": "/api/mesh", "/api/messages/[id]/route": "/api/messages/[id]", "/api/rtc/[action]/route": "/api/rtc/[action]", "/api/search/route": "/api/search", "/api/settings/route": "/api/settings", "/api/users/route": "/api/users", "/api/vault/route": "/api/vault", "/app/chats/page": "/app/chats", "/app/console/diagnostics/page": "/app/console/diagnostics", "/app/console/media/page": "/app/console/media", "/app/console/mesh/page": "/app/console/mesh", "/app/contacts/page": "/app/contacts", "/app/feed/page": "/app/feed", "/app/media/page": "/app/media", "/app/mesh/page": "/app/mesh", "/app/page": "/app", "/app/people/page": "/app/people", "/app/settings/page": "/app/settings", "/app/shorts/page": "/app/shorts", "/app/u/[username]/page": "/app/u/[username]", "/app/vault/page": "/app/vault", "/login/page": "/login", "/page": "/", "/register/page": "/register" };
 var FunctionsConfigManifest = { "version": 1, "functions": {} };
 var PagesManifest = { "/404": "pages/404.html", "/500": "pages/500.html" };
 process.env.NEXT_BUILD_ID = BuildId;
-process.env.OPEN_NEXT_BUILD_ID = "-839nnC8RM50AB-GDu3My";
+process.env.OPEN_NEXT_BUILD_ID = "c6u0pfmHwt4XtB8THJ_jG";
 process.env.NEXT_PREVIEW_MODE_ID = PrerenderManifest?.preview?.previewModeId;
 init_logger();
 var mod = (init_node_module(), __toCommonJS2(node_module_exports));
