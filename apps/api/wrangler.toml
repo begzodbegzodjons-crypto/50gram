@@ -1,0 +1,62 @@
+# Eski Worker nomiga deploy qilinadi: baza/R2/TURN bindinglari joyida qoladi.
+name = "50gram"
+main = "src/index.ts"
+compatibility_date = "2026-11-10"
+compatibility_flags = ["nodejs_compat"]
+
+# Yangi SPA old tomondan beriladi; API/WS yo'llari doimo Worker ga tushadi.
+[assets]
+directory = "../web/dist"
+binding = "ASSETS"
+# SPA yo'nalishlari (masalan /live?channel=...) index.html ga tushadi.
+# `/* /index.html 200` qoidasi Workers assets da tsiklik hisoblanadi — shuning uchun ishlatilmaydi.
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*", "/media/*", "/ws", "/signal"]
+
+# Oddiy env o'zgaruvchilari (secret emas).
+[vars]
+APP_NAME = "50gram"
+VERSION = "1.0.0"
+
+# Durable Object: barcha realtime ulanishlari bitta "global" xonada boshqariladi.
+[[durable_objects.bindings]]
+name = "REALTIME"
+class_name = "RealtimeRoom"
+
+# Jonli Worker allaqachon v316 gacha migratsiya qilingan — faqat yangi taglar qo'shish mumkin.
+[[migrations]]
+tag = "v317"
+new_sqlite_classes = ["RealtimeRoom"]
+
+# Signaling: realtime dan mustaqil Durable Object (faqat marshrutlash).
+[[durable_objects.bindings]]
+name = "SIGNAL"
+class_name = "SignalRoom"
+
+[[migrations]]
+tag = "v318"
+new_sqlite_classes = ["SignalRoom"]
+
+# Media fayllari eski bucketda saqlanadi (/media/<key> eski URLlari ishlaydi).
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "50gram-files"
+preview_bucket_name = "50gram-files"
+
+# Secretlar wrangler bilan o'rnatiladi (faylda hech qachon qiymat yo'q):
+#   npx wrangler secret put DATABASE_URL
+#   npx wrangler secret put TIDB_DATABASE_URL   # zaxira (eski binding)
+#   npx wrangler secret put TIDB_URL            # eski zaxira binding
+#   npx wrangler secret put JWT_SECRET
+#   npx wrangler secret put SESSION_SECRET      # eski nuri_session cookie imzosi
+#   npx wrangler secret put INTERNAL_SECRET
+#   npx wrangler secret put SMS_WEBHOOK_URL   # faqat SMS_ENABLED=true bo'lsa ishlatiladi
+#   npx wrangler secret put SMS_WEBHOOK_TOKEN
+# Tasdiqlash kodi SMS o'rniga ilovada ko'rsatiladi: ALLOW_DEMO_OTP shart emas.
+#   npx wrangler secret put TURN_USERNAME       # Cloudflare Realtime TURN key ID
+#   npx wrangler secret put TURN_CREDENTIAL     # TURN API token
+#   npx wrangler secret put CF_API_TOKEN        # zaxira token
+#   npx wrangler secret put MEDIA_PUBLIC_BASE_URL # ixtiyoriy (eski binding)
+# Web Push: yopiq ilovaga xabar/qo'ng'iroq bildirishnomasi yuborish uchun juftlik.
+#   npx wrangler secret put VAPID_PUBLIC_KEY   # 65 baytlik P-256 nuqtasi (base64url)
+#   npx wrangler secret put VAPID_PRIVATE_KEY  # 32 baytlik P-256 kaliti (base64url)

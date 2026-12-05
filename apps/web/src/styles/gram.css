@@ -1,0 +1,38 @@
+/* ============================================================================
+   v327 — "50 GRAM ZBEKISTON №1" dizayn qatlami
+   (arxiv: 50 Gram Zbekiston No1.tar.gz → index.css — BITTA O'ZGARTIRILMAGAN)
+   ========================================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Unbounded:wght@600;800&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root{
+  --primary:#0da678;
+  --primary-2:#f2c94c;
+  --accent:#0da678;
+  --bg:#f4f6f2;
+  --card:#ffffff;
+  --card-2:#eef3ec;
+  --text:#101815;
+  --muted:#6b7a71;
+  --line:#e2e9e2;
+  --chat-bg:#eef3ee;
+  --safe-area-inset-top: env(safe-area-inset-top, 0px);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--text)}
+.font-logo{font-family:'Unbounded',system-ui,sans-serif}
+.no-scrollbar::-webkit-scrollbar{display:none}
+.no-scrollbar{scrollbar-width:none}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes pulse-ring{0%{transform:scale(1);opacity:.6}100%{transform:scale(1.9);opacity:0}}
+@keyframes shimmer{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes storybar{from{width:0%}to{width:100%}}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.anim-float{animation:floaty 3.2s ease-in-out infinite}
+.anim-shimmer{background-size:200% 200%;animation:shimmer 5s ease infinite}
+.story-progress{animation:storybar 6s linear forwards}
+.pulse-ring:before{content:"";position:absolute;inset:0;border-radius:9999px;border:2px solid var(--primary);animation:pulse-ring 1.6s ease-out infinite}
+.chat-bubble{overflow-wrap:anywhere}

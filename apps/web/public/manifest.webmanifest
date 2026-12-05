@@ -1,0 +1,20 @@
+{
+  "name": "50gram — muloqot va kontent",
+  "short_name": "50gram",
+  "description": "Xabarlar, qo'ng'iroqlar, reels va jonli efirlar bir ilovada.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b0d12",
+  "theme_color": "#0b0d12",
+  "lang": "uz",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
