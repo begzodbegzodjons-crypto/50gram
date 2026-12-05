@@ -234,3 +234,46 @@ export async function blockNeighbors(height: number) {
     .limit(1);
   return { prev: prevRows[0] ?? null, next: nextRows[0] ?? null };
 }
+
+/* ------------------------------------------------------------------ */
+/*  Tez yozish navbati (ledger'ga muhrlash fon rejimida)                */
+/* ------------------------------------------------------------------ */
+
+const QUEUE = "ng_block_queue";
+
+function rowsOf(raw: unknown): Record<string, unknown>[] {
+  const x = raw as unknown;
+  if (Array.isArray(x)) {
+    if (Array.isArray((x as unknown[])[0])) return (x as unknown as unknown[][])[0] as Record<string, unknown>[];
+    return x as Record<string, unknown>[];
+  }
+  return (((x as { rows?: unknown[] })?.rows ?? []) as Record<string, unknown>[]);
+}
+
+/** Xabar yuborilganda faqat 1 INSERT — javob darhol qaytadi. */
+export async function queueBlock(tx: Tx) {
+  const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+  await db.execute(
+    sql.raw(
+      `INSERT INTO ${QUEUE} (id, kind, ref_id, payload, created_at) VALUES ('${id}', '${tx.kind}', '${String(tx.refId).replace(/'/g, "")}', '${JSON.stringify(tx.payload ?? {}).replace(/'/g, "''")}', NOW(3))`,
+    ),
+  );
+}
+
+/** Navbatni ledger'ga muhrlash (health / bootstrap 'seal' chaqiruvlarida). */
+export async function flushBlockQueue(limit = 200) {
+  const rows = rowsOf(
+    await db.execute(sql.raw(`SELECT id, kind, ref_id, payload FROM ${QUEUE} ORDER BY created_at LIMIT ${limit}`)),
+  ) as { id: string; kind: string; ref_id: string; payload: string | object }[];
+  if (!rows.length) return { sealed: 0 };
+  const sealed = await sealBatch(
+    rows.map((r) => ({
+      kind: (r.kind as Tx["kind"]) ?? "chat",
+      refId: String(r.ref_id),
+      payload: typeof r.payload === "string" ? (JSON.parse(r.payload || "{}") as Record<string, unknown>) : ((r.payload ?? {}) as Record<string, unknown>),
+    })),
+  );
+  const ids = rows.map((r) => `'${r.id}'`).join(",");
+  await db.execute(sql.raw(`DELETE FROM ${QUEUE} WHERE id IN (${ids})`)).catch(() => undefined);
+  return { sealed: sealed.count };
+}
