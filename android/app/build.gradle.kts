@@ -3,7 +3,10 @@ import java.util.Properties
 val storePass = System.getenv("APK_STORE_PASSWORD") ?: "gram50-release-2026"
 val keystoreFile = file("release.keystore")
 
-plugins { id("com.android.application") }
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+}
 
 android {
     namespace = "uz.gram50.app"
@@ -37,4 +40,5 @@ android {
         }
     }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+    kotlinOptions { jvmTarget = "17" }
 }
