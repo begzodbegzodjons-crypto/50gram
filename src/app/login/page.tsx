@@ -20,8 +20,6 @@ export default async function LoginPage() {
   const user = await getCurrentUser();
   if (user) redirect("/app/chats");
 
-  await ensureLegacyImport().catch(() => null);
-  await ensureMeshCapacity().catch(() => null);
   const health = await publicHealth();
 
   return (

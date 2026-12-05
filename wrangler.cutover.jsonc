@@ -1,4 +1,4 @@
-// CUTOVER: jonli bindinglar (DO nomlari/sinf nomlari, R2, vars) AYNAN saqlangan
+// CUTOVER: production Worker "50gram"
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "50gram",
@@ -32,7 +32,10 @@
   "vars": {
     "APP_NAME": "50gram",
     "VERSION": "1.0.0",
-    "APP_VERSION": "50gram/2.0-tidb"
+    "APP_VERSION": "50gram/2.0-tidb",
+    "R2_ACCOUNT_ID": "2f0715f0c066a682899cb2871f197fb0",
+    "R2_BUCKET": "50gram-files",
+    "APK_R2_KEY": "apk/50gram.apk"
   },
   "observability": {
     "enabled": true

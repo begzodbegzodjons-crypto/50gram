@@ -116,35 +116,48 @@ export const ARCHITECTURE = [
 /*  OMMAGA OCHIQ (hech qanday ichki tafsilot yo'q)                     */
 /* ------------------------------------------------------------------ */
 
+let healthCache: { at: number; data: Awaited<ReturnType<typeof computeHealth>> } | null = null;
+const HEALTH_TTL_MS = 30_000;
+
+/** 30 soniya kesh — TiDB HTTP so'rovlari sonini kamaytiradi (landing tez ochiladi). */
 export async function publicHealth() {
-  const [counts] = await db
-    .select({
-      users: sql<number>`(select count(*) from ng_users)`,
-      messages: sql<number>`(select count(*) from ng_messages)`,
-      posts: sql<number>`(select count(*) from ng_posts)`,
-    })
-    .from(users)
-    .limit(1);
+  const now = Date.now();
+  if (healthCache && now - healthCache.at < HEALTH_TTL_MS) return healthCache.data;
+  const data = await computeHealth();
+  healthCache = { at: now, data };
+  return data;
+}
 
-  const nodeAgg = await db
-    .select({
-      c: sql<number>`count(*)`,
-      latency: sql<number>`coalesce(avg(latency_ms),0)`,
-      uptime: sql<number>`coalesce(avg(uptime_pct),0)`,
-      healthy: sql<number>`coalesce(sum(case when status = 'healthy' then 1 else 0 end), 0)`,
-    })
-    .from(nodes);
+async function computeHealth() {
+  const [countsRow, nodeAgg, relayAgg, relays, meta] = await Promise.all([
+    db
+      .select({
+        users: sql<number>`(select count(*) from ng_users)`,
+        messages: sql<number>`(select count(*) from ng_messages)`,
+        posts: sql<number>`(select count(*) from ng_posts)`,
+      })
+      .from(users)
+      .limit(1),
+    db
+      .select({
+        c: sql<number>`count(*)`,
+        latency: sql<number>`coalesce(avg(latency_ms),0)`,
+        uptime: sql<number>`coalesce(avg(uptime_pct),0)`,
+        healthy: sql<number>`coalesce(sum(case when status = 'healthy' then 1 else 0 end), 0)`,
+      })
+      .from(nodes),
+    db
+      .select({
+        c: sql<number>`count(*)`,
+        latency: sql<number>`coalesce(avg(avg_rtt_ms),0)`,
+        quality: sql<number>`coalesce(avg(quality),0)`,
+      })
+      .from(rtcSessions),
+    db.select({ c: sql<number>`count(*)`, latency: sql<number>`coalesce(avg(rtt_ms),0)` }).from(turnNodes),
+    db.select().from(networkMeta).where(sql`${networkMeta.id} = 1`).limit(1),
+  ]);
+  const [counts] = countsRow;
 
-  const relayAgg = await db
-    .select({
-      c: sql<number>`count(*)`,
-      latency: sql<number>`coalesce(avg(avg_rtt_ms),0)`,
-      quality: sql<number>`coalesce(avg(quality),0)`,
-    })
-    .from(rtcSessions);
-
-  const relays = await db.select({ c: sql<number>`count(*)`, latency: sql<number>`coalesce(avg(rtt_ms),0)` }).from(turnNodes);
-  const meta = await db.select().from(networkMeta).where(sql`${networkMeta.id} = 1`).limit(1);
 
   const n = nodeAgg[0];
   const allHealthy = (n?.healthy ?? 0) === (n?.c ?? 0) && (n?.c ?? 0) > 0;

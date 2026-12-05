@@ -62,8 +62,6 @@ const SETTINGS_GROUPS = [
 ];
 
 export default async function LandingPage() {
-  await isolate("core", () => ensureLegacyImport(), null);
-  await isolate("mesh", () => ensureMeshCapacity(), null);
   const health = await isolate("core", publicHealth, {
     status: "degraded",
     headline: "Tizim tekshirilmoqda",
@@ -143,6 +141,10 @@ export default async function LandingPage() {
               <a href="/login" className="btn !px-5 !py-3 !text-[15px]">
                 <Icon name="phone" size={15} />
                 Telefon bilan kirish
+              </a>
+              <a href="/api/download/apk" className="btn !px-5 !py-3 !text-[15px]" title="Android APK">
+                <Icon name="cube" size={15} />
+                Android APK
               </a>
             </div>
 
@@ -365,6 +367,55 @@ export default async function LandingPage() {
         </div>
       </section>
 
+      {/* ANDROID APK */}
+      <section id="apk" className="mx-auto max-w-7xl px-5 pb-20">
+        <div className="card grid gap-6 p-6 sm:p-8 lg:grid-cols-[1.2fr_1fr]">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.14em]" style={{ color: "var(--accent)" }}>Android uchun</p>
+            <h2 className="mt-2 text-[clamp(1.6rem,3vw,2.2rem)] font-bold">50gram ilovasini telefoningizga o'rnating</h2>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed" style={{ color: "var(--text-dim)" }}>
+              To'liq ekranli, tez va qulay Android ilovasi: kamera va mikrofon bilan video qo'ng'iroqlar, fayl yuklash,
+              bildirishnomalar va oflayn kesh. APK to'g'ridan-to'g'ri yuklab olinadi — Play Market kutish shart emas.
+            </p>
+            <ul className="mt-4 grid gap-2 text-[13px] sm:grid-cols-2">
+              {["To'liq ekran (immersive) rejim", "Kamera/mikrofon — video qo'ng'iroqlar", "Fayl va rasm yuklash", "Tashqi havolalar brauzerda", "Android 7.0+ (minSdk 24)", "Hajmi ~4 MB, reklamasiz"].map((f) => (
+                <li key={f} className="flex items-center gap-2" style={{ color: "var(--text-dim)" }}>
+                  <span style={{ color: "var(--accent)" }}><Icon name="check" size={14} /></span>{f}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <a href="/api/download/apk" className="btn btn-primary !px-5 !py-3 !text-[15px]">
+                <Icon name="cube" size={16} /> APK yuklab olish
+              </a>
+              <span className="self-center text-[11.5px]" style={{ color: "var(--text-mute)" }}>
+                O'rnatishda «Noma'lum manbalar»ga ruxsat bering
+              </span>
+            </div>
+          </div>
+          <div className="relative grid place-items-center rounded-2xl p-6" style={{ background: "radial-gradient(70% 70% at 50% 30%, color-mix(in srgb,var(--accent) 16%, transparent), transparent 70%)", border: "1px solid var(--border)" }}>
+            <div className="relative h-[300px] w-[160px] overflow-hidden rounded-[26px] border-2" style={{ borderColor: "var(--border-strong)", background: "#05080b" }}>
+              <span className="absolute left-1/2 top-1.5 h-1 w-10 -translate-x-1/2 rounded-full" style={{ background: "var(--surface-3)" }} />
+              <div className="absolute inset-x-0 top-8 flex items-center gap-2 px-3">
+                <span className="grid h-7 w-7 place-items-center rounded-full font-display text-[10px] font-bold" style={{ background: "linear-gradient(135deg,var(--accent),var(--accent-2))", color: "var(--accent-ink)" }}>50</span>
+                <span className="text-[10px] font-bold text-white/85">50gram</span>
+              </div>
+              <div className="absolute inset-x-2 top-16 space-y-1.5">
+                {[0, 1, 2, 3].map((i) => (
+                  <span key={i} className="block h-8 rounded-xl" style={{ background: i % 2 ? "color-mix(in srgb,var(--accent) 22%, transparent)" : "rgba(255,255,255,.07)", width: `${70 + i * 6}%` }} />
+                ))}
+              </div>
+              <div className="absolute inset-x-0 bottom-0 flex justify-around py-2" style={{ background: "rgba(255,255,255,.05)" }}>
+                {["chat", "feed", "shorts", "phone", "settings"].map((n) => (
+                  <span key={n} className="text-white/70"><Icon name={n as "chat"} size={14} /></span>
+                ))}
+              </div>
+            </div>
+            <p className="mt-4 text-[11.5px]" style={{ color: "var(--text-mute)" }}>versiya 2.0.0 · universal (arm64/armeabi/x86)</p>
+          </div>
+        </div>
+      </section>
+
       <footer className="border-t" style={{ borderColor: "var(--border)" }}>
         <div className="mx-auto flex max-w-7xl flex-col gap-6 px-5 py-10 md:flex-row md:items-center">
           <div className="flex items-center gap-2.5">
@@ -378,6 +429,7 @@ export default async function LandingPage() {
             <a href="#imkoniyatlar" className="hover:text-[var(--accent)]">Imkoniyatlar</a>
             <a href="#qongiroqlar" className="hover:text-[var(--accent)]">Qo'ng'iroqlar</a>
             <a href="#maxfiylik" className="hover:text-[var(--accent)]">Maxfiylik</a>
+            <a href="#apk" className="hover:text-[var(--accent)]">Android APK</a>
             <a href="/login" className="hover:text-[var(--accent)]">Kirish</a>
             <a href="/register" className="hover:text-[var(--accent)]">Ro'yxatdan o'tish</a>
           </div>
