@@ -82,11 +82,10 @@ export default async function LandingPage() {
       <header className="sticky top-0 z-50 border-b backdrop-blur-xl" style={{ borderColor: "var(--border)", background: "color-mix(in srgb, var(--bg) 78%, transparent)" }}>
         <div className="mx-auto flex max-w-7xl items-center gap-4 px-5 py-3">
           <Link href="/" className="flex items-center gap-2.5">
-            <span className="grid h-9 w-9 place-items-center rounded-[11px] font-display text-[15px] font-bold" style={{ background: "linear-gradient(135deg,var(--accent),var(--accent-2))", color: "var(--accent-ink)" }}>
-              50
-            </span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo-50gram.png" alt="50gram logotipi" width={40} height={40} className="h-10 w-10 rounded-full object-cover shadow-[0_4px_18px_rgba(212,175,55,0.35)]" />
             <span className="font-display text-lg font-bold tracking-tight">
-              gram<span style={{ color: "var(--accent)" }}>.</span>
+              50gram<span style={{ color: "var(--accent)" }}>.</span>
             </span>
           </Link>
           <nav className="ml-6 hidden items-center gap-1 text-sm lg:flex">
@@ -165,11 +164,18 @@ export default async function LandingPage() {
 
           <div className="relative">
             <div className="absolute -inset-8 -z-10 hidden lg:block">
-              <div className="absolute inset-0 rounded-full opacity-70 blur-3xl" style={{ background: "radial-gradient(50% 50% at 60% 40%, color-mix(in srgb,var(--accent) 24%, transparent), transparent 70%)" }} />
-              <div className="spinslow absolute inset-6 rounded-full border" style={{ borderColor: "color-mix(in srgb,var(--text) 8%, transparent)" }} />
-              <div className="spinslow absolute inset-16 rounded-full border" style={{ borderColor: "color-mix(in srgb,var(--accent) 14%, transparent)", animationDuration: "40s" }} />
+              <div className="absolute inset-0 rounded-full opacity-70 blur-3xl" style={{ background: "radial-gradient(50% 50% at 60% 40%, color-mix(in srgb,#d4af37 26%, transparent), transparent 70%)" }} />
+              <div className="spinslow absolute inset-6 rounded-full border" style={{ borderColor: "color-mix(in srgb,#d4af37 22%, transparent)" }} />
             </div>
-            <HeroVisual />
+            {/* Nur yaltirab o'tadigan hero rasm */}
+            <div className="shine-wrap relative mx-auto w-full max-w-[440px] overflow-hidden rounded-[28px] border shadow-[0_30px_80px_rgba(0,0,0,0.45)]" style={{ borderColor: "rgba(212,175,55,0.45)" }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/hero-50gram.jpg" alt="50gram — o'zbek super-messenteri" className="block w-full object-cover" />
+              <span className="shine-sweep" aria-hidden="true" />
+              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-4 pb-3 pt-8 text-center">
+                <span className="font-display text-[15px] font-bold text-white">50gram — barcha muloqot bitta ilovada</span>
+              </span>
+            </div>
           </div>
         </div>
       </section>

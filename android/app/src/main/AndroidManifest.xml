@@ -20,6 +20,7 @@
         android:hardwareAccelerated="true"
         android:usesCleartextTraffic="false"
         android:allowBackup="true"
+        android:largeHeap="true"
         android:supportsRtl="true">
         <activity
             android:name=".MainActivity"

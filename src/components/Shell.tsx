@@ -121,8 +121,9 @@ export function Shell({ children }: { children: ReactNode }) {
     <div className="flex h-[100dvh] overflow-hidden">
       {/* RAIL */}
       <aside className="hidden w-[78px] shrink-0 flex-col items-center gap-1 border-r py-4 md:flex" style={{ borderColor: "var(--border)", background: "color-mix(in srgb,var(--bg-2) 70%, transparent)" }}>
-        <Link href="/app/chats" className="mb-3 grid h-10 w-10 place-items-center rounded-[13px] font-display text-[13px] font-bold transition-transform hover:scale-105" style={{ background: "linear-gradient(135deg,var(--accent),var(--accent-2))", color: "var(--accent-ink)" }}>
-          50
+        <Link href="/app/chats" className="mb-3 transition-transform hover:scale-105" title="50gram">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo-50gram.png" alt="50gram" width={42} height={42} className="h-[42px] w-[42px] rounded-[13px] object-cover" />
         </Link>
         {NAV.map((n) => {
           const on = active === n.key;
@@ -176,9 +177,8 @@ export function Shell({ children }: { children: ReactNode }) {
           </button>
 
           <div className="flex items-center gap-2 sm:hidden">
-            <span className="grid h-8 w-8 place-items-center rounded-[10px] font-display text-[12px] font-bold" style={{ background: "linear-gradient(135deg,var(--accent),var(--accent-2))", color: "var(--accent-ink)" }}>
-              50
-            </span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo-50gram.png" alt="50gram" width={32} height={32} className="h-8 w-8 rounded-[10px] object-cover" />
             <span className="font-display text-sm font-bold">{translate(`nav.${active}` as DictKey, settings.language)}</span>
           </div>
 

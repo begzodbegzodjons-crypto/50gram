@@ -431,3 +431,30 @@ select.input {
 .hide-scroll::-webkit-scrollbar {
   display: none;
 }
+
+/* ---------- Logo / hero ustidan nur yaltirashi ---------- */
+.shine-wrap { position: relative; isolation: isolate; }
+.shine-sweep {
+  position: absolute;
+  inset: -20%;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 42%,
+    rgba(255, 255, 255, 0.16) 47%,
+    rgba(255, 255, 255, 0.62) 50%,
+    rgba(255, 255, 255, 0.16) 53%,
+    transparent 58%
+  );
+  mix-blend-mode: screen;
+  animation: shine-sweep 3.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+@keyframes shine-sweep {
+  0% { transform: translateX(-70%) rotate(0.001deg); }
+  55% { transform: translateX(70%) rotate(0.001deg); }
+  100% { transform: translateX(70%) rotate(0.001deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shine-sweep { animation: none; opacity: 0; }
+}

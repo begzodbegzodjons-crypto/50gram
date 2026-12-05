@@ -20,7 +20,10 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.ProgressBar
+import android.widget.TextView
 
 /**
  * 50gram Android — to'liq ekranli WebView ilovasi.
@@ -33,6 +36,8 @@ class MainActivity : Activity() {
 
     private lateinit var web: WebView
     private lateinit var progress: ProgressBar
+    private lateinit var splash: LinearLayout
+    private var loadedOnce = false
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var pendingPermission: PermissionRequest? = null
 
@@ -52,6 +57,25 @@ class MainActivity : Activity() {
         progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
             isIndeterminate = false
             progress = 5
+        }
+
+        // SPLASH: logo markazda — sahifa yuklanguncha ko'rinadi (oq ekran yo'q)
+        splash = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = android.view.Gravity.CENTER
+            setBackgroundColor(0xFF080B0F.toInt())
+            val logo = ImageView(context).apply {
+                setImageResource(R.drawable.splash_logo)
+                adjustViewBounds = true
+            }
+            val lp = LinearLayout.LayoutParams(dp(150), dp(150)); lp.bottomMargin = dp(18)
+            addView(logo, lp)
+            val name = TextView(context).apply {
+                text = "50gram yuklanmoqda…"
+                textSize = 14f
+                setTextColor(0xFF94A5B0.toInt())
+            }
+            addView(name)
         }
         web = WebView(this).apply {
             settings.apply {
@@ -81,11 +105,35 @@ class MainActivity : Activity() {
 
         root.addView(web, FrameLayout.LayoutParams(-1, -1))
         root.addView(progress, FrameLayout.LayoutParams(-1, dp(2)).apply { topMargin = 0 })
+        root.addView(splash, FrameLayout.LayoutParams(-1, -1))
         setContentView(root)
 
         CookieManager.getInstance().apply { setAcceptCookie(true); setAcceptThirdPartyCookies(web, true) }
 
         web.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView, url: String?) {
+                super.onPageFinished(view, url)
+                if (!loadedOnce) {
+                    loadedOnce = true
+                    splash.animate().alpha(0f).setDuration(260).withEndAction { splash.visibility = View.GONE }.start()
+                }
+            }
+
+            override fun onReceivedError(view: WebView, request: android.webkit.WebResourceRequest, error: android.webkit.WebResourceError) {
+                super.onReceivedError(view, request, error)
+                if (request.isForMainFrame) showError("Internet aloqasi yo'q yoki server javob bermadi")
+            }
+
+            override fun onReceivedHttpError(view: WebView, request: android.webkit.WebResourceRequest, response: android.webkit.WebResourceResponse) {
+                super.onReceivedHttpError(view, request, response)
+                if (request.isForMainFrame && response.responseStatusCode >= 500) showError("Server vaqtincha band (HTTP " + response.responseStatusCode + ")")
+            }
+
+            override fun onReceivedSslError(view: WebView, handler: android.webkit.SslErrorHandler, error: android.net.http.SslError) {
+                handler.cancel()
+                showError("Xavfsizlik sertifikati xatosi")
+            }
+
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val url = request.url.toString()
                 val host = request.url.host ?: ""
@@ -146,6 +194,12 @@ class MainActivity : Activity() {
             } catch (_: Exception) { }
         }
 
+        // Eski WebView (Chrome < 90) zamonaviy JS sintaksisini o'qiy olmaydi → oq ekran o'rniga ogohlantirish
+        val chromeMajor = Regex("Chrome/(\\d+)").find(web.settings.userAgentString)?.groupValues?.get(1)?.toIntOrNull() ?: 0
+        if (chromeMajor in 1 until 90) {
+            showError("Telefoningizdagi WebView juda eski (Chrome $chromeMajor). Iltimos, Google Play'dan \"Android System WebView\" ni yangilang yoki brauzerda oching.")
+        }
+
         if (savedInstanceState != null) web.restoreState(savedInstanceState)
         else web.loadUrl(if (intent?.data != null) intent.data.toString() else START)
     }
@@ -172,6 +226,48 @@ class MainActivity : Activity() {
             if (resultCode != RESULT_OK) { cb.onReceiveValue(null); return }
             val uri = data?.data
             cb.onReceiveValue(if (uri != null) WebChromeClient.FileChooserParams.parseResult(resultCode, data) else null)
+        }
+    }
+
+    /** WebView render jarayoni qulasa — ilova yopilmaydi, aktivlik qayta yaratiladi. */
+    override fun onRenderProcessGone(view: WebView, detail: android.webkit.RenderProcessGoneDetail): Boolean {
+        runOnUiThread {
+            try { web.destroy() } catch (_: Exception) { }
+            recreate()
+        }
+        return true
+    }
+
+    private fun showError(message: String) {
+        runOnUiThread {
+            splash.visibility = View.VISIBLE
+            splash.alpha = 1f
+            splash.removeAllViews()
+            val icon = ImageView(this).apply { setImageResource(R.drawable.splash_logo); adjustViewBounds = true }
+            splash.addView(icon, LinearLayout.LayoutParams(dp(110), dp(110)).apply { bottomMargin = dp(16) })
+            val txt = TextView(this).apply { text = message; textSize = 13f; setTextColor(0xFFEAF2F4.toInt()); gravity = android.view.Gravity.CENTER; setPadding(dp(32), 0, dp(32), dp(10)) }
+            splash.addView(txt)
+            val retry = TextView(this).apply {
+                text = "QAYTA URINISH"
+                textSize = 14f
+                setTextColor(0xFF04120E.toInt())
+                setBackgroundColor(0xFF14C8A0.toInt())
+                setPadding(dp(26), dp(10), dp(26), dp(10))
+                gravity = android.view.Gravity.CENTER
+                setOnClickListener { splash.visibility = View.GONE; web.reload() }
+            }
+            splash.addView(retry)
+            val browser = TextView(this).apply {
+                text = "Brauzerda ochish"
+                textSize = 12f
+                setTextColor(0xFF94A5B0.toInt())
+                gravity = android.view.Gravity.CENTER
+                setPadding(0, dp(12), 0, 0)
+                setOnClickListener {
+                    try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(START))) } catch (_: Exception) { }
+                }
+            }
+            splash.addView(browser)
         }
     }
 

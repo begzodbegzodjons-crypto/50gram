@@ -120,9 +120,8 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
   return (
     <div className="card w-full max-w-md p-7 shadow-[var(--shadow)]">
       <Link href="/" className="mb-6 flex items-center gap-2.5">
-        <span className="grid h-10 w-10 place-items-center rounded-[12px] font-display text-base font-bold" style={{ background: "linear-gradient(135deg,var(--accent),var(--accent-2))", color: "var(--accent-ink)" }}>
-          50
-        </span>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo-50gram.png" alt="50gram" width={44} height={44} className="h-11 w-11 rounded-[12px] object-cover" />
         <span className="font-display text-xl font-bold">
           gram<span style={{ color: "var(--accent)" }}>.</span>
         </span>
