@@ -129,6 +129,15 @@ class MainActivity : Activity() {
                 showError("Xavfsizlik sertifikati xatosi")
             }
 
+            /** Render jarayoni qulasa — ilova yopilmaydi, aktivlik qayta yaratiladi. */
+            override fun onRenderProcessGone(view: WebView, detail: android.webkit.RenderProcessGoneDetail): Boolean {
+                runOnUiThread {
+                    try { view.destroy() } catch (_: Exception) { }
+                    recreate()
+                }
+                return true
+            }
+
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val url = request.url.toString()
                 val host = request.url.host ?: ""
@@ -222,15 +231,6 @@ class MainActivity : Activity() {
             val uri = data?.data
             cb.onReceiveValue(if (uri != null) WebChromeClient.FileChooserParams.parseResult(resultCode, data) else null)
         }
-    }
-
-    /** WebView render jarayoni qulasa — ilova yopilmaydi, aktivlik qayta yaratiladi. */
-    override fun onRenderProcessGone(view: WebView, detail: android.webkit.RenderProcessGoneDetail): Boolean {
-        runOnUiThread {
-            try { web.destroy() } catch (_: Exception) { }
-            recreate()
-        }
-        return true
     }
 
     private fun showError(message: String) {
