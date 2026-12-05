@@ -2,6 +2,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { db, insertReturning, updateReturning } from "@/db";
 import { chatMembers, chats, follows, messages, notifications, users } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
+import { newId } from "@/lib/crypto";
 import { fetchChatMessages } from "@/lib/dto";
 import { queueBlock } from "@/lib/ledger";
 import { isBlockedBetween } from "@/lib/blocks";
@@ -131,7 +132,7 @@ export async function POST(req: Request, ctx: Ctx) {
   // Javobda qayta o'qish YO'Q (mijozda optimistic message bor, polling yangilaydi) — 2-3 so'rov tejaldi
   return Response.json({
     message: {
-      id: row!.id,
+      id: msgId,
       chatId,
       senderId: user.id,
       sender: { id: user.id, username: user.username, name: user.name, avatarUrl: user.avatarUrl, verified: user.verified, premium: user.premium, status: user.status },
@@ -147,7 +148,7 @@ export async function POST(req: Request, ctx: Ctx) {
       blockHeight: null,
       blockHash: null,
       reactions: [],
-      createdAt: row!.createdAt.toISOString(),
+      createdAt: new Date().toISOString(),
     },
     sealed: "queued",
   });
