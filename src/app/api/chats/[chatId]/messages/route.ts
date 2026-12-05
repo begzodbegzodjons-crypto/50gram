@@ -106,7 +106,9 @@ export async function POST(req: Request, ctx: Ctx) {
     }
   }
 
+  const msgId = newId();
   const [row] = await insertReturning(messages, {
+      id: msgId,
       chatId,
       senderId: user.id,
       kind,
