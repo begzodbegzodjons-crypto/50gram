@@ -26,6 +26,21 @@ const KIND_STYLE: Record<string, { color: string; icon: "bolt" | "layers" | "ima
   short: { color: "#ff5d73", icon: "image" },
 };
 
+async function uploadMedia(f: File): Promise<string> {
+  const pres = await api<{ key: string; url: string; publicUrl: string }>(
+    `/api/media?presign=1&ct=${encodeURIComponent(f.type || "application/octet-stream")}&name=${encodeURIComponent(f.name || "file.bin")}`,
+  );
+  const up = await fetch(pres.url, { method: "PUT", headers: { "Content-Type": f.type || "application/octet-stream" }, body: f });
+  if (!up.ok) {
+    // presigned yo'l bermasa — Worker orqali zaxira yo'l
+    const fd = new FormData();
+    fd.append("file", f);
+    const r2 = await (await fetch("/api/media", { method: "POST", body: fd })).json() as { url: string };
+    return r2.url;
+  }
+  return pres.publicUrl;
+}
+
 export function LentaClient({ initial }: { initial: LentaItem[] }) {
   const router = useRouter();
   const { user, toast, settings } = useApp();
@@ -139,9 +154,7 @@ export function LentaClient({ initial }: { initial: LentaItem[] }) {
 
   async function uploadFile(f: File) {
     try {
-      const fd = new FormData();
-      fd.append("file", f);
-      const r = await (await fetch("/api/media", { method: "POST", body: fd })).json() as { url: string };
+      const r = { url: await uploadMedia(f) };
       setMedia(r.url); toast("Media yuklandi", "ok");
     } catch (e) { toast(e instanceof Error ? e.message : "Yuklanmadi", "err"); }
   }

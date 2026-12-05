@@ -145,6 +145,33 @@ export async function r2Head(key: string) {
   return { exists: res.ok, size: Number(res.headers.get("content-length") ?? 0), contentType: res.headers.get("content-type") };
 }
 
+/** Yuklash uchun imzolangan PUT havolasi — klient to'g'ridan-to'g'ri R2'ga yozadi (Worker orqali o'tmaydi). */
+export function r2SignedPut(key: string, contentType: string, ttlSec = 600) {
+  const cfg = r2Config();
+  if (!cfg) throw new Error("R2 sozlanmagan");
+  const { amzdate, datestamp } = amzDate();
+  const host = new URL(cfg.endpoint).host;
+  const canonicalUri = encodePath(`/${cfg.bucket}/${key}`);
+  const credentialScope = `${datestamp}/${REGION}/${SERVICE}/aws4_request`;
+  const query: Record<string, string> = {
+    "X-Amz-Algorithm": "AWS4-HMAC-SHA256",
+    "X-Amz-Credential": `${cfg.accessKeyId}/${credentialScope}`,
+    "X-Amz-Date": amzdate,
+    "X-Amz-Expires": String(ttlSec),
+    "X-Amz-SignedHeaders": "content-type;host",
+  };
+  const canonicalHeaders = `content-type:${contentType}\nhost:${host}\n`;
+  const signedHeaders = "content-type;host";
+  const canonicalQuery = Object.keys(query)
+    .sort()
+    .map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(query[k]!)}`)
+    .join("&");
+  const canonicalRequest = ["PUT", canonicalUri, canonicalQuery, canonicalHeaders, signedHeaders, "UNSIGNED-PAYLOAD"].join("\n");
+  const stringToSign = ["AWS4-HMAC-SHA256", amzdate, credentialScope, sha256hex(canonicalRequest)].join("\n");
+  const signature = createHmac("sha256", signingKey(cfg.secretAccessKey, datestamp)).update(stringToSign).digest("hex");
+  return `${cfg.endpoint}${canonicalUri}?${canonicalQuery}&X-Amz-Signature=${signature}`;
+}
+
 /** Obyektga vaqtincha imzolangan havola (maxfiy bucket uchun). */
 export function r2SignedGet(key: string, ttlSec = 900) {
   const cfg = r2Config();

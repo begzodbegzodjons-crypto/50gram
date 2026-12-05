@@ -21,6 +21,21 @@ function fileToBase64(file: File): Promise<string> {
 
 type Suggestion = UserLite & { hasChat?: boolean; isFollowing?: boolean };
 
+async function uploadMedia(f: File): Promise<string> {
+  const pres = await api<{ key: string; url: string; publicUrl: string }>(
+    `/api/media?presign=1&ct=${encodeURIComponent(f.type || "application/octet-stream")}&name=${encodeURIComponent(f.name || "file.bin")}`,
+  );
+  const up = await fetch(pres.url, { method: "PUT", headers: { "Content-Type": f.type || "application/octet-stream" }, body: f });
+  if (!up.ok) {
+    // presigned yo'l bermasa — Worker orqali zaxira yo'l
+    const fd = new FormData();
+    fd.append("file", f);
+    const r2 = await (await fetch("/api/media", { method: "POST", body: fd })).json() as { url: string };
+    return r2.url;
+  }
+  return pres.publicUrl;
+}
+
 export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
   const params = useSearchParams();
   const { user, toast, settings } = useApp();
@@ -522,9 +537,7 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
                             e.target.value = "";
                             if (!f) return;
                             try {
-                              const fd = new FormData();
-                              fd.append("file", f);
-                              const res = await (await fetch("/api/media", { method: "POST", body: fd })).json() as { url: string; size: number };
+                              const res = { url: await uploadMedia(f), size: f.size };
                               await send(f.type.startsWith("video") ? "video" : "image", res.url);
                               toast(`Yuklandi (${Math.round(res.size / 1024)} KB) va yuborildi`, "ok");
                             } catch (err) {

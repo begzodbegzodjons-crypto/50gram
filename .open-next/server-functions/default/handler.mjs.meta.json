@@ -3692,7 +3692,7 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/node_modules/next/dist/server/load-manifest.external.js": {
-      "bytes": 124364,
+      "bytes": 124495,
       "imports": [
         {
           "path": "path",
@@ -5312,7 +5312,7 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/chunks/src_lib_r2_ts_0ceyylk71_rd8._.js": {
-      "bytes": 4068,
+      "bytes": 4783,
       "imports": [],
       "format": "cjs"
     },
@@ -5418,7 +5418,7 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/chunks/_1pprqqx6vhplf._.js": {
-      "bytes": 8381,
+      "bytes": 8605,
       "imports": [],
       "format": "cjs"
     },
@@ -5736,7 +5736,7 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/chunks/ssr/src_components_ChatsClient_tsx_0w1tzatwamdus._.js": {
-      "bytes": 40691,
+      "bytes": 41047,
       "imports": [],
       "format": "cjs"
     },
@@ -5974,7 +5974,7 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/chunks/ssr/src_components_LentaClient_tsx_039kh2pft4oyr._.js": {
-      "bytes": 19593,
+      "bytes": 19925,
       "imports": [],
       "format": "cjs"
     },
@@ -12331,7 +12331,7 @@
           "bytesInOutput": 513
         },
         ".open-next/server-functions/default/node_modules/next/dist/server/load-manifest.external.js": {
-          "bytesInOutput": 131888
+          "bytesInOutput": 132019
         },
         ".open-next/cloudflare-templates/shims/throw.js": {
           "bytesInOutput": 262
@@ -12559,7 +12559,7 @@
           "bytesInOutput": 328
         },
         ".open-next/server-functions/default/.next/server/chunks/src_lib_r2_ts_0ceyylk71_rd8._.js": {
-          "bytesInOutput": 5364
+          "bytesInOutput": 6217
         },
         ".open-next/server-functions/default/.next/server/chunks/_1tb1k_wmwolwi._.js": {
           "bytesInOutput": 16213
@@ -12592,7 +12592,7 @@
           "bytesInOutput": 306
         },
         ".open-next/server-functions/default/.next/server/chunks/_1pprqqx6vhplf._.js": {
-          "bytesInOutput": 11214
+          "bytesInOutput": 11518
         },
         ".open-next/server-functions/default/.next/server/chunks/_next-internal_server_app_api_media_route_actions_08_28_1c7w9t_.js": {
           "bytesInOutput": 313
@@ -12709,7 +12709,7 @@
           "bytesInOutput": 17974
         },
         ".open-next/server-functions/default/.next/server/chunks/ssr/src_components_ChatsClient_tsx_0w1tzatwamdus._.js": {
-          "bytesInOutput": 50832
+          "bytesInOutput": 51285
         },
         ".open-next/server-functions/default/.next/server/chunks/ssr/src_components_providers_tsx_20sg2w2hijgn3._.js": {
           "bytesInOutput": 11239
@@ -12796,7 +12796,7 @@
           "bytesInOutput": 5751
         },
         ".open-next/server-functions/default/.next/server/chunks/ssr/src_components_LentaClient_tsx_039kh2pft4oyr._.js": {
-          "bytesInOutput": 24135
+          "bytesInOutput": 24554
         },
         ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__1il9foaoytsnk._.js": {
           "bytesInOutput": 4864
@@ -13237,7 +13237,7 @@
           "bytesInOutput": 101227
         }
       },
-      "bytes": 6735482
+      "bytes": 6737642
     }
   }
 }

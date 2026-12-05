@@ -1,5 +1,5 @@
 import { requireUser } from "@/lib/auth";
-import { mediaKey, mediaUrlFor, R2_LIMITS, r2Config, r2Head, r2List, r2Put, r2SignedGet } from "@/lib/r2";
+import { mediaKey, mediaUrlFor, R2_LIMITS, r2Config, r2Head, r2List, r2Put, r2SignedGet, r2SignedPut } from "@/lib/r2";
 import { appendBlock } from "@/lib/ledger";
 
 export const dynamic = "force-dynamic";
@@ -10,6 +10,14 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const cfg = r2Config();
   if (!cfg) return Response.json({ error: "R2 sozlanmagan (server muhitida R2_* o'zgaruvchilari yo'q)" }, { status: 503 });
+
+  const presign = url.searchParams.get("presign");
+  if (presign) {
+    const ct = url.searchParams.get("ct") ?? "application/octet-stream";
+    const name = url.searchParams.get("name") ?? "file.bin";
+    const key = mediaKey(me.id, name);
+    return Response.json({ key, url: r2SignedPut(key, ct, 600), publicUrl: mediaUrlFor(key) });
+  }
 
   const key = url.searchParams.get("get");
   if (key) {

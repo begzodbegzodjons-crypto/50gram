@@ -7,6 +7,21 @@ import { Icon } from "@/components/icons";
 import { api, formatCount, timeAgo } from "@/lib/client";
 import type { PostDTO } from "@/lib/types";
 
+async function uploadMedia(f: File): Promise<string> {
+  const pres = await api<{ key: string; url: string; publicUrl: string }>(
+    `/api/media?presign=1&ct=${encodeURIComponent(f.type || "application/octet-stream")}&name=${encodeURIComponent(f.name || "file.bin")}`,
+  );
+  const up = await fetch(pres.url, { method: "PUT", headers: { "Content-Type": f.type || "application/octet-stream" }, body: f });
+  if (!up.ok) {
+    // presigned yo'l bermasa — Worker orqali zaxira yo'l
+    const fd = new FormData();
+    fd.append("file", f);
+    const r2 = await (await fetch("/api/media", { method: "POST", body: fd })).json() as { url: string };
+    return r2.url;
+  }
+  return pres.publicUrl;
+}
+
 export function StoryViewer({ stories, index, onClose, onIndex }: { stories: PostDTO[]; index: number; onClose: () => void; onIndex: (i: number) => void }) {
   const [progress, setProgress] = useState(0);
   const story = stories[index];
@@ -444,9 +459,7 @@ export function FeedClient({ initialPosts, stories }: { initialPosts: PostDTO[];
                 e.target.value = "";
                 if (!f) return;
                 try {
-                  const fd = new FormData();
-                  fd.append("file", f);
-                  const res = await (await fetch("/api/media", { method: "POST", body: fd })).json() as { url: string };
+                  const res = { url: await uploadMedia(f) };
                   setMediaUrl(res.url);
                   toast("Media R2'ga yuklandi", "ok");
                 } catch (err) {
