@@ -1,26 +1,50 @@
 /**
- * Lokal MySQL/MariaDB drayveri (TCP) — TiDB portini sinovdan o'tkazish uchun.
- * Ishlab chiqarishda (Workers) index.tidb.ts ishlatiladi.
+ * Lokal MySQL/MariaDB drayveri (TCP) — LAZY: build vaqtida ulanish OCHILMAYDI.
+ * Birinchi so'rovda pool yaratiladi (CI'da DATABASE_URL bo'lmasa ham build o'tadi).
  */
 import mysql from "mysql2/promise";
 import { drizzle } from "drizzle-orm/mysql2";
 import * as schema from "./schema";
-import { newId } from "@/lib/crypto";
 
-const databaseUrl = process.env.TIDB_DATABASE_URL || process.env.DATABASE_URL;
-if (!databaseUrl) throw new Error("DATABASE_URL is required");
+type Box = { pool: mysql.Pool; db: ReturnType<typeof drizzle<typeof schema>> };
+const g = globalThis as typeof globalThis & { __g50mysql?: Box };
 
-export const pool = mysql.createPool({
-  uri: databaseUrl,
-  connectionLimit: Number(process.env.MYSQL_POOL_SIZE ?? 8),
-  charset: "utf8mb4_unicode_ci",
-  timezone: "Z",
-  decimalNumbers: true,
+function init(): Box {
+  if (!g.__g50mysql) {
+    const url = process.env.TIDB_DATABASE_URL || process.env.DATABASE_URL;
+    if (!url) throw new Error("DATABASE_URL is required");
+    const pool = mysql.createPool({
+      uri: url,
+      connectionLimit: Number(process.env.MYSQL_POOL_SIZE ?? 8),
+      charset: "utf8mb4_unicode_ci",
+      timezone: "Z",
+      decimalNumbers: true,
+    });
+    // schema turi dialekt almashtirilgandan keyin mos keladi (mysql varianti)
+    const db = drizzle(pool, { schema: schema as never, mode: "default", logger: false }) as unknown as Box["db"];
+    g.__g50mysql = { pool, db };
+  }
+  return g.__g50mysql!;
+}
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+export const pool: mysql.Pool = new Proxy({} as mysql.Pool, {
+  get(_t, prop) {
+    const target = init().pool as any;
+    const v = target[prop];
+    return typeof v === "function" ? v.bind(target) : v;
+  },
 });
 
-// schema turi dialekt almashtirilgandan keyin mos keladi (mysql varianti)
-export const db = drizzle(pool, { schema: schema as never, mode: "default", logger: false });
+export const db = new Proxy({} as Box["db"], {
+  get(_t, prop) {
+    const target = init().db as any;
+    const v = target[prop];
+    return typeof v === "function" ? v.bind(target) : v;
+  },
+}) as Box["db"];
 
+/** O'qish so'rovlari uchun tranzient xatolarda qayta urinish (yozishda dublikat xavfi bor). */
 export async function withReadRetry<T>(fn: () => Promise<T>, attempts = 3): Promise<T> {
   let lastErr: unknown;
   for (let i = 0; i < attempts; i++) {
@@ -44,13 +68,11 @@ export async function insertReturning(table: any, values: any): Promise<any[]> {
     const row = { ...v } as Record<string, unknown>;
     const hasAuto = !("id" in row);
     if (hasAuto) {
-      if (!row.createdAt) row.createdAt = new Date();
       const res = await db.insert(table as never).values(row as never).$returningId();
       out.push({ ...row, ...(res[0] ?? {}) });
     } else {
-      if (!row.id) row.id = newId();
+      if (!row.id) row.id = newIdSafe();
       if (!row.createdAt) row.createdAt = new Date();
-      if ("lastSeen" in row && !row.lastSeen) row.lastSeen = new Date();
       try {
         await db.insert(table as never).values(row as never);
       } catch (e) {
@@ -62,8 +84,13 @@ export async function insertReturning(table: any, values: any): Promise<any[]> {
   return out;
 }
 
-/** UPDATE ... RETURNING o'rniga: yangilash → where bo'yicha qayta o'qish. */
+/** UPDATE … RETURNING o'rniga: yangilash → where bo'yicha qayta o'qish. */
 export async function updateReturning(table: any, set: any, where: any): Promise<any[]> {
   await db.update(table as never).set(set as never).where(where as never);
-  return db.select().from(table as never).where(where as never).limit(1) as unknown as Promise<Record<string, unknown>[]>;
+  return db.select().from(table as never).where(where as never).limit(1) as unknown as Promise<any[]>;
+}
+
+function newIdSafe(): string {
+  const { newId } = require("@/lib/crypto") as typeof import("@/lib/crypto");
+  return newId();
 }
