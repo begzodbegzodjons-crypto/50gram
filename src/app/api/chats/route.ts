@@ -2,7 +2,7 @@ import { eq, inArray, sql } from "drizzle-orm";
 import { db, insertReturning, updateReturning } from "@/db";
 import { chatMembers, chats, follows, users } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
-import { fetchChats } from "@/lib/dto";
+import { fetchChats, invalidate, memo } from "@/lib/dto";
 import { appendBlock } from "@/lib/ledger";
 import { ensureChatExists } from "@/lib/legacy";
 
@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET(req: Request) {
   const user = await requireUser();
-  const list = await fetchChats(user.id);
+  const list = await memo(`chats:${user.id}`, 8_000, () => fetchChats(user.id));
 
   const { searchParams } = new URL(req.url);
   const q = searchParams.get("q")?.trim();

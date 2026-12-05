@@ -25,19 +25,26 @@ export default async function PeoplePage() {
 
   const followingSet = new Set(followRows.map((f) => f.followingId));
 
-  const enriched = await Promise.all(
-    rows.map(async (u) => {
-      const [s] = await db
-        .select({
-          followers: sql<number>`(select count(*) from follows where following_id = ${u.id})`,
-          following: sql<number>`(select count(*) from follows where follower_id = ${u.id})`,
-          postsCount: sql<number>`(select count(*) from ng_posts where author_id = ${u.id} and kind <> 'story')`,
-        })
-        .from(users)
-        .where(eq(users.id, u.id));
-      return { ...userLite(u, { ...(s ?? {}), isFollowing: followingSet.has(u.id) }), isMe: u.id === me.id };
+  // Bitta so'rovda barcha statistika (Workers subrequest limiti 50 — ko'p so'rov xato beradi)
+  const rowsWithStats = await db
+    .select({
+      u: users,
+      followers: sql<number>`(select count(*) from ng_follows where following_id = ${users.id})`,
+      following: sql<number>`(select count(*) from ng_follows where follower_id = ${users.id})`,
+      postsCount: sql<number>`(select count(*) from ng_posts where author_id = ${users.id} and kind <> 'story')`,
+    })
+    .from(users)
+    .limit(60);
+
+  const enriched = rowsWithStats.map((r) => ({
+    ...userLite(r.u, {
+      followers: Number(r.followers ?? 0),
+      following: Number(r.following ?? 0),
+      postsCount: Number(r.postsCount ?? 0),
+      isFollowing: followingSet.has(r.u.id),
     }),
-  );
+    isMe: r.u.id === me.id,
+  }));
 
   return <PeopleClient initial={enriched} trending={trending} />;
 }

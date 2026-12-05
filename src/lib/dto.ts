@@ -15,6 +15,26 @@ import type { ChatDTO, CommentDTO, MessageDTO, PostDTO, UserLite } from "@/lib/t
 
 type UserRow = typeof users.$inferSelect;
 
+const memCache = new Map<string, { at: number; data: unknown }>();
+
+/** Workers izolyatori xotirasida qisqa muddatli kesh — TiDB HTTP so'rovlari sonini kamaytiradi. */
+export async function memo<T>(key: string, ttlMs: number, fn: () => Promise<T>): Promise<T> {
+  const hit = memCache.get(key);
+  if (hit && Date.now() - hit.at < ttlMs) return hit.data as T;
+  const data = await fn();
+  memCache.set(key, { at: Date.now(), data });
+  if (memCache.size > 400) {
+    const oldest = [...memCache.entries()].sort((a, b) => a[1].at - b[1].at).slice(0, 100);
+    for (const [k] of oldest) memCache.delete(k);
+  }
+  return data;
+}
+
+/** Yozuvdan keyin keshni tozalash. */
+export function invalidate(prefix: string) {
+  for (const k of [...memCache.keys()]) if (k.startsWith(prefix)) memCache.delete(k);
+}
+
 export function userLite(u: UserRow, extra?: Partial<UserLite>): UserLite {
   return {
     id: u.id,

@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { db, insertReturning, updateReturning } from "@/db";
 import { posts, users } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
-import { fetchPosts } from "@/lib/dto";
+import { fetchPosts, invalidate, memo } from "@/lib/dto";
 import { appendBlock } from "@/lib/ledger";
 
 export const dynamic = "force-dynamic";
@@ -25,7 +25,7 @@ export async function GET(req: Request) {
     return Response.json({ stories: stories.map((s) => ({ ...s, storyCount: counts.get(s.author.id) ?? 1 })), all });
   }
 
-  const list = await fetchPosts(user.id, kind, { limit, offset, authorId });
+  const list = await memo(`${kind}:${user.id}:${offset}:${authorId ?? ""}`, 15_000, () => fetchPosts(user.id, kind, { limit, offset, authorId }));
   return Response.json({ posts: list, kind });
 }
 
@@ -71,6 +71,8 @@ export async function POST(req: Request) {
   }).catch(() => null);
 
   if (block) await db.update(posts).set({ blockHash: block.hash }).where(eq(posts.id, row!.id));
+  invalidate("feed:");
+  invalidate("stories:");
 
   await db
     .update(users)

@@ -12,7 +12,7 @@ export default async function ContactsPage() {
   const me = await getCurrentUser();
   if (!me) return null;
 
-  const mine = await db.select().from(contacts).where(eq(contacts.userId, me.id)).orderBy(sql`${contacts.name} nulls last`);
+  const mine = await db.select().from(contacts).where(eq(contacts.userId, me.id)).orderBy(sql`(${contacts.name} IS NULL), ${contacts.name}`);
   const phones = mine.map((c) => c.phone);
   const matchedUsers = phones.length ? await db.select().from(users).where(inArray(users.phone, phones)) : [];
   const byPhone = new Map(matchedUsers.map((u) => [u.phone, u]));
