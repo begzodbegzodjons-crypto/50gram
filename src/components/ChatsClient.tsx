@@ -8,6 +8,10 @@ import { api, clockTime, dayLabel, formatCount, timeAgo } from "@/lib/client";
 import type { ChatDTO, MessageDTO, UserLite } from "@/lib/types";
 import { ChannelManager, CreateChatModal, DiscoverChannels, LivePanel } from "@/components/ChannelExtras";
 
+function inCall() {
+  return typeof window !== "undefined" && !["idle", "ended", undefined].includes((window as unknown as { __g50call?: string }).__g50call);
+}
+
 const QUICK_EMOJI = ["❤", "🔥", "👍", "😂", "😮", "😢", "🙏", "🎉"];
 
 function fileToBase64(file: File): Promise<string> {
@@ -75,7 +79,7 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
 
   useEffect(() => {
     loadChats();
-    const t = setInterval(() => { if (document.visibilityState === "visible") loadChats(); }, 20000);
+    const t = setInterval(() => { if (document.visibilityState === "visible" && !inCall()) loadChats(); }, 20000);
     return () => clearInterval(t);
   }, [loadChats]);
 
@@ -91,7 +95,7 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
   useEffect(() => {
     if (!activeId) return;
     loadMessages(activeId);
-    const t = setInterval(() => { if (document.visibilityState === "visible") loadMessages(activeId); }, 6000);
+    const t = setInterval(() => { if (document.visibilityState === "visible" && !inCall()) loadMessages(activeId); }, 5000);
     return () => clearInterval(t);
   }, [activeId, loadMessages]);
 
@@ -153,8 +157,8 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
         method: "POST",
         body: { text, kind: optimistic.kind, mediaUrl: media ?? undefined, replyToId: reply?.id ?? undefined },
       });
-      await loadMessages(activeId);
-      loadChats();
+      // Optimistic xabar ko'rsatilgan — reload fon rejimida (UI bloklanmaydi)
+      setTimeout(() => { loadMessages(activeId); loadChats(); }, 400);
     } catch (e) {
       setMessages((m) => m.filter((x) => x.id !== optimistic.id));
       setDraft(text);
@@ -200,12 +204,14 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
     }
   }
 
+  const lastTypingSent = useRef(0);
   function onDraftChange(v: string) {
     setDraft(v);
     if (!activeId || !settings.typingIndicator) return;
-    if (typingTimer.current) clearTimeout(typingTimer.current);
+    const now = Date.now();
+    if (now - lastTypingSent.current < 2500) return; // har tugma bosishda so'rov yubormaymiz
+    lastTypingSent.current = now;
     api(`/api/chats/${activeId}/messages`, { method: "POST", body: { typing: true } }).catch(() => undefined);
-    typingTimer.current = setTimeout(() => undefined, 1500);
   }
 
   const grouped = useMemo(() => {

@@ -141,6 +141,8 @@ export function CallProvider({ children }: { children: ReactNode }) {
   const localRef = useRef<MediaStream | null>(null);
   const cameraTrack = useRef<MediaStreamTrack | null>(null);
   const pendingCandidates = useRef<RTCIceCandidateInit[]>([]);
+  const pendingOffer = useRef<RTCSessionDescriptionInit | null>(null);
+  const offerRetry = useRef(0);
   const remoteSet = useRef(false);
   const makingOffer = useRef(false);
   const polite = useRef(true);
@@ -157,9 +159,11 @@ export function CallProvider({ children }: { children: ReactNode }) {
   const startedAt = useRef(0);
   const relayTried = useRef(false);
   const phaseRef = useRef<Phase>("idle");
+  if (typeof window !== "undefined") (window as unknown as { __g50call?: string }).__g50call = "idle";
   const callIdRef = useRef<string | null>(null);
   const peerRef = useRef<Peer | null>(null);
   phaseRef.current = phase;
+  if (typeof window !== "undefined") (window as unknown as { __g50call?: string }).__g50call = phase;
   callIdRef.current = callId;
   peerRef.current = peer;
 
@@ -518,6 +522,22 @@ export function CallProvider({ children }: { children: ReactNode }) {
     }
   }, [applyAdvice, log, stats.candidateType]);
 
+  /* ---------------- offer retry: answer kelmasa qayta yuborish ---------------- */
+  useEffect(() => {
+    if (phase !== "outgoing" && phase !== "connecting") return;
+    offerRetry.current = 0;
+    const t = setInterval(() => {
+      const pc = pcRef.current;
+      if (!pc || pc.connectionState === "connected") return;
+      if (pc.signalingState === "have-local-offer" && offerRetry.current < 3) {
+        offerRetry.current += 1;
+        log(`Javob kutilmoqda… offer qayta yuborildi (${offerRetry.current}/3)`, "warn");
+        void send("offer", { sdp: pc.localDescription?.toJSON() });
+      }
+    }, 6000);
+    return () => clearInterval(t);
+  }, [phase, log, send]);
+
   /* ---------------- ulanish taymerlari ---------------- */
   useEffect(() => {
     if (phase !== "connecting" && phase !== "outgoing") return;
@@ -574,7 +594,12 @@ export function CallProvider({ children }: { children: ReactNode }) {
 
           if (s.kind === "offer") {
             const desc = s.payload.sdp as RTCSessionDescriptionInit;
-            if (!pc) continue;
+            if (!pc) {
+              // PC accept'dan keyin yaratiladi — offer'ni saqlab turamiz, yo'qotmaymiz!
+              pendingOffer.current = desc;
+              continue;
+            }
+            pendingOffer.current = desc;
             const collision = desc.type === "offer" && (makingOffer.current || pc.signalingState !== "stable");
             if (collision && !polite.current) continue; // impolite: o'z offerimiz ustun
             try {
@@ -718,6 +743,22 @@ export function CallProvider({ children }: { children: ReactNode }) {
       const pc = makePc(res.iceServers, false, res.relay?.name ?? "MediaGrid");
       await attachLocal(pc, kind === "video");
       await send("accept", {});
+      // Offer accept'dan oldin kelgan bo'lsa — darhol qo'llaymiz va javob yuboramiz
+      if (pendingOffer.current) {
+        try {
+          await pc.setRemoteDescription(new RTCSessionDescription(pendingOffer.current));
+          remoteSet.current = true;
+          await flushCandidates();
+          const answer = await pc.createAnswer();
+          await pc.setLocalDescription(answer);
+          await send("answer", { sdp: pc.localDescription?.toJSON() }, peerRef.current?.id ?? null);
+          pendingOffer.current = null;
+          setPhase("connecting");
+          log("Offer qabul qilindi · javob yuborildi", "ok");
+        } catch (e) {
+          log(`SDP xatosi: ${e instanceof Error ? e.message : "noma'lum"}`, "critical");
+        }
+      }
       log("Qabul qilindi · audio-first siyosati faol", "ok");
     } catch (e) {
       toast(e instanceof Error ? e.message : "Qabul qilinmadi", "err");
