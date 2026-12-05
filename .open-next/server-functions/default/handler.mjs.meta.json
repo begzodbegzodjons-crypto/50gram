@@ -3692,7 +3692,7 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/node_modules/next/dist/server/load-manifest.external.js": {
-      "bytes": 124368,
+      "bytes": 124370,
       "imports": [
         {
           "path": "path",
@@ -5665,7 +5665,7 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/chunks/ssr/src_components_1fg7173rloy0i._.js": {
-      "bytes": 14889,
+      "bytes": 14965,
       "imports": [],
       "format": "cjs"
     },
@@ -5908,7 +5908,7 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/chunks/ssr/src_components_LentaClient_tsx_039kh2pft4oyr._.js": {
-      "bytes": 18549,
+      "bytes": 19741,
       "imports": [],
       "format": "cjs"
     },
@@ -12235,7 +12235,7 @@
           "bytesInOutput": 513
         },
         ".open-next/server-functions/default/node_modules/next/dist/server/load-manifest.external.js": {
-          "bytesInOutput": 131892
+          "bytesInOutput": 131894
         },
         ".open-next/cloudflare-templates/shims/throw.js": {
           "bytesInOutput": 262
@@ -12607,7 +12607,7 @@
           "bytesInOutput": 38882
         },
         ".open-next/server-functions/default/.next/server/chunks/ssr/src_components_1fg7173rloy0i._.js": {
-          "bytesInOutput": 17821
+          "bytesInOutput": 17897
         },
         ".open-next/server-functions/default/.next/server/chunks/ssr/src_components_ChatsClient_tsx_0w1tzatwamdus._.js": {
           "bytesInOutput": 50809
@@ -12697,7 +12697,7 @@
           "bytesInOutput": 5751
         },
         ".open-next/server-functions/default/.next/server/chunks/ssr/src_components_LentaClient_tsx_039kh2pft4oyr._.js": {
-          "bytesInOutput": 22974
+          "bytesInOutput": 24336
         },
         ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__1il9foaoytsnk._.js": {
           "bytesInOutput": 4864
@@ -13138,7 +13138,7 @@
           "bytesInOutput": 101227
         }
       },
-      "bytes": 6720282
+      "bytes": 6721722
     }
   }
 }

@@ -73,6 +73,7 @@
   border-color: var(--border);
 }
 
+@layer base {
 html,
 body {
   height: 100%;
@@ -138,20 +139,6 @@ pre,
     font-size: clamp(1.15rem, 5vw, 1.6rem);
   }
 }
-
-/* Har qanday kenglikda: hech bir element ekrandan chiqmasin */
-* {
-  -webkit-tap-highlight-color: transparent;
-}
-
-section,
-article,
-aside,
-header,
-footer,
-main,
-div {
-  max-width: 100%;
 }
 
 body {

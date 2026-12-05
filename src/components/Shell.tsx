@@ -167,7 +167,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
       {/* MAIN */}
       <div className="flex min-w-0 max-w-full flex-1 flex-col overflow-x-clip">
-        <header className="flex h-14 shrink-0 items-center gap-3 border-b px-4" style={{ borderColor: "var(--border)", background: "color-mix(in srgb,var(--bg) 82%, transparent)", backdropFilter: "blur(12px)" }}>
+        <header className="relative z-40 flex h-14 shrink-0 items-center gap-3 border-b px-4" style={{ borderColor: "var(--border)", background: "color-mix(in srgb,var(--bg) 82%, transparent)", backdropFilter: "blur(12px)" }}>
           <button onClick={() => setPaletteOpen(true)} className="btn btn-ghost hidden min-w-[240px] justify-start gap-2 !px-3 !py-2 text-[13px] font-normal sm:flex" style={{ color: "var(--text-mute)", border: "1px solid var(--border)" }}>
             <Icon name="search" size={15} />
             Qidirish: odam, chat, xabar, post…
@@ -193,7 +193,7 @@ export function Shell({ children }: { children: ReactNode }) {
                 {unreadNotes > 0 && <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full" style={{ background: "var(--danger)" }} />}
               </button>
               {noteOpen && (
-                <div className="card pop absolute right-0 top-12 z-50 w-[320px] overflow-hidden shadow-[var(--shadow)]">
+                <div className="card pop absolute right-0 top-12 z-[80] max-h-[70vh] w-[300px] overflow-y-auto scroll-thin shadow-[var(--shadow)]">
                   <div className="flex items-center justify-between border-b px-4 py-3" style={{ borderColor: "var(--border)" }}>
                     <p className="text-sm font-bold">Bildirishnomalar</p>
                     <div className="flex items-center gap-2">
@@ -237,7 +237,7 @@ export function Shell({ children }: { children: ReactNode }) {
                 <Icon name="chevron" size={14} className="hidden rotate-90 sm:block" style={{ color: "var(--text-mute)" }} />
               </button>
               {menuOpen && (
-                <div className="card pop absolute right-0 top-12 z-50 w-[248px] overflow-hidden shadow-[var(--shadow)]">
+                <div className="card pop absolute right-0 top-12 z-[80] max-h-[70vh] w-60 overflow-y-auto scroll-thin shadow-[var(--shadow)]">
                   {user && (
                     <div className="border-b px-4 py-3" style={{ borderColor: "var(--border)" }}>
                       <p className="flex items-center gap-1 text-sm font-bold">
@@ -268,7 +268,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main className="scroll-thin min-h-0 min-w-0 flex-1 overflow-x-clip overflow-y-auto pb-16 md:pb-0">{children}</main>
+        <main className="scroll-thin relative z-0 min-h-0 min-w-0 flex-1 overflow-x-clip overflow-y-auto pb-16 md:pb-0">{children}</main>
       </div>
 
       {/* MOBILE NAV */}
