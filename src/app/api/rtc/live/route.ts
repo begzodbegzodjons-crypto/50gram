@@ -93,7 +93,7 @@ export async function POST(req: Request) {
     await db.insert(rtcEvents).values({ id: newId(), callId, userId: me.id, type: "viewer", payload: { event: "viewer.joined" } });
     await db.insert(rtcSignals).values({ callId, fromUserId: me.id, toUserId: live.callerId, kind: "viewer-join", payload: { viewerId: me.id, name: me.name } });
     const relay = live.relayId ? (await db.select().from(turnNodes).where(eq(turnNodes.id, live.relayId)).limit(1))[0] ?? null : (await pickRelay()).relay;
-    const { iceServers } = iceServersFor(relay as Relay | null, me.id);
+    const { iceServers } = await iceServersFor(relay as Relay | null, me.id);
     return Response.json({ ok: true, callId, hostId: live.callerId, iceServers });
   }
 
