@@ -321,7 +321,7 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
         ) : (
           <>
             <header className="flex h-14 shrink-0 items-center gap-3 border-b px-3 sm:px-4" style={{ borderColor: "var(--border)" }}>
-              <button onClick={() => setActiveId(null)} className="btn btn-ghost !px-2 md:hidden" aria-label="Orqaga">
+              <button onClick={() => setActiveId(null)} className="btn btn-ghost shrink-0 !px-2 md:hidden" aria-label="Orqaga">
                 <Icon name="arrowLeft" size={18} />
               </button>
               <Avatar name={active.title} src={active.avatarUrl} size={38} status={active.peer?.status} />
@@ -348,7 +348,7 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
                         }),
                       )
                     }
-                    className="btn btn-ghost !px-2.5"
+                    className="btn btn-ghost shrink-0 !px-2 !py-2 min-[380px]:!px-2.5"
                     title="Ovozli qo'ng'iroq"
                   >
                     <Icon name="phone" size={18} />
@@ -361,7 +361,7 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
                         }),
                       )
                     }
-                    className="btn btn-primary !px-2.5"
+                    className="btn btn-primary shrink-0 !px-2 !py-2 min-[380px]:!px-2.5"
                     title="Video qo'ng'iroq"
                   >
                     <Icon name="video" size={18} />
@@ -373,7 +373,7 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
                   <Icon name="video" size={17} />
                 </button>
               )}
-              <button onClick={() => setChatInfo(true)} className="btn btn-ghost !px-2.5" title="Ma'lumot">
+              <button onClick={() => setChatInfo(true)} className="btn btn-ghost shrink-0 !px-2.5" title="Ma'lumot">
                 <Icon name="more" size={18} />
               </button>
             </header>

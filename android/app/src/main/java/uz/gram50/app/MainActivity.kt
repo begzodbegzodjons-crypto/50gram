@@ -103,6 +103,21 @@ class MainActivity : Activity() {
             setBackgroundColor(0xFF080B0F.toInt())
         }
 
+        // Status-bar va ekran cutout'i ostida kontent qolmasligi uchun insets padding
+        root.setOnApplyWindowInsetsListener { v, ins ->
+            var top = ins.systemWindowInsetTop
+            var bottom = ins.systemWindowInsetBottom
+            if (android.os.Build.VERSION.SDK_INT >= 28) {
+                val cut = ins.displayCutout
+                if (cut != null) {
+                    top = maxOf(top, cut.safeInsetTop)
+                    bottom = maxOf(bottom, cut.safeInsetBottom)
+                }
+            }
+            v.setPadding(0, top, 0, bottom)
+            ins
+        }
+
         root.addView(web, FrameLayout.LayoutParams(-1, -1))
         root.addView(progress, FrameLayout.LayoutParams(-1, dp(2)).apply { topMargin = 0 })
         root.addView(splash, FrameLayout.LayoutParams(-1, -1))

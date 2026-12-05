@@ -254,12 +254,12 @@ export function Segmented<T extends string>({
   size?: "sm" | "md";
 }) {
   return (
-    <div className="flex gap-1 rounded-xl p-1" style={{ background: "var(--surface-2)", border: "1px solid var(--border)" }}>
+    <div className="no-bar flex max-w-full gap-1 overflow-x-auto rounded-xl p-1" style={{ background: "var(--surface-2)", border: "1px solid var(--border)" }}>
       {options.map((o) => (
         <button
           key={o.value}
           onClick={() => onChange(o.value)}
-          className={`flex items-center gap-1.5 rounded-lg font-semibold transition-all ${size === "sm" ? "px-2.5 py-1 text-xs" : "px-3 py-1.5 text-[13px]"}`}
+          className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg font-semibold transition-all ${size === "sm" ? "px-2.5 py-1 text-xs" : "px-3 py-1.5 text-[13px]"}`}
           style={
             value === o.value
               ? { background: "var(--surface-3)", color: "var(--text)", boxShadow: "0 2px 10px rgba(0,0,0,.25)" }
@@ -336,7 +336,7 @@ export function Modal({
 
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/60 p-0 backdrop-blur-sm sm:items-center sm:p-6" onClick={onClose}>
+    <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/60 p-0 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm sm:items-center sm:p-6" onClick={onClose}>
       <div
         className={`card rise max-h-[92vh] w-full ${wide ? "sm:max-w-3xl" : "sm:max-w-lg"} overflow-hidden shadow-[var(--shadow)]`}
         onClick={(e) => e.stopPropagation()}
@@ -395,8 +395,8 @@ export function Stat({ label, value, hint, icon }: { label: string; value: React
 
 export function Row({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-4 border-b py-3 last:border-0" style={{ borderColor: "var(--border)" }}>
-      <div className="min-w-0">
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b py-3 last:border-0" style={{ borderColor: "var(--border)" }}>
+      <div className="min-w-0 flex-1 basis-[180px]">
         <p className="text-sm font-semibold">{title}</p>
         {hint && <p className="mt-0.5 text-xs" style={{ color: "var(--text-dim)" }}>{hint}</p>}
       </div>

@@ -118,7 +118,7 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
   const ss = String(left % 60).padStart(2, "0");
 
   return (
-    <div className="card w-full max-w-md p-7 shadow-[var(--shadow)]">
+    <div className="card w-full max-w-md p-5 shadow-[var(--shadow)] sm:p-7">
       <Link href="/" className="mb-6 flex items-center gap-2.5">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logo-50gram.png" alt="50gram" width={44} height={44} className="h-11 w-11 rounded-[12px] object-cover" />
@@ -202,26 +202,34 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
               className="pop mt-5 overflow-hidden rounded-2xl border-2"
               style={{ borderColor: "#ff2d55", background: "linear-gradient(180deg, rgba(255,45,85,.12), rgba(255,45,85,.04))" }}
             >
-              <div className="flex items-center gap-2 border-b px-4 py-2" style={{ borderColor: "rgba(255,45,85,.3)" }}>
+              <div className="flex items-center gap-2 border-b px-3 py-2" style={{ borderColor: "rgba(255,45,85,.3)" }}>
                 <span className="grid h-6 w-6 place-items-center rounded-md" style={{ background: "#ff2d55", color: "#fff" }}>
                   <Icon name="send" size={12} />
                 </span>
-                <span className="text-[11.5px] font-bold uppercase tracking-[0.08em]" style={{ color: "#ff2d55" }}>50gram · tasdiqlash kodi</span>
-                <span className="ml-auto text-[10.5px]" style={{ color: "var(--text-mute)" }}>ilova ichida</span>
+                <span className="min-w-0 flex-1 truncate text-[10.5px] font-bold uppercase leading-tight tracking-[0.08em]" style={{ color: "#ff2d55" }}>
+                  50gram · tasdiqlash kodi
+                </span>
+                <span className="hidden shrink-0 text-[10px] min-[400px]:block" style={{ color: "var(--text-mute)" }}>ilova ichida</span>
               </div>
-              <div className="px-4 py-5 text-center">
-                <p className="text-[11.5px] font-semibold" style={{ color: "var(--text-dim)" }}>Tasdiqlash kodi</p>
-                <p className="mt-1 select-all font-display text-[56px] font-bold leading-none tracking-[0.22em]" style={{ color: "#ff2d55", textShadow: "0 0 34px rgba(255,45,85,.35)" }}>
-                  {devCode}
-                </p>
-                <p className="mt-2 text-[11px]" style={{ color: "var(--text-mute)" }}>
-                  SMS yuborilmaydi — kod shu yerda, ilova ichida · {mm}:{ss} daqiqada bekor bo'ladi
+              <div className="px-3 py-4 text-center sm:px-4 sm:py-5">
+                <p className="text-[11px] font-semibold" style={{ color: "var(--text-dim)" }}>Tasdiqlash kodi</p>
+                <div
+                  className="mt-1 flex w-full select-all items-center justify-center gap-[0.06em] font-display font-bold leading-none"
+                  style={{ color: "#ff2d55", fontSize: "clamp(2rem, 12.5vw, 3.4rem)", textShadow: "0 0 34px rgba(255,45,85,.35)" }}
+                  aria-label={`Tasdiqlash kodi ${devCode}`}
+                >
+                  {devCode.split("").map((d, i) => (
+                    <span key={i} className="tabular-nums">{d}</span>
+                  ))}
+                </div>
+                <p className="mt-2 text-[10.5px] leading-snug" style={{ color: "var(--text-mute)" }}>
+                  SMS yuborilmaydi — kod shu yerda · {mm}:{ss} da bekor bo'ladi
                 </p>
               </div>
             </div>
           )}
 
-          <div className="mt-5 flex justify-center gap-2">
+          <div className="mx-auto mt-5 flex w-full max-w-[320px] gap-1.5 px-0.5">
             {digits.map((d, i) => (
               <input
                 key={i}
@@ -248,7 +256,7 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
                 inputMode="numeric"
                 maxLength={6}
                 aria-label={`${i + 1}-raqam`}
-                className="h-14 w-11 rounded-xl border text-center font-display text-2xl font-bold outline-none transition-all focus:scale-105"
+                className="h-12 min-w-0 flex-1 rounded-xl border text-center font-display text-xl font-bold outline-none transition-all focus:scale-[1.04] sm:h-14 sm:text-2xl"
                 style={{
                   borderColor: d.trim() ? "var(--accent)" : "var(--border)",
                   background: "var(--surface-2)",

@@ -3692,7 +3692,7 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/node_modules/next/dist/server/load-manifest.external.js": {
-      "bytes": 124370,
+      "bytes": 124364,
       "imports": [
         {
           "path": "path",
@@ -5670,12 +5670,12 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/chunks/ssr/src_components_ChatsClient_tsx_0w1tzatwamdus._.js": {
-      "bytes": 40675,
+      "bytes": 40759,
       "imports": [],
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/chunks/ssr/src_components_providers_tsx_20sg2w2hijgn3._.js": {
-      "bytes": 9012,
+      "bytes": 9147,
       "imports": [],
       "format": "cjs"
     },
@@ -6153,7 +6153,7 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/chunks/ssr/src_components_SettingsClient_tsx_0ql8-t46vhfj1._.js": {
-      "bytes": 21748,
+      "bytes": 21869,
       "imports": [],
       "format": "cjs"
     },
@@ -6392,12 +6392,12 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/chunks/ssr/src_app_login_page_tsx_1jtq4qxz5u37k._.js": {
-      "bytes": 3803,
+      "bytes": 3878,
       "imports": [],
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/chunks/ssr/src_components_AuthCard_tsx_0wbxmcuu5r792._.js": {
-      "bytes": 11001,
+      "bytes": 11314,
       "imports": [],
       "format": "cjs"
     },
@@ -6508,7 +6508,7 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/chunks/ssr/src_app_register_page_tsx_1z0gb6fx9x9p6._.js": {
-      "bytes": 2868,
+      "bytes": 2943,
       "imports": [],
       "format": "cjs"
     },
@@ -12235,7 +12235,7 @@
           "bytesInOutput": 513
         },
         ".open-next/server-functions/default/node_modules/next/dist/server/load-manifest.external.js": {
-          "bytesInOutput": 131894
+          "bytesInOutput": 131888
         },
         ".open-next/cloudflare-templates/shims/throw.js": {
           "bytesInOutput": 262
@@ -12610,10 +12610,10 @@
           "bytesInOutput": 17897
         },
         ".open-next/server-functions/default/.next/server/chunks/ssr/src_components_ChatsClient_tsx_0w1tzatwamdus._.js": {
-          "bytesInOutput": 50809
+          "bytesInOutput": 50893
         },
         ".open-next/server-functions/default/.next/server/chunks/ssr/src_components_providers_tsx_20sg2w2hijgn3._.js": {
-          "bytesInOutput": 11104
+          "bytesInOutput": 11239
         },
         ".open-next/server-functions/default/.next/server/chunks/ssr/src_lib_i18n_ts_0d7ftw5zsq-bs._.js": {
           "bytesInOutput": 6090
@@ -12751,7 +12751,7 @@
           "bytesInOutput": 3640
         },
         ".open-next/server-functions/default/.next/server/chunks/ssr/src_components_SettingsClient_tsx_0ql8-t46vhfj1._.js": {
-          "bytesInOutput": 25765
+          "bytesInOutput": 25886
         },
         ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0yylera6y_bgz._.js": {
           "bytesInOutput": 4066
@@ -12802,10 +12802,10 @@
           "bytesInOutput": 9830
         },
         ".open-next/server-functions/default/.next/server/chunks/ssr/src_app_login_page_tsx_1jtq4qxz5u37k._.js": {
-          "bytesInOutput": 4438
+          "bytesInOutput": 4513
         },
         ".open-next/server-functions/default/.next/server/chunks/ssr/src_components_AuthCard_tsx_0wbxmcuu5r792._.js": {
-          "bytesInOutput": 13512
+          "bytesInOutput": 13844
         },
         ".open-next/server-functions/default/.next/server/chunks/ssr/src_components_icons_tsx_0z29dtgi_7oxb._.js": {
           "bytesInOutput": 7330
@@ -12835,7 +12835,7 @@
           "bytesInOutput": 3481
         },
         ".open-next/server-functions/default/.next/server/chunks/ssr/src_app_register_page_tsx_1z0gb6fx9x9p6._.js": {
-          "bytesInOutput": 3388
+          "bytesInOutput": 3463
         },
         ".open-next/server-functions/default/.next/server/chunks/ssr/[turbopack]_runtime.js": {
           "bytesInOutput": 50514
@@ -13138,7 +13138,7 @@
           "bytesInOutput": 101227
         }
       },
-      "bytes": 6721722
+      "bytes": 6722538
     }
   }
 }

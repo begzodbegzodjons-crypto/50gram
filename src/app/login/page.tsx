@@ -65,7 +65,7 @@ export default async function LoginPage() {
         </div>
       </section>
 
-      <section className="flex items-center justify-center p-5 sm:p-10">
+      <section className="flex min-h-[100dvh] items-center justify-center overflow-y-auto p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:p-10">
         <div className="w-full max-w-md">
           <AuthCard mode="login" />
           <p className="mt-4 text-center text-[11px]" style={{ color: "var(--text-mute)" }}>

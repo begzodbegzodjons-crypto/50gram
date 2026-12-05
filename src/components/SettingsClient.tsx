@@ -104,7 +104,7 @@ export function SettingsClient({ sessions }: { sessions: SessionRow[] }) {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 lg:px-6">
+    <div className="mx-auto w-full max-w-6xl overflow-x-clip px-3 py-4 sm:px-4 sm:py-6 lg:px-6">
       <header className="mb-5">
         <h1 className="font-display text-2xl font-bold">{t("nav.settings")}</h1>
         <p className="mt-1 text-[13px]" style={{ color: "var(--text-dim)" }}>
@@ -112,7 +112,7 @@ export function SettingsClient({ sessions }: { sessions: SessionRow[] }) {
         </p>
       </header>
 
-      <div className="grid gap-5 lg:grid-cols-[236px_minmax(0,1fr)]">
+      <div className="grid min-w-0 gap-4 lg:grid-cols-[236px_minmax(0,1fr)] lg:gap-5">
         <nav className="card h-fit p-2 lg:sticky lg:top-4">
           <div className="no-bar flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible">
             {SECTIONS.map((s) => (
@@ -129,7 +129,7 @@ export function SettingsClient({ sessions }: { sessions: SessionRow[] }) {
           </div>
         </nav>
 
-        <div className="min-w-0 space-y-4">
+        <div className="min-w-0 max-w-full space-y-4">
           {section === "profile" && (
             <Panel title={t("s.profile")} hint="Bu ma'lumotlar boshqa foydalanuvchilarga ko'rinadi.">
               <div className="mb-5 flex flex-wrap items-center gap-4">
@@ -143,7 +143,7 @@ export function SettingsClient({ sessions }: { sessions: SessionRow[] }) {
                   </Field>
                 </div>
               </div>
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid min-w-0 gap-3 sm:grid-cols-2">
                 <Field label="Ism"><input className="input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></Field>
                 <Field label="Login"><input className="input" value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "") })} /></Field>
                 <Field label="Telefon"><input className="input" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="+998 90 000 50 50" /></Field>
@@ -166,7 +166,7 @@ export function SettingsClient({ sessions }: { sessions: SessionRow[] }) {
           {section === "appearance" && (
             <>
               <Panel title={t("c.theme")} hint="To'rt xil palitra — barcha komponentlar bir zumda o'zgaradi.">
-                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                <div className="grid min-w-0 grid-cols-2 gap-2.5 xl:grid-cols-4">
                   {THEMES.map((th) => (
                     <button key={th.id} onClick={() => update({ theme: th.id })} className="overflow-hidden rounded-2xl border text-left transition-transform hover:-translate-y-0.5" style={{ borderColor: settings.theme === th.id ? "var(--accent)" : "var(--border)" }}>
                       <span className="flex h-16 items-end gap-1.5 p-2.5" style={{ background: th.bg }}>
@@ -313,7 +313,7 @@ export function SettingsClient({ sessions }: { sessions: SessionRow[] }) {
               </Panel>
 
               <Panel title="Parolni almashtirish" hint="Parol xavfsiz shifrlangan holda saqlanadi — ochiq matn hech qayerda ko'rinmaydi.">
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid min-w-0 gap-3 sm:grid-cols-2">
                   <Field label="Joriy parol"><input type="password" className="input" value={pw.currentPassword} onChange={(e) => setPw({ ...pw, currentPassword: e.target.value })} /></Field>
                   <Field label="Yangi parol"><input type="password" className="input" value={pw.newPassword} onChange={(e) => setPw({ ...pw, newPassword: e.target.value })} /></Field>
                 </div>
@@ -381,7 +381,7 @@ export function SettingsClient({ sessions }: { sessions: SessionRow[] }) {
 
           {section === "language" && (
             <Panel title={t("s.language")} hint="Interfeys tili — navigatsiya va sozlamalar bo'limlari darhol tarjima qilinadi.">
-              <div className="grid gap-3 sm:grid-cols-3">
+              <div className="grid min-w-0 gap-3 sm:grid-cols-3">
                 {LANGS.map((l) => (
                   <button
                     key={l.id}
@@ -403,7 +403,7 @@ export function SettingsClient({ sessions }: { sessions: SessionRow[] }) {
           {section === "about" && (
             <>
               <Panel title={t("s.about")}>
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid min-w-0 gap-3 sm:grid-cols-2">
                   {[
                     ["Versiya", "50gram 1.0.0"],
                     ["Himoya", "Ucdan-ucgacha shifrlash"],
@@ -510,7 +510,7 @@ function BlockedList() {
 
 function Panel({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
-    <section className="card p-5">
+    <section className="card min-w-0 p-4 sm:p-5">
       <header className="mb-3">
         <h2 className="font-display text-[15px] font-bold">{title}</h2>
         {hint && <p className="mt-0.5 text-[11.5px]" style={{ color: "var(--text-dim)" }}>{hint}</p>}
