@@ -104,8 +104,10 @@ export function FeedClient({ initialPosts, stories }: { initialPosts: PostDTO[];
   }, []);
 
   useEffect(() => {
+    if (!initialPosts.length || !stories.length) refresh();
     const t = setInterval(refresh, 20000);
     return () => clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [refresh]);
 
   async function toggleLike(p: PostDTO) {

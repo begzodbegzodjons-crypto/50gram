@@ -9,8 +9,8 @@ export default async function FeedPage() {
   const user = await getCurrentUser();
   if (!user) return null;
   const [posts, storyRes] = await Promise.all([
-    isolate("feed", () => memo(`feed:${user.id}`, 20_000, () => fetchPosts(user.id, "feed", { limit: 30 })), []),
-    isolate("stories", () => memo(`stories:${user.id}`, 30_000, () => fetchPosts(user.id, "story", { limit: 40 })), []),
+    isolate("feed", () => memo(`feed:${user.id}`, 20_000, () => fetchPosts(user.id, "feed", { limit: 30 })), [], 1200),
+    isolate("stories", () => memo(`stories:${user.id}`, 30_000, () => fetchPosts(user.id, "story", { limit: 40 })), [], 1200),
   ]);
 
   const seen = new Set<string>();

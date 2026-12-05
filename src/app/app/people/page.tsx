@@ -4,6 +4,7 @@ import { follows, posts, users } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { userLite } from "@/lib/dto";
 import { PeopleClient } from "@/components/PeopleClient";
+import { isolate } from "@/modules/registry";
 
 export const dynamic = "force-dynamic";
 

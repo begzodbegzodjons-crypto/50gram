@@ -23,7 +23,6 @@ export default async function CallsPage() {
   const me = await getCurrentUser();
   if (!me) return null;
 
-  await isolate("calls", () => ensureTurnCapacity(), null);
   const [rows, quality] = await Promise.all([
     isolate("people", () => db.select().from(users).limit(20), []),
     isolate("calls", () => publicCallQuality(me.id), FALLBACK),

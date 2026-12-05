@@ -23622,7 +23622,7 @@ var require_load_manifest_external = __commonJS({
     var v1cf = ["server/chunks/ssr/[root-of-the-server]__1ftbsf7kcx7l0._.js", "server/chunks/ssr/node_modules_next_dist_1khq67j4vo9y4._.js", "server/chunks/ssr/src_lib_i18n_ts_0d7ftw5zsq-bs._.js", "server/chunks/ssr/node_modules_02jl44rkhtxh-._.js", "server/chunks/ssr/src_1vki-8dxl557y._.js", "server/chunks/ssr/src_components_providers_tsx_20sg2w2hijgn3._.js", "server/chunks/ssr/node_modules_next_dist_20w9fuchy6ao8._.js", "server/chunks/ssr/node_modules_next_19misn5bvv8e7._.js", "server/chunks/ssr/src_components_1fg7173rloy0i._.js", "server/chunks/ssr/src_components_1-l125eeqp4tv._.js", "server/chunks/ssr/src_components_PeopleClient_tsx_0t9j0mpc652gc._.js"];
     var v445 = ["/_next/static/chunks/3qfy96eoyh-ek.js", "/_next/static/chunks/1y-_ma6zae39a.js", "/_next/static/chunks/3-lt04egyhnkg.js"];
     var vb33d = ["server/chunks/ssr/[root-of-the-server]__1ftbsf7kcx7l0._.js", "server/chunks/ssr/node_modules_next_dist_1khq67j4vo9y4._.js", "server/chunks/ssr/src_lib_i18n_ts_0d7ftw5zsq-bs._.js", "server/chunks/ssr/node_modules_02jl44rkhtxh-._.js", "server/chunks/ssr/src_1vki-8dxl557y._.js", "server/chunks/ssr/src_components_providers_tsx_20sg2w2hijgn3._.js", "server/chunks/ssr/node_modules_next_dist_20w9fuchy6ao8._.js", "server/chunks/ssr/node_modules_next_19misn5bvv8e7._.js", "server/chunks/ssr/src_components_1fg7173rloy0i._.js", "server/chunks/ssr/src_components_1-l125eeqp4tv._.js", "server/chunks/ssr/src_components_PublicPanels_tsx_0i2ub4sjq6oe4._.js"];
-    var v774b = ["/_next/static/chunks/3qfy96eoyh-ek.js", "/_next/static/chunks/1y-_ma6zae39a.js", "/_next/static/chunks/28v94m2ba87_m.js"];
+    var v02d = ["/_next/static/chunks/3qfy96eoyh-ek.js", "/_next/static/chunks/1y-_ma6zae39a.js", "/_next/static/chunks/21f01sxxb2clb.js"];
     var ve5a = ["server/chunks/ssr/[root-of-the-server]__1ftbsf7kcx7l0._.js", "server/chunks/ssr/node_modules_next_dist_1khq67j4vo9y4._.js", "server/chunks/ssr/src_lib_i18n_ts_0d7ftw5zsq-bs._.js", "server/chunks/ssr/node_modules_02jl44rkhtxh-._.js", "server/chunks/ssr/src_1vki-8dxl557y._.js", "server/chunks/ssr/src_components_providers_tsx_20sg2w2hijgn3._.js", "server/chunks/ssr/node_modules_next_dist_20w9fuchy6ao8._.js", "server/chunks/ssr/node_modules_next_19misn5bvv8e7._.js", "server/chunks/ssr/src_components_1fg7173rloy0i._.js", "server/chunks/ssr/src_components_1-l125eeqp4tv._.js", "server/chunks/ssr/src_components_FeedClient_tsx_0wd6dkshak1ro._.js"];
     var vbe7 = ["/_next/static/chunks/3qfy96eoyh-ek.js", "/_next/static/chunks/1y-_ma6zae39a.js", "/_next/static/chunks/28zpcxps6mo-x.js"];
     var vcb4 = ["server/chunks/ssr/[root-of-the-server]__1ftbsf7kcx7l0._.js", "server/chunks/ssr/node_modules_next_dist_1khq67j4vo9y4._.js", "server/chunks/ssr/src_lib_i18n_ts_0d7ftw5zsq-bs._.js", "server/chunks/ssr/node_modules_02jl44rkhtxh-._.js", "server/chunks/ssr/src_1vki-8dxl557y._.js", "server/chunks/ssr/src_components_providers_tsx_20sg2w2hijgn3._.js", "server/chunks/ssr/node_modules_next_dist_20w9fuchy6ao8._.js", "server/chunks/ssr/node_modules_next_19misn5bvv8e7._.js", "server/chunks/ssr/src_components_1fg7173rloy0i._.js", "server/chunks/ssr/src_components_1-l125eeqp4tv._.js", "server/chunks/ssr/src_components_ContactsClient_tsx_1q4hpol0c_nk4._.js"];
@@ -23688,11 +23688,11 @@ var require_load_manifest_external = __commonJS({
     var v4a3 = { "[project]/src/app/layout": ["static/chunks/3qfy96eoyh-ek.js"], "[project]/node_modules/next/dist/client/components/builtin/global-error": ["static/chunks/3qfy96eoyh-ek.js"], "[project]/src/app/app/layout": ["static/chunks/3qfy96eoyh-ek.js", "static/chunks/1y-_ma6zae39a.js"], "[project]/src/app/app/mesh/page": ["static/chunks/3qfy96eoyh-ek.js", "static/chunks/1y-_ma6zae39a.js", "static/chunks/3-lt04egyhnkg.js"] };
     var vd23 = { "[project]/src/app/layout": [{ "path": "static/chunks/13fl7r5oo2t-m.css", "inlined": false }], "[project]/node_modules/next/dist/client/components/builtin/global-error": [{ "path": "static/chunks/13fl7r5oo2t-m.css", "inlined": false }], "[project]/src/app/app/layout": [{ "path": "static/chunks/13fl7r5oo2t-m.css", "inlined": false }], "[project]/src/app/app/media/page": [{ "path": "static/chunks/13fl7r5oo2t-m.css", "inlined": false }] };
     var vd5e = { "[project]/src/app/layout": ["static/chunks/3qfy96eoyh-ek.js"], "[project]/node_modules/next/dist/client/components/builtin/global-error": ["static/chunks/3qfy96eoyh-ek.js"], "[project]/src/app/app/layout": ["static/chunks/3qfy96eoyh-ek.js", "static/chunks/1y-_ma6zae39a.js"], "[project]/src/app/app/media/page": ["static/chunks/3qfy96eoyh-ek.js", "static/chunks/1y-_ma6zae39a.js", "static/chunks/3-lt04egyhnkg.js"] };
-    var v70c = { "[project]/node_modules/next/dist/esm/client/components/layout-router.js": { "id": 39756, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/render-from-template-context.js": { "id": 37457, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/client-page.js": { "id": 47257, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/client-segment.js": { "id": 92825, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/http-access-fallback/error-boundary.js": { "id": 68017, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/lib/framework/boundary-components.js": { "id": 97367, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/lib/metadata/generate/icon-mark.js": { "id": 27201, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/client/components/builtin/global-error.js": { "id": 68027, "name": "*", "chunks": va2b, "async": false }, "[project]/src/components/providers.tsx": { "id": 1661, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/Shell.tsx": { "id": 4121, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/CallEngine.tsx": { "id": 11324, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/ModuleBoundary.tsx": { "id": 71975, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/FeedClient.tsx": { "id": 25526, "name": "*", "chunks": v774b, "async": false } };
+    var vaba = { "[project]/node_modules/next/dist/esm/client/components/layout-router.js": { "id": 39756, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/render-from-template-context.js": { "id": 37457, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/client-page.js": { "id": 47257, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/client-segment.js": { "id": 92825, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/http-access-fallback/error-boundary.js": { "id": 68017, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/lib/framework/boundary-components.js": { "id": 97367, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/lib/metadata/generate/icon-mark.js": { "id": 27201, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/client/components/builtin/global-error.js": { "id": 68027, "name": "*", "chunks": va2b, "async": false }, "[project]/src/components/providers.tsx": { "id": 1661, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/Shell.tsx": { "id": 4121, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/CallEngine.tsx": { "id": 11324, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/ModuleBoundary.tsx": { "id": 71975, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/FeedClient.tsx": { "id": 25526, "name": "*", "chunks": v02d, "async": false } };
     var vcc8 = { "39756": { "*": { "id": 2420, "name": "*", "chunks": v542, "async": false } }, "37457": { "*": { "id": 24017, "name": "*", "chunks": v542, "async": false } }, "47257": { "*": { "id": 77682, "name": "*", "chunks": v542, "async": false } }, "92825": { "*": { "id": 97296, "name": "*", "chunks": v542, "async": false } }, "68017": { "*": { "id": 61660, "name": "*", "chunks": v542, "async": false } }, "97367": { "*": { "id": 90574, "name": "*", "chunks": v542, "async": false } }, "27201": { "*": { "id": 60704, "name": "*", "chunks": v542, "async": false } }, "68027": { "*": { "id": 40622, "name": "*", "chunks": vcf8, "async": false } }, "1661": { "*": { "id": 18175, "name": "*", "chunks": v219, "async": false } }, "4121": { "*": { "id": 22216, "name": "*", "chunks": v219, "async": false } }, "11324": { "*": { "id": 84746, "name": "*", "chunks": v219, "async": false } }, "71975": { "*": { "id": 39107, "name": "*", "chunks": v219, "async": false } }, "25526": { "*": { "id": 66163, "name": "*", "chunks": ve5a, "async": false } } };
     var v976 = { "39756": { "*": { "id": 26768, "name": "*", "chunks": [], "async": false } }, "37457": { "*": { "id": 17910, "name": "*", "chunks": [], "async": false } }, "47257": { "*": { "id": 92977, "name": "*", "chunks": [], "async": false } }, "92825": { "*": { "id": 48552, "name": "*", "chunks": [], "async": false } }, "68017": { "*": { "id": 83919, "name": "*", "chunks": [], "async": false } }, "97367": { "*": { "id": 24150, "name": "*", "chunks": [], "async": false } }, "27201": { "*": { "id": 40771, "name": "*", "chunks": [], "async": false } }, "68027": { "*": { "id": 82509, "name": "*", "chunks": [], "async": false } }, "1661": { "*": { "id": 7698, "name": "*", "chunks": [], "async": false } }, "4121": { "*": { "id": 75321, "name": "*", "chunks": [], "async": false } }, "11324": { "*": { "id": 97550, "name": "*", "chunks": [], "async": false } }, "71975": { "*": { "id": 69021, "name": "*", "chunks": [], "async": false } }, "25526": { "*": { "id": 84301, "name": "*", "chunks": [], "async": false } } };
     var v40a = { "[project]/src/app/layout": [{ "path": "static/chunks/13fl7r5oo2t-m.css", "inlined": false }], "[project]/node_modules/next/dist/client/components/builtin/global-error": [{ "path": "static/chunks/13fl7r5oo2t-m.css", "inlined": false }], "[project]/src/app/app/layout": [{ "path": "static/chunks/13fl7r5oo2t-m.css", "inlined": false }], "[project]/src/app/app/feed/page": [{ "path": "static/chunks/13fl7r5oo2t-m.css", "inlined": false }] };
-    var vdde = { "[project]/src/app/layout": ["static/chunks/3qfy96eoyh-ek.js"], "[project]/node_modules/next/dist/client/components/builtin/global-error": ["static/chunks/3qfy96eoyh-ek.js"], "[project]/src/app/app/layout": ["static/chunks/3qfy96eoyh-ek.js", "static/chunks/1y-_ma6zae39a.js"], "[project]/src/app/app/feed/page": ["static/chunks/3qfy96eoyh-ek.js", "static/chunks/1y-_ma6zae39a.js", "static/chunks/28v94m2ba87_m.js"] };
+    var v5d5 = { "[project]/src/app/layout": ["static/chunks/3qfy96eoyh-ek.js"], "[project]/node_modules/next/dist/client/components/builtin/global-error": ["static/chunks/3qfy96eoyh-ek.js"], "[project]/src/app/app/layout": ["static/chunks/3qfy96eoyh-ek.js", "static/chunks/1y-_ma6zae39a.js"], "[project]/src/app/app/feed/page": ["static/chunks/3qfy96eoyh-ek.js", "static/chunks/1y-_ma6zae39a.js", "static/chunks/21f01sxxb2clb.js"] };
     var va7c4 = { "[project]/node_modules/next/dist/esm/client/components/layout-router.js": { "id": 39756, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/render-from-template-context.js": { "id": 37457, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/client-page.js": { "id": 47257, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/client-segment.js": { "id": 92825, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/client/components/http-access-fallback/error-boundary.js": { "id": 68017, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/lib/framework/boundary-components.js": { "id": 97367, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/esm/lib/metadata/generate/icon-mark.js": { "id": 27201, "name": "*", "chunks": va2b, "async": false }, "[project]/node_modules/next/dist/client/components/builtin/global-error.js": { "id": 68027, "name": "*", "chunks": va2b, "async": false }, "[project]/src/components/providers.tsx": { "id": 1661, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/Shell.tsx": { "id": 4121, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/CallEngine.tsx": { "id": 11324, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/ModuleBoundary.tsx": { "id": 71975, "name": "*", "chunks": vdf8, "async": false }, "[project]/src/components/ContactsClient.tsx": { "id": 97692, "name": "*", "chunks": vbe7, "async": false } };
     var v621 = { "39756": { "*": { "id": 2420, "name": "*", "chunks": v542, "async": false } }, "37457": { "*": { "id": 24017, "name": "*", "chunks": v542, "async": false } }, "47257": { "*": { "id": 77682, "name": "*", "chunks": v542, "async": false } }, "92825": { "*": { "id": 97296, "name": "*", "chunks": v542, "async": false } }, "68017": { "*": { "id": 61660, "name": "*", "chunks": v542, "async": false } }, "97367": { "*": { "id": 90574, "name": "*", "chunks": v542, "async": false } }, "27201": { "*": { "id": 60704, "name": "*", "chunks": v542, "async": false } }, "68027": { "*": { "id": 40622, "name": "*", "chunks": vcf8, "async": false } }, "1661": { "*": { "id": 18175, "name": "*", "chunks": v219, "async": false } }, "4121": { "*": { "id": 22216, "name": "*", "chunks": v219, "async": false } }, "11324": { "*": { "id": 84746, "name": "*", "chunks": v219, "async": false } }, "71975": { "*": { "id": 39107, "name": "*", "chunks": v219, "async": false } }, "97692": { "*": { "id": 82221, "name": "*", "chunks": vcb4, "async": false } } };
     var v8ba = { "39756": { "*": { "id": 26768, "name": "*", "chunks": [], "async": false } }, "37457": { "*": { "id": 17910, "name": "*", "chunks": [], "async": false } }, "47257": { "*": { "id": 92977, "name": "*", "chunks": [], "async": false } }, "92825": { "*": { "id": 48552, "name": "*", "chunks": [], "async": false } }, "68017": { "*": { "id": 83919, "name": "*", "chunks": [], "async": false } }, "97367": { "*": { "id": 24150, "name": "*", "chunks": [], "async": false } }, "27201": { "*": { "id": 40771, "name": "*", "chunks": [], "async": false } }, "68027": { "*": { "id": 82509, "name": "*", "chunks": [], "async": false } }, "1661": { "*": { "id": 7698, "name": "*", "chunks": [], "async": false } }, "4121": { "*": { "id": 75321, "name": "*", "chunks": [], "async": false } }, "11324": { "*": { "id": 97550, "name": "*", "chunks": [], "async": false } }, "71975": { "*": { "id": 69021, "name": "*", "chunks": [], "async": false } }, "97692": { "*": { "id": 51023, "name": "*", "chunks": [], "async": false } } };
@@ -23990,7 +23990,7 @@ var require_load_manifest_external = __commonJS({
       }
       if (path3.endsWith("server/app/app/feed/page_client-reference-manifest.js")) {
         globalThis.__RSC_MANIFEST = globalThis.__RSC_MANIFEST || {};
-        globalThis.__RSC_MANIFEST["/app/feed/page"] = { "moduleLoading": { "prefix": "" }, "clientModules": v70c, "ssrModuleMapping": vcc8, "edgeSSRModuleMapping": {}, "rscModuleMapping": v976, "edgeRscModuleMapping": {}, "entryCSSFiles": v40a, "entryJSFiles": vdde };
+        globalThis.__RSC_MANIFEST["/app/feed/page"] = { "moduleLoading": { "prefix": "" }, "clientModules": vaba, "ssrModuleMapping": vcc8, "edgeSSRModuleMapping": {}, "rscModuleMapping": v976, "edgeRscModuleMapping": {}, "entryCSSFiles": v40a, "entryJSFiles": v5d5 };
         return {
           __RSC_MANIFEST: {
             "/app/feed/page": globalThis.__RSC_MANIFEST["/app/feed/page"]
@@ -24068,7 +24068,7 @@ var require_load_manifest_external = __commonJS({
         return '{"version":4,"routes":{"/_global-error":{"routeType":"page","response":"complete","compute":"static","htmlSize":8891,"experimentalBypassFor":[{"type":"header","key":"next-action"},{"type":"header","key":"content-type","value":"multipart/form-data;.*"}],"initialRevalidateSeconds":false,"srcRoute":"/_global-error","dataRoute":"/_global-error.rsc","allowHeader":["host","x-matched-path","x-prerender-revalidate","x-prerender-revalidate-if-generated","x-next-revalidated-tags","x-next-revalidate-tag-token"]},"/_not-found":{"initialStatus":404,"routeType":"page","response":"complete","compute":"static","htmlSize":10660,"experimentalBypassFor":[{"type":"header","key":"next-action"},{"type":"header","key":"content-type","value":"multipart/form-data;.*"}],"initialRevalidateSeconds":false,"srcRoute":"/_not-found","dataRoute":"/_not-found.rsc","allowHeader":["host","x-matched-path","x-prerender-revalidate","x-prerender-revalidate-if-generated","x-next-revalidated-tags","x-next-revalidate-tag-token"]}},"dynamicRoutes":{},"notFoundRoutes":[],"preview":{"previewModeId":"93cc5f709ed2437c239f084d1a3a76a0","previewModeSigningKey":"2b779693a88c1514025fb96c28271c2328e50dcbe9db30752d5af241e5697b00","previewModeEncryptionKey":"769667555106a50fa959c956950d608a6badd8b99915d2641504aca448f1c5a3"}}';
       }
       if (path3.endsWith("/build-manifest.json")) {
-        return '{"pages":{"/_app":[]},"devFiles":[],"polyfillFiles":["static/chunks/0cz1d0mv5g_q7.js"],"lowPriorityFiles":["static/VLdw3auNX5RbxL5crlMKG/_buildManifest.js","static/VLdw3auNX5RbxL5crlMKG/_ssgManifest.js","static/VLdw3auNX5RbxL5crlMKG/_clientMiddlewareManifest.js"],"rootMainFiles":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js","static/chunks/turbopack-2u1d16houkiyo.js"],"rootMainFilesTree":{},"pagesChunkGroupBootstrapParams":{"/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/_not-found/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/_global-error/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/chats/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/console/diagnostics/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/console/media/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/console/mesh/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/contacts/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/feed/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/media/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/mesh/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/people/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/settings/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/shorts/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/u/[username]/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/vault/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/login/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/register/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]}},"chunkLoadingGlobal":"TURBOPACK"}';
+        return '{"pages":{"/_app":[]},"devFiles":[],"polyfillFiles":["static/chunks/0cz1d0mv5g_q7.js"],"lowPriorityFiles":["static/fP3ijTLGkogF3emxHBzfs/_buildManifest.js","static/fP3ijTLGkogF3emxHBzfs/_ssgManifest.js","static/fP3ijTLGkogF3emxHBzfs/_clientMiddlewareManifest.js"],"rootMainFiles":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js","static/chunks/turbopack-2u1d16houkiyo.js"],"rootMainFilesTree":{},"pagesChunkGroupBootstrapParams":{"/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/_not-found/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/_global-error/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/chats/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/console/diagnostics/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/console/media/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/console/mesh/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/contacts/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/feed/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/media/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/mesh/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/people/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/settings/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/shorts/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/u/[username]/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/vault/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/login/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/register/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]}},"chunkLoadingGlobal":"TURBOPACK"}';
       }
       if (path3.endsWith("/app-path-routes-manifest.json")) {
         return '{"/_global-error/page":"/_global-error","/_not-found/page":"/_not-found","/api/auth/route":"/api/auth","/api/chats/[chatId]/messages/route":"/api/chats/[chatId]/messages","/api/chats/route":"/api/chats","/api/contacts/route":"/api/contacts","/api/download/apk/route":"/api/download/apk","/api/feed/route":"/api/feed","/api/health/route":"/api/health","/api/interactions/route":"/api/interactions","/api/media/route":"/api/media","/api/mesh/route":"/api/mesh","/api/messages/[id]/route":"/api/messages/[id]","/api/rtc/[action]/route":"/api/rtc/[action]","/api/search/route":"/api/search","/api/settings/route":"/api/settings","/api/users/route":"/api/users","/api/vault/route":"/api/vault","/app/chats/page":"/app/chats","/app/console/diagnostics/page":"/app/console/diagnostics","/app/console/media/page":"/app/console/media","/app/console/mesh/page":"/app/console/mesh","/app/contacts/page":"/app/contacts","/app/feed/page":"/app/feed","/app/media/page":"/app/media","/app/mesh/page":"/app/mesh","/app/page":"/app","/app/people/page":"/app/people","/app/settings/page":"/app/settings","/app/shorts/page":"/app/shorts","/app/u/[username]/page":"/app/u/[username]","/app/vault/page":"/app/vault","/login/page":"/login","/page":"/","/register/page":"/register"}';
@@ -24097,16 +24097,16 @@ var require_load_manifest_external = __commonJS({
       if (path3.endsWith("/server/app/page/react-loadable-manifest.json")) {
         return "{}";
       }
-      if (path3.endsWith("/server/app/register/page/react-loadable-manifest.json")) {
-        return "{}";
-      }
       if (path3.endsWith("/server/app/login/page/react-loadable-manifest.json")) {
         return "{}";
       }
-      if (path3.endsWith("/server/app/_not-found/page/react-loadable-manifest.json")) {
+      if (path3.endsWith("/server/app/register/page/react-loadable-manifest.json")) {
         return "{}";
       }
       if (path3.endsWith("/server/app/app/page/react-loadable-manifest.json")) {
+        return "{}";
+      }
+      if (path3.endsWith("/server/app/_not-found/page/react-loadable-manifest.json")) {
         return "{}";
       }
       if (path3.endsWith("/server/app/_global-error/page/react-loadable-manifest.json")) {
@@ -94889,9 +94889,9 @@ var require_src_lib_vault_ts_0ys2ta3tt04d3 = __commonJS({
   }
 });
 
-// .open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__216xd8otb96uo._.js
-var require_root_of_the_server_216xd8otb96uo = __commonJS({
-  ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__216xd8otb96uo._.js"(exports, module) {
+// .open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0pp70icyh7es2._.js
+var require_root_of_the_server_0pp70icyh7es2 = __commonJS({
+  ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0pp70icyh7es2._.js"(exports, module) {
     "use strict";
     module.exports = [54799, (a, b, c) => {
       b.exports = a.x("crypto", () => require("crypto"));
@@ -94942,6 +94942,30 @@ var require_root_of_the_server_216xd8otb96uo = __commonJS({
         }
         d.ab = "/ROOT/node_modules/next/dist/compiled/bytes/", b.exports = d(86);
       })();
+    }, 34871, (a) => {
+      "use strict";
+      async function b(a2, c2, d, e = 4e3) {
+        let f = Date.now();
+        try {
+          var g;
+          let b2 = await (g = Promise.resolve(c2()), new Promise((a3, b3) => {
+            let c3 = setTimeout(() => b3(Error(`timeout ${e}ms`)), e);
+            g.then((b4) => {
+              clearTimeout(c3), a3(b4);
+            }, (a4) => {
+              clearTimeout(c3), b3(a4);
+            });
+          }));
+          return { ok: true, data: b2, error: null, ms: Date.now() - f, module: a2 };
+        } catch (c3) {
+          let b2 = c3 instanceof Error ? c3.message : String(c3);
+          return console.error(`[50gram][module:${a2}] izolyatsiya qilindi \u2192 ${b2}`), { ok: false, data: d, error: b2, ms: Date.now() - f, module: a2 };
+        }
+      }
+      async function c(a2, d, e, f = 4e3) {
+        return (await b(a2, d, e, f)).data;
+      }
+      [{ id: "core", name: "Yadro (DB ulanish)", area: "infrastructure", critical: true }, { id: "auth", name: "Autentifikatsiya", area: "account", critical: true }, { id: "chat", name: "Yozishmalar", area: "messenger", critical: true }, { id: "notifications", name: "Bildirishnomalar", area: "messenger", critical: false }, { id: "search", name: "Qidiruv", area: "messenger", critical: false }, { id: "feed", name: "Feed va postlar", area: "social", critical: false }, { id: "stories", name: "Stories", area: "social", critical: false }, { id: "shorts", name: "Shorts video", area: "social", critical: false }, { id: "people", name: "Odamlar va kuzatuv", area: "social", critical: false }, { id: "calls", name: "Qo'ng'iroqlar (media)", area: "realtime", critical: false }, { id: "media", name: "Media uzatish", area: "realtime", critical: false }, { id: "mesh", name: "Tarmoq holati", area: "infrastructure", critical: false }, { id: "settings", name: "Sozlamalar", area: "account", critical: false }, { id: "vault", name: "Ega paneli", area: "infrastructure", critical: false }].reduce((a2, b2) => ({ ...a2, [b2.id]: b2.name }), {}), a.s(["f", 0, c]);
     }];
   }
 });
@@ -94970,24 +94994,63 @@ var require_node_modules_next_dist_esm_build_templates_app_page_1cr0vcpovvxxl = 
   }
 });
 
-// .open-next/server-functions/default/.next/server/chunks/ssr/src_1xwkr-aa5_n_1._.js
-var require_src_1xwkr_aa5_n_1 = __commonJS({
-  ".open-next/server-functions/default/.next/server/chunks/ssr/src_1xwkr-aa5_n_1._.js"(exports, module) {
+// .open-next/server-functions/default/.next/server/chunks/ssr/src_17pywfq5_o8hg._.js
+var require_src_17pywfq5_o8hg = __commonJS({
+  ".open-next/server-functions/default/.next/server/chunks/ssr/src_17pywfq5_o8hg._.js"(exports, module) {
     "use strict";
     module.exports = [90244, (a) => {
       "use strict";
       var b = a.i(7997);
       a.i(70396);
-      var c = a.i(73727), d = a.i(94758), e = a.i(37137), f = a.i(9307), g = a.i(4084), h = a.i(22996), i = a.i(34871), j = a.i(22485);
-      async function k() {
-        let a2 = await (0, f.i)();
-        a2 || (0, c.redirect)("/login"), (0, h.m)(a2) || (0, c.redirect)("/app/media"), await (0, i.f)("calls", () => (0, g.P)(), null);
-        let [k2, l] = await Promise.all([(0, i.f)("people", () => d.r.select().from(e.users).limit(20), []), (0, i.f)("media", () => (0, g.r)(), null)]);
-        l || (0, c.redirect)("/app/media");
-        let m = k2.map((a3) => ({ id: a3.id, name: a3.name, username: a3.username, avatarUrl: a3.avatarUrl, status: a3.status }));
-        return (0, b.jsx)(j.MediaGridClient, { initial: { ...l, rule: `Har ${g.s} parallel qo'ng'iroq \u2192 +1 TURN relay \xB7 limit yo'q`, config: { secretRef: "TURN_STATIC_AUTH_SECRET", credentialScheme: "HMAC-SHA1 \xB7 ephemeral (coturn use-auth-secret)", ttlSec: 43200, audioFirst: true, iceRestartOnFail: true, congestion: "GCC-adaptive", transport: ["udp:3478", "tcp:3478", "tls:5349"], unlimitedScale: true }, live: l.summary.active }, people: m });
+      var c = a.i(73727), d = a.i(94758), e = a.i(37137), f = a.i(9307);
+      a.i(66680);
+      var g = a.i(30385), h = a.i(93321), i = a.i(51674), j = a.i(58179);
+      let k = [{ city: "Toshkent", region: "Central Asia", country: "UZ", provider: "cloudflare", zone: "uz-east", rtt: 9 }, { city: "Samarqand", region: "Central Asia", country: "UZ", provider: "cloudflare", zone: "uz-central", rtt: 14 }, { city: "Nukus", region: "Karakalpakstan", country: "UZ", provider: "github", zone: "uz-west", rtt: 26 }, { city: "Farg'ona", region: "Fergana Valley", country: "UZ", provider: "tidb", zone: "uz-east", rtt: 21 }, { city: "Olmaota", region: "Kazakhstan", country: "KZ", provider: "cloudflare", zone: "kz-south", rtt: 33 }, { city: "Frankfurt", region: "EU-Central", country: "DE", provider: "cloudflare", zone: "eu-central", rtt: 58 }, { city: "Dubay", region: "MENA", country: "AE", provider: "github", zone: "mena", rtt: 71 }, { city: "Singapur", region: "APAC-Southeast", country: "SG", provider: "tidb", zone: "apac-se", rtt: 96 }, { city: "Istanbul", region: "TR-West", country: "TR", provider: "cloudflare", zone: "tr-west", rtt: 62 }, { city: "Seul", region: "APAC-North", country: "KR", provider: "tidb", zone: "apac-ne", rtt: 88 }, { city: "London", region: "EU-West", country: "GB", provider: "cloudflare", zone: "eu-west", rtt: 66 }, { city: "Nyu-York", region: "US-East", country: "US", provider: "github", zone: "us-east", rtt: 118 }];
+      async function l() {
+        let a2 = await d.r.select({ c: i.B`count(*)` }).from(e.rtcSessions).where(i.B`${e.rtcSessions.status} in ('ringing','active')`);
+        return a2[0]?.c ?? 0;
       }
-      a.s(["default", 0, k, "dynamic", 0, "force-dynamic"]);
+      async function m() {
+        let a2 = await d.r.select().from(e.networkMeta).where((0, h.u)(e.networkMeta.id, 1)).limit(1);
+        return a2[0]?.simulatedCalls ?? 0;
+      }
+      async function n(a2) {
+        let b2 = await l(), c2 = a2 ?? await m(), f2 = b2 + c2, i2 = Math.max(4, Math.ceil(f2 / 100)), n2 = await d.r.select().from(e.turnNodes).orderBy((0, g.M)(e.turnNodes.id)), o2 = [];
+        for (let a3 = n2.length; a3 < i2; a3++) {
+          let b3 = k[a3 % k.length], c3 = a3 + 1, f3 = `mg-turn-${c3.toString().padStart(2, "0")}`, g2 = b3.city.toLowerCase().replace(/[^a-z]/g, ""), h2 = (function(a4) {
+            let b4 = 2.39996323 * a4, c4 = 0.12 + 0.38 * Math.sqrt((a4 + 1) / 16);
+            return { x: Math.min(0.93, Math.max(0.07, 0.5 + Math.cos(b4) * c4)), y: Math.min(0.9, Math.max(0.1, 0.5 + Math.sin(b4) * c4 * 0.9)) };
+          })(a3), i3 = parseInt((0, j.E)(f3).slice(0, 8), 16), l2 = a3 % 3 == 2 ? "turns" : "turn";
+          await d.r.insert(e.turnNodes).values({ id: f3, name: `${b3.city} Relay ${c3.toString().padStart(2, "0")}`, host: `turn-${g2}.mediagrid.50gram.uz`, port: "turns" === l2 ? 5349 : 3478, transport: l2, protocol: a3 % 3 == 0 ? "udp" : a3 % 3 == 1 ? "tcp" : "tls", region: b3.region, city: b3.city, country: b3.country, zone: b3.zone, provider: b3.provider, status: "online", loadPct: 6 + i3 % 24, capacityConcurrent: 420 + i3 % 4 * 60, softLimit: 320 + i3 % 4 * 40, hardLimit: 420 + i3 % 4 * 60, activeSessions: 0, rttMs: b3.rtt + i3 % 7, ewmaRttMs: b3.rtt + i3 % 7, lossPct: i3 % 9 / 10, ewmaLossPct: i3 % 9 / 10, priority: c3 <= 2 ? 100 : 50 - c3 % 5 * 5, score: 100, x: h2.x, y: h2.y }), o2.push(f3);
+        }
+        let p2 = await d.r.select().from(e.turnNodes).orderBy((0, g.M)(e.turnNodes.id)), q2 = p2.length || 1;
+        for (let a3 = 0; a3 < p2.length; a3++) {
+          let b3 = p2[a3], c3 = Math.floor(f2 / q2), g2 = a3 === p2.length - 1 ? Math.max(0, f2 - c3 * a3) : c3, i3 = b3.capacityConcurrent ? Math.min(99, g2 / b3.capacityConcurrent * 100) : 0;
+          await d.r.update(e.turnNodes).set({ activeSessions: g2, peakSessions: Math.max(b3.peakSessions, g2), loadPct: Math.round(10 * i3) / 10, lastPing: /* @__PURE__ */ new Date(), status: "draining" === b3.status || i3 > 94 ? "draining" : "online" }).where((0, h.u)(e.turnNodes.id, b3.id));
+        }
+        return { desired: i2, created: o2, load: f2, simulated: c2, totalRelays: p2.length };
+      }
+      async function o(a2) {
+        let b2 = a2.reduce((a3, b3) => a3 + b3.activeSessions, 0), c2 = a2.reduce((a3, b3) => a3 + b3.hardLimit, 0), d2 = Math.max(0, c2 - b2), e2 = a2.length > 0 && a2.every((a3) => a3.activeSessions >= a3.hardLimit), f2 = a2.length > 0 && a2.every((a3) => a3.activeSessions >= a3.softLimit);
+        return { state: e2 ? "provisioning" : f2 ? "hard" : d2 < 0.15 * c2 ? "soft" : "open", headroom: d2, active: b2, capacity: c2 };
+      }
+      let p = { L0: { name: "Barqaror", video: "1400 kbps \xB7 30fps \xB7 720p", audio: "Opus 48kbps", action: "to'liq sifat" }, L1: { name: "Yumshoq pasaytirish", video: "980 kbps \xB7 24fps", audio: "Opus 48kbps", action: "bitrate 70%" }, L2: { name: "Moslashuv", video: "630 kbps \xB7 18fps \xB7 1.5x downscale", audio: "Opus 40kbps + FEC", action: "video cheklandi" }, L3: { name: "Ovoz ustuvor", video: "280 kbps \xB7 12fps \xB7 2x downscale", audio: "Opus 32kbps + FEC + DTX", action: "audio bandligi kafolatlandi" }, L4: { name: "Faqat ovoz + tiklash", video: "o'chirilgan (40 kbps placeholder)", audio: "Opus 32kbps, ustuvor", action: "ICE restart + relay switch" } };
+      async function q() {
+        let a2 = await d.r.select().from(e.turnNodes).orderBy((0, g.M)(e.turnNodes.id)), b2 = await d.r.select().from(e.rtcSessions).orderBy((0, g.A)(e.rtcSessions.startedAt)).limit(40), c2 = 0, f2 = 0, h2 = 0, i2 = 0, j2 = 0, k2 = { cloudflare: 0, tidb: 0, github: 0 };
+        for (let b3 of a2) c2 += b3.hardLimit, f2 += b3.activeSessions, h2 += b3.ewmaRttMs || b3.rttMs, i2 += b3.ewmaLossPct || b3.lossPct, j2 += b3.score, k2[b3.provider] = (k2[b3.provider] ?? 0) + 1;
+        let l2 = a2.length || 1;
+        return { relays: a2.map((a3) => ({ ...a3, lastPing: a3.lastPing.toISOString(), createdAt: a3.createdAt.toISOString(), lastFailureAt: a3.lastFailureAt?.toISOString() ?? null })), sessions: b2.map((a3) => ({ ...a3, startedAt: a3.startedAt.toISOString(), answeredAt: a3.answeredAt?.toISOString() ?? null, endedAt: a3.endedAt?.toISOString() ?? null })), summary: { relayCount: a2.length, capacity: c2, active: f2, avgRtt: Math.round(h2 / l2), avgLoss: Math.round(i2 / l2 * 10) / 10, avgScore: Math.round(j2 / l2 * 10) / 10, online: a2.filter((a3) => "online" === a3.status).length, draining: a2.filter((a3) => "draining" === a3.status).length, byProvider: k2, avgQuality: b2.length ? Math.round(b2.reduce((a3, b3) => a3 + b3.quality, 0) / b2.length) : 100, totalHeals: b2.reduce((a3, b3) => a3 + b3.heals, 0), totalRestarts: b2.reduce((a3, b3) => a3 + b3.restarts, 0), totalFreezes: b2.reduce((a3, b3) => a3 + b3.freezes, 0) }, admission: await o(a2), policy: p, engine: "MediaGrid/2.5" };
+      }
+      var r = a.i(22996), s = a.i(34871), t = a.i(22485);
+      async function u() {
+        let a2 = await (0, f.i)();
+        a2 || (0, c.redirect)("/login"), (0, r.m)(a2) || (0, c.redirect)("/app/media"), await (0, s.f)("calls", () => n(), null);
+        let [g2, h2] = await Promise.all([(0, s.f)("people", () => d.r.select().from(e.users).limit(20), []), (0, s.f)("media", () => q(), null)]);
+        h2 || (0, c.redirect)("/app/media");
+        let i2 = g2.map((a3) => ({ id: a3.id, name: a3.name, username: a3.username, avatarUrl: a3.avatarUrl, status: a3.status }));
+        return (0, b.jsx)(t.MediaGridClient, { initial: { ...h2, rule: "Har 100 parallel qo'ng'iroq \u2192 +1 TURN relay \xB7 limit yo'q", config: { secretRef: "TURN_STATIC_AUTH_SECRET", credentialScheme: "HMAC-SHA1 \xB7 ephemeral (coturn use-auth-secret)", ttlSec: 43200, audioFirst: true, iceRestartOnFail: true, congestion: "GCC-adaptive", transport: ["udp:3478", "tcp:3478", "tls:5349"], unlimitedScale: true }, live: h2.summary.active }, people: i2 });
+      }
+      a.s(["default", 0, u, "dynamic", 0, "force-dynamic"], 90244);
     }, 63144, function(a) {
       a.n(a.i(90244));
     }, 53904, (a) => {
@@ -95000,30 +95063,6 @@ var require_src_1xwkr_aa5_n_1 = __commonJS({
       "use strict";
       var b = a.i(53904);
       a.n(b);
-    }, 34871, (a) => {
-      "use strict";
-      async function b(a2, c2, d, e = 4e3) {
-        let f = Date.now();
-        try {
-          var g;
-          let b2 = await (g = Promise.resolve(c2()), new Promise((a3, b3) => {
-            let c3 = setTimeout(() => b3(Error(`timeout ${e}ms`)), e);
-            g.then((b4) => {
-              clearTimeout(c3), a3(b4);
-            }, (a4) => {
-              clearTimeout(c3), b3(a4);
-            });
-          }));
-          return { ok: true, data: b2, error: null, ms: Date.now() - f, module: a2 };
-        } catch (c3) {
-          let b2 = c3 instanceof Error ? c3.message : String(c3);
-          return console.error(`[50gram][module:${a2}] izolyatsiya qilindi \u2192 ${b2}`), { ok: false, data: d, error: b2, ms: Date.now() - f, module: a2 };
-        }
-      }
-      async function c(a2, d, e, f = 4e3) {
-        return (await b(a2, d, e, f)).data;
-      }
-      [{ id: "core", name: "Yadro (DB ulanish)", area: "infrastructure", critical: true }, { id: "auth", name: "Autentifikatsiya", area: "account", critical: true }, { id: "chat", name: "Yozishmalar", area: "messenger", critical: true }, { id: "notifications", name: "Bildirishnomalar", area: "messenger", critical: false }, { id: "search", name: "Qidiruv", area: "messenger", critical: false }, { id: "feed", name: "Feed va postlar", area: "social", critical: false }, { id: "stories", name: "Stories", area: "social", critical: false }, { id: "shorts", name: "Shorts video", area: "social", critical: false }, { id: "people", name: "Odamlar va kuzatuv", area: "social", critical: false }, { id: "calls", name: "Qo'ng'iroqlar (media)", area: "realtime", critical: false }, { id: "media", name: "Media uzatish", area: "realtime", critical: false }, { id: "mesh", name: "Tarmoq holati", area: "infrastructure", critical: false }, { id: "settings", name: "Sozlamalar", area: "account", critical: false }, { id: "vault", name: "Ega paneli", area: "infrastructure", critical: false }].reduce((a2, b2) => ({ ...a2, [b2.id]: b2.name }), {}), a.s(["f", 0, c]);
     }];
   }
 });
@@ -95143,136 +95182,6 @@ var require_src_components_MeshWeb_tsx_0584rbsjh469f = __commonJS({
           return (0, b.jsxs)("g", { transform: `translate(${100 * a3.x} ${100 * a3.y})`, className: "cursor-pointer", onMouseEnter: () => l(a3), onMouseLeave: () => l(null), onClick: () => h?.(a3), children: ["healthy" === a3.status && (0, b.jsx)("circle", { r: e2 ? 3.4 : 2.4, fill: f2, opacity: "0.16", className: "pulsering", style: { animationDelay: `${0.22 * c2}s` } }), (0, b.jsx)("circle", { r: e2 ? 1.9 : 1.35, fill: f2, opacity: "syncing" === a3.status ? 0.55 : 1 }), (0, b.jsx)("circle", { r: e2 ? 2.7 : 2, fill: "none", stroke: f2, strokeOpacity: e2 ? 0.9 : 0.35, strokeWidth: "0.2" }), g && !j && (0, b.jsx)("text", { y: -3.4, textAnchor: "middle", fontSize: "2.1", fill: "var(--text-dim)", opacity: e2 ? 1 : 0.62, style: { fontFamily: "var(--font-ui)", fontWeight: 600 }, children: a3.city })] }, a3.id);
         })] }), n && (0, b.jsxs)("div", { className: "card pointer-events-none absolute z-10 min-w-[178px] px-3 py-2 text-xs shadow-[var(--shadow)]", style: { left: `calc(${100 * n.x}% + 12px)`, top: `calc(${100 * n.y}% - 22px)` }, children: [(0, b.jsx)("p", { className: "font-display text-[13px] font-bold", children: n.city }), (0, b.jsx)("p", { style: { color: "var(--text-mute)" }, children: n.name }), (0, b.jsxs)("div", { className: "mt-1.5 flex flex-wrap gap-1", children: [(0, b.jsx)("span", { className: "chip !py-0.5 !text-[10px]", style: { color: d[n.provider] }, children: n.provider }), (0, b.jsxs)("span", { className: "chip !py-0.5 !text-[10px]", children: [n.latencyMs, "ms"] }), (0, b.jsxs)("span", { className: "chip !py-0.5 !text-[10px]", children: ["yuk ", Math.round(n.loadPct), "%"] })] })] })] });
       }]);
-    }];
-  }
-});
-
-// .open-next/server-functions/default/.next/server/chunks/ssr/src_lib_rtc_ts_1-6vgq6070l8p._.js
-var require_src_lib_rtc_ts_1_6vgq6070l8p = __commonJS({
-  ".open-next/server-functions/default/.next/server/chunks/ssr/src_lib_rtc_ts_1-6vgq6070l8p._.js"(exports, module) {
-    "use strict";
-    module.exports = [4084, (a) => {
-      "use strict";
-      a.i(66680);
-      var b = a.i(30385), c = a.i(93321), d = a.i(51674), e = a.i(94758), f = a.i(37137), g = a.i(58179);
-      let h = [{ city: "Toshkent", region: "Central Asia", country: "UZ", provider: "cloudflare", zone: "uz-east", rtt: 9 }, { city: "Samarqand", region: "Central Asia", country: "UZ", provider: "cloudflare", zone: "uz-central", rtt: 14 }, { city: "Nukus", region: "Karakalpakstan", country: "UZ", provider: "github", zone: "uz-west", rtt: 26 }, { city: "Farg'ona", region: "Fergana Valley", country: "UZ", provider: "tidb", zone: "uz-east", rtt: 21 }, { city: "Olmaota", region: "Kazakhstan", country: "KZ", provider: "cloudflare", zone: "kz-south", rtt: 33 }, { city: "Frankfurt", region: "EU-Central", country: "DE", provider: "cloudflare", zone: "eu-central", rtt: 58 }, { city: "Dubay", region: "MENA", country: "AE", provider: "github", zone: "mena", rtt: 71 }, { city: "Singapur", region: "APAC-Southeast", country: "SG", provider: "tidb", zone: "apac-se", rtt: 96 }, { city: "Istanbul", region: "TR-West", country: "TR", provider: "cloudflare", zone: "tr-west", rtt: 62 }, { city: "Seul", region: "APAC-North", country: "KR", provider: "tidb", zone: "apac-ne", rtt: 88 }, { city: "London", region: "EU-West", country: "GB", provider: "cloudflare", zone: "eu-west", rtt: 66 }, { city: "Nyu-York", region: "US-East", country: "US", provider: "github", zone: "us-east", rtt: 118 }];
-      async function i() {
-        let a2 = await e.r.select({ c: d.B`count(*)` }).from(f.rtcSessions).where(d.B`${f.rtcSessions.status} in ('ringing','active')`);
-        return a2[0]?.c ?? 0;
-      }
-      async function j() {
-        let a2 = await e.r.select().from(f.networkMeta).where((0, c.u)(f.networkMeta.id, 1)).limit(1);
-        return a2[0]?.simulatedCalls ?? 0;
-      }
-      async function k(a2) {
-        let d2 = await i(), k2 = a2 ?? await j(), l2 = d2 + k2, m2 = Math.max(4, Math.ceil(l2 / 100)), n2 = await e.r.select().from(f.turnNodes).orderBy((0, b.M)(f.turnNodes.id)), o = [];
-        for (let a3 = n2.length; a3 < m2; a3++) {
-          let b2 = h[a3 % h.length], c2 = a3 + 1, d3 = `mg-turn-${c2.toString().padStart(2, "0")}`, i2 = b2.city.toLowerCase().replace(/[^a-z]/g, ""), j2 = (function(a4) {
-            let b3 = 2.39996323 * a4, c3 = 0.12 + 0.38 * Math.sqrt((a4 + 1) / 16);
-            return { x: Math.min(0.93, Math.max(0.07, 0.5 + Math.cos(b3) * c3)), y: Math.min(0.9, Math.max(0.1, 0.5 + Math.sin(b3) * c3 * 0.9)) };
-          })(a3), k3 = parseInt((0, g.E)(d3).slice(0, 8), 16), l3 = a3 % 3 == 2 ? "turns" : "turn";
-          await e.r.insert(f.turnNodes).values({ id: d3, name: `${b2.city} Relay ${c2.toString().padStart(2, "0")}`, host: `turn-${i2}.mediagrid.50gram.uz`, port: "turns" === l3 ? 5349 : 3478, transport: l3, protocol: a3 % 3 == 0 ? "udp" : a3 % 3 == 1 ? "tcp" : "tls", region: b2.region, city: b2.city, country: b2.country, zone: b2.zone, provider: b2.provider, status: "online", loadPct: 6 + k3 % 24, capacityConcurrent: 420 + k3 % 4 * 60, softLimit: 320 + k3 % 4 * 40, hardLimit: 420 + k3 % 4 * 60, activeSessions: 0, rttMs: b2.rtt + k3 % 7, ewmaRttMs: b2.rtt + k3 % 7, lossPct: k3 % 9 / 10, ewmaLossPct: k3 % 9 / 10, priority: c2 <= 2 ? 100 : 50 - c2 % 5 * 5, score: 100, x: j2.x, y: j2.y }), o.push(d3);
-        }
-        let p = await e.r.select().from(f.turnNodes).orderBy((0, b.M)(f.turnNodes.id)), q = p.length || 1;
-        for (let a3 = 0; a3 < p.length; a3++) {
-          let b2 = p[a3], d3 = Math.floor(l2 / q), g2 = a3 === p.length - 1 ? Math.max(0, l2 - d3 * a3) : d3, h2 = b2.capacityConcurrent ? Math.min(99, g2 / b2.capacityConcurrent * 100) : 0;
-          await e.r.update(f.turnNodes).set({ activeSessions: g2, peakSessions: Math.max(b2.peakSessions, g2), loadPct: Math.round(10 * h2) / 10, lastPing: /* @__PURE__ */ new Date(), status: "draining" === b2.status || h2 > 94 ? "draining" : "online" }).where((0, c.u)(f.turnNodes.id, b2.id));
-        }
-        return { desired: m2, created: o, load: l2, simulated: k2, totalRelays: p.length };
-      }
-      async function l(a2) {
-        let b2 = a2.reduce((a3, b3) => a3 + b3.activeSessions, 0), c2 = a2.reduce((a3, b3) => a3 + b3.hardLimit, 0), d2 = Math.max(0, c2 - b2), e2 = a2.length > 0 && a2.every((a3) => a3.activeSessions >= a3.hardLimit), f2 = a2.length > 0 && a2.every((a3) => a3.activeSessions >= a3.softLimit);
-        return { state: e2 ? "provisioning" : f2 ? "hard" : d2 < 0.15 * c2 ? "soft" : "open", headroom: d2, active: b2, capacity: c2 };
-      }
-      let m = { L0: { name: "Barqaror", video: "1400 kbps \xB7 30fps \xB7 720p", audio: "Opus 48kbps", action: "to'liq sifat" }, L1: { name: "Yumshoq pasaytirish", video: "980 kbps \xB7 24fps", audio: "Opus 48kbps", action: "bitrate 70%" }, L2: { name: "Moslashuv", video: "630 kbps \xB7 18fps \xB7 1.5x downscale", audio: "Opus 40kbps + FEC", action: "video cheklandi" }, L3: { name: "Ovoz ustuvor", video: "280 kbps \xB7 12fps \xB7 2x downscale", audio: "Opus 32kbps + FEC + DTX", action: "audio bandligi kafolatlandi" }, L4: { name: "Faqat ovoz + tiklash", video: "o'chirilgan (40 kbps placeholder)", audio: "Opus 32kbps, ustuvor", action: "ICE restart + relay switch" } };
-      async function n() {
-        let a2 = await e.r.select().from(f.turnNodes).orderBy((0, b.M)(f.turnNodes.id)), c2 = await e.r.select().from(f.rtcSessions).orderBy((0, b.A)(f.rtcSessions.startedAt)).limit(40), d2 = 0, g2 = 0, h2 = 0, i2 = 0, j2 = 0, k2 = { cloudflare: 0, tidb: 0, github: 0 };
-        for (let b2 of a2) d2 += b2.hardLimit, g2 += b2.activeSessions, h2 += b2.ewmaRttMs || b2.rttMs, i2 += b2.ewmaLossPct || b2.lossPct, j2 += b2.score, k2[b2.provider] = (k2[b2.provider] ?? 0) + 1;
-        let n2 = a2.length || 1;
-        return { relays: a2.map((a3) => ({ ...a3, lastPing: a3.lastPing.toISOString(), createdAt: a3.createdAt.toISOString(), lastFailureAt: a3.lastFailureAt?.toISOString() ?? null })), sessions: c2.map((a3) => ({ ...a3, startedAt: a3.startedAt.toISOString(), answeredAt: a3.answeredAt?.toISOString() ?? null, endedAt: a3.endedAt?.toISOString() ?? null })), summary: { relayCount: a2.length, capacity: d2, active: g2, avgRtt: Math.round(h2 / n2), avgLoss: Math.round(i2 / n2 * 10) / 10, avgScore: Math.round(j2 / n2 * 10) / 10, online: a2.filter((a3) => "online" === a3.status).length, draining: a2.filter((a3) => "draining" === a3.status).length, byProvider: k2, avgQuality: c2.length ? Math.round(c2.reduce((a3, b2) => a3 + b2.quality, 0) / c2.length) : 100, totalHeals: c2.reduce((a3, b2) => a3 + b2.heals, 0), totalRestarts: c2.reduce((a3, b2) => a3 + b2.restarts, 0), totalFreezes: c2.reduce((a3, b2) => a3 + b2.freezes, 0) }, admission: await l(a2), policy: m, engine: "MediaGrid/2.5" };
-      }
-      a.s(["s", 0, 100, "P", 0, k, "r", 0, n]);
-    }];
-  }
-});
-
-// .open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0pp70icyh7es2._.js
-var require_root_of_the_server_0pp70icyh7es2 = __commonJS({
-  ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__0pp70icyh7es2._.js"(exports, module) {
-    "use strict";
-    module.exports = [54799, (a, b, c) => {
-      b.exports = a.x("crypto", () => require("crypto"));
-    }, 70406, (a, b, c) => {
-      b.exports = a.x("next/dist/compiled/@opentelemetry/api", () => require_api());
-    }, 43285, (a, b, c) => {
-      b.exports = a.x("next/dist/server/app-render/dynamic-access-async-storage.external.js", () => require_dynamic_access_async_storage_external());
-    }, 93695, (a, b, c) => {
-      b.exports = a.x("next/dist/shared/lib/no-fallback-error.external.js", () => require_no_fallback_error_external());
-    }, 81111, (a, b, c) => {
-      b.exports = a.x("node:stream", () => require("node:stream"));
-    }, 14747, (a, b, c) => {
-      b.exports = a.x("path", () => require("path"));
-    }, 14465, (a, b, c) => {
-      (() => {
-        "use strict";
-        var a2 = { 86: (a3) => {
-          a3.exports = function(a4, b3) {
-            return "string" == typeof a4 ? g(a4) : "number" == typeof a4 ? f(a4, b3) : null;
-          }, a3.exports.format = f, a3.exports.parse = g;
-          var b2 = /\B(?=(\d{3})+(?!\d))/g, c3 = /(?:\.0*|(\.[^0]+)0+)$/, d2 = { b: 1, kb: 1024, mb: 1048576, gb: 1073741824, tb: 1099511627776, pb: 1125899906842624 }, e = /^((-|\+)?(\d+(?:\.\d+)?)) *(kb|mb|gb|tb|pb)$/i;
-          function f(a4, e2) {
-            if (!Number.isFinite(a4)) return null;
-            var f2 = Math.abs(a4), g2 = e2 && e2.thousandsSeparator || "", h = e2 && e2.unitSeparator || "", i = e2 && void 0 !== e2.decimalPlaces ? e2.decimalPlaces : 2, j = !!(e2 && e2.fixedDecimals), k = e2 && e2.unit || "";
-            k && d2[k.toLowerCase()] || (k = f2 >= d2.pb ? "PB" : f2 >= d2.tb ? "TB" : f2 >= d2.gb ? "GB" : f2 >= d2.mb ? "MB" : f2 >= d2.kb ? "KB" : "B");
-            var l = (a4 / d2[k.toLowerCase()]).toFixed(i);
-            return j || (l = l.replace(c3, "$1")), g2 && (l = l.split(".").map(function(a5, c4) {
-              return 0 === c4 ? a5.replace(b2, g2) : a5;
-            }).join(".")), l + h + k;
-          }
-          function g(a4) {
-            if ("number" == typeof a4 && !isNaN(a4)) return a4;
-            if ("string" != typeof a4) return null;
-            var b3, c4 = e.exec(a4), f2 = "b";
-            return c4 ? (b3 = parseFloat(c4[1]), f2 = c4[4].toLowerCase()) : (b3 = parseInt(a4, 10), f2 = "b"), Math.floor(d2[f2] * b3);
-          }
-        } }, c2 = {};
-        function d(b2) {
-          var e = c2[b2];
-          if (void 0 !== e) return e.exports;
-          var f = c2[b2] = { exports: {} }, g = true;
-          try {
-            a2[b2](f, f.exports, d), g = false;
-          } finally {
-            g && delete c2[b2];
-          }
-          return f.exports;
-        }
-        d.ab = "/ROOT/node_modules/next/dist/compiled/bytes/", b.exports = d(86);
-      })();
-    }, 34871, (a) => {
-      "use strict";
-      async function b(a2, c2, d, e = 4e3) {
-        let f = Date.now();
-        try {
-          var g;
-          let b2 = await (g = Promise.resolve(c2()), new Promise((a3, b3) => {
-            let c3 = setTimeout(() => b3(Error(`timeout ${e}ms`)), e);
-            g.then((b4) => {
-              clearTimeout(c3), a3(b4);
-            }, (a4) => {
-              clearTimeout(c3), b3(a4);
-            });
-          }));
-          return { ok: true, data: b2, error: null, ms: Date.now() - f, module: a2 };
-        } catch (c3) {
-          let b2 = c3 instanceof Error ? c3.message : String(c3);
-          return console.error(`[50gram][module:${a2}] izolyatsiya qilindi \u2192 ${b2}`), { ok: false, data: d, error: b2, ms: Date.now() - f, module: a2 };
-        }
-      }
-      async function c(a2, d, e, f = 4e3) {
-        return (await b(a2, d, e, f)).data;
-      }
-      [{ id: "core", name: "Yadro (DB ulanish)", area: "infrastructure", critical: true }, { id: "auth", name: "Autentifikatsiya", area: "account", critical: true }, { id: "chat", name: "Yozishmalar", area: "messenger", critical: true }, { id: "notifications", name: "Bildirishnomalar", area: "messenger", critical: false }, { id: "search", name: "Qidiruv", area: "messenger", critical: false }, { id: "feed", name: "Feed va postlar", area: "social", critical: false }, { id: "stories", name: "Stories", area: "social", critical: false }, { id: "shorts", name: "Shorts video", area: "social", critical: false }, { id: "people", name: "Odamlar va kuzatuv", area: "social", critical: false }, { id: "calls", name: "Qo'ng'iroqlar (media)", area: "realtime", critical: false }, { id: "media", name: "Media uzatish", area: "realtime", critical: false }, { id: "mesh", name: "Tarmoq holati", area: "infrastructure", critical: false }, { id: "settings", name: "Sozlamalar", area: "account", critical: false }, { id: "vault", name: "Ega paneli", area: "infrastructure", critical: false }].reduce((a2, b2) => ({ ...a2, [b2.id]: b2.name }), {}), a.s(["f", 0, c]);
     }];
   }
 });
@@ -95448,18 +95357,18 @@ var require_src_1hyg5hj4hhz79 = __commonJS({
       "use strict";
       var b = a.i(7997), c = a.i(93321), d = a.i(51674), e = a.i(94758), f = a.i(37137), g = a.i(9307), h = a.i(9204);
       a.i(58179);
-      var i = a.i(23799);
-      async function j() {
+      var i = a.i(23799), j = a.i(34871);
+      async function k() {
         let a2 = await (0, g.i)();
         if (!a2) return null;
-        let j2 = await e.r.select().from(f.contacts).where((0, c.u)(f.contacts.userId, a2.id)).orderBy(d.B`(${f.contacts.name} IS NULL), ${f.contacts.name}`), k = j2.map((a3) => a3.phone), l = new Map((k.length ? await e.r.select().from(f.users).where((0, c.y)(f.users.phone, k)) : []).map((a3) => [a3.phone, a3])), m = new Set((await e.r.select().from(f.follows).where((0, c.u)(f.follows.followerId, a2.id))).map((a3) => a3.followingId)), n = j2.map((b2) => {
+        let k2 = await (0, j.f)("people", () => e.r.select().from(f.contacts).where((0, c.u)(f.contacts.userId, a2.id)).orderBy(d.B`(${f.contacts.name} IS NULL), ${f.contacts.name}`), [], 1200), l = k2.map((a3) => a3.phone), m = new Map((l.length ? await (0, j.f)("people", () => e.r.select().from(f.users).where((0, c.y)(f.users.phone, l)), [], 1200) : []).map((a3) => [a3.phone, a3])), n = new Set((await (0, j.f)("people", () => e.r.select().from(f.follows).where((0, c.u)(f.follows.followerId, a2.id)), [], 1e3)).map((a3) => a3.followingId)), o = k2.map((b2) => {
           var c2;
-          let d2, e2 = b2.phone !== a2.phone ? l.get(b2.phone) : void 0;
-          return { id: b2.id, phone: b2.phone, phonePretty: (d2 = (c2 = b2.phone).replace(/\D/g, "")).startsWith("998") && 12 === d2.length ? `+998 ${d2.slice(3, 5)} ${d2.slice(5, 8)} ${d2.slice(8, 10)} ${d2.slice(10)}` : c2, name: b2.name ?? e2?.name ?? null, source: b2.source, createdAt: b2.createdAt.toISOString(), user: e2 ? { ...(0, h.m)(e2, { isFollowing: m.has(e2.id) }) } : null };
+          let d2, e2 = b2.phone !== a2.phone ? m.get(b2.phone) : void 0;
+          return { id: b2.id, phone: b2.phone, phonePretty: (d2 = (c2 = b2.phone).replace(/\D/g, "")).startsWith("998") && 12 === d2.length ? `+998 ${d2.slice(3, 5)} ${d2.slice(5, 8)} ${d2.slice(8, 10)} ${d2.slice(10)}` : c2, name: b2.name ?? e2?.name ?? null, source: b2.source, createdAt: b2.createdAt.toISOString(), user: e2 ? { ...(0, h.m)(e2, { isFollowing: n.has(e2.id) }) } : null };
         });
-        return (0, b.jsx)(i.ContactsClient, { initial: { contacts: n, total: n.length, matched: n.filter((a3) => a3.user).length, invited: n.filter((a3) => !a3.user).length } });
+        return (0, b.jsx)(i.ContactsClient, { initial: { contacts: o, total: o.length, matched: o.filter((a3) => a3.user).length, invited: o.filter((a3) => !a3.user).length } });
       }
-      a.s(["default", 0, j, "dynamic", 0, "force-dynamic"], 86057);
+      a.s(["default", 0, k, "dynamic", 0, "force-dynamic"], 86057);
     }, 10382, function(a) {
       a.n(a.i(86057));
     }, 51023, (a) => {
@@ -95615,6 +95524,63 @@ var require_src_lib_dto_ts_0_2823308420g = __commonJS({
   }
 });
 
+// .open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__216xd8otb96uo._.js
+var require_root_of_the_server_216xd8otb96uo = __commonJS({
+  ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__216xd8otb96uo._.js"(exports, module) {
+    "use strict";
+    module.exports = [54799, (a, b, c) => {
+      b.exports = a.x("crypto", () => require("crypto"));
+    }, 70406, (a, b, c) => {
+      b.exports = a.x("next/dist/compiled/@opentelemetry/api", () => require_api());
+    }, 43285, (a, b, c) => {
+      b.exports = a.x("next/dist/server/app-render/dynamic-access-async-storage.external.js", () => require_dynamic_access_async_storage_external());
+    }, 93695, (a, b, c) => {
+      b.exports = a.x("next/dist/shared/lib/no-fallback-error.external.js", () => require_no_fallback_error_external());
+    }, 81111, (a, b, c) => {
+      b.exports = a.x("node:stream", () => require("node:stream"));
+    }, 14747, (a, b, c) => {
+      b.exports = a.x("path", () => require("path"));
+    }, 14465, (a, b, c) => {
+      (() => {
+        "use strict";
+        var a2 = { 86: (a3) => {
+          a3.exports = function(a4, b3) {
+            return "string" == typeof a4 ? g(a4) : "number" == typeof a4 ? f(a4, b3) : null;
+          }, a3.exports.format = f, a3.exports.parse = g;
+          var b2 = /\B(?=(\d{3})+(?!\d))/g, c3 = /(?:\.0*|(\.[^0]+)0+)$/, d2 = { b: 1, kb: 1024, mb: 1048576, gb: 1073741824, tb: 1099511627776, pb: 1125899906842624 }, e = /^((-|\+)?(\d+(?:\.\d+)?)) *(kb|mb|gb|tb|pb)$/i;
+          function f(a4, e2) {
+            if (!Number.isFinite(a4)) return null;
+            var f2 = Math.abs(a4), g2 = e2 && e2.thousandsSeparator || "", h = e2 && e2.unitSeparator || "", i = e2 && void 0 !== e2.decimalPlaces ? e2.decimalPlaces : 2, j = !!(e2 && e2.fixedDecimals), k = e2 && e2.unit || "";
+            k && d2[k.toLowerCase()] || (k = f2 >= d2.pb ? "PB" : f2 >= d2.tb ? "TB" : f2 >= d2.gb ? "GB" : f2 >= d2.mb ? "MB" : f2 >= d2.kb ? "KB" : "B");
+            var l = (a4 / d2[k.toLowerCase()]).toFixed(i);
+            return j || (l = l.replace(c3, "$1")), g2 && (l = l.split(".").map(function(a5, c4) {
+              return 0 === c4 ? a5.replace(b2, g2) : a5;
+            }).join(".")), l + h + k;
+          }
+          function g(a4) {
+            if ("number" == typeof a4 && !isNaN(a4)) return a4;
+            if ("string" != typeof a4) return null;
+            var b3, c4 = e.exec(a4), f2 = "b";
+            return c4 ? (b3 = parseFloat(c4[1]), f2 = c4[4].toLowerCase()) : (b3 = parseInt(a4, 10), f2 = "b"), Math.floor(d2[f2] * b3);
+          }
+        } }, c2 = {};
+        function d(b2) {
+          var e = c2[b2];
+          if (void 0 !== e) return e.exports;
+          var f = c2[b2] = { exports: {} }, g = true;
+          try {
+            a2[b2](f, f.exports, d), g = false;
+          } finally {
+            g && delete c2[b2];
+          }
+          return f.exports;
+        }
+        d.ab = "/ROOT/node_modules/next/dist/compiled/bytes/", b.exports = d(86);
+      })();
+    }];
+  }
+});
+
 // .open-next/server-functions/default/.next/server/chunks/ssr/_next-internal_server_app_app_feed_page_actions_0hbw318lk4nmg.js
 var require_next_internal_server_app_app_feed_page_actions_0hbw318lk4nmg = __commonJS({
   ".open-next/server-functions/default/.next/server/chunks/ssr/_next-internal_server_app_app_feed_page_actions_0hbw318lk4nmg.js"(exports, module) {
@@ -95649,7 +95615,7 @@ var require_src_1gjgi1c23weyn = __commonJS({
       async function g() {
         let a2 = await (0, c.i)();
         if (!a2) return null;
-        let [g2, h] = await Promise.all([(0, f.f)("feed", () => (0, d.L)(`feed:${a2.id}`, 2e4, () => (0, d.D)(a2.id, "feed", { limit: 30 })), []), (0, f.f)("stories", () => (0, d.L)(`stories:${a2.id}`, 3e4, () => (0, d.D)(a2.id, "story", { limit: 40 })), [])]), i = /* @__PURE__ */ new Set(), j = h.filter((a3) => !i.has(a3.author.id) && (i.add(a3.author.id), true));
+        let [g2, h] = await Promise.all([(0, f.f)("feed", () => (0, d.L)(`feed:${a2.id}`, 2e4, () => (0, d.D)(a2.id, "feed", { limit: 30 })), [], 1200), (0, f.f)("stories", () => (0, d.L)(`stories:${a2.id}`, 3e4, () => (0, d.D)(a2.id, "story", { limit: 40 })), [], 1200)]), i = /* @__PURE__ */ new Set(), j = h.filter((a3) => !i.has(a3.author.id) && (i.add(a3.author.id), true));
         return (0, b.jsx)(e.FeedClient, { initialPosts: g2, stories: j });
       }
       a.s(["default", 0, g, "dynamic", 0, "force-dynamic"]);
@@ -95761,8 +95727,9 @@ var require_src_components_FeedClient_tsx_0wd6dkshak1ro = __commonJS({
           }
         }
         (0, c.useEffect)(() => {
-          let a3 = setInterval(H, 2e4);
-          return () => clearInterval(a3);
+          a2.length && i.length || H();
+          let b2 = setInterval(H, 2e4);
+          return () => clearInterval(b2);
         }, [H]);
         let L = (0, c.useMemo)(() => p.slice(0, 12), [p]);
         return (0, b.jsxs)("div", { className: "mx-auto grid max-w-6xl gap-6 px-3 py-5 lg:grid-cols-[minmax(0,1fr)_300px] lg:px-6", children: [(0, b.jsxs)("div", { className: "min-w-0", children: [(0, b.jsx)("div", { className: "card mb-5 p-3", children: (0, b.jsxs)("div", { className: "no-bar flex gap-3 overflow-x-auto", children: [(0, b.jsxs)("button", { onClick: () => u("story"), className: "flex w-[70px] shrink-0 flex-col items-center gap-1.5", children: [(0, b.jsx)("span", { className: "grid h-[62px] w-[62px] place-items-center rounded-full border-2 border-dashed", style: { borderColor: "var(--accent)", color: "var(--accent)" }, children: (0, b.jsx)(f.W, { name: "plus", size: 22 }) }), (0, b.jsx)("span", { className: "text-[11px]", style: { color: "var(--text-dim)" }, children: "Story" })] }), L.map((a3, c2) => (0, b.jsxs)("button", { onClick: () => s(c2), className: "flex w-[70px] shrink-0 flex-col items-center gap-1.5", children: [(0, b.jsx)(e.E, { name: a3.author.name, src: a3.author.avatarUrl, size: 62, ring: "story" }), (0, b.jsx)("span", { className: "w-full truncate text-center text-[11px]", style: { color: "var(--text-dim)" }, children: a3.author.id === k?.id ? "Siz" : a3.author.name.split(" ")[0] })] }, a3.id))] }) }), (0, b.jsxs)("div", { className: "card mb-5 flex items-center gap-3 p-3", children: [(0, b.jsx)(e.E, { name: k?.name ?? "", src: k?.avatarUrl, size: 40 }), (0, b.jsxs)("button", { onClick: () => u("feed"), className: "input flex-1 !cursor-pointer text-left", style: { color: "var(--text-mute)" }, children: [k?.name.split(" ")[0], ", nima yangiliklar?"] }), (0, b.jsx)("button", { onClick: () => u("feed"), className: "btn btn-ghost !px-2.5", title: "Post", children: (0, b.jsx)(f.W, { name: "image", size: 18, style: { color: "var(--accent)" } }) }), (0, b.jsx)("button", { onClick: () => j.push("/app/shorts"), className: "btn btn-ghost !px-2.5", title: "Shorts", children: (0, b.jsx)(f.W, { name: "shorts", size: 18, style: { color: "#ff5d73" } }) })] }), 0 === n.length && (0, b.jsx)("div", { className: "card p-10 text-center text-sm", style: { color: "var(--text-dim)" }, children: "Hozircha post yo'q \u2014 birinchi bo'ling!" }), (0, b.jsx)("div", { className: "space-y-5", children: n.map((a3, c2) => (0, b.jsxs)("article", { className: "card overflow-hidden", style: { animation: m.motion ? `rise .45s ${0.05 * Math.min(c2, 6)}s both` : void 0 }, children: [(0, b.jsxs)("header", { className: "flex items-center gap-3 px-4 py-3", children: [(0, b.jsx)(e.E, { name: a3.author.name, src: a3.author.avatarUrl, size: 40, verified: a3.author.verified, onClick: () => j.push(`/app/u/${a3.author.username}`) }), (0, b.jsxs)("div", { className: "min-w-0 flex-1", children: [(0, b.jsxs)("p", { className: "flex items-center gap-1.5 text-[13.5px] font-bold", children: [(0, b.jsx)("button", { onClick: () => j.push(`/app/u/${a3.author.username}`), className: "hover:underline", children: a3.author.name }), a3.author.premium && (0, b.jsx)("span", { className: "chip !py-0 !text-[9px]", style: { color: "#ffb020", borderColor: "rgba(255,176,32,.3)" }, children: "PREMIUM" })] }), (0, b.jsxs)("p", { className: "flex items-center gap-1.5 text-[11px]", style: { color: "var(--text-mute)" }, children: [(0, g.f)(a3.createdAt), a3.location && (0, b.jsxs)(b.Fragment, { children: [(0, b.jsx)("span", { children: "\xB7" }), (0, b.jsx)(f.W, { name: "map", size: 10 }), a3.location] })] })] }), (0, b.jsx)("button", { onClick: () => l("Post havolasi nusxalandi", "ok"), className: "btn btn-ghost !px-2", children: (0, b.jsx)(f.W, { name: "more", size: 17 }) })] }), a3.caption && (0, b.jsxs)("p", { className: "px-4 pb-3 text-[13.5px] leading-relaxed", children: [a3.caption, " ", a3.hashtags.map((a4) => (0, b.jsxs)("span", { className: "font-semibold", style: { color: "var(--accent)" }, children: [" ", "#", a4] }, a4))] }), (0, b.jsx)("div", { className: "relative bg-black/40", children: "video" === a3.mediaType ? (0, b.jsx)("video", { src: a3.mediaUrl, poster: a3.thumbUrl ?? void 0, controls: m.autoplayVideo, autoPlay: m.autoplayVideo, muted: true, loop: true, playsInline: true, className: "max-h-[560px] w-full object-cover" }) : (0, b.jsx)("img", { src: a3.mediaUrl, alt: a3.caption ?? "", onDoubleClick: () => !a3.liked && I(a3), className: "max-h-[560px] w-full cursor-pointer object-cover", loading: "lazy" }) }), (0, b.jsxs)("div", { className: "flex items-center gap-1 px-3 py-2", children: [(0, b.jsx)("button", { onClick: () => I(a3), className: "btn btn-ghost !px-2.5", style: { color: a3.liked ? "#ff5d73" : "var(--text-dim)" }, children: (0, b.jsx)(f.W, { name: "heart", size: 21, className: a3.liked ? "pop" : void 0 }) }), (0, b.jsx)("button", { onClick: () => C(a3), className: "btn btn-ghost !px-2.5", style: { color: "var(--text-dim)" }, children: (0, b.jsx)(f.W, { name: "comment", size: 21 }) }), (0, b.jsx)("button", { onClick: async () => {
@@ -95814,16 +95781,15 @@ var require_src_1hlm1xeaqqvll = __commonJS({
     "use strict";
     module.exports = [21897, (a) => {
       "use strict";
-      var b = a.i(7997), c = a.i(94758), d = a.i(37137), e = a.i(9307), f = a.i(4084), g = a.i(22996), h = a.i(34871), i = a.i(89552);
-      let j = { headline: "Qo'ng'iroq sifati", quality: 98, responseMs: 24, autoHeals: 0, totalCalls: 0, history: [], guarantees: [] };
-      async function k() {
+      var b = a.i(7997), c = a.i(94758), d = a.i(37137), e = a.i(9307), f = a.i(22996), g = a.i(34871), h = a.i(89552);
+      let i = { headline: "Qo'ng'iroq sifati", quality: 98, responseMs: 24, autoHeals: 0, totalCalls: 0, history: [], guarantees: [] };
+      async function j() {
         let a2 = await (0, e.i)();
         if (!a2) return null;
-        await (0, h.f)("calls", () => (0, f.P)(), null);
-        let [k2, l] = await Promise.all([(0, h.f)("people", () => c.r.select().from(d.users).limit(20), []), (0, h.f)("calls", () => (0, g.N)(a2.id), j)]), m = k2.map((a3) => ({ id: a3.id, name: a3.name, username: a3.username, avatarUrl: a3.avatarUrl, status: a3.status }));
-        return (0, b.jsx)(i.CallQualityClient, { quality: l, people: m, ownerHref: (0, g.m)(a2) ? "/app/console/media" : void 0 });
+        let [j2, k] = await Promise.all([(0, g.f)("people", () => c.r.select().from(d.users).limit(20), []), (0, g.f)("calls", () => (0, f.N)(a2.id), i)]), l = j2.map((a3) => ({ id: a3.id, name: a3.name, username: a3.username, avatarUrl: a3.avatarUrl, status: a3.status }));
+        return (0, b.jsx)(h.CallQualityClient, { quality: k, people: l, ownerHref: (0, f.m)(a2) ? "/app/console/media" : void 0 });
       }
-      a.s(["default", 0, k, "dynamic", 0, "force-dynamic"]);
+      a.s(["default", 0, j, "dynamic", 0, "force-dynamic"]);
     }, 55062, function(a) {
       a.n(a.i(21897));
     }, 2978, (a) => {
@@ -95926,16 +95892,15 @@ var require_src_0hevavty8mjw0 = __commonJS({
     "use strict";
     module.exports = [87487, (a) => {
       "use strict";
-      var b = a.i(7997), c = a.i(9307), d = a.i(3644), e = a.i(22996), f = a.i(34871), g = a.i(89552);
-      let h = { status: "degraded", headline: "Tizim tekshirilmoqda", responseMs: 0, callResponseMs: 0, uptimePct: 0, callQuality: 98, protection: "Shifrlangan", community: 0, activity: 0, services: [], assurance: [] };
-      async function i() {
+      var b = a.i(7997), c = a.i(9307), d = a.i(22996), e = a.i(34871), f = a.i(89552);
+      let g = { status: "degraded", headline: "Tizim tekshirilmoqda", responseMs: 0, callResponseMs: 0, uptimePct: 0, callQuality: 98, protection: "Shifrlangan", community: 0, activity: 0, services: [], assurance: [] };
+      async function h() {
         let a2 = await (0, c.i)();
         if (!a2) return null;
-        await (0, f.f)("mesh", () => (0, d.D)(), null);
-        let i2 = await (0, f.f)("mesh", e.Q, h);
-        return (0, e.m)(a2) ? (0, b.jsx)(g.StatusClient, { health: i2, ownerHref: "/app/console/mesh" }) : (0, b.jsx)(g.StatusClient, { health: i2 });
+        let h2 = await (0, e.f)("mesh", d.Q, g);
+        return (0, d.m)(a2) ? (0, b.jsx)(f.StatusClient, { health: h2, ownerHref: "/app/console/mesh" }) : (0, b.jsx)(f.StatusClient, { health: h2 });
       }
-      a.s(["default", 0, i, "dynamic", 0, "force-dynamic"]);
+      a.s(["default", 0, h, "dynamic", 0, "force-dynamic"]);
     }, 10042, function(a) {
       a.n(a.i(87487));
     }, 2978, (a) => {
@@ -96209,9 +96174,9 @@ var require_src_components_PeopleClient_tsx_0t9j0mpc652gc = __commonJS({
   }
 });
 
-// .open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__1idlk2_mfxmdh._.js
-var require_root_of_the_server_1idlk2_mfxmdh = __commonJS({
-  ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__1idlk2_mfxmdh._.js"(exports, module) {
+// .open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__1vcbe69liaecf._.js
+var require_root_of_the_server_1vcbe69liaecf = __commonJS({
+  ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__1vcbe69liaecf._.js"(exports, module) {
     "use strict";
     module.exports = [54799, (a, b, c) => {
       b.exports = a.x("crypto", () => require("crypto"));
@@ -96264,14 +96229,14 @@ var require_root_of_the_server_1idlk2_mfxmdh = __commonJS({
       })();
     }, 60364, (a) => {
       "use strict";
-      var b = a.i(7997), c = a.i(93321), d = a.i(94758), e = a.i(37137), f = a.i(9307), g = a.i(93388);
-      async function h() {
+      var b = a.i(7997), c = a.i(93321), d = a.i(94758), e = a.i(37137), f = a.i(9307), g = a.i(93388), h = a.i(34871);
+      async function i() {
         let a2 = await (0, f.i)();
         if (!a2) return null;
-        let h2 = await d.r.select().from(e.sessions).where((0, c.u)(e.sessions.userId, a2.id)).orderBy(e.sessions.createdAt).limit(8);
-        return (0, b.jsx)(g.SettingsClient, { sessions: h2.reverse().map((a3) => ({ id: a3.id, device: a3.device, region: a3.region, createdAt: a3.createdAt.toISOString(), expiresAt: a3.expiresAt.toISOString() })) });
+        let i2 = await (0, h.f)("settings", () => d.r.select().from(e.sessions).where((0, c.u)(e.sessions.userId, a2.id)).orderBy(e.sessions.createdAt).limit(8), [], 1200);
+        return (0, b.jsx)(g.SettingsClient, { sessions: i2.reverse().map((a3) => ({ id: a3.id, device: a3.device, region: a3.region, createdAt: a3.createdAt.toISOString(), expiresAt: a3.expiresAt.toISOString() })) });
       }
-      a.s(["default", 0, h, "dynamic", 0, "force-dynamic"]);
+      a.s(["default", 0, i, "dynamic", 0, "force-dynamic"]);
     }, 60190, function(a) {
       a.n(a.i(60364));
     }, 24585, (a) => {
@@ -96284,6 +96249,30 @@ var require_root_of_the_server_1idlk2_mfxmdh = __commonJS({
       "use strict";
       var b = a.i(24585);
       a.n(b);
+    }, 34871, (a) => {
+      "use strict";
+      async function b(a2, c2, d, e = 4e3) {
+        let f = Date.now();
+        try {
+          var g;
+          let b2 = await (g = Promise.resolve(c2()), new Promise((a3, b3) => {
+            let c3 = setTimeout(() => b3(Error(`timeout ${e}ms`)), e);
+            g.then((b4) => {
+              clearTimeout(c3), a3(b4);
+            }, (a4) => {
+              clearTimeout(c3), b3(a4);
+            });
+          }));
+          return { ok: true, data: b2, error: null, ms: Date.now() - f, module: a2 };
+        } catch (c3) {
+          let b2 = c3 instanceof Error ? c3.message : String(c3);
+          return console.error(`[50gram][module:${a2}] izolyatsiya qilindi \u2192 ${b2}`), { ok: false, data: d, error: b2, ms: Date.now() - f, module: a2 };
+        }
+      }
+      async function c(a2, d, e, f = 4e3) {
+        return (await b(a2, d, e, f)).data;
+      }
+      [{ id: "core", name: "Yadro (DB ulanish)", area: "infrastructure", critical: true }, { id: "auth", name: "Autentifikatsiya", area: "account", critical: true }, { id: "chat", name: "Yozishmalar", area: "messenger", critical: true }, { id: "notifications", name: "Bildirishnomalar", area: "messenger", critical: false }, { id: "search", name: "Qidiruv", area: "messenger", critical: false }, { id: "feed", name: "Feed va postlar", area: "social", critical: false }, { id: "stories", name: "Stories", area: "social", critical: false }, { id: "shorts", name: "Shorts video", area: "social", critical: false }, { id: "people", name: "Odamlar va kuzatuv", area: "social", critical: false }, { id: "calls", name: "Qo'ng'iroqlar (media)", area: "realtime", critical: false }, { id: "media", name: "Media uzatish", area: "realtime", critical: false }, { id: "mesh", name: "Tarmoq holati", area: "infrastructure", critical: false }, { id: "settings", name: "Sozlamalar", area: "account", critical: false }, { id: "vault", name: "Ega paneli", area: "infrastructure", critical: false }].reduce((a2, b2) => ({ ...a2, [b2.id]: b2.name }), {}), a.s(["f", 0, c]);
     }];
   }
 });
@@ -96366,9 +96355,9 @@ var require_src_components_SettingsClient_tsx_0ql8_t46vhfj1 = __commonJS({
   }
 });
 
-// .open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__1an-yjdgkr_e9._.js
-var require_root_of_the_server_1an_yjdgkr_e9 = __commonJS({
-  ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__1an-yjdgkr_e9._.js"(exports, module) {
+// .open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__1ll4hn3_8ni-m._.js
+var require_root_of_the_server_1ll4hn3_8ni_m = __commonJS({
+  ".open-next/server-functions/default/.next/server/chunks/ssr/[root-of-the-server]__1ll4hn3_8ni-m._.js"(exports, module) {
     "use strict";
     module.exports = [54799, (a, b, c) => {
       b.exports = a.x("crypto", () => require("crypto"));
@@ -96421,14 +96410,14 @@ var require_root_of_the_server_1an_yjdgkr_e9 = __commonJS({
       })();
     }, 67477, (a) => {
       "use strict";
-      var b = a.i(7997), c = a.i(9307), d = a.i(9204), e = a.i(56618);
-      async function f() {
+      var b = a.i(7997), c = a.i(9307), d = a.i(9204), e = a.i(34871), f = a.i(56618);
+      async function g() {
         let a2 = await (0, c.i)();
         if (!a2) return null;
-        let f2 = await (0, d.D)(a2.id, "short", { limit: 30 });
-        return (0, b.jsx)(e.ShortsClient, { initial: f2 });
+        let g2 = await (0, e.f)("shorts", () => (0, d.L)(`posts:short:${a2.id}`, 15e3, () => (0, d.D)(a2.id, "short", { limit: 30 })), [], 1200);
+        return (0, b.jsx)(f.ShortsClient, { initial: g2 });
       }
-      a.s(["default", 0, f, "dynamic", 0, "force-dynamic"]);
+      a.s(["default", 0, g, "dynamic", 0, "force-dynamic"]);
     }, 98896, function(a) {
       a.n(a.i(67477));
     }, 75261, (a) => {
@@ -96441,6 +96430,30 @@ var require_root_of_the_server_1an_yjdgkr_e9 = __commonJS({
       "use strict";
       var b = a.i(75261);
       a.n(b);
+    }, 34871, (a) => {
+      "use strict";
+      async function b(a2, c2, d, e = 4e3) {
+        let f = Date.now();
+        try {
+          var g;
+          let b2 = await (g = Promise.resolve(c2()), new Promise((a3, b3) => {
+            let c3 = setTimeout(() => b3(Error(`timeout ${e}ms`)), e);
+            g.then((b4) => {
+              clearTimeout(c3), a3(b4);
+            }, (a4) => {
+              clearTimeout(c3), b3(a4);
+            });
+          }));
+          return { ok: true, data: b2, error: null, ms: Date.now() - f, module: a2 };
+        } catch (c3) {
+          let b2 = c3 instanceof Error ? c3.message : String(c3);
+          return console.error(`[50gram][module:${a2}] izolyatsiya qilindi \u2192 ${b2}`), { ok: false, data: d, error: b2, ms: Date.now() - f, module: a2 };
+        }
+      }
+      async function c(a2, d, e, f = 4e3) {
+        return (await b(a2, d, e, f)).data;
+      }
+      [{ id: "core", name: "Yadro (DB ulanish)", area: "infrastructure", critical: true }, { id: "auth", name: "Autentifikatsiya", area: "account", critical: true }, { id: "chat", name: "Yozishmalar", area: "messenger", critical: true }, { id: "notifications", name: "Bildirishnomalar", area: "messenger", critical: false }, { id: "search", name: "Qidiruv", area: "messenger", critical: false }, { id: "feed", name: "Feed va postlar", area: "social", critical: false }, { id: "stories", name: "Stories", area: "social", critical: false }, { id: "shorts", name: "Shorts video", area: "social", critical: false }, { id: "people", name: "Odamlar va kuzatuv", area: "social", critical: false }, { id: "calls", name: "Qo'ng'iroqlar (media)", area: "realtime", critical: false }, { id: "media", name: "Media uzatish", area: "realtime", critical: false }, { id: "mesh", name: "Tarmoq holati", area: "infrastructure", critical: false }, { id: "settings", name: "Sozlamalar", area: "account", critical: false }, { id: "vault", name: "Ega paneli", area: "infrastructure", critical: false }].reduce((a2, b2) => ({ ...a2, [b2.id]: b2.name }), {}), a.s(["f", 0, c]);
     }];
   }
 });
@@ -101351,22 +101364,18 @@ var require_turbopack_runtime = __commonJS({
           return require_src_components_DiagnosticsClient_tsx_07w3bzt2cr_65();
         case "server/chunks/ssr/src_lib_vault_ts_0ys2ta3tt04d3._.js":
           return require_src_lib_vault_ts_0ys2ta3tt04d3();
-        case "server/chunks/ssr/[root-of-the-server]__216xd8otb96uo._.js":
-          return require_root_of_the_server_216xd8otb96uo();
+        case "server/chunks/ssr/[root-of-the-server]__0pp70icyh7es2._.js":
+          return require_root_of_the_server_0pp70icyh7es2();
         case "server/chunks/ssr/_next-internal_server_app_app_console_media_page_actions_1pbec809j84--.js":
           return require_next_internal_server_app_app_console_media_page_actions_1pbec809j84();
         case "server/chunks/ssr/node_modules_next_dist_esm_build_templates_app-page_1cr0vcpovvxxl.js":
           return require_node_modules_next_dist_esm_build_templates_app_page_1cr0vcpovvxxl();
-        case "server/chunks/ssr/src_1xwkr-aa5_n_1._.js":
-          return require_src_1xwkr_aa5_n_1();
+        case "server/chunks/ssr/src_17pywfq5_o8hg._.js":
+          return require_src_17pywfq5_o8hg();
         case "server/chunks/ssr/src_components_MediaGridClient_tsx_0qlqiqmkj9_-c._.js":
           return require_src_components_MediaGridClient_tsx_0qlqiqmkj9_c();
         case "server/chunks/ssr/src_components_MeshWeb_tsx_0584rbsjh469f._.js":
           return require_src_components_MeshWeb_tsx_0584rbsjh469f();
-        case "server/chunks/ssr/src_lib_rtc_ts_1-6vgq6070l8p._.js":
-          return require_src_lib_rtc_ts_1_6vgq6070l8p();
-        case "server/chunks/ssr/[root-of-the-server]__0pp70icyh7es2._.js":
-          return require_root_of_the_server_0pp70icyh7es2();
         case "server/chunks/ssr/_next-internal_server_app_app_console_mesh_page_actions_20y1o_fcts10y.js":
           return require_next_internal_server_app_app_console_mesh_page_actions_20y1o_fcts10y();
         case "server/chunks/ssr/node_modules_next_dist_esm_build_templates_app-page_0i90udb_pf7lw.js":
@@ -101385,6 +101394,8 @@ var require_turbopack_runtime = __commonJS({
           return require_src_components_ContactsClient_tsx_1q4hpol0c_nk4();
         case "server/chunks/ssr/src_lib_dto_ts_0-2823308420g._.js":
           return require_src_lib_dto_ts_0_2823308420g();
+        case "server/chunks/ssr/[root-of-the-server]__216xd8otb96uo._.js":
+          return require_root_of_the_server_216xd8otb96uo();
         case "server/chunks/ssr/_next-internal_server_app_app_feed_page_actions_0hbw318lk4nmg.js":
           return require_next_internal_server_app_app_feed_page_actions_0hbw318lk4nmg();
         case "server/chunks/ssr/node_modules_next_dist_esm_build_templates_app-page_0-0yllvw_i548.js":
@@ -101421,16 +101432,16 @@ var require_turbopack_runtime = __commonJS({
           return require_node_modules_next_dist_esm_build_templates_app_page_1mg0_3y98jz95();
         case "server/chunks/ssr/src_components_PeopleClient_tsx_0t9j0mpc652gc._.js":
           return require_src_components_PeopleClient_tsx_0t9j0mpc652gc();
-        case "server/chunks/ssr/[root-of-the-server]__1idlk2_mfxmdh._.js":
-          return require_root_of_the_server_1idlk2_mfxmdh();
+        case "server/chunks/ssr/[root-of-the-server]__1vcbe69liaecf._.js":
+          return require_root_of_the_server_1vcbe69liaecf();
         case "server/chunks/ssr/_next-internal_server_app_app_settings_page_actions_0x4rgd427vrjy.js":
           return require_next_internal_server_app_app_settings_page_actions_0x4rgd427vrjy();
         case "server/chunks/ssr/node_modules_next_dist_esm_build_templates_app-page_0s_rswrx4p5o5.js":
           return require_node_modules_next_dist_esm_build_templates_app_page_0s_rswrx4p5o5();
         case "server/chunks/ssr/src_components_SettingsClient_tsx_0ql8-t46vhfj1._.js":
           return require_src_components_SettingsClient_tsx_0ql8_t46vhfj1();
-        case "server/chunks/ssr/[root-of-the-server]__1an-yjdgkr_e9._.js":
-          return require_root_of_the_server_1an_yjdgkr_e9();
+        case "server/chunks/ssr/[root-of-the-server]__1ll4hn3_8ni-m._.js":
+          return require_root_of_the_server_1ll4hn3_8ni_m();
         case "server/chunks/ssr/_next-internal_server_app_app_shorts_page_actions_06q0oj0mfrm9l.js":
           return require_next_internal_server_app_app_shorts_page_actions_06q0oj0mfrm9l();
         case "server/chunks/ssr/node_modules_next_dist_esm_build_templates_app-page_200kpt5qj9q3b.js":
@@ -102356,22 +102367,18 @@ var require_turbopack_runtime2 = __commonJS({
           return require_src_components_DiagnosticsClient_tsx_07w3bzt2cr_65();
         case "server/chunks/ssr/src_lib_vault_ts_0ys2ta3tt04d3._.js":
           return require_src_lib_vault_ts_0ys2ta3tt04d3();
-        case "server/chunks/ssr/[root-of-the-server]__216xd8otb96uo._.js":
-          return require_root_of_the_server_216xd8otb96uo();
+        case "server/chunks/ssr/[root-of-the-server]__0pp70icyh7es2._.js":
+          return require_root_of_the_server_0pp70icyh7es2();
         case "server/chunks/ssr/_next-internal_server_app_app_console_media_page_actions_1pbec809j84--.js":
           return require_next_internal_server_app_app_console_media_page_actions_1pbec809j84();
         case "server/chunks/ssr/node_modules_next_dist_esm_build_templates_app-page_1cr0vcpovvxxl.js":
           return require_node_modules_next_dist_esm_build_templates_app_page_1cr0vcpovvxxl();
-        case "server/chunks/ssr/src_1xwkr-aa5_n_1._.js":
-          return require_src_1xwkr_aa5_n_1();
+        case "server/chunks/ssr/src_17pywfq5_o8hg._.js":
+          return require_src_17pywfq5_o8hg();
         case "server/chunks/ssr/src_components_MediaGridClient_tsx_0qlqiqmkj9_-c._.js":
           return require_src_components_MediaGridClient_tsx_0qlqiqmkj9_c();
         case "server/chunks/ssr/src_components_MeshWeb_tsx_0584rbsjh469f._.js":
           return require_src_components_MeshWeb_tsx_0584rbsjh469f();
-        case "server/chunks/ssr/src_lib_rtc_ts_1-6vgq6070l8p._.js":
-          return require_src_lib_rtc_ts_1_6vgq6070l8p();
-        case "server/chunks/ssr/[root-of-the-server]__0pp70icyh7es2._.js":
-          return require_root_of_the_server_0pp70icyh7es2();
         case "server/chunks/ssr/_next-internal_server_app_app_console_mesh_page_actions_20y1o_fcts10y.js":
           return require_next_internal_server_app_app_console_mesh_page_actions_20y1o_fcts10y();
         case "server/chunks/ssr/node_modules_next_dist_esm_build_templates_app-page_0i90udb_pf7lw.js":
@@ -102390,6 +102397,8 @@ var require_turbopack_runtime2 = __commonJS({
           return require_src_components_ContactsClient_tsx_1q4hpol0c_nk4();
         case "server/chunks/ssr/src_lib_dto_ts_0-2823308420g._.js":
           return require_src_lib_dto_ts_0_2823308420g();
+        case "server/chunks/ssr/[root-of-the-server]__216xd8otb96uo._.js":
+          return require_root_of_the_server_216xd8otb96uo();
         case "server/chunks/ssr/_next-internal_server_app_app_feed_page_actions_0hbw318lk4nmg.js":
           return require_next_internal_server_app_app_feed_page_actions_0hbw318lk4nmg();
         case "server/chunks/ssr/node_modules_next_dist_esm_build_templates_app-page_0-0yllvw_i548.js":
@@ -102426,16 +102435,16 @@ var require_turbopack_runtime2 = __commonJS({
           return require_node_modules_next_dist_esm_build_templates_app_page_1mg0_3y98jz95();
         case "server/chunks/ssr/src_components_PeopleClient_tsx_0t9j0mpc652gc._.js":
           return require_src_components_PeopleClient_tsx_0t9j0mpc652gc();
-        case "server/chunks/ssr/[root-of-the-server]__1idlk2_mfxmdh._.js":
-          return require_root_of_the_server_1idlk2_mfxmdh();
+        case "server/chunks/ssr/[root-of-the-server]__1vcbe69liaecf._.js":
+          return require_root_of_the_server_1vcbe69liaecf();
         case "server/chunks/ssr/_next-internal_server_app_app_settings_page_actions_0x4rgd427vrjy.js":
           return require_next_internal_server_app_app_settings_page_actions_0x4rgd427vrjy();
         case "server/chunks/ssr/node_modules_next_dist_esm_build_templates_app-page_0s_rswrx4p5o5.js":
           return require_node_modules_next_dist_esm_build_templates_app_page_0s_rswrx4p5o5();
         case "server/chunks/ssr/src_components_SettingsClient_tsx_0ql8-t46vhfj1._.js":
           return require_src_components_SettingsClient_tsx_0ql8_t46vhfj1();
-        case "server/chunks/ssr/[root-of-the-server]__1an-yjdgkr_e9._.js":
-          return require_root_of_the_server_1an_yjdgkr_e9();
+        case "server/chunks/ssr/[root-of-the-server]__1ll4hn3_8ni-m._.js":
+          return require_root_of_the_server_1ll4hn3_8ni_m();
         case "server/chunks/ssr/_next-internal_server_app_app_shorts_page_actions_06q0oj0mfrm9l.js":
           return require_next_internal_server_app_app_shorts_page_actions_06q0oj0mfrm9l();
         case "server/chunks/ssr/node_modules_next_dist_esm_build_templates_app-page_200kpt5qj9q3b.js":
@@ -102622,13 +102631,12 @@ var require_page2 = __commonJS({
   ".open-next/server-functions/default/.next/server/app/app/console/media/page.js"(exports, module) {
     "use strict";
     var R = require_turbopack_runtime()("server/app/app/console/media/page.js");
-    R.c("server/chunks/ssr/[root-of-the-server]__216xd8otb96uo._.js");
-    R.c("server/chunks/ssr/src_lib_vault_ts_0ys2ta3tt04d3._.js");
-    R.c("server/chunks/ssr/src_1xwkr-aa5_n_1._.js");
-    R.c("server/chunks/ssr/src_lib_rtc_ts_1-6vgq6070l8p._.js");
+    R.c("server/chunks/ssr/[root-of-the-server]__0pp70icyh7es2._.js");
+    R.c("server/chunks/ssr/src_17pywfq5_o8hg._.js");
+    R.c("server/chunks/ssr/node_modules_next_dist_esm_build_templates_app-page_1cr0vcpovvxxl.js");
     R.c("server/chunks/ssr/[root-of-the-server]__1lj3ividuvpx7._.js");
     R.c("server/chunks/ssr/node_modules_next_dist_0-amwqbrge23p._.js");
-    R.c("server/chunks/ssr/node_modules_next_dist_esm_build_templates_app-page_1cr0vcpovvxxl.js");
+    R.c("server/chunks/ssr/src_lib_vault_ts_0ys2ta3tt04d3._.js");
     R.c("server/chunks/ssr/[root-of-the-server]__0-43bkul252ly._.js");
     R.c("server/chunks/ssr/node_modules_next_dist_client_components_0wpq8j32_ibz4._.js");
     R.c("server/chunks/ssr/node_modules_next_dist_client_components_builtin_forbidden_0symwr9mbf-fh.js");
@@ -102767,12 +102775,12 @@ var require_page6 = __commonJS({
   ".open-next/server-functions/default/.next/server/app/app/contacts/page.js"(exports, module) {
     "use strict";
     var R = require_turbopack_runtime()("server/app/app/contacts/page.js");
-    R.c("server/chunks/ssr/[root-of-the-server]__216xd8otb96uo._.js");
-    R.c("server/chunks/ssr/src_lib_dto_ts_0-2823308420g._.js");
-    R.c("server/chunks/ssr/node_modules_next_dist_esm_build_templates_app-page_1fmt6jv3r4mfv.js");
-    R.c("server/chunks/ssr/[root-of-the-server]__1lj3ividuvpx7._.js");
-    R.c("server/chunks/ssr/node_modules_next_dist_0-amwqbrge23p._.js");
+    R.c("server/chunks/ssr/[root-of-the-server]__0pp70icyh7es2._.js");
     R.c("server/chunks/ssr/src_1hyg5hj4hhz79._.js");
+    R.c("server/chunks/ssr/node_modules_next_dist_esm_build_templates_app-page_1fmt6jv3r4mfv.js");
+    R.c("server/chunks/ssr/node_modules_next_dist_0-amwqbrge23p._.js");
+    R.c("server/chunks/ssr/[root-of-the-server]__1lj3ividuvpx7._.js");
+    R.c("server/chunks/ssr/src_lib_dto_ts_0-2823308420g._.js");
     R.c("server/chunks/ssr/[root-of-the-server]__0-43bkul252ly._.js");
     R.c("server/chunks/ssr/node_modules_next_dist_client_components_0wpq8j32_ibz4._.js");
     R.c("server/chunks/ssr/node_modules_next_dist_client_components_builtin_forbidden_0symwr9mbf-fh.js");
@@ -102797,8 +102805,8 @@ var require_page7 = __commonJS({
   ".open-next/server-functions/default/.next/server/app/app/settings/page.js"(exports, module) {
     "use strict";
     var R = require_turbopack_runtime()("server/app/app/settings/page.js");
-    R.c("server/chunks/ssr/[root-of-the-server]__1idlk2_mfxmdh._.js");
     R.c("server/chunks/ssr/node_modules_next_dist_esm_build_templates_app-page_0s_rswrx4p5o5.js");
+    R.c("server/chunks/ssr/[root-of-the-server]__1vcbe69liaecf._.js");
     R.c("server/chunks/ssr/[root-of-the-server]__1lj3ividuvpx7._.js");
     R.c("server/chunks/ssr/node_modules_next_dist_0-amwqbrge23p._.js");
     R.c("server/chunks/ssr/[root-of-the-server]__0-43bkul252ly._.js");
@@ -102985,11 +102993,11 @@ var require_page10 = __commonJS({
   ".open-next/server-functions/default/.next/server/app/app/shorts/page.js"(exports, module) {
     "use strict";
     var R = require_turbopack_runtime()("server/app/app/shorts/page.js");
-    R.c("server/chunks/ssr/[root-of-the-server]__1an-yjdgkr_e9._.js");
     R.c("server/chunks/ssr/node_modules_next_dist_esm_build_templates_app-page_200kpt5qj9q3b.js");
-    R.c("server/chunks/ssr/src_lib_dto_ts_0-2823308420g._.js");
-    R.c("server/chunks/ssr/[root-of-the-server]__1lj3ividuvpx7._.js");
+    R.c("server/chunks/ssr/[root-of-the-server]__1ll4hn3_8ni-m._.js");
     R.c("server/chunks/ssr/node_modules_next_dist_0-amwqbrge23p._.js");
+    R.c("server/chunks/ssr/[root-of-the-server]__1lj3ividuvpx7._.js");
+    R.c("server/chunks/ssr/src_lib_dto_ts_0-2823308420g._.js");
     R.c("server/chunks/ssr/[root-of-the-server]__0-43bkul252ly._.js");
     R.c("server/chunks/ssr/node_modules_next_dist_client_components_0wpq8j32_ibz4._.js");
     R.c("server/chunks/ssr/node_modules_next_dist_client_components_builtin_forbidden_0symwr9mbf-fh.js");
@@ -103102,12 +103110,11 @@ var require_page12 = __commonJS({
     "use strict";
     var R = require_turbopack_runtime()("server/app/app/media/page.js");
     R.c("server/chunks/ssr/[root-of-the-server]__216xd8otb96uo._.js");
-    R.c("server/chunks/ssr/src_lib_vault_ts_0ys2ta3tt04d3._.js");
-    R.c("server/chunks/ssr/src_1hlm1xeaqqvll._.js");
-    R.c("server/chunks/ssr/src_lib_rtc_ts_1-6vgq6070l8p._.js");
-    R.c("server/chunks/ssr/[root-of-the-server]__1lj3ividuvpx7._.js");
-    R.c("server/chunks/ssr/node_modules_next_dist_0-amwqbrge23p._.js");
     R.c("server/chunks/ssr/node_modules_next_dist_esm_build_templates_app-page_0wrnordg67row.js");
+    R.c("server/chunks/ssr/src_1hlm1xeaqqvll._.js");
+    R.c("server/chunks/ssr/node_modules_next_dist_0-amwqbrge23p._.js");
+    R.c("server/chunks/ssr/src_lib_vault_ts_0ys2ta3tt04d3._.js");
+    R.c("server/chunks/ssr/[root-of-the-server]__1lj3ividuvpx7._.js");
     R.c("server/chunks/ssr/[root-of-the-server]__0-43bkul252ly._.js");
     R.c("server/chunks/ssr/node_modules_next_dist_client_components_0wpq8j32_ibz4._.js");
     R.c("server/chunks/ssr/node_modules_next_dist_client_components_builtin_forbidden_0symwr9mbf-fh.js");
@@ -123398,7 +123405,7 @@ var NEXT_DIR = path.join("", ".next");
 var OPEN_NEXT_DIR = path.join("", ".open-next");
 debug({ NEXT_DIR, OPEN_NEXT_DIR });
 var NextConfig = { "env": {}, "webpack": null, "typescript": { "ignoreBuildErrors": false }, "typedRoutes": false, "distDir": ".next", "cleanDistDir": true, "assetPrefix": "", "cacheMaxMemorySize": 52428800, "configOrigin": "next.config.ts", "useFileSystemPublicRoutes": true, "generateEtags": true, "pageExtensions": ["tsx", "ts", "jsx", "js"], "instrumentationClientInject": [], "poweredByHeader": true, "compress": true, "images": { "deviceSizes": [640, 750, 828, 1080, 1200, 1920, 2048, 3840], "imageSizes": [32, 48, 64, 96, 128, 256, 384], "path": "/_next/image", "loader": "default", "loaderFile": "", "domains": [], "disableStaticImages": false, "minimumCacheTTL": 14400, "formats": ["image/webp"], "maximumRedirects": 3, "maximumResponseBody": 5e7, "dangerouslyAllowLocalIP": false, "dangerouslyAllowSVG": false, "contentSecurityPolicy": "script-src 'none'; frame-src 'none'; sandbox;", "contentDispositionType": "attachment", "localPatterns": [{ "pathname": "**", "search": "" }], "remotePatterns": [], "qualities": [75], "unoptimized": false, "customCacheHandler": false }, "devIndicators": { "position": "bottom-left" }, "onDemandEntries": { "maxInactiveAge": 6e4, "pagesBufferLength": 5 }, "basePath": "", "sassOptions": {}, "trailingSlash": false, "i18n": null, "productionBrowserSourceMaps": false, "excludeDefaultMomentLocales": true, "reactProductionProfiling": false, "reactStrictMode": null, "reactMaxHeadersLength": 6e3, "httpAgentOptions": { "keepAlive": true }, "logging": { "serverFunctions": true, "browserToTerminal": "warn" }, "compiler": {}, "expireTime": 31536e3, "staticPageGenerationTimeout": 60, "output": "standalone", "modularizeImports": { "@mui/icons-material": { "transform": "@mui/icons-material/{{member}}" }, "lodash": { "transform": "lodash/{{member}}" } }, "outputFileTracingRoot": "/app", "enablePrerenderSourceMaps": true, "cacheComponents": false, "cacheLife": { "default": { "stale": 300, "revalidate": 900, "expire": 4294967294 }, "seconds": { "stale": 30, "revalidate": 1, "expire": 60 }, "minutes": { "stale": 300, "revalidate": 60, "expire": 3600 }, "hours": { "stale": 300, "revalidate": 3600, "expire": 86400 }, "days": { "stale": 300, "revalidate": 86400, "expire": 604800 }, "weeks": { "stale": 300, "revalidate": 604800, "expire": 2592e3 }, "max": { "stale": 300, "revalidate": 2592e3, "expire": 31536e3 } }, "cacheHandlers": {}, "deprecated": {}, "experimental": { "agentUpgrade": "security", "agentFeedback": false, "coldCacheBadge": false, "collapseAdapterRoutes": true, "devValidationWorker": true, "useSkewCookie": false, "cssChunking": true, "multiZoneDraftMode": false, "appNavFailHandling": false, "parallelRouteMetadata": false, "prerenderEarlyExit": true, "serverMinification": true, "linkNoTouchStart": false, "caseSensitiveRoutes": false, "cachedNavigations": false, "dynamicOnHover": false, "reactBrowserBailout": true, "useOffline": false, "varyParams": true, "optimisticRouting": true, "concurrentRouterQueue": false, "instrumentationClientRouterTransitionEvents": false, "prefetchInlining": { "maxSize": 2048, "maxBundleSize": 10240 }, "preloadEntriesOnStart": true, "clientRouterFilter": true, "clientRouterFilterRedirects": false, "fetchCacheKeyPrefix": "", "proxyPrefetch": "flexible", "optimisticClientCache": true, "manualClientBasePath": false, "cpus": 3, "memoryBasedWorkersCount": false, "imgOptConcurrency": null, "imgOptOperationCache": null, "imgOptTimeoutInSeconds": 7, "imgOptMaxInputPixels": 268402689, "imgOptSequentialRead": null, "imgOptMozjpeg": true, "isrFlushToDisk": true, "workerThreads": false, "optimizeCss": false, "nextScriptWorkers": false, "scrollRestoration": false, "externalDir": false, "devMemoryThresholdRestart": true, "disableOptimizedLoading": false, "gzipSize": true, "craCompat": false, "esmExternals": true, "fullySpecified": false, "swcTraceProfiling": false, "forceSwcTransforms": false, "requestInsights": false, "largePageDataBytes": 128e3, "typedEnv": false, "parallelServerCompiles": false, "parallelServerBuildTraces": false, "ppr": false, "authInterrupts": false, "webpackMemoryOptimizations": false, "optimizeServerReact": true, "strictRouteTypes": false, "useTypeScriptCli": true, "removeUncaughtErrorAndRejectionListeners": false, "validateRSCRequestHeaders": true, "staleTimes": { "dynamic": 0, "static": 300 }, "reactDebugChannel": true, "serverComponentsHmrCache": true, "serverComponentsHmrCancellation": false, "staticGenerationMaxConcurrency": 8, "staticGenerationMinPagesPerWorker": 25, "transitionIndicator": false, "gestureTransition": false, "inlineCss": false, "useCache": false, "useCacheStaticRootParamTracking": false, "globalNotFound": false, "explicitParallelRouteChildren": true, "strictRouteMatching": true, "browserDebugInfoInTerminal": "warn", "lockDistDir": true, "disableResumeDataCacheCompression": false, "proxyClientMaxBodySize": 10485760, "hideLogsAfterAbort": false, "mcpServer": true, "exposeRuntimeErrorsToHMR": false, "turbopackFileSystemCacheForDev": true, "turbopackFileSystemCacheForBuild": true, "turbopackStaleOutputMaxAge": 6048e5, "turbopackInferModuleSideEffects": true, "turbopackPluginRuntimeStrategy": "childProcesses", "turbopackSharedRuntime": true, "turbopackMemoryEvictionMode": "auto", "optimizePackageImports": ["lucide-react", "date-fns", "lodash-es", "ramda", "antd", "react-bootstrap", "ahooks", "@ant-design/icons", "@headlessui/react", "@headlessui-float/react", "@heroicons/react/20/solid", "@heroicons/react/24/solid", "@heroicons/react/24/outline", "@visx/visx", "@tremor/react", "rxjs", "@mui/material", "@mui/icons-material", "recharts", "react-use", "effect", "@effect/schema", "@effect/platform", "@effect/platform-node", "@effect/platform-browser", "@effect/platform-bun", "@effect/sql", "@effect/sql-mssql", "@effect/sql-mysql2", "@effect/sql-pg", "@effect/sql-sqlite-node", "@effect/sql-sqlite-bun", "@effect/sql-sqlite-wasm", "@effect/sql-sqlite-react-native", "@effect/rpc", "@effect/rpc-http", "@effect/typeclass", "@effect/experimental", "@effect/opentelemetry", "@material-ui/core", "@material-ui/icons", "@tabler/icons-react", "mui-core", "react-icons/ai", "react-icons/bi", "react-icons/bs", "react-icons/cg", "react-icons/ci", "react-icons/di", "react-icons/fa", "react-icons/fa6", "react-icons/fc", "react-icons/fi", "react-icons/gi", "react-icons/go", "react-icons/gr", "react-icons/hi", "react-icons/hi2", "react-icons/im", "react-icons/io", "react-icons/io5", "react-icons/lia", "react-icons/lib", "react-icons/lu", "react-icons/md", "react-icons/pi", "react-icons/ri", "react-icons/rx", "react-icons/si", "react-icons/sl", "react-icons/tb", "react-icons/tfi", "react-icons/ti", "react-icons/vsc", "react-icons/wi"], "useCacheTimeout": 54, "instantInsights": { "validationLevel": "warning" }, "trustHostHeader": false, "isExperimentalCompile": false }, "htmlLimitedBots": "[\\w-]+-Google|Google-[\\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight", "bundlePagesRouterDependencies": false, "configFileName": "next.config.ts", "repoRoot": "/app", "turbopack": { "root": "/app" }, "distDirRoot": ".next" };
-var BuildId = "VLdw3auNX5RbxL5crlMKG";
+var BuildId = "fP3ijTLGkogF3emxHBzfs";
 var HtmlPages = ["/404", "/500"];
 var RoutesManifest = { "basePath": "", "caseSensitive": false, "rewrites": { "beforeFiles": [], "afterFiles": [], "fallback": [] }, "redirects": [{ "source": "/:path+/", "destination": "/:path+", "internal": true, "priority": true, "statusCode": 308, "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))/$" }], "routes": { "static": [{ "page": "/", "regex": "^/(?:/)?$", "routeKeys": {}, "namedRegex": "^/(?:/)?$" }, { "page": "/_global-error", "regex": "^/_global\\-error(?:/)?$", "routeKeys": {}, "namedRegex": "^/_global\\-error(?:/)?$" }, { "page": "/_not-found", "regex": "^/_not\\-found(?:/)?$", "routeKeys": {}, "namedRegex": "^/_not\\-found(?:/)?$" }, { "page": "/api/auth", "regex": "^/api/auth(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/auth(?:/)?$" }, { "page": "/api/chats", "regex": "^/api/chats(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/chats(?:/)?$" }, { "page": "/api/contacts", "regex": "^/api/contacts(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/contacts(?:/)?$" }, { "page": "/api/download/apk", "regex": "^/api/download/apk(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/download/apk(?:/)?$" }, { "page": "/api/feed", "regex": "^/api/feed(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/feed(?:/)?$" }, { "page": "/api/health", "regex": "^/api/health(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/health(?:/)?$" }, { "page": "/api/interactions", "regex": "^/api/interactions(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/interactions(?:/)?$" }, { "page": "/api/media", "regex": "^/api/media(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/media(?:/)?$" }, { "page": "/api/mesh", "regex": "^/api/mesh(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/mesh(?:/)?$" }, { "page": "/api/search", "regex": "^/api/search(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/search(?:/)?$" }, { "page": "/api/settings", "regex": "^/api/settings(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/settings(?:/)?$" }, { "page": "/api/users", "regex": "^/api/users(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/users(?:/)?$" }, { "page": "/api/vault", "regex": "^/api/vault(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/vault(?:/)?$" }, { "page": "/app", "regex": "^/app(?:/)?$", "routeKeys": {}, "namedRegex": "^/app(?:/)?$" }, { "page": "/app/chats", "regex": "^/app/chats(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/chats(?:/)?$" }, { "page": "/app/console/diagnostics", "regex": "^/app/console/diagnostics(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/console/diagnostics(?:/)?$" }, { "page": "/app/console/media", "regex": "^/app/console/media(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/console/media(?:/)?$" }, { "page": "/app/console/mesh", "regex": "^/app/console/mesh(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/console/mesh(?:/)?$" }, { "page": "/app/contacts", "regex": "^/app/contacts(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/contacts(?:/)?$" }, { "page": "/app/feed", "regex": "^/app/feed(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/feed(?:/)?$" }, { "page": "/app/media", "regex": "^/app/media(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/media(?:/)?$" }, { "page": "/app/mesh", "regex": "^/app/mesh(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/mesh(?:/)?$" }, { "page": "/app/people", "regex": "^/app/people(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/people(?:/)?$" }, { "page": "/app/settings", "regex": "^/app/settings(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/settings(?:/)?$" }, { "page": "/app/shorts", "regex": "^/app/shorts(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/shorts(?:/)?$" }, { "page": "/app/vault", "regex": "^/app/vault(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/vault(?:/)?$" }, { "page": "/login", "regex": "^/login(?:/)?$", "routeKeys": {}, "namedRegex": "^/login(?:/)?$" }, { "page": "/register", "regex": "^/register(?:/)?$", "routeKeys": {}, "namedRegex": "^/register(?:/)?$" }], "dynamic": [{ "page": "/api/chats/[chatId]/messages", "regex": "^/api/chats/([^/]+?)/messages(?:/)?$", "routeKeys": { "nxtPchatId": "nxtPchatId" }, "namedRegex": "^/api/chats/(?<nxtPchatId>[^/]+?)/messages(?:/)?$" }, { "page": "/api/messages/[id]", "regex": "^/api/messages/([^/]+?)(?:/)?$", "routeKeys": { "nxtPid": "nxtPid" }, "namedRegex": "^/api/messages/(?<nxtPid>[^/]+?)(?:/)?$" }, { "page": "/api/rtc/[action]", "regex": "^/api/rtc/([^/]+?)(?:/)?$", "routeKeys": { "nxtPaction": "nxtPaction" }, "namedRegex": "^/api/rtc/(?<nxtPaction>[^/]+?)(?:/)?$" }, { "page": "/app/u/[username]", "regex": "^/app/u/([^/]+?)(?:/)?$", "routeKeys": { "nxtPusername": "nxtPusername" }, "namedRegex": "^/app/u/(?<nxtPusername>[^/]+?)(?:/)?$" }], "data": { "static": [], "dynamic": [] } }, "locales": [] };
 var PrerenderManifest = { "version": 4, "routes": { "/_global-error": { "routeType": "page", "response": "complete", "compute": "static", "htmlSize": 8891, "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/_global-error", "dataRoute": "/_global-error.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/_not-found": { "initialStatus": 404, "routeType": "page", "response": "complete", "compute": "static", "htmlSize": 10660, "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/_not-found", "dataRoute": "/_not-found.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] } }, "dynamicRoutes": {}, "notFoundRoutes": [], "preview": { "previewModeId": "93cc5f709ed2437c239f084d1a3a76a0", "previewModeSigningKey": "2b779693a88c1514025fb96c28271c2328e50dcbe9db30752d5af241e5697b00", "previewModeEncryptionKey": "769667555106a50fa959c956950d608a6badd8b99915d2641504aca448f1c5a3" } };
@@ -123408,7 +123415,7 @@ var AppPathRoutesManifest = { "/_global-error/page": "/_global-error", "/_not-fo
 var FunctionsConfigManifest = { "version": 1, "functions": {} };
 var PagesManifest = { "/404": "pages/404.html", "/500": "pages/500.html" };
 process.env.NEXT_BUILD_ID = BuildId;
-process.env.OPEN_NEXT_BUILD_ID = "VLdw3auNX5RbxL5crlMKG";
+process.env.OPEN_NEXT_BUILD_ID = "fP3ijTLGkogF3emxHBzfs";
 process.env.NEXT_PREVIEW_MODE_ID = PrerenderManifest?.preview?.previewModeId;
 init_logger();
 var mod = (init_node_module(), __toCommonJS2(node_module_exports));

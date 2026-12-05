@@ -25,7 +25,6 @@ export default async function StatusPage() {
   const me = await getCurrentUser();
   if (!me) return null;
 
-  await isolate("mesh", () => ensureMeshCapacity(), null);
   const health = await isolate("mesh", publicHealth, FALLBACK);
 
   // Ega to'g'ridan-to'g'ri ichki konsolga yo'naltiriladi
