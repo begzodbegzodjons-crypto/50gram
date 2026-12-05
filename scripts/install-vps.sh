@@ -73,13 +73,39 @@ fi
 say "6/7  Funksional test"
 BASE_URL="http://127.0.0.1:$PORT" node scripts/selftest.mjs || warn "ba'zi testlar yiqildi"
 
-say "7/7  Cutover (www.50gram.uz → shu server)"
+say "7/7  HTTPS reverse proxy (Caddy) — v2.50gram.uz darhol ishlaydi"
+DOMAIN="${APP_DOMAIN:-v2.50gram.uz}"
+if ! command -v caddy >/dev/null; then
+  (apt-get install -y debian-keyring debian-archive-keyring apt-transport-https curl >/dev/null 2>&1 || true)
+  curl -fsSL "https://dl.cloudsmith.io/public/caddy/stable/gpg.key" | gpg --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg 2>/dev/null || true
+  echo "deb [signed-by=/usr/share/keyrings/caddy-stable-archive-keyring.gpg] https://dl.cloudsmith.io/public/caddy/stable/deb/debian any-version main" > /etc/apt/sources.list.d/caddy-stable.list
+  apt-get update -q >/dev/null 2>&1 && apt-get install -y -q caddy >/dev/null 2>&1 || warn "caddy o'rnatilmadi — nginx bilan o'zingiz sozlang"
+fi
+if command -v caddy >/dev/null; then
+  cat > /etc/caddy/Caddyfile <<CADDYEOF
+$DOMAIN {
+	reverse_proxy 127.0.0.1:$PORT {
+		transport http { versions h2c }
+	}
+	encode gzip zstd
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Frame-Options SAMEORIGIN
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+}
+CADDYEOF
+  systemctl reload caddy 2>/dev/null || systemctl restart caddy 2>/dev/null || true
+  sleep 3
+  say "   https://$DOMAIN tayyor (Caddy Let's Encrypt sertifikatini o'zi oladi)"
+fi
+
+say "8/8  Cutover (www.50gram.uz → shu server)"
 cat <<CUT
 
-  A) Reverse proxy (nginx/Caddy) $PORT → 443 sozlang. Caddy misoli:
-     ${APP_DOMAIN:-www.50gram.uz} { reverse_proxy 127.0.0.1:$PORT }
+  A) https://${APP_DOMAIN:-v2.50gram.uz} — yangi ilova ishlayapti (DNS grey-cloud, Worker chetlab o'tilgan)
 
-  B) Cloudflare Worker route'ni o'chiring (trafik DNS A yozuviga — shu VPS'ga o'tadi):
+  B) Production'ga o'tkazish: Cloudflare Worker route'ni o'chiring (trafik DNS A yozuviga — shu VPS'ga o'tadi):
      CF=https://api.cloudflare.com/client/v4
      Z=76c80bed6fd4c447f45b7796a38d6e67
      curl -s -H "Authorization: Bearer \$CF_TOKEN" "\$CF/zones/\$Z/workers/routes"
