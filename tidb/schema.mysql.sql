@@ -1,0 +1,345 @@
+-- ============================================================================
+--  50gram — TiDB Cloud / MySQL 8 sxemasi (PostgreSQL versiyasidan moslashtirilgan)
+--  Qoidalar (docs/MIGRATION.md bo'yicha):
+--    • Hech qanday DROP / TRUNCATE / ALTER … DROP yo'q
+--    • Faqat CREATE TABLE IF NOT EXISTS va CREATE INDEX (idempotent)
+--    • Eski jadvallarga (nuri.*, conversations, …) tegilmaydi
+--    • Foreign key'lar ataylab qo'yilmaydi (TiDB Serverless masshtablanuvchanligi uchun)
+--    • Barcha vaqt maydonlari UTC DATETIME(3), JSON ustunlar NULL (MySQL default cheklovi)
+-- ============================================================================
+
+SET NAMES utf8mb4;
+
+-- ---------------------------------------------------------------- foydalanuvchilar
+CREATE TABLE IF NOT EXISTS users (
+  id              CHAR(36)     NOT NULL PRIMARY KEY,
+  username        VARCHAR(32)  NOT NULL,
+  name            VARCHAR(120) NOT NULL,
+  phone           VARCHAR(32)  NULL,
+  phone_verified  TINYINT(1)   NOT NULL DEFAULT 0,
+  migrated        TINYINT(1)   NOT NULL DEFAULT 0,
+  owner           TINYINT(1)   NOT NULL DEFAULT 0,
+  email           VARCHAR(190) NULL,
+  password_hash   VARCHAR(255) NOT NULL,
+  avatar_url      VARCHAR(1024) NULL,
+  cover_url       VARCHAR(1024) NULL,
+  bio             VARCHAR(500) NULL,
+  city            VARCHAR(80)  NULL,
+  verified        TINYINT(1)   NOT NULL DEFAULT 0,
+  premium         TINYINT(1)   NOT NULL DEFAULT 0,
+  status          VARCHAR(16)  NOT NULL DEFAULT 'offline',
+  last_seen       DATETIME(3)  NULL,
+  settings        JSON         NULL,
+  created_at      DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  UNIQUE KEY uq_users_username (username),
+  UNIQUE KEY uq_users_phone (phone),
+  KEY idx_users_city (city)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS sessions (
+  id         CHAR(36)    NOT NULL PRIMARY KEY,
+  user_id    CHAR(36)    NOT NULL,
+  device     VARCHAR(255) NULL,
+  region     VARCHAR(120) NULL,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  expires_at DATETIME(3) NOT NULL,
+  KEY idx_sessions_user (user_id, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS auth_codes (
+  id         CHAR(36)    NOT NULL PRIMARY KEY,
+  phone      VARCHAR(32) NOT NULL,
+  code_hash  CHAR(64)    NOT NULL,
+  purpose    VARCHAR(16) NOT NULL DEFAULT 'login',
+  channel    VARCHAR(16) NOT NULL DEFAULT 'in-app',
+  attempts   INT         NOT NULL DEFAULT 0,
+  consumed   TINYINT(1)  NOT NULL DEFAULT 0,
+  expires_at DATETIME(3) NOT NULL,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  KEY idx_auth_codes_phone (phone, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS contacts (
+  id         CHAR(36)    NOT NULL PRIMARY KEY,
+  user_id    CHAR(36)    NOT NULL,
+  phone      VARCHAR(32) NOT NULL,
+  name       VARCHAR(160) NULL,
+  source     VARCHAR(16) NOT NULL DEFAULT 'manual',
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  UNIQUE KEY uq_contacts_user_phone (user_id, phone),
+  KEY idx_contacts_phone (phone)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS follows (
+  id           CHAR(36)   NOT NULL PRIMARY KEY,
+  follower_id  CHAR(36)   NOT NULL,
+  following_id CHAR(36)   NOT NULL,
+  created_at   DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  UNIQUE KEY uq_follows_pair (follower_id, following_id),
+  KEY idx_follows_target (following_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------- yozishmalar
+CREATE TABLE IF NOT EXISTS chats (
+  id              CHAR(36)     NOT NULL PRIMARY KEY,
+  type            VARCHAR(12)  NOT NULL DEFAULT 'direct',
+  title           VARCHAR(200) NULL,
+  avatar_url      VARCHAR(1024) NULL,
+  about           VARCHAR(500) NULL,
+  owner_id        CHAR(36)     NULL,
+  members_count   INT          NOT NULL DEFAULT 1,
+  last_message_at DATETIME(3)  NULL,
+  created_at      DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  KEY idx_chats_last (last_message_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS chat_members (
+  id           CHAR(36)   NOT NULL PRIMARY KEY,
+  chat_id      CHAR(36)   NOT NULL,
+  user_id      CHAR(36)   NOT NULL,
+  role         VARCHAR(12) NOT NULL DEFAULT 'member',
+  pinned       TINYINT(1) NOT NULL DEFAULT 0,
+  muted        TINYINT(1) NOT NULL DEFAULT 0,
+  last_read_at DATETIME(3) NULL,
+  typing_until DATETIME(3) NULL,
+  joined_at    DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  UNIQUE KEY uq_chat_members_pair (chat_id, user_id),
+  KEY idx_chat_members_user (user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS messages (
+  id              CHAR(36)   NOT NULL PRIMARY KEY,
+  chat_id         CHAR(36)   NOT NULL,
+  sender_id       CHAR(36)   NOT NULL,
+  kind            VARCHAR(12) NOT NULL DEFAULT 'text',
+  body            TEXT       NULL,
+  media_url       VARCHAR(1024) NULL,
+  reply_to_id     CHAR(36)   NULL,
+  forwarded_from  VARCHAR(160) NULL,
+  views           INT        NOT NULL DEFAULT 0,
+  edited          TINYINT(1) NOT NULL DEFAULT 0,
+  deleted         TINYINT(1) NOT NULL DEFAULT 0,
+  block_height    BIGINT     NULL,
+  block_hash      CHAR(64)   NULL,
+  created_at      DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  KEY idx_messages_chat_created (chat_id, created_at, id),
+  KEY idx_messages_sender (sender_id, created_at),
+  KEY idx_messages_reply (reply_to_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS reactions (
+  id         CHAR(36)   NOT NULL PRIMARY KEY,
+  message_id CHAR(36)   NOT NULL,
+  user_id    CHAR(36)   NOT NULL,
+  emoji      VARCHAR(32) NOT NULL DEFAULT '❤',
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  UNIQUE KEY uq_reactions_triple (message_id, user_id, emoji),
+  KEY idx_reactions_msg (message_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------- feed / shorts / stories
+CREATE TABLE IF NOT EXISTS posts (
+  id            CHAR(36)   NOT NULL PRIMARY KEY,
+  author_id     CHAR(36)   NOT NULL,
+  kind          VARCHAR(12) NOT NULL DEFAULT 'feed',
+  caption       TEXT       NULL,
+  media_url     VARCHAR(1024) NOT NULL,
+  thumb_url     VARCHAR(1024) NULL,
+  media_type    VARCHAR(12) NOT NULL DEFAULT 'image',
+  location      VARCHAR(200) NULL,
+  music         VARCHAR(200) NULL,
+  hashtags      JSON       NULL,
+  duration_sec  INT        NULL,
+  views         INT        NOT NULL DEFAULT 0,
+  likes_count   INT        NOT NULL DEFAULT 0,
+  comments_count INT       NOT NULL DEFAULT 0,
+  shares_count  INT        NOT NULL DEFAULT 0,
+  viewers       JSON       NULL,
+  block_hash    CHAR(64)   NULL,
+  expires_at    DATETIME(3) NULL,
+  created_at    DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  KEY idx_posts_kind_created (kind, created_at),
+  KEY idx_posts_author (author_id, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS comments (
+  id          CHAR(36)  NOT NULL PRIMARY KEY,
+  post_id     CHAR(36)  NOT NULL,
+  user_id     CHAR(36)  NOT NULL,
+  body        TEXT      NOT NULL,
+  likes_count INT       NOT NULL DEFAULT 0,
+  created_at  DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  KEY idx_comments_post (post_id, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS likes (
+  id          CHAR(36)  NOT NULL PRIMARY KEY,
+  user_id     CHAR(36)  NOT NULL,
+  target_id   CHAR(36)  NOT NULL,
+  target_type VARCHAR(12) NOT NULL DEFAULT 'post',
+  created_at  DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  UNIQUE KEY uq_likes_triple (user_id, target_id, target_type),
+  KEY idx_likes_target (target_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS notifications (
+  id         CHAR(36)   NOT NULL PRIMARY KEY,
+  user_id    CHAR(36)   NOT NULL,
+  type       VARCHAR(24) NOT NULL DEFAULT 'message',
+  title      VARCHAR(200) NOT NULL,
+  body       VARCHAR(500) NULL,
+  ref_id     CHAR(36)   NULL,
+  `read`     TINYINT(1) NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  KEY idx_notifications_user (user_id, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------- WebMesh ledger
+CREATE TABLE IF NOT EXISTS blocks (
+  height      BIGINT      NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  hash        CHAR(64)    NOT NULL,
+  prev_hash   CHAR(64)    NOT NULL,
+  tx_hash     CHAR(64)    NOT NULL,
+  merkle_root CHAR(64)    NOT NULL,
+  shard_id    VARCHAR(24) NOT NULL,
+  node_id     VARCHAR(48) NOT NULL,
+  kind        VARCHAR(16) NOT NULL DEFAULT 'chat',
+  ref_id      CHAR(36)    NULL,
+  tx_count    INT         NOT NULL DEFAULT 1,
+  size_bytes  INT         NOT NULL DEFAULT 0,
+  latency_ms  INT         NOT NULL DEFAULT 0,
+  sealed_at   DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  KEY idx_blocks_hash (hash),
+  KEY idx_blocks_shard (shard_id, height)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS nodes (
+  id              CHAR(36)    NOT NULL PRIMARY KEY,
+  name            VARCHAR(120) NOT NULL,
+  region          VARCHAR(80) NOT NULL,
+  city            VARCHAR(80) NOT NULL,
+  country         VARCHAR(8)  NOT NULL DEFAULT 'UZ',
+  provider        VARCHAR(24) NOT NULL DEFAULT 'cloudflare',
+  role            VARCHAR(16) NOT NULL DEFAULT 'relay',
+  status          VARCHAR(16) NOT NULL DEFAULT 'healthy',
+  load_pct        DOUBLE      NOT NULL DEFAULT 0,
+  capacity_users  INT         NOT NULL DEFAULT 250,
+  users_served    INT         NOT NULL DEFAULT 0,
+  shards          JSON        NULL,
+  latency_ms      INT         NOT NULL DEFAULT 12,
+  uptime_pct      DOUBLE      NOT NULL DEFAULT 99.98,
+  x               DOUBLE      NOT NULL DEFAULT 0.5,
+  y               DOUBLE      NOT NULL DEFAULT 0.5,
+  last_ping       DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  created_at      DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  KEY idx_nodes_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS network_meta (
+  id               INT     NOT NULL PRIMARY KEY,
+  simulated_users  INT     NOT NULL DEFAULT 0,
+  simulated_calls  INT     NOT NULL DEFAULT 0,
+  epoch            INT     NOT NULL DEFAULT 1,
+  consensus        VARCHAR(80) NOT NULL DEFAULT 'WebMesh BFT · v3',
+  version          VARCHAR(40) NOT NULL DEFAULT '50gram/1.1.0',
+  updated_at       DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------- MediaGrid TURN / WebRTC
+CREATE TABLE IF NOT EXISTS turn_nodes (
+  id                  CHAR(36)    NOT NULL PRIMARY KEY,
+  name                VARCHAR(120) NOT NULL,
+  host                VARCHAR(190) NOT NULL,
+  port                INT         NOT NULL DEFAULT 3478,
+  transport           VARCHAR(8)  NOT NULL DEFAULT 'turn',
+  protocol            VARCHAR(8)  NOT NULL DEFAULT 'udp',
+  region              VARCHAR(80) NOT NULL,
+  city                VARCHAR(80) NOT NULL,
+  country             VARCHAR(8)  NOT NULL DEFAULT 'UZ',
+  zone                VARCHAR(32) NOT NULL DEFAULT 'uz-east',
+  provider            VARCHAR(24) NOT NULL DEFAULT 'cloudflare',
+  status              VARCHAR(16) NOT NULL DEFAULT 'online',
+  score               DOUBLE      NOT NULL DEFAULT 100,
+  failures            INT         NOT NULL DEFAULT 0,
+  load_pct            DOUBLE      NOT NULL DEFAULT 0,
+  capacity_concurrent INT         NOT NULL DEFAULT 400,
+  soft_limit          INT         NOT NULL DEFAULT 320,
+  hard_limit          INT         NOT NULL DEFAULT 420,
+  active_sessions     INT         NOT NULL DEFAULT 0,
+  peak_sessions       INT         NOT NULL DEFAULT 0,
+  bitrate_kbps        INT         NOT NULL DEFAULT 0,
+  rtt_ms              INT         NOT NULL DEFAULT 18,
+  loss_pct            DOUBLE      NOT NULL DEFAULT 0,
+  ewma_rtt_ms         DOUBLE      NOT NULL DEFAULT 0,
+  ewma_loss_pct       DOUBLE      NOT NULL DEFAULT 0,
+  priority            INT         NOT NULL DEFAULT 10,
+  secret_ref          VARCHAR(64) NOT NULL DEFAULT 'MEDIAGRID_TURN_SECRET',
+  x                   DOUBLE      NOT NULL DEFAULT 0.5,
+  y                   DOUBLE      NOT NULL DEFAULT 0.5,
+  last_failure_at     DATETIME(3) NULL,
+  last_ping           DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  created_at          DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  KEY idx_turn_status (status, score)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS rtc_sessions (
+  id             CHAR(36)   NOT NULL PRIMARY KEY,
+  chat_id        CHAR(36)   NULL,
+  kind           VARCHAR(12) NOT NULL DEFAULT 'video',
+  caller_id      CHAR(36)   NOT NULL,
+  callee_id      CHAR(36)   NULL,
+  status         VARCHAR(12) NOT NULL DEFAULT 'ringing',
+  relay_id       CHAR(36)   NULL,
+  candidate_type VARCHAR(16) NULL,
+  ice_state      VARCHAR(16) NOT NULL DEFAULT 'new',
+  conn_state     VARCHAR(16) NOT NULL DEFAULT 'new',
+  bytes_sent     BIGINT     NOT NULL DEFAULT 0,
+  bytes_recv     BIGINT     NOT NULL DEFAULT 0,
+  avg_rtt_ms     INT        NOT NULL DEFAULT 0,
+  avg_loss_pct   DOUBLE     NOT NULL DEFAULT 0,
+  avg_jitter_ms  DOUBLE     NOT NULL DEFAULT 0,
+  peak_kbps      INT        NOT NULL DEFAULT 0,
+  avg_fps        DOUBLE     NOT NULL DEFAULT 0,
+  heals          INT        NOT NULL DEFAULT 0,
+  restarts       INT        NOT NULL DEFAULT 0,
+  reconnects     INT        NOT NULL DEFAULT 0,
+  freezes        INT        NOT NULL DEFAULT 0,
+  policy_level   VARCHAR(4) NOT NULL DEFAULT 'L0',
+  last_advice    JSON       NULL,
+  relay_history  JSON       NULL,
+  resync_token   VARCHAR(64) NULL,
+  quality        INT        NOT NULL DEFAULT 100,
+  started_at     DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  answered_at    DATETIME(3) NULL,
+  ended_at       DATETIME(3) NULL,
+  ended_reason   VARCHAR(120) NULL,
+  block_hash     CHAR(64)   NULL,
+  KEY idx_rtc_callee (callee_id, status),
+  KEY idx_rtc_started (started_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS rtc_events (
+  id         CHAR(36)  NOT NULL PRIMARY KEY,
+  call_id    CHAR(36)  NOT NULL,
+  user_id    CHAR(36)  NULL,
+  type       VARCHAR(16) NOT NULL DEFAULT 'stats',
+  payload    JSON      NULL,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  KEY idx_rtc_events_call (call_id, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS rtc_signals (
+  id         BIGINT      NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  call_id    CHAR(36)    NOT NULL,
+  user_id    CHAR(36)    NULL,
+  to_user_id CHAR(36)    NULL,
+  kind       VARCHAR(20) NOT NULL,
+  payload    JSON        NULL,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  KEY idx_rtc_signals_call (call_id, id),
+  KEY idx_rtc_signals_created (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO network_meta (id, simulated_users, simulated_calls, epoch)
+VALUES (1, 0, 0, 1)
+ON DUPLICATE KEY UPDATE id = id;
