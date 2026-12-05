@@ -706,6 +706,19 @@ export function CallProvider({ children }: { children: ReactNode }) {
   /* ---------------- actions ---------------- */
   const start = useCallback(
     async (target: Peer, callKind: CallKind) => {
+      // Avvalgi qo'ng'iroq qolgan bo'lsa — tozalab, yangisini boshlaymiz (tugma hech qachon "jim" qolmaydi)
+      const ph = phaseRef.current;
+      if (ph !== "idle" && ph !== "ended") {
+        if (ph === "incoming") {
+          await api("/api/rtc/session", { method: "POST", body: { act: "reject", callId: callIdRef.current } }).catch(() => undefined);
+        } else {
+          await api("/api/rtc/session", { method: "POST", body: { act: "end", callId: callIdRef.current, reason: "yangi qo'ng'iroq" } }).catch(() => undefined);
+        }
+        cleanup();
+        setCallId(null);
+        setPhase("idle");
+        phaseRef.current = "idle";
+      }
       setPeer(target);
       peerRef.current = target;
       setKind(callKind);
@@ -723,8 +736,11 @@ export function CallProvider({ children }: { children: ReactNode }) {
         await negotiate();
         log(`Qo'ng'iroq boshlandi · relay ${res.relay?.name ?? "avto"} · admission ${res.admission?.state ?? "open"}`, "ok");
       } catch (e) {
-        toast(e instanceof Error ? e.message : "Qo'ng'iroq boshlanmadi (kamera/mikrofonga ruxsat bering)", "err");
+        const msg = e instanceof Error ? e.message : "noma'lum xato";
+        toast(/Permission|ruxsat|NotFound/i.test(msg) ? "Kamera/mikrofon ruxsati kerak — sozlamalardan bering" : `Qo'ng'iroq boshlanmadi: ${msg.slice(0, 60)}`, "err");
+        log(`start xatosi: ${msg}`, "critical");
         cleanup();
+        setCallId(null);
         setPhase("idle");
       }
     },

@@ -114,11 +114,18 @@ export async function GET(req: Request, ctx: Ctx) {
   }
 
   if (action === "incoming") {
+    // 60 soniyadan eski "ringing" sessiyalar javobsiz qolgan — avtomatik "missed" belgilanadi
+    await db
+      .update(rtcSessions)
+      .set({ status: "missed", endedAt: new Date(), endedReason: "javobsiz qoldi" })
+      .where(and(eq(rtcSessions.status, "ringing"), sql`${rtcSessions.startedAt} < ${new Date(Date.now() - 60_000)}`))
+      .catch(() => undefined);
+
     const rows = await db
       .select({ s: rtcSessions, u: users })
       .from(rtcSessions)
       .innerJoin(users, eq(users.id, rtcSessions.callerId))
-      .where(and(eq(rtcSessions.calleeId, me.id), eq(rtcSessions.status, "ringing")))
+      .where(and(eq(rtcSessions.calleeId, me.id), eq(rtcSessions.status, "ringing"), sql`${rtcSessions.startedAt} > ${new Date(Date.now() - 60_000)}`))
       .orderBy(desc(rtcSessions.startedAt))
       .limit(3);
     const active = await myActiveCalls(me.id);

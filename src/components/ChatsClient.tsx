@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Avatar, Modal, useApp } from "@/components/providers";
 import { Icon } from "@/components/icons";
 import { api, clockTime, dayLabel, formatCount, timeAgo } from "@/lib/client";
+import { useCall } from "@/components/CallEngine";
 import type { ChatDTO, MessageDTO, UserLite } from "@/lib/types";
 import { ChannelManager, CreateChatModal, DiscoverChannels, LivePanel } from "@/components/ChannelExtras";
 
@@ -43,6 +44,7 @@ async function uploadMedia(f: File): Promise<string> {
 export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
   const params = useSearchParams();
   const { user, toast, settings } = useApp();
+  const callEngine = useCall();
   const [chats, setChats] = useState<ChatDTO[]>([]);
   const [sugg, setSugg] = useState<Suggestion[]>(suggestions ?? []);
   const [loading, setLoading] = useState(true);
@@ -362,26 +364,14 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
               {active.type === "direct" && active.peer && (
                 <>
                   <button
-                    onClick={() =>
-                      window.dispatchEvent(
-                        new CustomEvent("g50:call", {
-                          detail: { peer: { id: active.peer!.id, name: active.peer!.name, avatarUrl: active.peer!.avatarUrl, username: active.peer!.username }, kind: "audio" },
-                        }),
-                      )
-                    }
+                    onClick={() => void callEngine.start({ id: active.peer!.id, name: active.peer!.name, avatarUrl: active.peer!.avatarUrl, username: active.peer!.username }, "audio")}
                     className="btn btn-ghost shrink-0 !px-2 !py-2 min-[380px]:!px-2.5"
                     title="Ovozli qo'ng'iroq"
                   >
                     <Icon name="phone" size={18} />
                   </button>
                   <button
-                    onClick={() =>
-                      window.dispatchEvent(
-                        new CustomEvent("g50:call", {
-                          detail: { peer: { id: active.peer!.id, name: active.peer!.name, avatarUrl: active.peer!.avatarUrl, username: active.peer!.username }, kind: "video" },
-                        }),
-                      )
-                    }
+                    onClick={() => void callEngine.start({ id: active.peer!.id, name: active.peer!.name, avatarUrl: active.peer!.avatarUrl, username: active.peer!.username }, "video")}
                     className="btn btn-primary shrink-0 !px-2 !py-2 min-[380px]:!px-2.5"
                     title="Video qo'ng'iroq"
                   >

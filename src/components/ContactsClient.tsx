@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Avatar, Modal, useApp } from "@/components/providers";
 import { Icon } from "@/components/icons";
 import { api, timeAgo } from "@/lib/client";
+import { useCall } from "@/components/CallEngine";
 import type { UserLite } from "@/lib/types";
 
 export type ContactRow = {
@@ -23,6 +24,7 @@ type NavContacts = Navigator & { contacts?: { select: (opts: unknown) => Promise
 export function ContactsClient({ initial }: { initial: { contacts: ContactRow[]; total: number; matched: number; invited: number } }) {
   const router = useRouter();
   const { user, toast } = useApp();
+  const callEngine = useCall();
   const [rows, setRows] = useState<ContactRow[]>(initial.contacts);
   const [counts, setCounts] = useState({ total: initial.total, matched: initial.matched, invited: initial.invited });
   const [tab, setTab] = useState<"matched" | "all" | "invited">("matched");
@@ -127,9 +129,7 @@ export function ContactsClient({ initial }: { initial: { contacts: ContactRow[];
 
   function call(c: ContactRow, kind: "audio" | "video") {
     if (!c.user) return;
-    window.dispatchEvent(
-      new CustomEvent("g50:call", { detail: { peer: { id: c.user.id, name: c.user.name, avatarUrl: c.user.avatarUrl, username: c.user.username }, kind } }),
-    );
+    void callEngine.start({ id: c.user.id, name: c.user.name, avatarUrl: c.user.avatarUrl, username: c.user.username }, kind);
   }
 
   async function remove(c: ContactRow) {
