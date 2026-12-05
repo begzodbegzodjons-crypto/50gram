@@ -148,7 +148,7 @@ export async function fetchChats(userId: string): Promise<ChatDTO[]> {
   }
 
   const unreadRows = await db
-    .select({ chatId: messages.chatId, c: sql<number>`count(*)::int` })
+    .select({ chatId: messages.chatId, c: sql<number>`count(*)` })
     .from(messages)
     .innerJoin(chatMembers, and(eq(chatMembers.chatId, messages.chatId), eq(chatMembers.userId, userId)))
     .where(
@@ -250,7 +250,7 @@ export async function fetchPosts(userId: string, kind: "feed" | "short" | "story
       mediaType: p.mediaType,
       location: p.location,
       music: p.music,
-      hashtags: p.hashtags,
+      hashtags: p.hashtags ?? [],
       durationSec: p.durationSec,
       views: p.views,
       likesCount: p.likesCount,

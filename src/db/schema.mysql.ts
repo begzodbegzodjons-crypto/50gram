@@ -55,11 +55,11 @@ export const users = mysqlTable(
     settings: json("settings").$type<Record<string, unknown>>(),
     createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
   },
-  (t) => [uniqueIndex("users_username_idx").on(t.username), uniqueIndex("users_phone_idx").on(t.phone), index("users_city_idx").on(t.city)],
+  (t) => [uniqueIndex("g2x_users_username_idx").on(t.username), uniqueIndex("g2x_users_phone_idx").on(t.phone), index("g2x_users_city_idx").on(t.city)],
 );
 
 export const sessions = mysqlTable(
-  "sessions",
+  "g2_sessions",
   {
     id: varchar("id", { length: 36 }).primaryKey().$defaultFn(uid),
     userId: varchar("user_id", { length: 36 }).notNull(),
@@ -68,11 +68,11 @@ export const sessions = mysqlTable(
     createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
     expiresAt: timestamp("expires_at", { mode: "date" }).notNull(),
   },
-  (t) => [index("sessions_user_idx").on(t.userId, t.createdAt)],
+  (t) => [index("g2x_sessions_user_idx").on(t.userId, t.createdAt)],
 );
 
 export const authCodes = mysqlTable(
-  "auth_codes",
+  "g2_auth_codes",
   {
     id: varchar("id", { length: 36 }).primaryKey().$defaultFn(uid),
     phone: varchar("phone", { length: 32 }).notNull(),
@@ -84,11 +84,11 @@ export const authCodes = mysqlTable(
     expiresAt: timestamp("expires_at", { mode: "date" }).notNull(),
     createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
   },
-  (t) => [index("auth_codes_phone_idx").on(t.phone, t.createdAt)],
+  (t) => [index("g2x_auth_codes_phone_idx").on(t.phone, t.createdAt)],
 );
 
 export const contacts = mysqlTable(
-  "contacts",
+  "g2_contacts",
   {
     id: varchar("id", { length: 36 }).primaryKey().$defaultFn(uid),
     userId: varchar("user_id", { length: 36 }).notNull(),
@@ -97,18 +97,18 @@ export const contacts = mysqlTable(
     source: varchar("source", { length: 16 }).notNull().default("manual"),
     createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
   },
-  (t) => [uniqueIndex("contacts_user_phone_idx").on(t.userId, t.phone), index("contacts_phone_idx").on(t.phone)],
+  (t) => [uniqueIndex("g2x_contacts_user_phone_idx").on(t.userId, t.phone), index("g2x_contacts_phone_idx").on(t.phone)],
 );
 
 export const follows = mysqlTable(
-  "follows",
+  "g2_follows",
   {
     id: varchar("id", { length: 36 }).primaryKey().$defaultFn(uid),
     followerId: varchar("follower_id", { length: 36 }).notNull(),
     followingId: varchar("following_id", { length: 36 }).notNull(),
     createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
   },
-  (t) => [uniqueIndex("follows_pair_idx").on(t.followerId, t.followingId), index("follows_target_idx").on(t.followingId)],
+  (t) => [uniqueIndex("g2x_follows_pair_idx").on(t.followerId, t.followingId), index("g2x_follows_target_idx").on(t.followingId)],
 );
 
 /* ------------------------------------------------------------------ */
@@ -128,7 +128,7 @@ export const chats = mysqlTable(
     lastMessageAt: timestamp("last_message_at", { mode: "date" }),
     createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
   },
-  (t) => [index("chats_last_idx").on(t.lastMessageAt)],
+  (t) => [index("g2x_chats_last_idx").on(t.lastMessageAt)],
 );
 
 export const chatMembers = mysqlTable(
@@ -144,7 +144,7 @@ export const chatMembers = mysqlTable(
     typingUntil: timestamp("typing_until", { mode: "date" }),
     joinedAt: timestamp("joined_at", { mode: "date" }).notNull().defaultNow(),
   },
-  (t) => [uniqueIndex("chat_members_pair_idx").on(t.chatId, t.userId), index("chat_members_user_idx").on(t.userId)],
+  (t) => [uniqueIndex("g2x_chat_members_pair_idx").on(t.chatId, t.userId), index("g2x_chat_members_user_idx").on(t.userId)],
 );
 
 export const messages = mysqlTable(
@@ -165,11 +165,11 @@ export const messages = mysqlTable(
     blockHash: varchar("block_hash", { length: 64 }),
     createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
   },
-  (t) => [index("messages_chat_idx").on(t.chatId, t.createdAt, t.id), index("messages_sender_idx").on(t.senderId, t.createdAt), index("messages_reply_idx").on(t.replyToId)],
+  (t) => [index("g2x_messages_chat_idx").on(t.chatId, t.createdAt, t.id), index("g2x_messages_sender_idx").on(t.senderId, t.createdAt), index("g2x_messages_reply_idx").on(t.replyToId)],
 );
 
 export const reactions = mysqlTable(
-  "reactions",
+  "g2_reactions",
   {
     id: varchar("id", { length: 36 }).primaryKey().$defaultFn(uid),
     messageId: varchar("message_id", { length: 36 }).notNull(),
@@ -177,7 +177,7 @@ export const reactions = mysqlTable(
     emoji: varchar("emoji", { length: 32 }).notNull().default("❤"),
     createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
   },
-  (t) => [uniqueIndex("reactions_pair_idx").on(t.messageId, t.userId, t.emoji), index("reactions_msg_idx").on(t.messageId)],
+  (t) => [uniqueIndex("g2x_reactions_pair_idx").on(t.messageId, t.userId, t.emoji), index("g2x_reactions_msg_idx").on(t.messageId)],
 );
 
 /* ------------------------------------------------------------------ */
@@ -207,11 +207,11 @@ export const posts = mysqlTable(
     expiresAt: timestamp("expires_at", { mode: "date" }),
     createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
   },
-  (t) => [index("posts_kind_idx").on(t.kind, t.createdAt), index("posts_author_idx").on(t.authorId, t.createdAt)],
+  (t) => [index("g2x_posts_kind_idx").on(t.kind, t.createdAt), index("g2x_posts_author_idx").on(t.authorId, t.createdAt)],
 );
 
 export const comments = mysqlTable(
-  "comments",
+  "g2_comments",
   {
     id: varchar("id", { length: 36 }).primaryKey().$defaultFn(uid),
     postId: varchar("post_id", { length: 36 }).notNull(),
@@ -220,11 +220,11 @@ export const comments = mysqlTable(
     likesCount: int("likes_count").notNull().default(0),
     createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
   },
-  (t) => [index("comments_post_idx").on(t.postId, t.createdAt)],
+  (t) => [index("g2x_comments_post_idx").on(t.postId, t.createdAt)],
 );
 
 export const likes = mysqlTable(
-  "likes",
+  "g2_likes",
   {
     id: varchar("id", { length: 36 }).primaryKey().$defaultFn(uid),
     userId: varchar("user_id", { length: 36 }).notNull(),
@@ -232,11 +232,11 @@ export const likes = mysqlTable(
     targetType: varchar("target_type", { length: 12 }).notNull().default("post"),
     createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
   },
-  (t) => [uniqueIndex("likes_pair_idx").on(t.userId, t.targetId, t.targetType), index("likes_target_idx").on(t.targetId)],
+  (t) => [uniqueIndex("g2x_likes_pair_idx").on(t.userId, t.targetId, t.targetType), index("g2x_likes_target_idx").on(t.targetId)],
 );
 
 export const notifications = mysqlTable(
-  "notifications",
+  "g2_notifications",
   {
     id: varchar("id", { length: 36 }).primaryKey().$defaultFn(uid),
     userId: varchar("user_id", { length: 36 }).notNull(),
@@ -247,7 +247,7 @@ export const notifications = mysqlTable(
     read: boolean("read").notNull().default(false),
     createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
   },
-  (t) => [index("notifications_user_idx").on(t.userId, t.createdAt)],
+  (t) => [index("g2x_notifications_user_idx").on(t.userId, t.createdAt)],
 );
 
 /* ------------------------------------------------------------------ */
@@ -255,7 +255,7 @@ export const notifications = mysqlTable(
 /* ------------------------------------------------------------------ */
 
 export const blocks = mysqlTable(
-  "blocks",
+  "wm_blocks",
   {
     height: int("height").autoincrement().primaryKey(),
     hash: varchar("hash", { length: 64 }).notNull(),
@@ -271,11 +271,11 @@ export const blocks = mysqlTable(
     latencyMs: int("latency_ms").notNull().default(0),
     sealedAt: timestamp("sealed_at", { mode: "date" }).notNull().defaultNow(),
   },
-  (t) => [index("blocks_hash_idx").on(t.hash), index("blocks_shard_idx").on(t.shardId, t.height)],
+  (t) => [index("g2x_blocks_hash_idx").on(t.hash), index("g2x_blocks_shard_idx").on(t.shardId, t.height)],
 );
 
 export const nodes = mysqlTable(
-  "nodes",
+  "wm_nodes",
   {
     id: varchar("id", { length: 36 }).primaryKey(),
     name: varchar("name", { length: 120 }).notNull(),
@@ -296,10 +296,10 @@ export const nodes = mysqlTable(
     lastPing: timestamp("last_ping", { mode: "date" }).notNull().defaultNow(),
     createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
   },
-  (t) => [index("nodes_status_idx").on(t.status)],
+  (t) => [index("g2x_nodes_status_idx").on(t.status)],
 );
 
-export const networkMeta = mysqlTable("network_meta", {
+export const networkMeta = mysqlTable("wm_network_meta", {
   id: int("id").primaryKey().default(1),
   simulatedUsers: int("simulated_users").notNull().default(0),
   simulatedCalls: int("simulated_calls").notNull().default(0),
@@ -349,7 +349,7 @@ export const turnNodes = mysqlTable(
     lastPing: timestamp("last_ping", { mode: "date" }).notNull().defaultNow(),
     createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
   },
-  (t) => [index("turn_status_idx").on(t.status, t.score)],
+  (t) => [index("g2x_turn_status_idx").on(t.status, t.score)],
 );
 
 export const rtcSessions = mysqlTable(
@@ -387,7 +387,7 @@ export const rtcSessions = mysqlTable(
     endedReason: varchar("ended_reason", { length: 120 }),
     blockHash: varchar("block_hash", { length: 64 }),
   },
-  (t) => [index("rtc_sessions_callee_idx").on(t.calleeId, t.status), index("rtc_sessions_started_idx").on(t.startedAt)],
+  (t) => [index("g2x_rtc_sessions_callee_idx").on(t.calleeId, t.status), index("g2x_rtc_sessions_started_idx").on(t.startedAt)],
 );
 
 export const rtcEvents = mysqlTable(
@@ -400,7 +400,7 @@ export const rtcEvents = mysqlTable(
     payload: json("payload").$type<Record<string, unknown>>(),
     createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
   },
-  (t) => [index("rtc_events_call_idx").on(t.callId, t.createdAt)],
+  (t) => [index("g2x_rtc_events_call_idx").on(t.callId, t.createdAt)],
 );
 
 export const rtcSignals = mysqlTable(
@@ -414,5 +414,5 @@ export const rtcSignals = mysqlTable(
     payload: json("payload").$type<Record<string, unknown>>(),
     createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
   },
-  (t) => [index("rtc_signals_call_idx").on(t.callId, t.id), index("rtc_signals_created_idx").on(t.createdAt)],
+  (t) => [index("g2x_rtc_signals_call_idx").on(t.callId, t.id), index("g2x_rtc_signals_created_idx").on(t.createdAt)],
 );

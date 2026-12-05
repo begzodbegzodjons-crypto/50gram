@@ -1,5 +1,5 @@
 import { eq, sql } from "drizzle-orm";
-import { db } from "@/db";
+import { db, insertReturning, updateReturning } from "@/db";
 import { networkMeta, nodes, users } from "@/db/schema";
 import { sha256 } from "@/lib/crypto";
 
@@ -41,12 +41,12 @@ function goldenAngleLayout(i: number) {
 export async function getMeta() {
   const rows = await db.select().from(networkMeta).where(eq(networkMeta.id, 1)).limit(1);
   if (rows[0]) return rows[0];
-  const [row] = await db.insert(networkMeta).values({ id: 1, simulatedUsers: 0 }).returning();
+  const [row] = await insertReturning(networkMeta, { id: 1, simulatedUsers: 0 });
   return row!;
 }
 
 export async function realUserCount(): Promise<number> {
-  const rows = await db.select({ c: sql<number>`count(*)::int` }).from(users);
+  const rows = await db.select({ c: sql<number>`count(*)` }).from(users);
   return rows[0]?.c ?? 0;
 }
 
@@ -136,7 +136,7 @@ export async function meshSnapshot() {
     totalServed += n.usersServed;
     avgLatency += n.latencyMs;
     avgUptime += n.uptimePct;
-    n.shards.forEach((s) => shardSet.add(s));
+    (n.shards ?? []).forEach((s) => shardSet.add(s));
   }
 
   return {

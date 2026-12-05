@@ -1,5 +1,5 @@
 import { and, eq } from "drizzle-orm";
-import { db } from "@/db";
+import { db, insertReturning, updateReturning } from "@/db";
 import { messages, reactions } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { appendBlock } from "@/lib/ledger";
@@ -27,7 +27,7 @@ export async function PATCH(req: Request, ctx: Ctx) {
       await db.delete(reactions).where(eq(reactions.id, existing[0]!.id));
       return Response.json({ ok: true, removed: body.emoji });
     }
-    await db.insert(reactions).values({ messageId: id, userId: user.id, emoji: body.emoji });
+    await insertReturning(reactions, { messageId: id, userId: user.id, emoji: body.emoji });
     const block = await appendBlock({ kind: "reaction", refId: `${id}:${user.id}`, payload: { emoji: body.emoji } }).catch(() => null);
     return Response.json({ ok: true, added: body.emoji, block: block ? { height: block.height } : null });
   }
@@ -35,7 +35,7 @@ export async function PATCH(req: Request, ctx: Ctx) {
   if (msg.senderId !== user.id) return Response.json({ error: "Faqat o'z xabaringizni tahrirlay olasiz" }, { status: 403 });
   const text = (body.text ?? "").trim();
   if (!text) return Response.json({ error: "Matn bo'sh" }, { status: 400 });
-  const [updated] = await db.update(messages).set({ body: text, edited: true }).where(eq(messages.id, id)).returning();
+  const [updated] = await updateReturning(messages, { body: text, edited: true }, eq(messages.id, id));
   return Response.json({ message: updated });
 }
 

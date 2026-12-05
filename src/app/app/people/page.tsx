@@ -15,7 +15,7 @@ export default async function PeoplePage() {
     db.select().from(users).limit(60),
     db.select().from(follows).where(eq(follows.followerId, me.id)),
     db
-      .select({ username: users.username, count: sql<number>`count(*)::int` })
+      .select({ username: users.username, count: sql<number>`count(*)` })
       .from(posts)
       .innerJoin(users, eq(users.id, posts.authorId))
       .groupBy(users.username)
@@ -29,9 +29,9 @@ export default async function PeoplePage() {
     rows.map(async (u) => {
       const [s] = await db
         .select({
-          followers: sql<number>`(select count(*)::int from follows where following_id = ${u.id})`,
-          following: sql<number>`(select count(*)::int from follows where follower_id = ${u.id})`,
-          postsCount: sql<number>`(select count(*)::int from posts where author_id = ${u.id} and kind <> 'story')`,
+          followers: sql<number>`(select count(*) from follows where following_id = ${u.id})`,
+          following: sql<number>`(select count(*) from follows where follower_id = ${u.id})`,
+          postsCount: sql<number>`(select count(*) from posts where author_id = ${u.id} and kind <> 'story')`,
         })
         .from(users)
         .where(eq(users.id, u.id));

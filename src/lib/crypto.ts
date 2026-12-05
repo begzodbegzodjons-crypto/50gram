@@ -1,4 +1,4 @@
-import { createHash, randomBytes, scrypt as _scrypt, timingSafeEqual } from "node:crypto";
+import { createHash, pbkdf2 as _pbkdf2, randomBytes, timingSafeEqual } from "node:crypto";
 
 export function sha256(input: string): string {
   return createHash("sha256").update(input).digest("hex");
@@ -11,9 +11,9 @@ export function shortHash(input: string, len = 12): string {
 export function hashPassword(password: string): Promise<string> {
   return new Promise((resolve, reject) => {
     const salt = randomBytes(16);
-    _scrypt(password, salt, 64, (err, key) => {
+    _pbkdf2(password, salt, 120000, 64, "sha256", (err, key) => {
       if (err) return reject(err);
-      resolve(`scrypt$${salt.toString("base64")}$${(key as Buffer).toString("base64")}`);
+      resolve(`pbkdf2$${salt.toString("base64")}$${(key as Buffer).toString("base64")}`);
     });
   });
 }
@@ -24,7 +24,7 @@ export function verifyPassword(password: string, stored: string): Promise<boolea
     if (parts.length !== 3) return resolve(false);
     const salt = Buffer.from(parts[1], "base64");
     const expected = Buffer.from(parts[2], "base64");
-    _scrypt(password, salt, 64, (err, key) => {
+    _pbkdf2(password, salt, 120000, 64, "sha256", (err, key) => {
       if (err) return resolve(false);
       const actual = key as Buffer;
       resolve(actual.length === expected.length && timingSafeEqual(actual, expected));

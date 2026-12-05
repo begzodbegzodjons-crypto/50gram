@@ -1,5 +1,5 @@
 import { eq, inArray, sql } from "drizzle-orm";
-import { db } from "@/db";
+import { db, insertReturning, updateReturning } from "@/db";
 import { chatMembers, chats, follows, users } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { fetchChats } from "@/lib/dto";
@@ -74,9 +74,7 @@ export async function POST(req: Request) {
   );
   if (members.length < 2) return Response.json({ error: "Kamida 2 ta a'zo tanlang" }, { status: 400 });
 
-  const [chat] = await db
-    .insert(chats)
-    .values({
+  const [chat] = await insertReturning(chats, {
       type: body.type ?? "group",
       title: body.title?.trim() || "Yangi guruh",
       about: body.about ?? null,
@@ -84,14 +82,13 @@ export async function POST(req: Request) {
       ownerId: user.id,
       membersCount: members.length,
       lastMessageAt: new Date(),
-    })
-    .returning();
+    });
 
   for (const [i, mid] of members.entries()) {
     await db
       .insert(chatMembers)
       .values({ chatId: chat!.id, userId: mid, role: i === 0 ? "owner" : "member", pinned: i === 0 })
-      .onConflictDoNothing();
+      .onDuplicateKeyUpdate({ set: { id: sql`id` } });
   }
 
   const names = await db.select({ name: users.name }).from(users).where(inArray(users.id, members));

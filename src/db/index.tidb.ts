@@ -5,6 +5,7 @@
 import { connect } from "@tidbcloud/serverless";
 import { drizzle } from "drizzle-orm/tidb-serverless";
 import * as schema from "./schema";
+import { randomUUID } from "node:crypto";
 
 const globalForDb = globalThis as typeof globalThis & { __gram50Tidb?: ReturnType<typeof connect> };
 
@@ -45,4 +46,33 @@ export async function withReadRetry<T>(fn: () => Promise<T>, attempts = 3): Prom
     }
   }
   throw lastErr;
+}
+
+/** MySQL'da RETURNING yo'q → id'ni oldindan generatsiya qilib, qatorni qaytaramiz. */
+export async function insertReturning(table: any, values: any): Promise<any[]> {
+  const rows = Array.isArray(values) ? values : [values];
+  const out: Record<string, unknown>[] = [];
+  for (const v of rows) {
+    const row = { ...v } as Record<string, unknown>;
+    const hasAuto = !("id" in row);
+    if (hasAuto) {
+      const res = await db.insert(table as never).values(row as never).$returningId();
+      out.push({ ...row, ...(res[0] ?? {}) });
+    } else {
+      if (!row.id) row.id = randomUUID();
+      try {
+        await db.insert(table as never).values(row as never);
+      } catch (e) {
+        if (!/Duplicate|UNIQUE|duplicate/i.test(String((e as Error)?.message ?? e))) throw e;
+      }
+      out.push(row);
+    }
+  }
+  return out;
+}
+
+/** UPDATE ... RETURNING o'rniga: yangilash → where bo'yicha qayta o'qish. */
+export async function updateReturning(table: any, set: any, where: any): Promise<any[]> {
+  await db.update(table as never).set(set as never).where(where as never);
+  return db.select().from(table as never).where(where as never).limit(1) as unknown as Promise<Record<string, unknown>[]>;
 }

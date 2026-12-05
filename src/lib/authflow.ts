@@ -47,7 +47,7 @@ export function deliverCode(code: string): SendResult {
 export async function rateLimited(phone: string) {
   const since = new Date(Date.now() - RATE_LIMIT_WINDOW_MS);
   const rows = await db
-    .select({ c: sql<number>`count(*)::int` })
+    .select({ c: sql<number>`count(*)` })
     .from(authCodes)
     .where(and(eq(authCodes.phone, phone), gt(authCodes.createdAt, since)));
   return (rows[0]?.c ?? 0) >= RATE_LIMIT_MAX;

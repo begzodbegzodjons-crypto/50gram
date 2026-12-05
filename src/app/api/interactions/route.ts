@@ -1,5 +1,5 @@
 import { and, eq, sql } from "drizzle-orm";
-import { db } from "@/db";
+import { db, insertReturning, updateReturning } from "@/db";
 import { comments, follows, likes, notifications, posts, users } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { appendBlock } from "@/lib/ledger";
@@ -34,7 +34,7 @@ export async function POST(req: Request) {
       return Response.json({ ok: true, liked: false });
     }
 
-    await db.insert(likes).values({ userId: user.id, targetId, targetType: type });
+    await insertReturning(likes, { userId: user.id, targetId, targetType: type });
     if (type === "post") {
       await db.update(posts).set({ likesCount: sql`${posts.likesCount} + 1` }).where(eq(posts.id, targetId));
       const [author] = await db.select({ authorId: posts.authorId }).from(posts).where(eq(posts.id, targetId)).limit(1);
@@ -54,7 +54,7 @@ export async function POST(req: Request) {
   if (data.action === "comment") {
     const text = (data.body ?? "").trim();
     if (!text) return Response.json({ error: "Izoh bo'sh" }, { status: 400 });
-    const [row] = await db.insert(comments).values({ postId: targetId, userId: user.id, body: text }).returning();
+    const [row] = await insertReturning(comments, { postId: targetId, userId: user.id, body: text });
     await db.update(posts).set({ commentsCount: sql`${posts.commentsCount} + 1` }).where(eq(posts.id, targetId));
     const block = await appendBlock({ kind: "post", refId: row!.id, payload: { event: "comment", postId: targetId, len: text.length } }).catch(() => null);
     return Response.json({
@@ -78,7 +78,7 @@ export async function POST(req: Request) {
     if (targetId === user.id) return Response.json({ error: "O'zingizni kuzata olmaysiz" }, { status: 400 });
 
     if (data.action === "follow") {
-      await db.insert(follows).values({ followerId: user.id, followingId: targetId }).onConflictDoNothing();
+      await db.insert(follows).values({ followerId: user.id, followingId: targetId }).onDuplicateKeyUpdate({ set: { id: sql`id` } });
       await db.insert(notifications).values({
         userId: targetId,
         type: "follow",

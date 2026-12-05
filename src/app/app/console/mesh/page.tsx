@@ -33,10 +33,10 @@ export default async function ConsoleMeshPage() {
       recentBlocks(16),
       db
         .select({
-          users: sql<number>`(select count(*)::int from users)`,
-          messages: sql<number>`(select count(*)::int from messages)`,
-          posts: sql<number>`(select count(*)::int from posts)`,
-          chats: sql<number>`(select count(*)::int from chats)`,
+          users: sql<number>`(select count(*) from users)`,
+          messages: sql<number>`(select count(*) from messages)`,
+          posts: sql<number>`(select count(*) from posts)`,
+          chats: sql<number>`(select count(*) from chats)`,
         })
         .from(users)
         .limit(1),
@@ -61,7 +61,7 @@ export default async function ConsoleMeshPage() {
           loadPct: n.loadPct,
           capacityUsers: n.capacityUsers,
           usersServed: n.usersServed,
-          shards: n.shards,
+          shards: n.shards ?? [],
           latencyMs: n.latencyMs,
           uptimePct: n.uptimePct,
           x: n.x,

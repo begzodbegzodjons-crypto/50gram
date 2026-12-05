@@ -113,12 +113,12 @@ export type LegacyReport = {
 export async function legacyStats() {
   const [row] = await db
     .select({
-      users: sql<number>`(select count(*)::int from users)`,
-      migrated: sql<number>`(select count(*)::int from users where migrated = true)`,
-      chats: sql<number>`(select count(*)::int from chats)`,
-      messages: sql<number>`(select count(*)::int from messages)`,
-      posts: sql<number>`(select count(*)::int from posts)`,
-      follows: sql<number>`(select count(*)::int from follows)`,
+      users: sql<number>`(select count(*) from users)`,
+      migrated: sql<number>`(select count(*) from users where migrated = true)`,
+      chats: sql<number>`(select count(*) from chats)`,
+      messages: sql<number>`(select count(*) from messages)`,
+      posts: sql<number>`(select count(*) from posts)`,
+      follows: sql<number>`(select count(*) from follows)`,
     })
     .from(users)
     .limit(1);
@@ -277,7 +277,7 @@ export async function ensureLegacyImport(force = false): Promise<LegacyReport> {
     const b = ids[Math.floor(rnd() * ids.length)]!;
     if (a !== b) followRows.push({ id: randomUUID(), followerId: a, followingId: b });
   }
-  await chunked(followRows, 800, (b) => db.insert(follows).values(b).onConflictDoNothing());
+  await chunked(followRows, 800, (b) => db.insert(follows).values(b).onDuplicateKeyUpdate({ set: { id: sql`id` } }));
 
   // ---------- 4. Lenta: postlar, shorts, stories ----------
   const postRows: (typeof posts.$inferInsert)[] = [];
@@ -344,7 +344,7 @@ export async function ensureLegacyImport(force = false): Promise<LegacyReport> {
     for (let l = 0; l < 5; l++) likeRows.push({ id: randomUUID(), userId: ids[Math.floor(rnd() * ids.length)]!, targetId: pid, targetType: "post" });
   });
   await chunked(commentRows, 400, (b) => db.insert(comments).values(b));
-  await chunked(likeRows, 800, (b) => db.insert(likes).values(b).onConflictDoNothing());
+  await chunked(likeRows, 800, (b) => db.insert(likes).values(b).onDuplicateKeyUpdate({ set: { id: sql`id` } }));
 
   // ---------- 6. Ledger'ga muhrlash (namuna) ----------
   const sealed = await sealBatch([
@@ -402,6 +402,6 @@ export async function ensureChatExists(userId: string, peerId: string) {
 export async function addStoryView(postId: string, userId: string) {
   const rows = await db.select().from(posts).where(sql`${posts.id} = ${postId} and ${posts.kind} = 'story'`).limit(1);
   const p = rows[0];
-  if (!p || p.viewers.includes(userId)) return;
-  await db.update(posts).set({ viewers: [...p.viewers, userId], views: p.views + 1 }).where(sql`${posts.id} = ${postId}`);
+  if (!p || (p.viewers ?? []).includes(userId)) return;
+  await db.update(posts).set({ viewers: [...(p.viewers ?? []), userId], views: p.views + 1 }).where(sql`${posts.id} = ${postId}`);
 }

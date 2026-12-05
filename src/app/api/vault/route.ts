@@ -7,6 +7,7 @@ import { meshSnapshot } from "@/lib/mesh";
 import { relaySnapshot } from "@/lib/rtc";
 import { ARCHITECTURE, isOwner, ownerKey } from "@/lib/vault";
 import { ensureLegacyImport, legacyStats } from "@/lib/legacy";
+import { bootstrapAll } from "@/lib/tidb-bootstrap";
 
 export const dynamic = "force-dynamic";
 
@@ -47,8 +48,20 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  const me = await requireUser();
   const body = (await req.json().catch(() => ({}))) as { action?: string; key?: string };
+
+  // BOOTSTRAP: jadvallar hali mavjud emasligi mumkin → sessiyasiz, faqat maxfiy kalit bilan
+  if (body.action === "bootstrap" && typeof body.key === "string" && body.key === ownerKey()) {
+    const res = await bootstrapAll();
+    return Response.json({ ok: true, bootstrap: res });
+  }
+
+  const me = await requireUser();
+
+  if (body.action === "bootstrap") {
+    const res = await bootstrapAll();
+    return Response.json({ owner: true, bootstrap: res });
+  }
 
   if (body.action === "import") {
     const report = await ensureLegacyImport(false);

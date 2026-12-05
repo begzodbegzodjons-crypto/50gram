@@ -1,5 +1,5 @@
 import { desc, eq } from "drizzle-orm";
-import { db } from "@/db";
+import { db, insertReturning, updateReturning } from "@/db";
 import { chatMembers, messages, posts, sessions, users } from "@/db/schema";
 import { destroySession, publicUser, requireUser } from "@/lib/auth";
 import { hashPassword, verifyPassword } from "@/lib/crypto";
@@ -57,7 +57,7 @@ export async function PATCH(req: Request) {
     patch.passwordHash = await hashPassword(body.newPassword);
   }
 
-  const [updated] = await db.update(users).set(patch).where(eq(users.id, user.id)).returning();
+  const [updated] = await updateReturning(users, patch, eq(users.id, user.id));
   await appendBlock({ kind: "profile", refId: user.id, payload: { event: "profile.updated", keys: Object.keys(body) } }).catch(() => null);
 
   return Response.json({ user: { ...publicUser(updated!), settings: nextSettings }, settings: nextSettings });

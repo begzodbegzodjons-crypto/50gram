@@ -1,15 +1,29 @@
+/**
+ * MySQL / TiDB Cloud dialekti — src/db/schema.ts (PostgreSQL) ning bire-bir ko'chirmasi.
+ * Jadval va ustun nomlari AYNAN bir xil, shuning uchun so'rovlar kodi o'zgarmaydi.
+ *
+ * Farqlar (TiDB Serverless HTTP drayveri xususiyatlari):
+ *   • text PK            → varchar(36)
+ *   • timestamptz        → timestamp(3) (UTC)
+ *   • jsonb              → json
+ *   • serial             → int autoincrement (BIGINT emas: HTTP drayver satr qaytaradi)
+ *   • doublePrecision    → double
+ *   • boolean            → tinyint(1)
+ *   • foreign key YO'Q   (TiDB Serverless masshtablanuvchanligi uchun, eski sxema kabi)
+ */
 import {
-  pgTable,
+  mysqlTable,
+  varchar,
   text,
-  timestamp,
+  int,
+  bigint,
   boolean,
-  integer,
-  jsonb,
-  serial,
-  doublePrecision,
+  double,
+  json,
+  timestamp,
   index,
   uniqueIndex,
-} from "drizzle-orm/pg-core";
+} from "drizzle-orm/mysql-core";
 import { randomUUID } from "node:crypto";
 
 const uid = () => randomUUID();
@@ -18,410 +32,387 @@ const uid = () => randomUUID();
 /*  Foydalanuvchilar                                                   */
 /* ------------------------------------------------------------------ */
 
-export const users = pgTable(
+export const users = mysqlTable(
   "users",
   {
-    id: text("id").primaryKey().$defaultFn(uid),
-    username: text("username").notNull(),
-    name: text("name").notNull(),
-    phone: text("phone"),
+    id: varchar("id", { length: 36 }).primaryKey().$defaultFn(uid),
+    username: varchar("username", { length: 32 }).notNull(),
+    name: varchar("name", { length: 120 }).notNull(),
+    phone: varchar("phone", { length: 32 }),
     phoneVerified: boolean("phone_verified").notNull().default(false),
     migrated: boolean("migrated").notNull().default(false),
-    email: text("email"),
-    passwordHash: text("password_hash").notNull(),
-    avatarUrl: text("avatar_url"),
-    coverUrl: text("cover_url"),
-    bio: text("bio"),
-    city: text("city"),
+    owner: boolean("owner").notNull().default(false),
+    email: varchar("email", { length: 190 }),
+    passwordHash: varchar("password_hash", { length: 255 }).notNull(),
+    avatarUrl: varchar("avatar_url", { length: 1024 }),
+    coverUrl: varchar("cover_url", { length: 1024 }),
+    bio: varchar("bio", { length: 500 }),
+    city: varchar("city", { length: 80 }),
     verified: boolean("verified").notNull().default(false),
     premium: boolean("premium").notNull().default(false),
-    owner: boolean("owner").notNull().default(false),
-    status: text("status").notNull().default("offline"), // online | away | offline
-    lastSeen: timestamp("last_seen", { withTimezone: true }).defaultNow(),
-    settings: jsonb("settings").$type<Record<string, unknown>>().notNull().default({}),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    status: varchar("status", { length: 16 }).notNull().default("offline"),
+    lastSeen: timestamp("last_seen", { mode: "date" }),
+    settings: json("settings").$type<Record<string, unknown>>(),
+    createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
   },
-  (t) => [uniqueIndex("users_username_idx").on(t.username), uniqueIndex("users_phone_idx").on(t.phone)],
+  (t) => [uniqueIndex("g2x_users_username_idx").on(t.username), uniqueIndex("g2x_users_phone_idx").on(t.phone), index("g2x_users_city_idx").on(t.city)],
 );
 
-export const sessions = pgTable("sessions", {
-  id: text("id").primaryKey().$defaultFn(uid),
-  userId: text("user_id")
-    .notNull()
-    .references(() => users.id, { onDelete: "cascade" }),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
-  device: text("device"),
-  region: text("region"),
-});
-
-export const authCodes = pgTable(
-  "auth_codes",
+export const sessions = mysqlTable(
+  "g2_sessions",
   {
-    id: text("id").primaryKey().$defaultFn(uid),
-    phone: text("phone").notNull(),
-    codeHash: text("code_hash").notNull(),
-    purpose: text("purpose").notNull().default("login"), // login | register
-    channel: text("channel").notNull().default("in-app"),
-    attempts: integer("attempts").notNull().default(0),
+    id: varchar("id", { length: 36 }).primaryKey().$defaultFn(uid),
+    userId: varchar("user_id", { length: 36 }).notNull(),
+    device: varchar("device", { length: 255 }),
+    region: varchar("region", { length: 120 }),
+    createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
+    expiresAt: timestamp("expires_at", { mode: "date" }).notNull(),
+  },
+  (t) => [index("g2x_sessions_user_idx").on(t.userId, t.createdAt)],
+);
+
+export const authCodes = mysqlTable(
+  "g2_auth_codes",
+  {
+    id: varchar("id", { length: 36 }).primaryKey().$defaultFn(uid),
+    phone: varchar("phone", { length: 32 }).notNull(),
+    codeHash: varchar("code_hash", { length: 64 }).notNull(),
+    purpose: varchar("purpose", { length: 16 }).notNull().default("login"),
+    channel: varchar("channel", { length: 16 }).notNull().default("in-app"),
+    attempts: int("attempts").notNull().default(0),
     consumed: boolean("consumed").notNull().default(false),
-    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp("expires_at", { mode: "date" }).notNull(),
+    createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
   },
-  (t) => [index("auth_codes_phone_idx").on(t.phone, t.createdAt)],
+  (t) => [index("g2x_auth_codes_phone_idx").on(t.phone, t.createdAt)],
 );
 
-export const contacts = pgTable(
-  "contacts",
+export const contacts = mysqlTable(
+  "g2_contacts",
   {
-    id: text("id").primaryKey().$defaultFn(uid),
-    userId: text("user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    phone: text("phone").notNull(),
-    name: text("name"),
-    source: text("source").notNull().default("manual"), // device | manual | vcard | csv
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    id: varchar("id", { length: 36 }).primaryKey().$defaultFn(uid),
+    userId: varchar("user_id", { length: 36 }).notNull(),
+    phone: varchar("phone", { length: 32 }).notNull(),
+    name: varchar("name", { length: 160 }),
+    source: varchar("source", { length: 16 }).notNull().default("manual"),
+    createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
   },
-  (t) => [uniqueIndex("contacts_user_phone_idx").on(t.userId, t.phone), index("contacts_phone_idx").on(t.phone)],
+  (t) => [uniqueIndex("g2x_contacts_user_phone_idx").on(t.userId, t.phone), index("g2x_contacts_phone_idx").on(t.phone)],
 );
 
-export const follows = pgTable(
-  "follows",
+export const follows = mysqlTable(
+  "g2_follows",
   {
-    id: text("id").primaryKey().$defaultFn(uid),
-    followerId: text("follower_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    followingId: text("following_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    id: varchar("id", { length: 36 }).primaryKey().$defaultFn(uid),
+    followerId: varchar("follower_id", { length: 36 }).notNull(),
+    followingId: varchar("following_id", { length: 36 }).notNull(),
+    createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
   },
-  (t) => [uniqueIndex("follows_pair_idx").on(t.followerId, t.followingId)],
+  (t) => [uniqueIndex("g2x_follows_pair_idx").on(t.followerId, t.followingId), index("g2x_follows_target_idx").on(t.followingId)],
 );
 
 /* ------------------------------------------------------------------ */
-/*  Chatlar (Telegram qismi)                                           */
+/*  Yozishmalar                                                        */
 /* ------------------------------------------------------------------ */
 
-export const chats = pgTable("chats", {
-  id: text("id").primaryKey().$defaultFn(uid),
-  type: text("type").notNull().default("direct"), // direct | group | channel
-  title: text("title"),
-  avatarUrl: text("avatar_url"),
-  about: text("about"),
-  ownerId: text("owner_id").references(() => users.id, { onDelete: "set null" }),
-  membersCount: integer("members_count").notNull().default(1),
-  lastMessageAt: timestamp("last_message_at", { withTimezone: true }).defaultNow(),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+export const chats = mysqlTable(
+  "chats",
+  {
+    id: varchar("id", { length: 36 }).primaryKey().$defaultFn(uid),
+    type: varchar("type", { length: 12 }).notNull().default("direct"),
+    title: varchar("title", { length: 200 }),
+    avatarUrl: varchar("avatar_url", { length: 1024 }),
+    about: varchar("about", { length: 500 }),
+    ownerId: varchar("owner_id", { length: 36 }),
+    membersCount: int("members_count").notNull().default(1),
+    lastMessageAt: timestamp("last_message_at", { mode: "date" }),
+    createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
+  },
+  (t) => [index("g2x_chats_last_idx").on(t.lastMessageAt)],
+);
 
-export const chatMembers = pgTable(
+export const chatMembers = mysqlTable(
   "chat_members",
   {
-    id: text("id").primaryKey().$defaultFn(uid),
-    chatId: text("chat_id")
-      .notNull()
-      .references(() => chats.id, { onDelete: "cascade" }),
-    userId: text("user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    role: text("role").notNull().default("member"), // owner | admin | member
+    id: varchar("id", { length: 36 }).primaryKey().$defaultFn(uid),
+    chatId: varchar("chat_id", { length: 36 }).notNull(),
+    userId: varchar("user_id", { length: 36 }).notNull(),
+    role: varchar("role", { length: 12 }).notNull().default("member"),
     pinned: boolean("pinned").notNull().default(false),
     muted: boolean("muted").notNull().default(false),
-    lastReadAt: timestamp("last_read_at", { withTimezone: true }).defaultNow(),
-    typingUntil: timestamp("typing_until", { withTimezone: true }),
-    joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
+    lastReadAt: timestamp("last_read_at", { mode: "date" }),
+    typingUntil: timestamp("typing_until", { mode: "date" }),
+    joinedAt: timestamp("joined_at", { mode: "date" }).notNull().defaultNow(),
   },
-  (t) => [
-    uniqueIndex("chat_members_pair_idx").on(t.chatId, t.userId),
-    index("chat_members_user_idx").on(t.userId),
-  ],
+  (t) => [uniqueIndex("g2x_chat_members_pair_idx").on(t.chatId, t.userId), index("g2x_chat_members_user_idx").on(t.userId)],
 );
 
-export const messages = pgTable(
+export const messages = mysqlTable(
   "messages",
   {
-    id: text("id").primaryKey().$defaultFn(uid),
-    chatId: text("chat_id")
-      .notNull()
-      .references(() => chats.id, { onDelete: "cascade" }),
-    senderId: text("sender_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    kind: text("kind").notNull().default("text"), // text | image | video | voice | sticker | poll | system
+    id: varchar("id", { length: 36 }).primaryKey().$defaultFn(uid),
+    chatId: varchar("chat_id", { length: 36 }).notNull(),
+    senderId: varchar("sender_id", { length: 36 }).notNull(),
+    kind: varchar("kind", { length: 12 }).notNull().default("text"),
     body: text("body"),
-    mediaUrl: text("media_url"),
-    replyToId: text("reply_to_id"),
-    forwardedFrom: text("forwarded_from"),
-    views: integer("views").notNull().default(0),
+    mediaUrl: varchar("media_url", { length: 1024 }),
+    replyToId: varchar("reply_to_id", { length: 36 }),
+    forwardedFrom: varchar("forwarded_from", { length: 160 }),
+    views: int("views").notNull().default(0),
     edited: boolean("edited").notNull().default(false),
     deleted: boolean("deleted").notNull().default(false),
-    blockHeight: integer("block_height"),
-    blockHash: text("block_hash"),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    blockHeight: int("block_height"),
+    blockHash: varchar("block_hash", { length: 64 }),
+    createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
   },
-  (t) => [index("messages_chat_idx").on(t.chatId, t.createdAt)],
+  (t) => [index("g2x_messages_chat_idx").on(t.chatId, t.createdAt, t.id), index("g2x_messages_sender_idx").on(t.senderId, t.createdAt), index("g2x_messages_reply_idx").on(t.replyToId)],
 );
 
-export const reactions = pgTable(
-  "reactions",
+export const reactions = mysqlTable(
+  "g2_reactions",
   {
-    id: text("id").primaryKey().$defaultFn(uid),
-    messageId: text("message_id")
-      .notNull()
-      .references(() => messages.id, { onDelete: "cascade" }),
-    userId: text("user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    emoji: text("emoji").notNull().default("❤"),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    id: varchar("id", { length: 36 }).primaryKey().$defaultFn(uid),
+    messageId: varchar("message_id", { length: 36 }).notNull(),
+    userId: varchar("user_id", { length: 36 }).notNull(),
+    emoji: varchar("emoji", { length: 32 }).notNull().default("❤"),
+    createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
   },
-  (t) => [uniqueIndex("reactions_pair_idx").on(t.messageId, t.userId, t.emoji)],
+  (t) => [uniqueIndex("g2x_reactions_pair_idx").on(t.messageId, t.userId, t.emoji), index("g2x_reactions_msg_idx").on(t.messageId)],
 );
 
 /* ------------------------------------------------------------------ */
-/*  Feed / Shorts / Stories (Instagram + TikTok qismi)                 */
+/*  Feed / Shorts / Stories                                            */
 /* ------------------------------------------------------------------ */
 
-export const posts = pgTable(
+export const posts = mysqlTable(
   "posts",
   {
-    id: text("id").primaryKey().$defaultFn(uid),
-    authorId: text("author_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    kind: text("kind").notNull().default("feed"), // feed | short | story
+    id: varchar("id", { length: 36 }).primaryKey().$defaultFn(uid),
+    authorId: varchar("author_id", { length: 36 }).notNull(),
+    kind: varchar("kind", { length: 12 }).notNull().default("feed"),
     caption: text("caption"),
-    mediaUrl: text("media_url").notNull(),
-    thumbUrl: text("thumb_url"),
-    mediaType: text("media_type").notNull().default("image"), // image | video
-    location: text("location"),
-    music: text("music"),
-    hashtags: jsonb("hashtags").$type<string[]>().notNull().default([]),
-    durationSec: integer("duration_sec"),
-    views: integer("views").notNull().default(0),
-    likesCount: integer("likes_count").notNull().default(0),
-    commentsCount: integer("comments_count").notNull().default(0),
-    sharesCount: integer("shares_count").notNull().default(0),
-    viewers: jsonb("viewers").$type<string[]>().notNull().default([]),
-    blockHash: text("block_hash"),
-    expiresAt: timestamp("expires_at", { withTimezone: true }),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    mediaUrl: varchar("media_url", { length: 1024 }).notNull(),
+    thumbUrl: varchar("thumb_url", { length: 1024 }),
+    mediaType: varchar("media_type", { length: 12 }).notNull().default("image"),
+    location: varchar("location", { length: 200 }),
+    music: varchar("music", { length: 200 }),
+    hashtags: json("hashtags").$type<string[]>(),
+    durationSec: int("duration_sec"),
+    views: int("views").notNull().default(0),
+    likesCount: int("likes_count").notNull().default(0),
+    commentsCount: int("comments_count").notNull().default(0),
+    sharesCount: int("shares_count").notNull().default(0),
+    viewers: json("viewers").$type<string[]>(),
+    blockHash: varchar("block_hash", { length: 64 }),
+    expiresAt: timestamp("expires_at", { mode: "date" }),
+    createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
   },
-  (t) => [index("posts_kind_idx").on(t.kind, t.createdAt)],
+  (t) => [index("g2x_posts_kind_idx").on(t.kind, t.createdAt), index("g2x_posts_author_idx").on(t.authorId, t.createdAt)],
 );
 
-export const comments = pgTable(
-  "comments",
+export const comments = mysqlTable(
+  "g2_comments",
   {
-    id: text("id").primaryKey().$defaultFn(uid),
-    postId: text("post_id")
-      .notNull()
-      .references(() => posts.id, { onDelete: "cascade" }),
-    userId: text("user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
+    id: varchar("id", { length: 36 }).primaryKey().$defaultFn(uid),
+    postId: varchar("post_id", { length: 36 }).notNull(),
+    userId: varchar("user_id", { length: 36 }).notNull(),
     body: text("body").notNull(),
-    likesCount: integer("likes_count").notNull().default(0),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    likesCount: int("likes_count").notNull().default(0),
+    createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
   },
-  (t) => [index("comments_post_idx").on(t.postId, t.createdAt)],
+  (t) => [index("g2x_comments_post_idx").on(t.postId, t.createdAt)],
 );
 
-export const likes = pgTable(
-  "likes",
+export const likes = mysqlTable(
+  "g2_likes",
   {
-    id: text("id").primaryKey().$defaultFn(uid),
-    userId: text("user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    targetId: text("target_id").notNull(),
-    targetType: text("target_type").notNull().default("post"), // post | comment
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    id: varchar("id", { length: 36 }).primaryKey().$defaultFn(uid),
+    userId: varchar("user_id", { length: 36 }).notNull(),
+    targetId: varchar("target_id", { length: 36 }).notNull(),
+    targetType: varchar("target_type", { length: 12 }).notNull().default("post"),
+    createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
   },
-  (t) => [uniqueIndex("likes_pair_idx").on(t.userId, t.targetId, t.targetType)],
+  (t) => [uniqueIndex("g2x_likes_pair_idx").on(t.userId, t.targetId, t.targetType), index("g2x_likes_target_idx").on(t.targetId)],
 );
 
-/* ------------------------------------------------------------------ */
-/*  Bildirishnomalar                                                   */
-/* ------------------------------------------------------------------ */
-
-export const notifications = pgTable(
-  "notifications",
+export const notifications = mysqlTable(
+  "g2_notifications",
   {
-    id: text("id").primaryKey().$defaultFn(uid),
-    userId: text("user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    type: text("type").notNull().default("message"),
-    title: text("title").notNull(),
-    body: text("body"),
-    refId: text("ref_id"),
+    id: varchar("id", { length: 36 }).primaryKey().$defaultFn(uid),
+    userId: varchar("user_id", { length: 36 }).notNull(),
+    type: varchar("type", { length: 24 }).notNull().default("message"),
+    title: varchar("title", { length: 200 }).notNull(),
+    body: varchar("body", { length: 500 }),
+    refId: varchar("ref_id", { length: 36 }),
     read: boolean("read").notNull().default(false),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
   },
-  (t) => [index("notifications_user_idx").on(t.userId, t.createdAt)],
+  (t) => [index("g2x_notifications_user_idx").on(t.userId, t.createdAt)],
 );
 
 /* ------------------------------------------------------------------ */
-/*  O'rgimchak to'ri — tarqoq ledger (blockchain-like)                 */
+/*  WebMesh ledger                                                     */
 /* ------------------------------------------------------------------ */
 
-export const blocks = pgTable(
-  "blocks",
+export const blocks = mysqlTable(
+  "wm_blocks",
   {
-    height: serial("height").primaryKey(),
-    hash: text("hash").notNull(),
-    prevHash: text("prev_hash").notNull(),
-    txHash: text("tx_hash").notNull(),
-    merkleRoot: text("merkle_root").notNull(),
-    shardId: text("shard_id").notNull(),
-    nodeId: text("node_id").notNull(),
-    kind: text("kind").notNull().default("chat"),
-    refId: text("ref_id"),
-    txCount: integer("tx_count").notNull().default(1),
-    sizeBytes: integer("size_bytes").notNull().default(0),
-    latencyMs: integer("latency_ms").notNull().default(0),
-    sealedAt: timestamp("sealed_at", { withTimezone: true }).notNull().defaultNow(),
+    height: int("height").autoincrement().primaryKey(),
+    hash: varchar("hash", { length: 64 }).notNull(),
+    prevHash: varchar("prev_hash", { length: 64 }).notNull(),
+    txHash: varchar("tx_hash", { length: 64 }).notNull(),
+    merkleRoot: varchar("merkle_root", { length: 64 }).notNull(),
+    shardId: varchar("shard_id", { length: 24 }).notNull(),
+    nodeId: varchar("node_id", { length: 48 }).notNull(),
+    kind: varchar("kind", { length: 16 }).notNull().default("chat"),
+    refId: varchar("ref_id", { length: 36 }),
+    txCount: int("tx_count").notNull().default(1),
+    sizeBytes: int("size_bytes").notNull().default(0),
+    latencyMs: int("latency_ms").notNull().default(0),
+    sealedAt: timestamp("sealed_at", { mode: "date" }).notNull().defaultNow(),
   },
-  (t) => [index("blocks_hash_idx").on(t.hash)],
+  (t) => [index("g2x_blocks_hash_idx").on(t.hash), index("g2x_blocks_shard_idx").on(t.shardId, t.height)],
 );
 
-export const nodes = pgTable("nodes", {
-  id: text("id").primaryKey(),
-  name: text("name").notNull(),
-  region: text("region").notNull(),
-  city: text("city").notNull(),
-  country: text("country").notNull().default("UZ"),
-  provider: text("provider").notNull().default("cloudflare"), // cloudflare | tidb | github
-  role: text("role").notNull().default("relay"), // core | relay | edge | storage
-  status: text("status").notNull().default("healthy"), // healthy | syncing | drained
-  loadPct: doublePrecision("load_pct").notNull().default(0),
-  capacityUsers: integer("capacity_users").notNull().default(250),
-  usersServed: integer("users_served").notNull().default(0),
-  shards: jsonb("shards").$type<string[]>().notNull().default([]),
-  latencyMs: integer("latency_ms").notNull().default(12),
-  uptimePct: doublePrecision("uptime_pct").notNull().default(99.98),
-  x: doublePrecision("x").notNull().default(0.5),
-  y: doublePrecision("y").notNull().default(0.5),
-  lastPing: timestamp("last_ping", { withTimezone: true }).notNull().defaultNow(),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+export const nodes = mysqlTable(
+  "wm_nodes",
+  {
+    id: varchar("id", { length: 36 }).primaryKey(),
+    name: varchar("name", { length: 120 }).notNull(),
+    region: varchar("region", { length: 80 }).notNull(),
+    city: varchar("city", { length: 80 }).notNull(),
+    country: varchar("country", { length: 8 }).notNull().default("UZ"),
+    provider: varchar("provider", { length: 24 }).notNull().default("cloudflare"),
+    role: varchar("role", { length: 16 }).notNull().default("relay"),
+    status: varchar("status", { length: 16 }).notNull().default("healthy"),
+    loadPct: double("load_pct").notNull().default(0),
+    capacityUsers: int("capacity_users").notNull().default(250),
+    usersServed: int("users_served").notNull().default(0),
+    shards: json("shards").$type<string[]>(),
+    latencyMs: int("latency_ms").notNull().default(12),
+    uptimePct: double("uptime_pct").notNull().default(99.98),
+    x: double("x").notNull().default(0.5),
+    y: double("y").notNull().default(0.5),
+    lastPing: timestamp("last_ping", { mode: "date" }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
+  },
+  (t) => [index("g2x_nodes_status_idx").on(t.status)],
+);
+
+export const networkMeta = mysqlTable("wm_network_meta", {
+  id: int("id").primaryKey().default(1),
+  simulatedUsers: int("simulated_users").notNull().default(0),
+  simulatedCalls: int("simulated_calls").notNull().default(0),
+  epoch: int("epoch").notNull().default(1),
+  consensus: varchar("consensus", { length: 80 }).notNull().default("WebMesh BFT · v3"),
+  version: varchar("version", { length: 40 }).notNull().default("50gram/1.1.0"),
+  updatedAt: timestamp("updated_at", { mode: "date" }).notNull().defaultNow(),
 });
 
 /* ------------------------------------------------------------------ */
-/*  MediaGrid — ichki TURN / WebRTC uzatish markazi                    */
+/*  MediaGrid TURN / WebRTC                                            */
 /* ------------------------------------------------------------------ */
 
-export const turnNodes = pgTable("turn_nodes", {
-  id: text("id").primaryKey(),
-  name: text("name").notNull(),
-  host: text("host").notNull(),
-  port: integer("port").notNull().default(3478),
-  transport: text("transport").notNull().default("turn"), // turn | turns | stun
-  protocol: text("protocol").notNull().default("udp"), // udp | tcp | tls
-  region: text("region").notNull(),
-  city: text("city").notNull(),
-  country: text("country").notNull().default("UZ"),
-  provider: text("provider").notNull().default("cloudflare"),
-  status: text("status").notNull().default("online"), // online | draining | offline
-  loadPct: doublePrecision("load_pct").notNull().default(0),
-  capacityConcurrent: integer("capacity_concurrent").notNull().default(400),
-  activeSessions: integer("active_sessions").notNull().default(0),
-  bitrateKbps: integer("bitrate_kbps").notNull().default(0),
-  rttMs: integer("rtt_ms").notNull().default(18),
-  lossPct: doublePrecision("loss_pct").notNull().default(0),
-  priority: integer("priority").notNull().default(10),
-  secretRef: text("secret_ref").notNull().default("MEDIAGRID_TURN_SECRET"),
-  zone: text("zone").notNull().default("uz-east"),
-  score: doublePrecision("score").notNull().default(100),
-  failures: integer("failures").notNull().default(0),
-  softLimit: integer("soft_limit").notNull().default(320),
-  hardLimit: integer("hard_limit").notNull().default(420),
-  peakSessions: integer("peak_sessions").notNull().default(0),
-  ewmaRttMs: doublePrecision("ewma_rtt_ms").notNull().default(0),
-  ewmaLossPct: doublePrecision("ewma_loss_pct").notNull().default(0),
-  lastFailureAt: timestamp("last_failure_at", { withTimezone: true }),
-  x: doublePrecision("x").notNull().default(0.5),
-  y: doublePrecision("y").notNull().default(0.5),
-  lastPing: timestamp("last_ping", { withTimezone: true }).notNull().defaultNow(),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+export const turnNodes = mysqlTable(
+  "turn_nodes",
+  {
+    id: varchar("id", { length: 36 }).primaryKey(),
+    name: varchar("name", { length: 120 }).notNull(),
+    host: varchar("host", { length: 190 }).notNull(),
+    port: int("port").notNull().default(3478),
+    transport: varchar("transport", { length: 8 }).notNull().default("turn"),
+    protocol: varchar("protocol", { length: 8 }).notNull().default("udp"),
+    region: varchar("region", { length: 80 }).notNull(),
+    city: varchar("city", { length: 80 }).notNull(),
+    country: varchar("country", { length: 8 }).notNull().default("UZ"),
+    zone: varchar("zone", { length: 32 }).notNull().default("uz-east"),
+    provider: varchar("provider", { length: 24 }).notNull().default("cloudflare"),
+    status: varchar("status", { length: 16 }).notNull().default("online"),
+    score: double("score").notNull().default(100),
+    failures: int("failures").notNull().default(0),
+    softLimit: int("soft_limit").notNull().default(320),
+    hardLimit: int("hard_limit").notNull().default(420),
+    loadPct: double("load_pct").notNull().default(0),
+    capacityConcurrent: int("capacity_concurrent").notNull().default(400),
+    activeSessions: int("active_sessions").notNull().default(0),
+    peakSessions: int("peak_sessions").notNull().default(0),
+    bitrateKbps: int("bitrate_kbps").notNull().default(0),
+    rttMs: int("rtt_ms").notNull().default(18),
+    lossPct: double("loss_pct").notNull().default(0),
+    ewmaRttMs: double("ewma_rtt_ms").notNull().default(0),
+    ewmaLossPct: double("ewma_loss_pct").notNull().default(0),
+    priority: int("priority").notNull().default(10),
+    secretRef: varchar("secret_ref", { length: 64 }).notNull().default("MEDIAGRID_TURN_SECRET"),
+    x: double("x").notNull().default(0.5),
+    y: double("y").notNull().default(0.5),
+    lastFailureAt: timestamp("last_failure_at", { mode: "date" }),
+    lastPing: timestamp("last_ping", { mode: "date" }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
+  },
+  (t) => [index("g2x_turn_status_idx").on(t.status, t.score)],
+);
 
-export const rtcSessions = pgTable(
+export const rtcSessions = mysqlTable(
   "rtc_sessions",
   {
-    id: text("id").primaryKey().$defaultFn(uid),
-    chatId: text("chat_id"),
-    kind: text("kind").notNull().default("video"), // audio | video | group | loopback
-    callerId: text("caller_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    calleeId: text("callee_id").references(() => users.id, { onDelete: "set null" }),
-    status: text("status").notNull().default("ringing"), // ringing | active | ended | missed | failed
-    relayId: text("relay_id"),
-    candidateType: text("candidate_type"),
-    iceState: text("ice_state").notNull().default("new"),
-    connState: text("conn_state").notNull().default("new"),
-    bytesSent: integer("bytes_sent").notNull().default(0),
-    bytesRecv: integer("bytes_recv").notNull().default(0),
-    avgRttMs: integer("avg_rtt_ms").notNull().default(0),
-    avgLossPct: doublePrecision("avg_loss_pct").notNull().default(0),
-    avgJitterMs: doublePrecision("avg_jitter_ms").notNull().default(0),
-    peakKbps: integer("peak_kbps").notNull().default(0),
-    avgFps: doublePrecision("avg_fps").notNull().default(0),
-    heals: integer("heals").notNull().default(0),
-    restarts: integer("restarts").notNull().default(0),
-    reconnects: integer("reconnects").notNull().default(0),
-    freezes: integer("freezes").notNull().default(0),
-    policyLevel: text("policy_level").notNull().default("L0"),
-    lastAdvice: jsonb("last_advice").$type<Record<string, unknown>>().notNull().default({}),
-    relayHistory: jsonb("relay_history").$type<string[]>().notNull().default([]),
-    resyncToken: text("resync_token"),
-    quality: integer("quality").notNull().default(100),
-    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
-    answeredAt: timestamp("answered_at", { withTimezone: true }),
-    endedAt: timestamp("ended_at", { withTimezone: true }),
-    endedReason: text("ended_reason"),
-    blockHash: text("block_hash"),
+    id: varchar("id", { length: 36 }).primaryKey().$defaultFn(uid),
+    chatId: varchar("chat_id", { length: 36 }),
+    kind: varchar("kind", { length: 12 }).notNull().default("video"),
+    callerId: varchar("caller_id", { length: 36 }).notNull(),
+    calleeId: varchar("callee_id", { length: 36 }),
+    status: varchar("status", { length: 12 }).notNull().default("ringing"),
+    relayId: varchar("relay_id", { length: 36 }),
+    candidateType: varchar("candidate_type", { length: 16 }),
+    iceState: varchar("ice_state", { length: 16 }).notNull().default("new"),
+    connState: varchar("conn_state", { length: 16 }).notNull().default("new"),
+    bytesSent: bigint("bytes_sent", { mode: "number" }).notNull().default(0),
+    bytesRecv: bigint("bytes_recv", { mode: "number" }).notNull().default(0),
+    avgRttMs: int("avg_rtt_ms").notNull().default(0),
+    avgLossPct: double("avg_loss_pct").notNull().default(0),
+    avgJitterMs: double("avg_jitter_ms").notNull().default(0),
+    peakKbps: int("peak_kbps").notNull().default(0),
+    avgFps: double("avg_fps").notNull().default(0),
+    heals: int("heals").notNull().default(0),
+    restarts: int("restarts").notNull().default(0),
+    reconnects: int("reconnects").notNull().default(0),
+    freezes: int("freezes").notNull().default(0),
+    policyLevel: varchar("policy_level", { length: 4 }).notNull().default("L0"),
+    lastAdvice: json("last_advice").$type<Record<string, unknown>>(),
+    relayHistory: json("relay_history").$type<string[]>(),
+    resyncToken: varchar("resync_token", { length: 64 }),
+    quality: int("quality").notNull().default(100),
+    startedAt: timestamp("started_at", { mode: "date" }).notNull().defaultNow(),
+    answeredAt: timestamp("answered_at", { mode: "date" }),
+    endedAt: timestamp("ended_at", { mode: "date" }),
+    endedReason: varchar("ended_reason", { length: 120 }),
+    blockHash: varchar("block_hash", { length: 64 }),
   },
-  (t) => [index("rtc_sessions_callee_idx").on(t.calleeId, t.status)],
+  (t) => [index("g2x_rtc_sessions_callee_idx").on(t.calleeId, t.status), index("g2x_rtc_sessions_started_idx").on(t.startedAt)],
 );
 
-export const rtcEvents = pgTable(
+export const rtcEvents = mysqlTable(
   "rtc_events",
   {
-    id: text("id").primaryKey().$defaultFn(uid),
-    callId: text("call_id").notNull(),
-    userId: text("user_id"),
-    type: text("type").notNull().default("stats"), // stats | ice | heal | error | switch | relay
-    payload: jsonb("payload").$type<Record<string, unknown>>().notNull().default({}),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    id: varchar("id", { length: 36 }).primaryKey().$defaultFn(uid),
+    callId: varchar("call_id", { length: 36 }).notNull(),
+    userId: varchar("user_id", { length: 36 }),
+    type: varchar("type", { length: 16 }).notNull().default("stats"),
+    payload: json("payload").$type<Record<string, unknown>>(),
+    createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
   },
-  (t) => [index("rtc_events_call_idx").on(t.callId, t.createdAt)],
+  (t) => [index("g2x_rtc_events_call_idx").on(t.callId, t.createdAt)],
 );
 
-export const rtcSignals = pgTable(
+export const rtcSignals = mysqlTable(
   "rtc_signals",
   {
-    id: serial("id").primaryKey(),
-    callId: text("call_id").notNull(),
-    fromUserId: text("user_id"),
-    toUserId: text("to_user_id"),
-    kind: text("kind").notNull(), // ring | offer | answer | ice | accept | reject | hangup | restart
-    payload: jsonb("payload").$type<Record<string, unknown>>().notNull().default({}),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    id: int("id").autoincrement().primaryKey(),
+    callId: varchar("call_id", { length: 36 }).notNull(),
+    fromUserId: varchar("user_id", { length: 36 }),
+    toUserId: varchar("to_user_id", { length: 36 }),
+    kind: varchar("kind", { length: 20 }).notNull(),
+    payload: json("payload").$type<Record<string, unknown>>(),
+    createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
   },
-  (t) => [index("rtc_signals_call_idx").on(t.callId, t.id)],
+  (t) => [index("g2x_rtc_signals_call_idx").on(t.callId, t.id), index("g2x_rtc_signals_created_idx").on(t.createdAt)],
 );
-
-export const networkMeta = pgTable("network_meta", {
-  id: integer("id").primaryKey().default(1),
-  simulatedUsers: integer("simulated_users").notNull().default(0),
-  simulatedCalls: integer("simulated_calls").notNull().default(0),
-  epoch: integer("epoch").notNull().default(1),
-  consensus: text("consensus").notNull().default("WebMesh BFT · v3"),
-  version: text("version").notNull().default("50gram/1.0.0"),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-});

@@ -141,7 +141,7 @@ export function iceServersFor(node: Relay | null, userId: string, opts: { relayO
 
 export async function activeSessionCount(): Promise<number> {
   const rows = await db
-    .select({ c: sql<number>`count(*)::int` })
+    .select({ c: sql<number>`count(*)` })
     .from(rtcSessions)
     .where(sql`${rtcSessions.status} in ('ringing','active')`);
   return rows[0]?.c ?? 0;

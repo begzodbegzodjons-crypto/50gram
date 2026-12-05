@@ -119,31 +119,31 @@ export const ARCHITECTURE = [
 export async function publicHealth() {
   const [counts] = await db
     .select({
-      users: sql<number>`(select count(*)::int from users)`,
-      messages: sql<number>`(select count(*)::int from messages)`,
-      posts: sql<number>`(select count(*)::int from posts)`,
+      users: sql<number>`(select count(*) from users)`,
+      messages: sql<number>`(select count(*) from messages)`,
+      posts: sql<number>`(select count(*) from posts)`,
     })
     .from(users)
     .limit(1);
 
   const nodeAgg = await db
     .select({
-      c: sql<number>`count(*)::int`,
-      latency: sql<number>`coalesce(avg(latency_ms),0)::float`,
-      uptime: sql<number>`coalesce(avg(uptime_pct),0)::float`,
-      healthy: sql<number>`count(*) filter (where status = 'healthy')::int`,
+      c: sql<number>`count(*)`,
+      latency: sql<number>`coalesce(avg(latency_ms),0)`,
+      uptime: sql<number>`coalesce(avg(uptime_pct),0)`,
+      healthy: sql<number>`coalesce(sum(case when status = 'healthy' then 1 else 0 end), 0)`,
     })
     .from(nodes);
 
   const relayAgg = await db
     .select({
-      c: sql<number>`count(*)::int`,
-      latency: sql<number>`coalesce(avg(avg_rtt_ms),0)::float`,
-      quality: sql<number>`coalesce(avg(quality),0)::float`,
+      c: sql<number>`count(*)`,
+      latency: sql<number>`coalesce(avg(avg_rtt_ms),0)`,
+      quality: sql<number>`coalesce(avg(quality),0)`,
     })
     .from(rtcSessions);
 
-  const relays = await db.select({ c: sql<number>`count(*)::int`, latency: sql<number>`coalesce(avg(rtt_ms),0)::float` }).from(turnNodes);
+  const relays = await db.select({ c: sql<number>`count(*)`, latency: sql<number>`coalesce(avg(rtt_ms),0)` }).from(turnNodes);
   const meta = await db.select().from(networkMeta).where(sql`${networkMeta.id} = 1`).limit(1);
 
   const n = nodeAgg[0];
@@ -185,10 +185,10 @@ export async function publicCallQuality(userId: string) {
 
   const agg = await db
     .select({
-      quality: sql<number>`coalesce(avg(quality),0)::float`,
-      rtt: sql<number>`coalesce(avg(avg_rtt_ms),0)::float`,
-      heals: sql<number>`coalesce(sum(heals),0)::int`,
-      count: sql<number>`count(*)::int`,
+      quality: sql<number>`coalesce(avg(quality),0)`,
+      rtt: sql<number>`coalesce(avg(avg_rtt_ms),0)`,
+      heals: sql<number>`coalesce(sum(heals),0)`,
+      count: sql<number>`count(*)`,
     })
     .from(rtcSessions);
 

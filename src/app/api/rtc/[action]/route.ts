@@ -1,5 +1,5 @@
 import { and, desc, eq, gt, inArray, sql } from "drizzle-orm";
-import { db } from "@/db";
+import { db, insertReturning, updateReturning } from "@/db";
 import { rtcEvents, rtcSessions, rtcSignals, turnNodes, users } from "@/db/schema";
 import { publicUser, requireUser } from "@/lib/auth";
 import { randomToken } from "@/lib/crypto";
@@ -74,9 +74,9 @@ export async function GET(req: Request, ctx: Ctx) {
       if (session && session.relayId !== relay.id) {
         await db
           .update(rtcSessions)
-          .set({ relayId: relay.id, relayHistory: [...session.relayHistory, `${session.relayId ?? "none"}->${relay.id}`], reconnects: sql`${rtcSessions.reconnects} + 1` })
+          .set({ relayId: relay.id, relayHistory: [...(session.relayHistory ?? []), `${session.relayId ?? "none"}->${relay.id}`], reconnects: sql`${rtcSessions.reconnects} + 1` })
           .where(eq(rtcSessions.id, callId));
-        await db.insert(rtcEvents).values({ callId, userId: me.id, type: "switch", payload: { from: session.relayId, to: relay.id, exclude } });
+        await insertReturning(rtcEvents, { callId, userId: me.id, type: "switch", payload: { from: session.relayId, to: relay.id, exclude } });
       }
     }
 
@@ -205,9 +205,7 @@ export async function POST(req: Request, ctx: Ctx) {
       const peer = peerId ? await db.select().from(users).where(eq(users.id, peerId)).limit(1) : [];
       const picked = await pickRelay({ zone: (b.zone as string) || undefined });
       const relay = picked.relay;
-      const [row] = await db
-        .insert(rtcSessions)
-        .values({
+      const row = (await insertReturning(rtcSessions, {
           chatId: (b.chatId as string) ?? null,
           kind: peerId && peerId !== me.id ? kind : "loopback",
           callerId: me.id,
@@ -218,10 +216,9 @@ export async function POST(req: Request, ctx: Ctx) {
           resyncToken: randomToken(16),
           policyLevel: "L0",
           quality: 100,
-        })
-        .returning();
+        }))[0];
 
-      await db.insert(rtcSignals).values({ callId: row!.id, fromUserId: me.id, toUserId: peer[0]?.id ?? me.id, kind: "ring", payload: { callerName: me.name, kind } });
+      await insertReturning(rtcSignals, { callId: row!.id, fromUserId: me.id, toUserId: peer[0]?.id ?? me.id, kind: "ring", payload: { callerName: me.name, kind } });
       const block = await appendBlock({ kind: "system", refId: row!.id, payload: { event: "rtc.session.started", kind, relay: relay?.id ?? null, admission: picked.admission.state } }).catch(() => null);
       if (block) await db.update(rtcSessions).set({ blockHash: block.hash }).where(eq(rtcSessions.id, row!.id));
 
@@ -303,10 +300,7 @@ export async function POST(req: Request, ctx: Ctx) {
   if (action === "signal") {
     const callId = String(b.callId ?? "");
     if (!callId) return Response.json({ error: "callId kerak" }, { status: 400 });
-    const [row] = await db
-      .insert(rtcSignals)
-      .values({ callId, fromUserId: me.id, toUserId: (b.to as string) ?? null, kind: String(b.kind), payload: (b.payload ?? {}) as Record<string, unknown> })
-      .returning();
+    const row = (await insertReturning(rtcSignals, { callId, fromUserId: me.id, toUserId: (b.to as string) ?? null, kind: String(b.kind), payload: (b.payload ?? {}) as Record<string, unknown> }))[0];
     return Response.json({ ok: true, id: row!.id });
   }
 
@@ -363,7 +357,7 @@ export async function POST(req: Request, ctx: Ctx) {
         const { iceServers, credential } = iceServersFor(picked.relay as unknown as Relay | null, me.id, { relayOnly: m.candidateType === "relay" });
         await db
           .update(rtcSessions)
-          .set({ relayId: picked.relay.id, relayHistory: [...session.relayHistory, `${session.relayId}->${picked.relay.id}`], restarts: sql`${rtcSessions.restarts} + 1` })
+          .set({ relayId: picked.relay.id, relayHistory: [...(session.relayHistory ?? []), `${session.relayId}->${picked.relay.id}`], restarts: sql`${rtcSessions.restarts} + 1` })
           .where(eq(rtcSessions.id, callId));
         await db.insert(rtcEvents).values({ callId, userId: me.id, type: "switch", payload: { from: session.relayId, to: picked.relay.id, level: state.level } });
         relaySwitch = { relay: relayPublic(picked.relay, owner), iceServers, credential: owner ? credential : null };

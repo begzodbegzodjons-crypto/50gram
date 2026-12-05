@@ -1,5 +1,5 @@
 import { and, eq, sql } from "drizzle-orm";
-import { db } from "@/db";
+import { db, insertReturning, updateReturning } from "@/db";
 import { chatMembers, chats, follows, messages, notifications, users } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { fetchChatMessages } from "@/lib/dto";
@@ -101,9 +101,7 @@ export async function POST(req: Request, ctx: Ctx) {
     }
   }
 
-  const [row] = await db
-    .insert(messages)
-    .values({
+  const [row] = await insertReturning(messages, {
       chatId,
       senderId: user.id,
       kind,
@@ -111,8 +109,7 @@ export async function POST(req: Request, ctx: Ctx) {
       mediaUrl: body.mediaUrl ?? null,
       replyToId: body.replyToId ?? null,
       forwardedFrom: body.forwardedFrom ?? null,
-    })
-    .returning();
+    });
 
   await db.update(chats).set({ lastMessageAt: new Date() }).where(eq(chats.id, chatId));
 

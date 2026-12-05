@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { eq } from "drizzle-orm";
-import { db } from "@/db";
+import { db, insertReturning, updateReturning } from "@/db";
 import { sessions, users } from "@/db/schema";
 
 export const SESSION_COOKIE = "gram50_session";
@@ -10,10 +10,7 @@ export type CurrentUser = typeof users.$inferSelect;
 
 export async function createSession(userId: string, device?: string) {
   const expiresAt = new Date(Date.now() + SESSION_TTL_DAYS * 864e5);
-  const [row] = await db
-    .insert(sessions)
-    .values({ userId, expiresAt, device: device ?? "web", region: "Tashkent · CF-Edge" })
-    .returning();
+  const [row] = await insertReturning(sessions, { userId, expiresAt, device: device ?? "web", region: "Tashkent · CF-Edge" });
   const jar = await cookies();
   jar.set(SESSION_COOKIE, row!.id, {
     httpOnly: true,

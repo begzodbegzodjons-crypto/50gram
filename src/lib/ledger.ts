@@ -1,5 +1,5 @@
 import { and, asc, desc, eq, sql } from "drizzle-orm";
-import { db } from "@/db";
+import { db, insertReturning, updateReturning } from "@/db";
 import { blocks, nodes } from "@/db/schema";
 import { canonical, sha256 } from "@/lib/crypto";
 
@@ -18,7 +18,7 @@ function pickShard(refId: string, shardCount: number): string {
 
 /** Shard soni tarmoq hajmiga qarab o'sadi — to'r kengayishining yuragi. */
 export async function shardCount(): Promise<number> {
-  const rows = await db.select({ c: sql<number>`count(*)::int` }).from(nodes);
+  const rows = await db.select({ c: sql<number>`count(*)` }).from(nodes);
   const count = rows[0]?.c ?? 0;
   return Math.max(4, count * 3);
 }
@@ -38,9 +38,7 @@ export async function ensureGenesis() {
   const txHash = sha256(canonical({ kind: "system", refId: "genesis", shardId: "shard-00", nodeId: "web-core-01", height: 1 }));
   const merkleRoot = sha256(`${txHash}:shard-00:web-core-01:1`);
   const hash = sha256(`${GENESIS_HASH}${merkleRoot}${txHash}1`);
-  const [row] = await db
-    .insert(blocks)
-    .values({
+  const [row] = await insertReturning(blocks, {
       height: 1,
       hash,
       prevHash: GENESIS_HASH,
@@ -53,8 +51,7 @@ export async function ensureGenesis() {
       txCount: 1,
       sizeBytes: 128,
       latencyMs: 8,
-    })
-    .returning();
+    });
   return row;
 }
 
@@ -78,9 +75,7 @@ export async function appendBlock(tx: Tx) {
   const hash = sha256(`${prev.hash}${merkleRoot}${txHash}${prev.height + 1}`);
 
   const sizeBytes = canonical(tx.payload).length + 220;
-  const [row] = await db
-    .insert(blocks)
-    .values({
+  const [row] = await insertReturning(blocks, {
       height: prev.height + 1,
       hash,
       prevHash: prev.hash,
@@ -93,8 +88,7 @@ export async function appendBlock(tx: Tx) {
       txCount: 1,
       sizeBytes,
       latencyMs: Date.now() - start + 6,
-    })
-    .returning();
+    });
   return row!;
 }
 
@@ -173,11 +167,11 @@ export async function sealBatch(items: { kind: Tx["kind"]; refId: string; payloa
 export async function ledgerStats() {
   const [row] = await db
     .select({
-      total: sql<number>`count(*)::int`,
-      size: sql<number>`coalesce(sum(size_bytes),0)::bigint`,
-      avgLatency: sql<number>`coalesce(avg(latency_ms),0)::float`,
-      shards: sql<number>`count(distinct shard_id)::int`,
-      nodesUsed: sql<number>`count(distinct node_id)::int`,
+      total: sql<number>`count(*)`,
+      size: sql<number>`coalesce(sum(size_bytes),0)`,
+      avgLatency: sql<number>`coalesce(avg(latency_ms),0)`,
+      shards: sql<number>`count(distinct shard_id)`,
+      nodesUsed: sql<number>`count(distinct node_id)`,
     })
     .from(blocks);
   return row!;

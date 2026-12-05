@@ -12,7 +12,7 @@ type Detail = Record<string, number | string | boolean | null>;
 async function check(id: string): Promise<Detail> {
   const one = async (q: string) => {
     const rows = await db.execute(sql.raw(q));
-    const first = Array.isArray(rows) ? (rows[0] as Record<string, unknown>) : ((rows as unknown as { rows: Record<string, unknown>[] }).rows?.[0] ?? {});
+    const first = Array.isArray(rows) ? (rows[0] as unknown as Record<string, unknown>) : ((rows as unknown as { rows: Record<string, unknown>[] }).rows?.[0] ?? {});
     return first ?? {};
   };
 
@@ -25,9 +25,9 @@ async function check(id: string): Promise<Detail> {
     case "chat":
       return { chats: await count("chats"), messages: await count("messages") };
     case "notifications":
-      return { total: await count("notifications"), unread: await countWhere("notifications", "read = false") };
+      return { total: await count("g2_notifications"), unread: await countWhere("g2_notifications", "`read` = 0") };
     case "search": {
-      const r = await one(`select count(*)::int as c from users where username ilike '%a%' limit 1`);
+      const r = await one(`select count(*) as c from users where username like '%a%' limit 1`);
       return { matched: Number(r.c ?? 0) };
     }
     case "feed":
@@ -37,17 +37,17 @@ async function check(id: string): Promise<Detail> {
     case "shorts":
       return { shorts: await countWhere("posts", "kind = 'short'") };
     case "people":
-      return { follows: await count("follows") };
+      return { follows: await count("g2_follows") };
     case "calls":
       return { sessions: await count("rtc_sessions"), active: await countWhere("rtc_sessions", "status in ('ringing','active')") };
     case "media":
       return { relays: await count("turn_nodes"), online: await countWhere("turn_nodes", "status = 'online'") };
     case "mesh": {
       const integrity = await verifyChain(24);
-      return { nodes: await count("nodes"), blocks: await count("blocks"), integrity: integrity.integrity };
+      return { nodes: await count("wm_nodes"), blocks: await count("wm_blocks"), integrity: integrity.integrity };
     }
     case "settings":
-      return { profiles: await count("users"), networkRows: await count("network_meta") };
+      return { profiles: await count("users"), networkRows: await count("wm_network_meta") };
     case "vault":
       return { keyConfigured: Boolean(process.env.OWNER_KEY), owners: await countWhere("users", "owner = true") };
     default:
@@ -56,14 +56,14 @@ async function check(id: string): Promise<Detail> {
 }
 
 async function count(table: string): Promise<number> {
-  const rows = await db.execute(sql.raw(`select count(*)::int as c from ${table}`));
-  const first = Array.isArray(rows) ? (rows[0] as Record<string, unknown>) : ((rows as unknown as { rows: Record<string, unknown>[] }).rows?.[0] ?? {});
+  const rows = await db.execute(sql.raw(`select count(*) as c from ${table}`));
+  const first = Array.isArray(rows) ? (rows[0] as unknown as Record<string, unknown>) : ((rows as unknown as { rows: Record<string, unknown>[] }).rows?.[0] ?? {});
   return Number(first?.c ?? 0);
 }
 
 async function countWhere(table: string, where: string): Promise<number> {
-  const rows = await db.execute(sql.raw(`select count(*)::int as c from ${table} where ${where}`));
-  const first = Array.isArray(rows) ? (rows[0] as Record<string, unknown>) : ((rows as unknown as { rows: Record<string, unknown>[] }).rows?.[0] ?? {});
+  const rows = await db.execute(sql.raw(`select count(*) as c from ${table} where ${where}`));
+  const first = Array.isArray(rows) ? (rows[0] as unknown as Record<string, unknown>) : ((rows as unknown as { rows: Record<string, unknown>[] }).rows?.[0] ?? {});
   return Number(first?.c ?? 0);
 }
 

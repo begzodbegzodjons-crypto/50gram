@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { db } from "@/db";
+import { db, insertReturning, updateReturning } from "@/db";
 import { posts, users } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { fetchPosts } from "@/lib/dto";
@@ -50,9 +50,7 @@ export async function POST(req: Request) {
 
   const hashtags = Array.from(new Set(((body.caption ?? "").match(/#[\p{L}\d_]+/gu) ?? []).map((h) => h.slice(1).toLowerCase())));
 
-  const [row] = await db
-    .insert(posts)
-    .values({
+  const [row] = await insertReturning(posts, {
       authorId: user.id,
       kind,
       caption: body.caption?.trim() || null,
@@ -64,8 +62,7 @@ export async function POST(req: Request) {
       hashtags,
       durationSec: body.durationSec ?? null,
       expiresAt: kind === "story" ? new Date(Date.now() + 24 * 3600_000) : null,
-    })
-    .returning();
+    });
 
   const block = await appendBlock({
     kind: "post",

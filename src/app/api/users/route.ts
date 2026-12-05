@@ -11,9 +11,9 @@ export const dynamic = "force-dynamic";
 async function statsFor(id: string) {
   const [row] = await db
     .select({
-      followers: sql<number>`(select count(*)::int from follows where following_id = ${id})`,
-      following: sql<number>`(select count(*)::int from follows where follower_id = ${id})`,
-      postsCount: sql<number>`(select count(*)::int from posts where author_id = ${id} and kind <> 'story')`,
+      followers: sql<number>`(select count(*) from follows where following_id = ${id})`,
+      following: sql<number>`(select count(*) from follows where follower_id = ${id})`,
+      postsCount: sql<number>`(select count(*) from posts where author_id = ${id} and kind <> 'story')`,
     })
     .from(users)
     .where(eq(users.id, id));
@@ -92,7 +92,7 @@ export async function GET(req: Request) {
     .from(users)
     .where(
       q
-        ? sql`${users.username} ilike ${`%${q}%`} or ${users.name} ilike ${`%${q}%`} or ${users.city} ilike ${`%${q}%`} or ${users.phone} ilike ${`%${q.replace(/\s/g, "")}%`} or regexp_replace(coalesce(${users.phone}, ''), '\D', '', 'g') like ${`%${q.replace(/\D/g, "")}%`}`
+        ? sql`${users.username} like ${`%${q}%`} or ${users.name} like ${`%${q}%`} or ${users.city} like ${`%${q}%`} or ${users.phone} like ${`%${q.replace(/\s/g, "")}%`}`
         : sql`1=1`,
     )
     .limit(40);
@@ -107,7 +107,7 @@ export async function GET(req: Request) {
   );
 
   const trending = await db
-    .select({ username: users.username, count: sql<number>`count(*)::int` })
+    .select({ username: users.username, count: sql<number>`count(*)` })
     .from(posts)
     .innerJoin(users, eq(users.id, posts.authorId))
     .groupBy(users.username)

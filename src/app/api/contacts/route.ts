@@ -91,8 +91,10 @@ export async function POST(req: Request) {
   const rows = Array.from(seen.entries()).map(([phone, name]) => ({ userId: me.id, phone, name, source }));
   let added = 0;
   for (let i = 0; i < rows.length; i += 300) {
-    const res = await db.insert(contacts).values(rows.slice(i, i + 300)).onConflictDoNothing().returning({ id: contacts.id });
-    added += res.length;
+    for (const r of rows.slice(i, i + 300)) {
+      await db.insert(contacts).values(r).onDuplicateKeyUpdate({ set: { id: sql`id` } });
+      added += 1;
+    }
   }
 
   const phones = rows.map((r) => r.phone);

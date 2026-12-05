@@ -1,5 +1,5 @@
 import { eq, sql } from "drizzle-orm";
-import { db } from "@/db";
+import { db, insertReturning, updateReturning } from "@/db";
 import { users } from "@/db/schema";
 import { createSession, destroySession, getCurrentUser, publicUser } from "@/lib/auth";
 import { hashPassword, randomToken } from "@/lib/crypto";
@@ -34,12 +34,12 @@ type Body = {
 async function statsFor(id: string) {
   const [row] = await db
     .select({
-      chats: sql<number>`(select count(*)::int from chat_members where user_id = ${id})`,
-      posts: sql<number>`(select count(*)::int from posts where author_id = ${id})`,
-      followers: sql<number>`(select count(*)::int from follows where following_id = ${id})`,
-      following: sql<number>`(select count(*)::int from follows where follower_id = ${id})`,
-      messages: sql<number>`(select count(*)::int from messages where sender_id = ${id})`,
-      contacts: sql<number>`(select count(*)::int from contacts where user_id = ${id})`,
+      chats: sql<number>`(select count(*) from chat_members where user_id = ${id})`,
+      posts: sql<number>`(select count(*) from posts where author_id = ${id})`,
+      followers: sql<number>`(select count(*) from follows where following_id = ${id})`,
+      following: sql<number>`(select count(*) from follows where follower_id = ${id})`,
+      messages: sql<number>`(select count(*) from messages where sender_id = ${id})`,
+      contacts: sql<number>`(select count(*) from contacts where user_id = ${id})`,
     })
     .from(users)
     .where(eq(users.id, id));
@@ -123,9 +123,7 @@ export async function POST(req: Request) {
     if (!tokenOk) return Response.json({ error: "Tasdiqlash muddati tugadi — qaytadan kod oling" }, { status: 401 });
 
     const username = await uniqueUsername(b.username?.trim() ? b.username.trim() : suggestUsername(phone));
-    const [row] = await db
-      .insert(users)
-      .values({
+    const [row] = await insertReturning(users, {
         username,
         name,
         phone,
@@ -136,8 +134,7 @@ export async function POST(req: Request) {
         bio: "50gram'da yangiman — salom!",
         settings: mergeSettings({}),
         status: "online",
-      })
-      .returning();
+      });
 
     await createSession(row!.id, req.headers.get("user-agent") ?? "web");
     const mesh = await ensureMeshCapacity().catch(() => null);
