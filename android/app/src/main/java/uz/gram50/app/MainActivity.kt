@@ -115,21 +115,22 @@ class MainActivity : Activity() {
                 if (needed.isEmpty()) request.grant(request.resources)
                 else requestPermissions(needed.toTypedArray(), 100)
             }
-            override fun onShowFileChooser(view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
+            override fun onShowFileChooser(
+                view: WebView,
+                callback: ValueCallback<Array<Uri>>,
+                params: FileChooserParams,
+            ): Boolean {
                 filePathCallback?.onReceiveValue(null)
                 filePathCallback = callback
                 return try {
-                    val pick = Intent(Intent.ACTION_GET_CONTENT).apply {
-                        addCategory(Intent.CATEGORY_OPENABLE); type = "*/*"
-                        putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("image/*", "video/*", "audio/*", "application/pdf"))
-                        putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
-                    }
-                    startActivityForResult(params.createIntent(), FILE_CHOOSER)
+                    val intent = params.createIntent()
+                    intent.addCategory(Intent.CATEGORY_OPENABLE)
+                    startActivityForResult(Intent.createChooser(intent, "Fayl tanlang"), FILE_CHOOSER)
                     true
-                } catch (_: Exception) {
-                    try { startActivityForResult(Intent.createChooser(params.createIntent(), "Fayl tanlang"), FILE_CHOOSER); true }
-                    catch (_: Exception) { filePathCallback = null; false }
-                }.also { _ -> pick }
+                } catch (e: Exception) {
+                    filePathCallback = null
+                    false
+                }
             }
         }
 
@@ -192,9 +193,10 @@ class MainActivity : Activity() {
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
+        val url: String? = web.url
         when {
             web.canGoBack() -> web.goBack()
-            web.url != null && !web.url.startsWith(HOME) && !web.url.equals(START, true) -> web.loadUrl(HOME)
+            url != null && !url.startsWith(HOME) && !url.equals(START, ignoreCase = true) -> web.loadUrl(HOME)
             else -> super.onBackPressed()
         }
     }
