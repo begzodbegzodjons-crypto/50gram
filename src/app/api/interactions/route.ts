@@ -120,7 +120,6 @@ async function handle(req: Request) {
         createdAt: row!.createdAt.toISOString(),
         user: { id: user.id, username: user.username, name: user.name, avatarUrl: user.avatarUrl, verified: user.verified, premium: user.premium, status: user.status },
       },
-      block: block ? { height: block.height } : null,
     });
   }
 
