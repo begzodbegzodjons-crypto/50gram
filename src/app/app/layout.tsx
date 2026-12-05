@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { getCurrentUser, publicUser } from "@/lib/auth";
+import { isolate } from "@/modules/registry";
 import { mergeSettings } from "@/lib/types";
-import { ensureLegacyImport } from "@/lib/legacy";
-import { ensureMeshCapacity } from "@/lib/mesh";
 import { AppProvider } from "@/components/providers";
 import { Shell } from "@/components/Shell";
 import { CallProvider } from "@/components/CallEngine";
@@ -12,9 +11,8 @@ import { RouteBoundary } from "@/components/ModuleBoundary";
 export const dynamic = "force-dynamic";
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
-  const user = await getCurrentUser();
+  const user = await isolate("auth", () => getCurrentUser(), null, 2500);
   if (!user) redirect("/login");
-  await ensureMeshCapacity().catch(() => null);
 
   const session = { ...publicUser(user), settings: mergeSettings(user.settings) };
 
