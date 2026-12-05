@@ -77,30 +77,33 @@ export async function POST(req: Request, ctx: Ctx) {
   const kind = body.kind ?? "text";
   if (!text && !body.mediaUrl) return Response.json({ error: "Bo'sh xabar yuborib bo'lmaydi" }, { status: 400 });
 
-  const [chatRowEarly] = await db.select().from(chats).where(eq(chats.id, chatId)).limit(1);
-
-  // Maxfiylik siyosati: qabul qiluvchi kim yoza olishini belgilagan
   const [chatRow] = await db.select().from(chats).where(eq(chats.id, chatId)).limit(1);
+
+  // Bloklash + maxfiylik: direct chat uchun BITTA JOIN so'rov (oldin 4-5 ta ketma-ket edi)
   if (chatRow?.type === "direct") {
-    const other = await db
-      .select({ userId: chatMembers.userId })
+    const peerRows = await db
+      .select({ peerId: chatMembers.userId, settings: users.settings, name: users.name })
       .from(chatMembers)
+      .innerJoin(users, eq(users.id, chatMembers.userId))
       .where(and(eq(chatMembers.chatId, chatId), sql`${chatMembers.userId} <> ${user.id}`))
       .limit(1);
-    if (other.length) {
-      const [peer] = await db.select({ settings: users.settings, name: users.name }).from(users).where(eq(users.id, other[0]!.userId)).limit(1);
-      const pref = ((peer?.settings ?? {}) as Record<string, unknown>).whoCanMessage ?? "everyone";
+    const peer = peerRows[0];
+    if (peer) {
+      if (await isBlockedBetween(user.id, peer.peerId)) {
+        return Response.json({ error: "Bu foydalanuvchi bilan aloqa bloklangan" }, { status: 403 });
+      }
+      const pref = ((peer.settings ?? {}) as Record<string, unknown>).whoCanMessage ?? "everyone";
       if (pref === "nobody") {
-        return Response.json({ error: `${peer?.name ?? "Foydalanuvchi"} shaxsiy xabarlarni qabul qilmaydi` }, { status: 403 });
+        return Response.json({ error: `${peer.name ?? "Foydalanuvchi"} shaxsiy xabarlarni qabul qilmaydi` }, { status: 403 });
       }
       if (pref === "contacts") {
         const followsBack = await db
           .select({ id: follows.id })
           .from(follows)
-          .where(and(eq(follows.followerId, other[0]!.userId), eq(follows.followingId, user.id)))
+          .where(and(eq(follows.followerId, peer.peerId), eq(follows.followingId, user.id)))
           .limit(1);
         if (!followsBack.length) {
-          return Response.json({ error: `${peer?.name ?? "Foydalanuvchi"} faqat kuzatuvchilaridan xabar qabul qiladi` }, { status: 403 });
+          return Response.json({ error: `${peer.name ?? "Foydalanuvchi"} faqat kuzatuvchilaridan xabar qabul qiladi` }, { status: 403 });
         }
       }
     }

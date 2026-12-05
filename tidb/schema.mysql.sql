@@ -219,6 +219,16 @@ CREATE TABLE IF NOT EXISTS ng_block_queue (
   KEY ngx_queue_created (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS ng_blocks (
+  id          CHAR(36)    NOT NULL PRIMARY KEY,
+  user_id     CHAR(36)    NOT NULL,
+  blocked_id  CHAR(36)    NOT NULL,
+  reason      VARCHAR(200) NULL,
+  created_at  DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  UNIQUE KEY ngx_blocks_pair (user_id, blocked_id),
+  KEY ngx_blocks_user (user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS wm_blocks (
   height      BIGINT      NOT NULL AUTO_INCREMENT PRIMARY KEY,
   hash        CHAR(64)    NOT NULL,
