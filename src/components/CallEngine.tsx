@@ -17,6 +17,73 @@ import { api } from "@/lib/client";
 /*  - sahifa yangilansa: qo'ng'iroqqa qayta ulanish (resync)           */
 /* ================================================================== */
 
+/** WebAudio asosida qo'ng'iroq signali: kiruvchi = klassik jiring, chiquvchi = gudok. Fayl talab qilmaydi. */
+class Ringer {
+  private ctx: AudioContext | null = null;
+  private timer: ReturnType<typeof setInterval> | null = null;
+  private vib: ReturnType<typeof setInterval> | null = null;
+
+  private ensure() {
+    if (!this.ctx) {
+      const AC = (window as unknown as { AudioContext?: typeof AudioContext; webkitAudioContext?: typeof AudioContext });
+      const C = AC.AudioContext ?? AC.webkitAudioContext;
+      if (!C) return null;
+      this.ctx = new C();
+    }
+    if (this.ctx.state === "suspended") this.ctx.resume().catch(() => undefined);
+    return this.ctx;
+  }
+
+  /** Autoplay siyosati uchun: birinchi tegishda ochiladi. */
+  unlock = () => {
+    this.ensure();
+  };
+
+  private beep(freq: number, dur: number, gain = 0.12) {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = freq;
+    g.gain.setValueAtTime(0, ctx.currentTime);
+    g.gain.linearRampToValueAtTime(gain, ctx.currentTime + 0.02);
+    g.gain.setValueAtTime(gain, ctx.currentTime + dur - 0.05);
+    g.gain.linearRampToValueAtTime(0, ctx.currentTime + dur);
+    osc.connect(g).connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + dur + 0.02);
+  }
+
+  start(mode: "incoming" | "outgoing") {
+    this.stop();
+    if (mode === "incoming") {
+      const ring = () => {
+        this.beep(440, 1.0, 0.14);
+        this.beep(480, 1.0, 0.14);
+      };
+      ring();
+      this.timer = setInterval(ring, 3000);
+      if (typeof navigator !== "undefined" && "vibrate" in navigator) {
+        navigator.vibrate([700, 300, 700]);
+        this.vib = setInterval(() => navigator.vibrate([700, 300, 700]), 3000);
+      }
+    } else {
+      this.beep(420, 0.5, 0.09);
+      this.timer = setInterval(() => this.beep(420, 0.5, 0.09), 4000);
+    }
+  }
+
+  stop() {
+    if (this.timer) clearInterval(this.timer);
+    if (this.vib) clearInterval(this.vib);
+    this.timer = null;
+    this.vib = null;
+    if (typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate(0);
+  }
+}
+const ringer = new Ringer();
+
 export type Peer = { id: string; name: string; avatarUrl?: string | null; username?: string };
 export type CallKind = "audio" | "video";
 export type Phase = "idle" | "outgoing" | "incoming" | "connecting" | "live" | "ended";
@@ -81,6 +148,8 @@ type CallCtx = {
   audioOnlyMode: boolean;
   seconds: number;
   minimized: boolean;
+  playBlocked: boolean;
+  unlockMedia: () => void;
   resumable: { callId: string; kind: string; peer: Peer | null } | null;
   localStream: MediaStream | null;
   remoteStream: MediaStream | null;
@@ -136,9 +205,18 @@ export function CallProvider({ children }: { children: ReactNode }) {
   const [localStream, setLocalStream] = useState<MediaStream | null>(null);
   const [remoteStream, setRemoteStream] = useState<MediaStream | null>(null);
   const [resumable, setResumable] = useState<CallCtx["resumable"]>(null);
+  const [playBlocked, setPlayBlockedState] = useState(false);
+  const setPlayBlocked = useCallback((v: boolean) => setPlayBlockedState(v), []);
+  useEffect(() => {
+    playBlockedSetter.fn = setPlayBlockedState;
+    return () => {
+      playBlockedSetter.fn = null;
+    };
+  }, []);
 
   const pcRef = useRef<RTCPeerConnection | null>(null);
   const localRef = useRef<MediaStream | null>(null);
+  const remoteStreamRef = useRef<MediaStream | null>(null);
   const cameraTrack = useRef<MediaStreamTrack | null>(null);
   const pendingCandidates = useRef<RTCIceCandidateInit[]>([]);
   const pendingOffer = useRef<RTCSessionDescriptionInit | null>(null);
@@ -153,7 +231,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
   const lastApply = useRef(0);
   const lastAdviceKey = useRef("");
   const lastBytes = useRef({ sent: 0, recv: 0, frames: 0, at: Date.now() });
-  const window = useRef<{ rtt: number; loss: number; at: number }[]>([]);
+  const trendWin = useRef<{ rtt: number; loss: number; at: number }[]>([]);
   const stallCount = useRef(0);
   const healLock = useRef(false);
   const startedAt = useRef(0);
@@ -197,7 +275,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
     healLock.current = false;
     sampleCount.current = 0;
     lastAdviceKey.current = "";
-    window.current = [];
+    trendWin.current = [];
     setLocalStream(null);
     setRemoteStream(null);
     setStats(EMPTY);
@@ -291,8 +369,20 @@ export function CallProvider({ children }: { children: ReactNode }) {
         if (e.candidate) void send("ice", { candidate: e.candidate.toJSON() });
       };
       pc.ontrack = (e) => {
-        const [stream] = e.streams;
-        if (stream) setRemoteStream(stream);
+        // Audio va video track alohida kelishi mumkin — bitta stream'ga yig'amiz
+        let ms = remoteStreamRef.current;
+        if (!ms || ms.getTracks().every((t) => t.readyState === "ended")) {
+          ms = new MediaStream();
+          remoteStreamRef.current = ms;
+        }
+        if (!ms.getTracks().some((t) => t.id === e.track.id)) ms.addTrack(e.track);
+        e.track.enabled = true;
+        if (e.track.kind === "audio") {
+          // ovoz kanali har doim ochiq
+          e.track.addEventListener("unmute", () => setRemoteStream(new MediaStream(ms!.getTracks())), { once: true });
+        }
+        setRemoteStream(new MediaStream(ms.getTracks()));
+        setPlayBlocked(false);
       };
       pc.onnegotiationneeded = () => {
         if (phaseRef.current === "live" || phaseRef.current === "connecting") void negotiate();
@@ -454,8 +544,8 @@ export function CallProvider({ children }: { children: ReactNode }) {
     const loss = recvP + lostP > 0 ? Math.round((lostP / (recvP + lostP)) * 1000) / 10 : 0;
 
     // trend (oxirgi 12 namuna qiyasi)
-    window.current = [...window.current, { rtt, loss, at: now }].slice(-30);
-    const win = window.current.slice(-12);
+    trendWin.current = [...trendWin.current, { rtt, loss, at: now }].slice(-30);
+    const win = trendWin.current.slice(-12);
     const trendLoss = win.length > 3 ? Math.round((win[win.length - 1]!.loss - win[0]!.loss) * 10) / 10 : 0;
     const trendRtt = win.length > 3 ? Math.round(win[win.length - 1]!.rtt - win[0]!.rtt) : 0;
 
@@ -614,13 +704,16 @@ export function CallProvider({ children }: { children: ReactNode }) {
             } catch { /* SDP nomuvofiq */ }
           } else if (s.kind === "answer" && pc) {
             try {
-              if (pc.signalingState !== "stable") {
+              if (pc.signalingState === "have-local-offer") {
                 await pc.setRemoteDescription(new RTCSessionDescription(s.payload.sdp as RTCSessionDescriptionInit));
                 remoteSet.current = true;
                 await flushCandidates();
-                setPhase((p) => (p === "connecting" ? p : "connecting"));
+                setPhase("connecting");
+                log("Javob qabul qilindi · media oqimi boshlandi", "ok");
               }
-            } catch { /* ignore */ }
+            } catch (e) {
+              log(`Answer qo'llanmadi: ${e instanceof Error ? e.message : "xato"}`, "critical");
+            }
           } else if (s.kind === "ice" && pc) {
             const cand = s.payload.candidate as RTCIceCandidateInit;
             if (remoteSet.current) {
@@ -885,14 +978,46 @@ export function CallProvider({ children }: { children: ReactNode }) {
     }
   }, [log, negotiate, sharing, toast]);
 
+  // Ringer: fazaga qarab gudok / jiring
+  useEffect(() => {
+    if (phase === "incoming") ringer.start("incoming");
+    else if (phase === "outgoing") ringer.start("outgoing");
+    else ringer.stop();
+    if (phase === "incoming" && peer) document.title = `📞 ${peer.name} qo'ng'iroq qilmoqda`;
+    else if (phase === "idle" || phase === "ended") document.title = "50gram";
+    return () => {
+      if (phase === "idle" || phase === "ended") ringer.stop();
+    };
+  }, [phase, peer]);
+
+  // Autoplay qulfini birinchi tegishda ochish
+  useEffect(() => {
+    const unlock = () => ringer.unlock();
+    window.addEventListener("pointerdown", unlock, { once: true });
+    window.addEventListener("keydown", unlock, { once: true });
+    return () => {
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("keydown", unlock);
+    };
+  }, []);
+
   const value = useMemo<CallCtx>(
     () => ({
       phase, peer, kind, callId, stats, advice, level: advice?.level ?? "L0", heals, spark, muted, camOff, sharing,
-      audioOnlyMode, seconds, minimized, resumable, localStream, remoteStream,
+      audioOnlyMode, seconds, minimized, resumable, localStream, remoteStream, playBlocked,
+      unlockMedia: () => {
+        ringer.unlock();
+        setPlayBlocked(false);
+        const vids = document.querySelectorAll("video");
+        vids.forEach((v) => {
+          v.muted = v.dataset.local === "1";
+          v.play().catch(() => undefined);
+        });
+      },
       start, accept, reject, hangup, resume, toggleMute, toggleCam, shareScreen,
       minimize: () => setMinimized((m) => !m),
     }),
-    [phase, peer, kind, callId, stats, advice, heals, spark, muted, camOff, sharing, audioOnlyMode, seconds, minimized, resumable, localStream, remoteStream, start, accept, reject, hangup, resume, toggleMute, toggleCam, shareScreen],
+    [phase, peer, kind, callId, stats, advice, heals, spark, muted, camOff, sharing, audioOnlyMode, seconds, minimized, resumable, localStream, remoteStream, playBlocked, start, accept, reject, hangup, resume, toggleMute, toggleCam, shareScreen],
   );
 
   return (
@@ -909,15 +1034,38 @@ export function CallProvider({ children }: { children: ReactNode }) {
 /*  UI                                                                 */
 /* ================================================================== */
 
-function Video({ stream, muted, mirror, className }: { stream: MediaStream | null; muted?: boolean; mirror?: boolean; className?: string }) {
+function Video({ stream, muted, mirror, className, local }: { stream: MediaStream | null; muted?: boolean; mirror?: boolean; className?: string; local?: boolean }) {
   const ref = useRef<HTMLVideoElement | null>(null);
+  const onBlocked = usePlayBlockedSetter();
   useEffect(() => {
-    if (ref.current && stream) {
-      ref.current.srcObject = stream;
-      ref.current.play().catch(() => undefined);
+    const el = ref.current;
+    if (!el || !stream) return;
+    el.srcObject = stream;
+    el.volume = 1;
+    const p = el.play();
+    if (p) {
+      p.catch((err: Error) => {
+        if (/NotAllowedError|AbortError/i.test(err.name) && !local) onBlocked(true);
+      });
     }
-  }, [stream]);
-  return <video ref={ref} muted={muted} playsInline autoPlay className={className} style={mirror ? { transform: "scaleX(-1)" } : undefined} />;
+  }, [stream, local, onBlocked]);
+  return (
+    <video
+      ref={ref}
+      muted={muted}
+      playsInline
+      autoPlay
+      data-local={local ? "1" : "0"}
+      className={className}
+      style={mirror ? { transform: "scaleX(-1)" } : undefined}
+      onPlay={() => local ? undefined : onBlocked(false)}
+    />
+  );
+}
+
+const playBlockedSetter: { fn: ((v: boolean) => void) | null } = { fn: null };
+function usePlayBlockedSetter() {
+  return (v: boolean) => playBlockedSetter.fn?.(v);
 }
 
 function Spark({ data, color, max }: { data: number[]; color: string; max: number }) {
@@ -1072,10 +1220,20 @@ function CallOverlay() {
         </div>
       </div>
 
+      {c.playBlocked && (
+        <button
+          onClick={c.unlockMedia}
+          className="absolute inset-x-0 top-1/2 z-20 mx-auto w-fit -translate-y-1/2 rounded-2xl px-5 py-3 text-[13px] font-bold text-white shadow-xl"
+          style={{ background: "color-mix(in srgb,var(--accent) 85%, #000)" , color: "var(--accent-ink)" }}
+        >
+          ▶ Bosing — ovoz va video ochiladi
+        </button>
+      )}
+
       {c.localStream && (
         <div className="absolute right-4 top-24 h-40 w-28 overflow-hidden rounded-2xl border-2 shadow-xl sm:h-48 sm:w-36" style={{ borderColor: "rgba(255,255,255,.22)", background: "#0b1015" }}>
           {c.kind === "video" && !c.camOff ? (
-            <Video stream={c.localStream} muted mirror className="h-full w-full object-cover" />
+            <Video stream={c.localStream} muted mirror local className="h-full w-full object-cover" />
           ) : (
             <div className="grid h-full w-full place-items-center text-white/70">
               <Icon name={c.camOff ? "mute" : "camera"} size={22} />
