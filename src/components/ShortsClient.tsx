@@ -7,6 +7,20 @@ import { Icon } from "@/components/icons";
 import { api, formatCount, timeAgo } from "@/lib/client";
 import type { PostDTO } from "@/lib/types";
 
+async function uploadMedia(f: File): Promise<string> {
+  const pres = await api<{ key: string; url: string; publicUrl: string }>(
+    `/api/media?presign=1&ct=${encodeURIComponent(f.type || "video/mp4")}&name=${encodeURIComponent(f.name || "short.mp4")}`,
+  );
+  const up = await fetch(pres.url, { method: "PUT", headers: { "Content-Type": f.type || "video/mp4" }, body: f });
+  if (!up.ok) {
+    const fd = new FormData();
+    fd.append("file", f);
+    const r2 = await (await fetch("/api/media", { method: "POST", body: fd })).json() as { url: string };
+    return r2.url;
+  }
+  return pres.publicUrl;
+}
+
 export function ShortsClient({ initial }: { initial: PostDTO[] }) {
   const router = useRouter();
   const { toast, settings } = useApp();
@@ -15,6 +29,11 @@ export function ShortsClient({ initial }: { initial: PostDTO[] }) {
   const [activeIdx, setActiveIdx] = useState(0);
   const [commentsFor, setCommentsFor] = useState<PostDTO | null>(null);
   const [commentText, setCommentText] = useState("");
+  const [createOpen, setCreateOpen] = useState(false);
+  const [cap, setCap] = useState("");
+  const [music, setMusic] = useState("");
+  const [videoUrl, setVideoUrl] = useState("");
+  const [busy, setBusy] = useState(false);
   const refs = useRef<(HTMLVideoElement | null)[]>([]);
   const container = useRef<HTMLDivElement | null>(null);
 
@@ -93,6 +112,23 @@ export function ShortsClient({ initial }: { initial: PostDTO[] }) {
 
   return (
     <div className="relative h-full">
+      {items.length === 0 && (
+        <div className="grid h-full place-items-center px-6">
+          <div className="card max-w-sm p-8 text-center">
+            <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl" style={{ background: "color-mix(in srgb,var(--accent) 14%, transparent)", color: "var(--accent)" }}>
+              <Icon name="shorts" size={26} />
+            </span>
+            <p className="mt-3 font-display text-lg font-bold">Hozircha short video yo'q</p>
+            <p className="mt-1 text-[12.5px]" style={{ color: "var(--text-dim)" }}>
+              Birinchi short videoni siz joylang — barcha foydalanuvchilar lentasida va Shorts bo'limida ko'rinadi.
+            </p>
+            <button onClick={() => setCreateOpen(true)} className="btn btn-primary mt-4 w-full !py-2.5">
+              <Icon name="plus" size={16} /> Short video joylash
+            </button>
+          </div>
+        </div>
+      )}
+
       <div ref={container} className="snap-y-feed scroll-thin h-full overflow-y-auto">
         {items.map((p, i) => (
           <section key={p.id} data-idx={i} className="snap-item relative w-full overflow-hidden bg-black" style={{ height: "100%", minHeight: "min(560px, 100%)" }}>
@@ -120,7 +156,15 @@ export function ShortsClient({ initial }: { initial: PostDTO[] }) {
                 <Icon name="shorts" size={12} /> Shorts
               </span>
               <span className="text-[11px] text-white/70">{i + 1} / {items.length}</span>
-              <button onClick={() => setMuted((m) => !m)} className="ml-auto grid h-9 w-9 place-items-center rounded-full bg-black/40 text-white backdrop-blur">
+              <button
+                onClick={() => setCreateOpen(true)}
+                className="ml-auto grid h-9 w-9 place-items-center rounded-full text-white backdrop-blur"
+                style={{ background: "var(--accent)", color: "var(--accent-ink)" }}
+                title="Short video joylash"
+              >
+                <Icon name="plus" size={18} />
+              </button>
+              <button onClick={() => setMuted((m) => !m)} className="grid h-9 w-9 place-items-center rounded-full bg-black/40 text-white backdrop-blur">
                 <Icon name={muted ? "volume" : "mute"} size={17} />
               </button>
             </div>
@@ -192,6 +236,62 @@ export function ShortsClient({ initial }: { initial: PostDTO[] }) {
           </section>
         ))}
       </div>
+
+      <Modal open={createOpen} onClose={() => setCreateOpen(false)} title="Short video joylash">
+        <div className="space-y-3">
+          <label className="btn w-full !py-2.5 text-[12.5px]">
+            <Icon name="video" size={15} /> Video tanlash (telefoningizdan)
+            <input
+              type="file"
+              accept="video/*"
+              className="hidden"
+              onChange={async (e) => {
+                const f = e.target.files?.[0];
+                e.target.value = "";
+                if (!f) return;
+                if (!f.type.startsWith("video")) return toast("Faqat video fayl yuklang", "err");
+                setBusy(true);
+                try {
+                  setVideoUrl(await uploadMedia(f));
+                  toast("Video yuklandi", "ok");
+                } catch (err) {
+                  toast(err instanceof Error ? err.message : "Yuklanmadi", "err");
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            />
+          </label>
+          {videoUrl && <video src={videoUrl} controls playsInline className="max-h-56 w-full rounded-xl" style={{ background: "#000" }} />}
+          <input className="input !py-2 text-[13px]" placeholder="Havola (https://….mp4) — ixtiyoriy" value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} />
+          <textarea className="input min-h-[64px] resize-none !py-2 text-[13px]" placeholder="Tavsif / hashtaglar (#trend)" value={cap} onChange={(e) => setCap(e.target.value)} />
+          <input className="input !py-2 text-[13px]" placeholder="Musiqa nomi (ixtiyoriy)" value={music} onChange={(e) => setMusic(e.target.value)} />
+          <div className="flex justify-end gap-2">
+            <button onClick={() => setCreateOpen(false)} className="btn !py-2 text-[12.5px]">Bekor qilish</button>
+            <button
+              onClick={async () => {
+                if (!videoUrl.trim()) return toast("Video tanlang", "err");
+                setBusy(true);
+                try {
+                  await api("/api/feed", { method: "POST", body: { kind: "short", caption: cap, music: music || undefined, mediaUrl: videoUrl, mediaType: "video" } });
+                  toast("Short joylandi — barcha foydalanuvchilarga ko'rinadi", "ok");
+                  setCreateOpen(false);
+                  setCap(""); setMusic(""); setVideoUrl("");
+                  await load();
+                } catch (e) {
+                  toast(e instanceof Error ? e.message : "Joylanmadi", "err");
+                } finally {
+                  setBusy(false);
+                }
+              }}
+              disabled={busy || !videoUrl.trim()}
+              className="btn btn-primary !py-2 text-[12.5px]"
+            >
+              <Icon name="send" size={15} /> Joylash
+            </button>
+          </div>
+        </div>
+      </Modal>
 
       <Modal open={Boolean(commentsFor)} onClose={() => setCommentsFor(null)} title={`${commentsFor?.commentsCount ?? 0} izoh`}>
         {commentsFor && (

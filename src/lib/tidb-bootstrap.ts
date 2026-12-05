@@ -283,6 +283,49 @@ export async function stageMigrate() {
     }
   }
 
+  // 4.6 reels → ng_posts (kind='short') — eski qisqa videolar yangi ilovaga keladi
+  if (t.includes("reels")) {
+    const c = await cols("reels");
+    const author = has(c, "user_id") ? "user_id" : has(c, "author_id") ? "author_id" : null;
+    const video = has(c, "video_url") ? "video_url" : has(c, "url") ? "url" : has(c, "media_url") ? "media_url" : null;
+    const thumb = has(c, "thumb_url") ? "thumb_url" : has(c, "poster_url") ? "poster_url" : has(c, "poster") ? "poster" : null;
+    const caption = has(c, "caption") ? "caption" : has(c, "title") ? "title" : has(c, "description") ? "description" : null;
+    const music = has(c, "music") ? "music" : has(c, "audio_title") ? "audio_title" : has(c, "sound") ? "sound" : null;
+    const dur = has(c, "duration_sec") ? "duration_sec" : has(c, "duration") ? "duration" : null;
+    const wrap = (col: string) => `CASE WHEN ${col} IS NULL OR ${col} = '' THEN NULL WHEN ${col} LIKE 'http%' OR ${col} LIKE '/%' THEN ${col} ELSE CONCAT('/api/media?get=', REPLACE(REPLACE(${col},'/','%2F'),'+','%2B')) END`;
+    if (author && video) {
+      try {
+        await db.execute(
+          sql.raw(`INSERT INTO ng_posts (id, author_id, kind, caption, media_url, thumb_url, media_type, music, duration_sec, views, likes_count, comments_count, created_at)
+            SELECT CAST(id AS CHAR), CAST(${author} AS CHAR), 'short', ${caption ? `NULLIF(${caption},'')` : "NULL"},
+                   ${wrap(video)}, ${thumb ? wrap(thumb) : "NULL"}, 'video',
+                   ${music ? `NULLIF(${music},'')` : "NULL"}, ${dur ? `COALESCE(${dur},15)` : "15"},
+                   COALESCE(views,0), COALESCE(likes_count,0), COALESCE(comments_count,0), ${tsExpr(c, "created_at")}
+            FROM reels ON DUPLICATE KEY UPDATE id = ng_posts.id`),
+        );
+        out.reels = "ok";
+      } catch (e) {
+        out.reels = String((e as Error & { cause?: { sqlMessage?: string } })?.cause?.sqlMessage ?? (e as Error).message).slice(0, 160);
+      }
+    }
+    if (t.includes("reel_comments")) {
+      const cc = await cols("reel_comments");
+      const cAuthor = has(cc, "user_id") ? "user_id" : has(cc, "author_id") ? "author_id" : null;
+      const cBody = has(cc, "body") ? "body" : has(cc, "text") ? "text" : has(cc, "comment") ? "comment" : null;
+      const cPost = has(cc, "reel_id") ? "reel_id" : has(cc, "post_id") ? "post_id" : null;
+      if (cAuthor && cBody && cPost) {
+        await db
+          .execute(
+            sql.raw(`INSERT INTO ng_comments (id, post_id, user_id, body, likes_count, created_at)
+              SELECT CAST(id AS CHAR), CAST(${cPost} AS CHAR), CAST(${cAuthor} AS CHAR), NULLIF(${cBody},''), 0, ${tsExpr(cc, "created_at")}
+              FROM reel_comments ON DUPLICATE KEY UPDATE id = ng_comments.id`),
+          )
+          .then(() => (out.reel_comments = "ok"))
+          .catch((e) => (out.reel_comments = String((e as Error).message).slice(0, 120)));
+      }
+    }
+  }
+
   // hisoblagichlarni yangilash
   await db.execute(sql.raw("UPDATE ng_chats c SET members_count = (SELECT COUNT(*) FROM ng_chat_members m WHERE m.chat_id = c.id)")).catch(() => undefined);
   await db.execute(sql.raw("UPDATE ng_chats c SET last_message_at = (SELECT MAX(created_at) FROM ng_messages m WHERE m.chat_id = c.id) WHERE EXISTS (SELECT 1 FROM ng_messages m WHERE m.chat_id = c.id)")).catch(() => undefined);

@@ -17,7 +17,7 @@ async function buildLentaRaw(userId: string, limit: number): Promise<LentaItem[]
     db
       .select()
       .from(posts)
-      .where(and(inArray(posts.kind, ["announcement", "article", "feed"]), gt(posts.createdAt, since)))
+      .where(and(inArray(posts.kind, ["announcement", "article", "feed", "short"]), gt(posts.createdAt, since)))
       .orderBy(desc(posts.createdAt))
       .limit(limit),
     db
