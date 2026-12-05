@@ -148,7 +148,7 @@ async function handleAuth(req: Request) {
     const name = (b.name ?? "").trim().replace(/\s+/g, " ");
     if (!phone) return Response.json({ error: "Telefon raqam noto'g'ri" }, { status: 400 });
     if (name.length < 3) return Response.json({ error: "Ism va familiyani to'liq kiriting (kamida 3 belgi)" }, { status: 400 });
-    if (!/^[A-Za-zА-Яа-яЁёOoGg'ʼ\- ]+$/.test(name)) return Response.json({ error: "Ism faqat harflardan iborat bo'lsin" }, { status: 400 });
+    if (!/^[\p{L}\p{N}'ʼ\.\- ]{3,60}$/u.test(name)) return Response.json({ error: "Ism 3–60 belgi: harf, raqam va oddiy belgilar" }, { status: 400 });
 
     const already = await userByPhone(phone);
     if (already) return Response.json({ error: "Bu raqam allaqachon ro'yxatdan o'tgan — kod bilan kiring" }, { status: 409 });
