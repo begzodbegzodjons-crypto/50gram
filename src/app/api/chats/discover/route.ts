@@ -11,7 +11,7 @@ export async function GET(req: Request) {
   const me = await requireUser();
   const q = (new URL(req.url).searchParams.get("q") ?? "").trim();
 
-  return isolate(
+  const data = await isolate(
     "chat",
     async () => {
       const rows = await db
@@ -44,7 +44,8 @@ export async function GET(req: Request) {
 
       return { channels: list.filter((x) => x.type === "channel"), groups: list.filter((x) => x.type === "group"), query: q };
     },
-    { channels: [], groups: [], query: q },
+    { channels: [] as never[], groups: [] as never[], query: q },
     1500,
-  ) as unknown as Response;
+  );
+  return Response.json(data);
 }

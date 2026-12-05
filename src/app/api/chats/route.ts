@@ -73,7 +73,7 @@ export async function POST(req: Request) {
   const members = Array.from(
     new Set([user.id, ...(body.memberIds ?? []).filter((x): x is string => typeof x === "string" && x.length >= 8)]),
   );
-  if (members.length < 2) return Response.json({ error: "Kamida 2 ta a'zo tanlang" }, { status: 400 });
+  if (members.length < 1) return Response.json({ error: "A'zo tanlanmadi" }, { status: 400 });
 
   const [chat] = await insertReturning(chats, {
       type: body.type ?? "group",
