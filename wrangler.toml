@@ -1,0 +1,32 @@
+# ============================================================
+#  Cloudflare Pages / Workers konfiguratsiyasi
+#  Sirlar:  npx wrangler pages secret put NAME --project-name=gram50
+# ============================================================
+name = "gram50"
+compatibility_date = "2026-01-01"
+compatibility_flags = ["nodejs_compat"]
+pages_build_output_dir = ".next"
+
+[vars]
+APP_ENV = "production"
+APP_REGION = "tashkent"
+MODULE_ISOLATION = "isolated-v1"
+
+# Quyidagilar SECRET sifatida qo'yiladi (bu faylga yozilmaydi):
+#   DATABASE_URL            -> TiDB Cloud DSN
+#   OWNER_KEY               -> Vault kaliti
+#   TURN_STATIC_AUTH_SECRET -> MediaGrid TURN HMAC siri
+#   OWNER_USERNAMES         -> avtomatik ega loginlari
+
+# KV / R2 / Durable Object bog'lanishlari (ixtiyoriy, keyingi bosqich):
+# [[kv_namespaces]]
+# binding = "SESSION_CACHE"
+# id = "xxxxxxxx"
+#
+# [[r2_buckets]]
+# binding = "MEDIA"
+# bucket_name = "gram50-media"
+#
+# [[durable_objects.bindings]]
+# name = "CALL_ROOM"
+# class_name = "CallRoom"

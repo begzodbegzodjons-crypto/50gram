@@ -1,0 +1,87 @@
+name: CI — har bir modul izolyatsiyada tekshiriladi
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Lint · Typecheck · Build · Self-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: app_db
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s --health-timeout 5s --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/app_db
+      OWNER_KEY: ${{ secrets.OWNER_KEY || '50gram-egasi-2026' }}
+      TURN_STATIC_AUTH_SECRET: ${{ secrets.TURN_STATIC_AUTH_SECRET || 'ci-mediagrid-secret' }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Lint
+        run: npm run lint --if-present
+
+      - name: Typecheck
+        run: |
+          npx next typegen
+          npx tsc --noEmit --pretty false
+
+      - name: Apply schema
+        run: npx drizzle-kit push --force
+
+      - name: Build
+        run: npm run build
+
+      - name: Start (production)
+        run: |
+          nohup npm run start > /tmp/app.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -sf http://127.0.0.1:3000/api/health > /dev/null; then echo "server up"; break; fi
+            sleep 1
+          done
+
+      - name: Module health gate
+        run: |
+          curl -s http://127.0.0.1:3000/api/health | python3 -c "import sys,json; d=json.load(sys.stdin); print('status:', d['status']); print('failed:', d['summary']['failed']); sys.exit(0 if d['ok'] else 1)"
+
+      - name: Full self-test (36 checks)
+        run: BASE_URL=http://127.0.0.1:3000 node scripts/selftest.mjs
+
+      - name: Secrecy gate (ommaga sir chiqmasin)
+        run: |
+          for p in / /login /register; do
+            body=$(curl -s http://127.0.0.1:3000$p)
+            if echo "$body" | grep -qiE 'cloudflare|tidb|github|webmesh|merkle|coturn|hmac|scrypt|ledger'; then
+              echo "::error::$p ichida ichki arxitektura so'zi topildi"; exit 1
+            fi
+          done
+          echo "public pages: TOZA"
+
+      - name: Logs on failure
+        if: failure()
+        run: tail -n 120 /tmp/app.log || true

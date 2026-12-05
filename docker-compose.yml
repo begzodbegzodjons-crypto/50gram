@@ -1,0 +1,50 @@
+# ============================================================
+#  50gram — uch quti: ilova + ma'lumotlar bazasi + TURN relay
+#  Ishga tushirish:  docker compose up -d --build
+# ============================================================
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: gram50-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: app_db
+    ports: ["5432:5432"]
+    volumes: ["gram50-db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d app_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    container_name: gram50-web
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/app_db
+      OWNER_KEY: ${OWNER_KEY:-50gram-egasi-2026}
+      OWNER_USERNAMES: ${OWNER_USERNAMES:-}
+      TURN_STATIC_AUTH_SECRET: ${TURN_STATIC_AUTH_SECRET:-dev-mediagrid-secret}
+    ports: ["3000:3000"]
+
+  # MediaGrid TURN/WebRTC relay (coturn) — o'z ichki uzatish qutimiz
+  turn:
+    build: ./deploy/turn
+    container_name: gram50-turn
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      TURN_REALM: mediagrid.50gram.uz
+      TURN_STATIC_AUTH_SECRET: ${TURN_STATIC_AUTH_SECRET:-dev-mediagrid-secret}
+      TURN_MIN_PORT: "49160"
+      TURN_MAX_PORT: "49200"
+    volumes: ["gram50-turn:/var/lib/turn"]
+
+volumes:
+  gram50-db:
+  gram50-turn:

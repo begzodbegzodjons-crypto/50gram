@@ -1,0 +1,1107 @@
+"use client";
+
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Avatar, useApp } from "@/components/providers";
+import { Icon } from "@/components/icons";
+import { ModuleBoundary } from "@/components/ModuleBoundary";
+import { api } from "@/lib/client";
+
+/* ================================================================== */
+/*  MediaGrid 2.5 WebRTC dvigateli (mijoz qismi)                       */
+/*  - perfect negotiation (glare yo'q)                                 */
+/*  - ICE kandidat navbati (remote SDP'dan oldin kelganlar yo'qolmaydi)*/
+/*  - 12s ulanmasa → relay-only fallback                               */
+/*  - freeze/stall detektori (W3C getStats)                            */
+/*  - server policy state-machine (L0..L4) + audio-first               */
+/*  - uzilishda: yangi mandat + ICE restart + relay switch             */
+/*  - sahifa yangilansa: qo'ng'iroqqa qayta ulanish (resync)           */
+/* ================================================================== */
+
+export type Peer = { id: string; name: string; avatarUrl?: string | null; username?: string };
+export type CallKind = "audio" | "video";
+export type Phase = "idle" | "outgoing" | "incoming" | "connecting" | "live" | "ended";
+export type PolicyLevel = "L0" | "L1" | "L2" | "L3" | "L4";
+
+export type Advice = {
+  level: PolicyLevel;
+  maxVideoKbps: number;
+  maxFramerate: number;
+  scaleResolutionDownBy: number;
+  degradationPreference: "maintain-framerate" | "maintain-resolution" | "balanced";
+  audioPriority: boolean;
+  audioOnly: boolean;
+  iceRestart: boolean;
+  relaySwitch: boolean;
+  relayOnly: boolean;
+  simulcastLayers: number;
+  preferCodec: string;
+  reason: string;
+  severity: "ok" | "warn" | "critical";
+  escalated: boolean;
+  deescalated: boolean;
+};
+
+export type LiveStats = {
+  rtt: number;
+  loss: number;
+  jitter: number;
+  kbps: number;
+  audioKbps: number;
+  fps: number;
+  freezes: number;
+  freezeMs: number;
+  dropped: number;
+  pli: number;
+  availableOut: number;
+  quality: number;
+  candidateType: string;
+  iceState: string;
+  connState: string;
+  relay: string;
+  stalled: number;
+  trendLoss: number;
+  trendRtt: number;
+};
+
+export type HealLog = { at: number; text: string; severity: Advice["severity"] };
+
+type CallCtx = {
+  phase: Phase;
+  peer: Peer | null;
+  kind: CallKind;
+  callId: string | null;
+  stats: LiveStats;
+  advice: Advice | null;
+  level: PolicyLevel;
+  heals: HealLog[];
+  spark: { rtt: number[]; loss: number[] };
+  muted: boolean;
+  camOff: boolean;
+  sharing: boolean;
+  audioOnlyMode: boolean;
+  seconds: number;
+  minimized: boolean;
+  resumable: { callId: string; kind: string; peer: Peer | null } | null;
+  localStream: MediaStream | null;
+  remoteStream: MediaStream | null;
+  start: (peer: Peer, kind: CallKind) => Promise<void>;
+  accept: () => Promise<void>;
+  reject: () => Promise<void>;
+  hangup: (reason?: string) => Promise<void>;
+  resume: () => Promise<void>;
+  toggleMute: () => void;
+  toggleCam: () => void;
+  shareScreen: () => Promise<void>;
+  minimize: () => void;
+};
+
+const EMPTY: LiveStats = {
+  rtt: 0, loss: 0, jitter: 0, kbps: 0, audioKbps: 0, fps: 0, freezes: 0, freezeMs: 0, dropped: 0, pli: 0,
+  availableOut: 0, quality: 100, candidateType: "—", iceState: "new", connState: "new", relay: "MediaGrid",
+  stalled: 0, trendLoss: 0, trendRtt: 0,
+};
+
+const Ctx = createContext<CallCtx | null>(null);
+
+export function useCall() {
+  const v = useContext(Ctx);
+  if (!v) throw new Error("useCall must be used inside CallProvider");
+  return v;
+}
+
+type Signal = { id: number; callId: string; from: string | null; kind: string; payload: Record<string, unknown>; at: string };
+
+const RELAY_FALLBACK_MS = 12000;
+const ICE_TIMEOUT_MS = 25000;
+const APPLY_MIN_GAP_MS = 1500;
+const REPORT_EVERY = 2; // har 2 namuna (≈2s) serverga
+
+export function CallProvider({ children }: { children: ReactNode }) {
+  const { user, toast } = useApp();
+
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [peer, setPeer] = useState<Peer | null>(null);
+  const [kind, setKind] = useState<CallKind>("video");
+  const [callId, setCallId] = useState<string | null>(null);
+  const [stats, setStats] = useState<LiveStats>(EMPTY);
+  const [advice, setAdvice] = useState<Advice | null>(null);
+  const [heals, setHeals] = useState<HealLog[]>([]);
+  const [spark, setSpark] = useState<{ rtt: number[]; loss: number[] }>({ rtt: [], loss: [] });
+  const [muted, setMuted] = useState(false);
+  const [camOff, setCamOff] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const [audioOnlyMode, setAudioOnlyMode] = useState(false);
+  const [seconds, setSeconds] = useState(0);
+  const [minimized, setMinimized] = useState(false);
+  const [localStream, setLocalStream] = useState<MediaStream | null>(null);
+  const [remoteStream, setRemoteStream] = useState<MediaStream | null>(null);
+  const [resumable, setResumable] = useState<CallCtx["resumable"]>(null);
+
+  const pcRef = useRef<RTCPeerConnection | null>(null);
+  const localRef = useRef<MediaStream | null>(null);
+  const cameraTrack = useRef<MediaStreamTrack | null>(null);
+  const pendingCandidates = useRef<RTCIceCandidateInit[]>([]);
+  const remoteSet = useRef(false);
+  const makingOffer = useRef(false);
+  const polite = useRef(true);
+  const cursor = useRef(0);
+  const relayId = useRef<string | null>(null);
+  const relayLabel = useRef("MediaGrid");
+  const sampleCount = useRef(0);
+  const lastApply = useRef(0);
+  const lastAdviceKey = useRef("");
+  const lastBytes = useRef({ sent: 0, recv: 0, frames: 0, at: Date.now() });
+  const window = useRef<{ rtt: number; loss: number; at: number }[]>([]);
+  const stallCount = useRef(0);
+  const healLock = useRef(false);
+  const startedAt = useRef(0);
+  const relayTried = useRef(false);
+  const phaseRef = useRef<Phase>("idle");
+  const callIdRef = useRef<string | null>(null);
+  const peerRef = useRef<Peer | null>(null);
+  phaseRef.current = phase;
+  callIdRef.current = callId;
+  peerRef.current = peer;
+
+  const log = useCallback((text: string, severity: Advice["severity"] = "ok") => {
+    setHeals((h) => [{ at: Date.now(), text, severity }, ...h].slice(0, 14));
+  }, []);
+
+  /* ---------------- signal yuborish ---------------- */
+  const send = useCallback((sigKind: string, payload: Record<string, unknown> = {}, to?: string | null) => {
+    const id = callIdRef.current;
+    if (!id) return Promise.resolve();
+    return api("/api/rtc/signal", { method: "POST", body: { callId: id, kind: sigKind, to: to ?? peerRef.current?.id ?? null, payload } }).catch(() => undefined);
+  }, []);
+
+  const cleanup = useCallback(() => {
+    try {
+      pcRef.current?.getSenders().forEach((s) => s.track?.stop());
+      pcRef.current?.close();
+    } catch { /* ignore */ }
+    localRef.current?.getTracks().forEach((t) => t.stop());
+    pcRef.current = null;
+    localRef.current = null;
+    cameraTrack.current = null;
+    pendingCandidates.current = [];
+    remoteSet.current = false;
+    makingOffer.current = false;
+    cursor.current = 0;
+    relayId.current = null;
+    relayTried.current = false;
+    stallCount.current = 0;
+    healLock.current = false;
+    sampleCount.current = 0;
+    lastAdviceKey.current = "";
+    window.current = [];
+    setLocalStream(null);
+    setRemoteStream(null);
+    setStats(EMPTY);
+    setAdvice(null);
+    setSpark({ rtt: [], loss: [] });
+    setSeconds(0);
+    setMuted(false);
+    setCamOff(false);
+    setSharing(false);
+    setAudioOnlyMode(false);
+    setMinimized(false);
+  }, []);
+
+  /* ---------------- lokal media (video ishlamasa — audio bilan davom) ---------------- */
+  const attachLocal = useCallback(
+    async (pc: RTCPeerConnection, wantVideo: boolean) => {
+      let stream: MediaStream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+          video: wantVideo ? { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } } : false,
+        });
+      } catch {
+        if (!wantVideo) throw new Error("Mikrofonga ruxsat berilmadi");
+        // Video qurilmasi band/ruxsatsiz → OVOZ bilan davom etamiz (aloqa uzilmaydi)
+        stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+        setAudioOnlyMode(true);
+        log("Kamera ochilmadi — qo'ng'iroq ovoz rejimida davom etadi", "warn");
+        toast("Kamera mavjud emas, ovozli rejimda davom etamiz", "err");
+      }
+      localRef.current?.getTracks().forEach((t) => t.stop());
+      localRef.current = stream;
+      cameraTrack.current = stream.getVideoTracks()[0] ?? null;
+      stream.getTracks().forEach((t) => pc.addTrack(t, stream));
+      setLocalStream(stream);
+      return stream;
+    },
+    [log, toast],
+  );
+
+  /* ---------------- perfect negotiation ---------------- */
+  const negotiate = useCallback(async (iceRestart = false) => {
+    const pc = pcRef.current;
+    if (!pc) return;
+    try {
+      makingOffer.current = true;
+      const offer = await pc.createOffer({ iceRestart, offerToReceiveAudio: true, offerToReceiveVideo: kind === "video" });
+      if (pc.signalingState !== "stable") return;
+      await pc.setLocalDescription(offer);
+      await send("offer", { sdp: pc.localDescription?.toJSON() });
+    } catch (e) {
+      log(`Muzokara xatosi: ${e instanceof Error ? e.message : "noma'lum"}`, "critical");
+    } finally {
+      makingOffer.current = false;
+    }
+  }, [kind, log, send]);
+
+  const flushCandidates = useCallback(async () => {
+    const pc = pcRef.current;
+    if (!pc || !remoteSet.current) return;
+    const queued = pendingCandidates.current;
+    pendingCandidates.current = [];
+    for (const c of queued) {
+      try {
+        await pc.addIceCandidate(c);
+      } catch { /* nomuvofiq kandidat */ }
+    }
+  }, []);
+
+  const makePc = useCallback(
+    (iceServers: RTCIceServer[], relayOnly: boolean, label?: string) => {
+      try {
+        pcRef.current?.close();
+      } catch { /* ignore */ }
+      const pc = new RTCPeerConnection({
+        iceServers,
+        iceCandidatePoolSize: 6,
+        iceTransportPolicy: relayOnly ? "relay" : "all",
+        bundlePolicy: "max-bundle",
+        rtcpMuxPolicy: "require",
+      });
+      pcRef.current = pc;
+      remoteSet.current = false;
+      pendingCandidates.current = [];
+      if (label) {
+        relayLabel.current = label;
+        setStats((s) => ({ ...s, relay: label }));
+      }
+
+      pc.onicecandidate = (e) => {
+        if (e.candidate) void send("ice", { candidate: e.candidate.toJSON() });
+      };
+      pc.ontrack = (e) => {
+        const [stream] = e.streams;
+        if (stream) setRemoteStream(stream);
+      };
+      pc.onnegotiationneeded = () => {
+        if (phaseRef.current === "live" || phaseRef.current === "connecting") void negotiate();
+      };
+      pc.onconnectionstatechange = () => {
+        setStats((s) => ({ ...s, connState: pc.connectionState }));
+        if (pc.connectionState === "connected") {
+          setPhase("live");
+          startedAt.current = Date.now();
+          log("Ulanish o'rnatildi · MediaGrid muhofazasi faol", "ok");
+        }
+        if (pc.connectionState === "failed") void heal("Ulanish holati: failed");
+      };
+      pc.oniceconnectionstatechange = () => {
+        setStats((s) => ({ ...s, iceState: pc.iceConnectionState }));
+        if (pc.iceConnectionState === "disconnected") {
+          log("ICE 'disconnected' — 3.5s kutilib, tiklash boshlanadi", "warn");
+          setTimeout(() => {
+            if (pcRef.current?.iceConnectionState === "disconnected") void heal("ICE disconnected davom etmoqda");
+          }, 3500);
+        }
+        if (pc.iceConnectionState === "failed") void heal("ICE 'failed'");
+      };
+      return pc;
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [log, negotiate, send],
+  );
+
+  /* ---------------- self-healing ---------------- */
+  const heal = useCallback(
+    async (why: string) => {
+      const pc = pcRef.current;
+      if (!pc || healLock.current || phaseRef.current === "idle") return;
+      healLock.current = true;
+      log(`${why} → yangi mandat + ICE restart (ovoz saqlanadi)`, "critical");
+      try {
+        const fresh = await api<{ iceServers: RTCIceServer[]; relay: { id: string; name: string } | null }>(
+          `/api/rtc/credentials?exclude=${relayId.current ?? ""}&callId=${callIdRef.current ?? ""}&relayOnly=${relayTried.current ? "1" : "0"}`,
+        );
+        if (fresh.relay) relayId.current = fresh.relay.id;
+        relayLabel.current = fresh.relay?.name ?? relayLabel.current;
+        pc.setConfiguration({ iceServers: fresh.iceServers });
+        setStats((s) => ({ ...s, relay: relayLabel.current }));
+        if (pc.connectionState !== "closed") pc.restartIce();
+        await api("/api/rtc/stats", {
+          method: "POST",
+          body: { callId: callIdRef.current, restarted: true, healed: true, metrics: { iceState: pc.iceConnectionState, connState: pc.connectionState } },
+        }).catch(() => undefined);
+        await negotiate(true);
+        log("Audio-first: ovoz kanali ustuvor, video tiklanguncha pasaytirildi", "warn");
+      } catch {
+        log("Tiklash muvaffaqiyatsiz — zaxira relay kutilmoqda", "critical");
+      } finally {
+        setTimeout(() => (healLock.current = false), 2200);
+      }
+    },
+    [log, negotiate],
+  );
+
+  /* ---------------- policy qo'llash (rate-limited) ---------------- */
+  const applyAdvice = useCallback(
+    async (a: Advice) => {
+      const pc = pcRef.current;
+      if (!pc) return;
+      const key = `${a.level}:${a.maxVideoKbps}:${a.maxFramerate}:${a.scaleResolutionDownBy}:${a.audioOnly}`;
+      const now = Date.now();
+      if (key === lastAdviceKey.current || now - lastApply.current < APPLY_MIN_GAP_MS) return;
+      lastAdviceKey.current = key;
+      lastApply.current = now;
+
+      for (const sender of pc.getSenders()) {
+        if (!sender.track) continue;
+        const isVideo = sender.track.kind === "video";
+        try {
+          const params = sender.getParameters();
+          const enc = (params.encodings && params.encodings[0]) || ({} as RTCRtpEncodingParameters);
+          if (isVideo) {
+            params.encodings = [
+              {
+                ...enc,
+                maxBitrate: a.audioOnly ? 40_000 : a.maxVideoKbps * 1000,
+                maxFramerate: a.audioOnly ? 5 : a.maxFramerate,
+                scaleResolutionDownBy: a.scaleResolutionDownBy,
+                degradationPreference: a.degradationPreference,
+              } as RTCRtpEncodingParameters,
+            ];
+            await sender.setParameters(params);
+            // L4: video o'chadi, lekin audio hech qachon tegilmaydi
+            if (cameraTrack.current) cameraTrack.current.enabled = !a.audioOnly && !camOff;
+          } else {
+            params.encodings = [{ ...enc, maxBitrate: a.level === "L3" || a.level === "L4" ? 32_000 : 48_000, dtx: true } as RTCRtpEncodingParameters];
+            await sender.setParameters(params);
+            sender.track.enabled = !muted; // audio doim yuboriladi (mute — foydalanuvchi ixtiyorida)
+          }
+        } catch { /* brauzer rad etdi — keyingi namunada urinamiz */ }
+      }
+      setAudioOnlyMode(a.audioOnly);
+    },
+    [camOff, muted],
+  );
+
+  /* ---------------- stats watchdog ---------------- */
+  const collect = useCallback(async () => {
+    const pc = pcRef.current;
+    const id = callIdRef.current;
+    if (!pc || !id) return;
+
+    let rtt = 0, lostP = 0, recvP = 0, jitter = 0, fps = 0, frames = 0, freezes = 0, freezeMs = 0;
+    let dropped = 0, pli = 0, bytesSent = 0, bytesRecv = 0, availableOut = 0, candidateType = stats.candidateType;
+    let audioRecv = 0;
+    const candidates = new Map<string, string>();
+
+    try {
+      const report = await pc.getStats();
+      report.forEach((raw) => {
+        const r = raw as unknown as Record<string, number | string | boolean | undefined>;
+        const t = String(r.type);
+        if (t === "local-candidate" || t === "remote-candidate") {
+          candidates.set(String(r.id), String(r.candidateType ?? "host"));
+        } else if (t === "candidate-pair" && (r.nominated || r.selected || r.state === "succeeded")) {
+          const crt = r.currentRoundTripTime;
+          if (typeof crt === "number" && crt > 0) rtt = Math.max(rtt, Math.round(crt * 1000));
+          if (typeof r.availableOutgoingBitrate === "number") availableOut = Math.round(r.availableOutgoingBitrate / 1000);
+          const lc = candidates.get(String(r.localCandidateId));
+          if (lc) candidateType = lc;
+        } else if (t === "inbound-rtp") {
+          recvP += Number(r.packetsReceived ?? 0);
+          lostP += Math.max(0, Number(r.packetsLost ?? 0));
+          bytesRecv += Number(r.bytesReceived ?? 0);
+          if (String(r.kind) === "video") {
+            fps = Number(r.framesPerSecond ?? 0);
+            frames = Number(r.framesDecoded ?? 0);
+            freezes = Number(r.freezeCount ?? 0);
+            freezeMs = Math.round(Number(r.totalFreezesDuration ?? 0) * 1000);
+            dropped = Number(r.framesDropped ?? 0);
+            pli = Number(r.pliCount ?? 0);
+          } else {
+            jitter = Math.max(jitter, Number(r.jitter ?? 0) * 1000);
+            audioRecv += Number(r.packetsReceived ?? 0);
+          }
+        } else if (t === "outbound-rtp") {
+          bytesSent += Number(r.bytesSent ?? 0);
+          if (String(r.kind) === "video" && typeof r.targetBitrate === "number") availableOut = Math.max(availableOut, Math.round(Number(r.targetBitrate) / 1000));
+        }
+      });
+    } catch {
+      return;
+    }
+
+    const now = Date.now();
+    const dt = Math.max(0.4, (now - lastBytes.current.at) / 1000);
+    const kbps = Math.max(0, Math.round(((bytesSent - lastBytes.current.sent) * 8) / 1000 / dt));
+    const audioKbps = Math.max(0, Math.round(((bytesRecv - lastBytes.current.recv) * 8) / 1000 / dt));
+    const stalled = frames === lastBytes.current.frames && fps < 3 && phaseRef.current === "live" ? stallCount.current + 1 : 0;
+    stallCount.current = stalled;
+    lastBytes.current = { sent: bytesSent, recv: bytesRecv, frames, at: now };
+
+    const loss = recvP + lostP > 0 ? Math.round((lostP / (recvP + lostP)) * 1000) / 10 : 0;
+
+    // trend (oxirgi 12 namuna qiyasi)
+    window.current = [...window.current, { rtt, loss, at: now }].slice(-30);
+    const win = window.current.slice(-12);
+    const trendLoss = win.length > 3 ? Math.round((win[win.length - 1]!.loss - win[0]!.loss) * 10) / 10 : 0;
+    const trendRtt = win.length > 3 ? Math.round(win[win.length - 1]!.rtt - win[0]!.rtt) : 0;
+
+    const quality = Math.max(
+      0,
+      Math.min(
+        100,
+        Math.round(
+          (100 - rtt / 5) * 0.24 +
+            Math.max(0, 100 - loss * 11) * 0.28 +
+            Math.max(0, 100 - jitter * 1.1) * 0.16 +
+            Math.min(100, (fps / 30) * 100) * 0.2 +
+            Math.max(0, 100 - freezes * 12) * 0.12,
+        ),
+      ),
+    );
+
+    const next: LiveStats = {
+      rtt, loss, jitter: Math.round(jitter), kbps, audioKbps, fps: Math.round(fps * 10) / 10,
+      freezes, freezeMs, dropped, pli, availableOut, quality, candidateType,
+      iceState: pc.iceConnectionState, connState: pc.connectionState, relay: relayLabel.current, stalled, trendLoss, trendRtt,
+    };
+    setStats(next);
+    setSpark((s) => ({ rtt: [...s.rtt, rtt].slice(-30), loss: [...s.loss, loss].slice(-30) }));
+
+    sampleCount.current += 1;
+    if (sampleCount.current % REPORT_EVERY !== 0) return;
+
+    const res = await api<{ advice: Advice; quality: number; level: PolicyLevel; relaySwitch?: { relay: { id: string; name: string } | null; iceServers: RTCIceServer[] } | null }>(
+      "/api/rtc/stats",
+      {
+        method: "POST",
+        body: {
+          callId: id,
+          healed: stalled >= 4,
+          bytesSent: bytesSent - (lastBytes.current.sent - kbps * 1000 * dt) / 8,
+          metrics: {
+            rttMs: rtt, lossPct: loss, jitterMs: jitter, kbps, fps, audioKbps, candidateType,
+            iceState: pc.iceConnectionState, connState: pc.connectionState,
+            stalledFrames: stalled, freezes, freezeDurationMs: freezeMs, framesDropped: dropped, pliCount: pli,
+            availableOutKbps: availableOut, trendLoss, trendRtt,
+          },
+        },
+      },
+    ).catch(() => null);
+
+    if (!res) return;
+    setAdvice(res.advice);
+    if (res.relaySwitch?.iceServers && pcRef.current) {
+      const pc2 = pcRef.current;
+      relayId.current = res.relaySwitch.relay?.id ?? relayId.current;
+      relayLabel.current = res.relaySwitch.relay?.name ?? relayLabel.current;
+      try {
+        pc2.setConfiguration({ iceServers: res.relaySwitch.iceServers });
+        pc2.restartIce();
+        log(`Server relayni almashtirdi → ${relayLabel.current}`, "warn");
+      } catch { /* keyingi namuna */ }
+    }
+    if (res.advice.severity !== "ok" || res.advice.escalated || res.advice.deescalated) await applyAdvice(res.advice);
+
+    // relay telemetriyasi (EWMA) — har 5 namunada
+    if (sampleCount.current % 5 === 0 && relayId.current) {
+      void api("/api/rtc/telemetry", { method: "POST", body: { relayId: relayId.current, rttMs: rtt, lossPct: loss, failed: pc.iceConnectionState === "failed" } }).catch(() => undefined);
+    }
+  }, [applyAdvice, log, stats.candidateType]);
+
+  /* ---------------- ulanish taymerlari ---------------- */
+  useEffect(() => {
+    if (phase !== "connecting" && phase !== "outgoing") return;
+    const relayTimer = setTimeout(async () => {
+      const pc = pcRef.current;
+      if (!pc || pc.connectionState === "connected" || relayTried.current) return;
+      relayTried.current = true;
+      log("P2P ulanmadi (12s) → majburiy TURN relay rejimi", "warn");
+      try {
+        const fresh = await api<{ iceServers: RTCIceServer[]; relay: { id: string; name: string } | null }>(
+          `/api/rtc/credentials?callId=${callIdRef.current ?? ""}&relayOnly=1`,
+        );
+        relayId.current = fresh.relay?.id ?? relayId.current;
+        const local = localRef.current;
+        const newPc = makePc(fresh.iceServers, true, fresh.relay?.name ?? relayLabel.current);
+        local?.getTracks().forEach((t) => newPc.addTrack(t, local));
+        await negotiate(true);
+      } catch {
+        log("Relay rejimiga o'tish muvaffaqiyatsiz", "critical");
+      }
+    }, RELAY_FALLBACK_MS);
+
+    const iceTimer = setTimeout(() => {
+      const pc = pcRef.current;
+      if (!pc || pc.connectionState === "connected") return;
+      log(`ICE timeout (${ICE_TIMEOUT_MS / 1000}s) — qo'ng'iroq tugatildi`, "critical");
+      toast("Ulanish o'rnatilmadi. Tarmoqni tekshirib qayta urinib ko'ring.", "err");
+      void hangupRef.current?.("ice-timeout");
+    }, ICE_TIMEOUT_MS);
+
+    return () => {
+      clearTimeout(relayTimer);
+      clearTimeout(iceTimer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase]);
+
+  const hangupRef = useRef<((reason?: string) => Promise<void>) | null>(null);
+
+  /* ---------------- signal polling ---------------- */
+  useEffect(() => {
+    if (!callId || phase === "idle" || phase === "ended") return;
+    let alive = true;
+    const tick = async () => {
+      try {
+        const res = await api<{ signals: Signal[] }>(`/api/rtc/signal?callId=${callId}&since=${cursor.current}`);
+        for (const s of res.signals) {
+          if (!alive) return;
+          cursor.current = Math.max(cursor.current, s.id);
+          if (s.from === user?.id) continue;
+          const pc = pcRef.current;
+
+          if (s.kind === "offer") {
+            const desc = s.payload.sdp as RTCSessionDescriptionInit;
+            if (!pc) continue;
+            const collision = desc.type === "offer" && (makingOffer.current || pc.signalingState !== "stable");
+            if (collision && !polite.current) continue; // impolite: o'z offerimiz ustun
+            try {
+              if (collision) await pc.setLocalDescription({ type: "rollback" } as unknown as RTCSessionDescription);
+              await pc.setRemoteDescription(new RTCSessionDescription(desc));
+              remoteSet.current = true;
+              await flushCandidates();
+              const answer = await pc.createAnswer();
+              await pc.setLocalDescription(answer);
+              await send("answer", { sdp: pc.localDescription?.toJSON() }, s.from);
+              setPhase("connecting");
+            } catch { /* SDP nomuvofiq */ }
+          } else if (s.kind === "answer" && pc) {
+            try {
+              if (pc.signalingState !== "stable") {
+                await pc.setRemoteDescription(new RTCSessionDescription(s.payload.sdp as RTCSessionDescriptionInit));
+                remoteSet.current = true;
+                await flushCandidates();
+                setPhase((p) => (p === "connecting" ? p : "connecting"));
+              }
+            } catch { /* ignore */ }
+          } else if (s.kind === "ice" && pc) {
+            const cand = s.payload.candidate as RTCIceCandidateInit;
+            if (remoteSet.current) {
+              try {
+                await pc.addIceCandidate(cand);
+              } catch { /* ignore */ }
+            } else {
+              pendingCandidates.current.push(cand); // navbatda saqlanadi
+            }
+          } else if (s.kind === "accept") {
+            setPhase("connecting");
+            log("Qabul qilindi — media muzokarasi boshlandi", "ok");
+          } else if (s.kind === "reject") {
+            toast("Qo'ng'iroq rad etildi", "err");
+            cleanup();
+            setCallId(null);
+            setPhase("idle");
+          } else if (s.kind === "hangup") {
+            cleanup();
+            setCallId(null);
+            setPhase("idle");
+            toast("Qo'ng'iroq tugadi", "info");
+          } else if (s.kind === "restart") {
+            log("Ikkinchi tomon qayta ulanmoqda — ICE restart", "warn");
+          }
+        }
+      } catch { /* keyingi urinish */ }
+    };
+    tick();
+    const t = setInterval(tick, 700);
+    return () => {
+      alive = false;
+      clearInterval(t);
+    };
+  }, [callId, phase, user?.id, cleanup, flushCandidates, log, send, toast]);
+
+  /* ---------------- incoming + resumable polling ---------------- */
+  useEffect(() => {
+    if (!user) return;
+    let alive = true;
+    const tick = async () => {
+      try {
+        const res = await api<{
+          incoming: { callId: string; kind: CallKind; caller: Peer }[];
+          resumable: { callId: string; kind: string; peer: Peer | null }[];
+        }>("/api/rtc/incoming");
+        if (!alive) return;
+        const first = res.incoming[0];
+        if (first && phaseRef.current === "idle") {
+          setCallId(first.callId);
+          setKind(first.kind);
+          setPeer(first.caller);
+          polite.current = (user.id ?? "") > (first.caller.id ?? "");
+          setPhase("incoming");
+          return;
+        }
+        setResumable(
+          phaseRef.current === "idle" && res.resumable[0]
+            ? { callId: res.resumable[0].callId, kind: res.resumable[0].kind, peer: res.resumable[0].peer }
+            : null,
+        );
+      } catch { /* ignore */ }
+    };
+    tick();
+    const t = setInterval(tick, 2500);
+    return () => {
+      alive = false;
+      clearInterval(t);
+    };
+  }, [user]);
+
+  /* ---------------- timerlar ---------------- */
+  useEffect(() => {
+    if (phase !== "live") return;
+    const t = setInterval(() => setSeconds((s) => s + 1), 1000);
+    const s = setInterval(collect, 1000);
+    return () => {
+      clearInterval(t);
+      clearInterval(s);
+    };
+  }, [phase, collect]);
+
+  /* ---------------- actions ---------------- */
+  const start = useCallback(
+    async (target: Peer, callKind: CallKind) => {
+      setPeer(target);
+      peerRef.current = target;
+      setKind(callKind);
+      setPhase("outgoing");
+      setHeals([]);
+      polite.current = (user?.id ?? "") < (target.id ?? "");
+      try {
+        const res = await api<{ callId: string; iceServers: RTCIceServer[]; relay: { id: string; name: string } | null; admission: { state: string } }>(
+          "/api/rtc/session",
+          { method: "POST", body: { act: "start", peerId: target.id, kind: callKind } },
+        );
+        relayId.current = res.relay?.id ?? null;
+        const pc = makePc(res.iceServers, false, res.relay?.name ?? "MediaGrid");
+        await attachLocal(pc, callKind === "video");
+        await negotiate();
+        log(`Qo'ng'iroq boshlandi · relay ${res.relay?.name ?? "avto"} · admission ${res.admission?.state ?? "open"}`, "ok");
+      } catch (e) {
+        toast(e instanceof Error ? e.message : "Qo'ng'iroq boshlanmadi (kamera/mikrofonga ruxsat bering)", "err");
+        cleanup();
+        setPhase("idle");
+      }
+    },
+    [attachLocal, cleanup, log, makePc, negotiate, toast, user?.id],
+  );
+
+  const accept = useCallback(async () => {
+    if (!callId) return;
+    setPhase("connecting");
+    try {
+      const res = await api<{ iceServers: RTCIceServer[]; relay: { id: string; name: string } | null }>("/api/rtc/session", {
+        method: "POST",
+        body: { act: "accept", callId },
+      });
+      relayId.current = res.relay?.id ?? relayId.current;
+      const pc = makePc(res.iceServers, false, res.relay?.name ?? "MediaGrid");
+      await attachLocal(pc, kind === "video");
+      await send("accept", {});
+      log("Qabul qilindi · audio-first siyosati faol", "ok");
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Qabul qilinmadi", "err");
+      setPhase("idle");
+    }
+  }, [attachLocal, callId, kind, log, makePc, send, toast]);
+
+  const reject = useCallback(async () => {
+    if (callId) await api("/api/rtc/session", { method: "POST", body: { act: "reject", callId } }).catch(() => undefined);
+    cleanup();
+    setCallId(null);
+    setPhase("idle");
+  }, [callId, cleanup]);
+
+  const hangup = useCallback(
+    async (reason = "tugatildi") => {
+      if (callIdRef.current) {
+        await api("/api/rtc/session", {
+          method: "POST",
+          body: {
+            act: "end",
+            callId: callIdRef.current,
+            reason,
+            metrics: {
+              rttMs: stats.rtt, lossPct: stats.loss, jitterMs: stats.jitter, kbps: stats.kbps,
+              fps: stats.fps, freezes: stats.freezes, candidateType: stats.candidateType,
+            },
+          },
+        }).catch(() => undefined);
+      }
+      cleanup();
+      setCallId(null);
+      setPhase("idle");
+    },
+    [cleanup, stats],
+  );
+  hangupRef.current = hangup;
+
+  const resume = useCallback(async () => {
+    if (!resumable) return;
+    const target = resumable;
+    setCallId(target.callId);
+    callIdRef.current = target.callId;
+    setPeer(target.peer);
+    peerRef.current = target.peer;
+    setKind((target.kind as CallKind) ?? "video");
+    setPhase("connecting");
+    polite.current = (user?.id ?? "") < (target.peer?.id ?? "");
+    try {
+      const res = await api<{ iceServers: RTCIceServer[]; relay: { id: string; name: string } | null }>("/api/rtc/session", {
+        method: "POST",
+        body: { act: "reconnect", callId: target.callId },
+      });
+      relayId.current = res.relay?.id ?? relayId.current;
+      relayTried.current = true;
+      const pc = makePc(res.iceServers, true, res.relay?.name ?? "MediaGrid");
+      await attachLocal(pc, kind === "video");
+      await negotiate(true);
+      setResumable(null);
+      log("Qo'ng'iroqqa qayta ulanildi (resync + relay-only)", "ok");
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Qayta ulanish muvaffaqiyatsiz", "err");
+      cleanup();
+      setPhase("idle");
+    }
+  }, [attachLocal, cleanup, kind, log, makePc, negotiate, resumable, toast, user?.id]);
+
+  const toggleMute = useCallback(() => {
+    setMuted((m) => {
+      const next = !m;
+      localRef.current?.getAudioTracks().forEach((t) => (t.enabled = !next));
+      return next;
+    });
+  }, []);
+
+  const toggleCam = useCallback(() => {
+    setCamOff((c) => {
+      const next = !c;
+      localRef.current?.getVideoTracks().forEach((t) => (t.enabled = !next));
+      return next;
+    });
+  }, []);
+
+  const shareScreen = useCallback(async () => {
+    const pc = pcRef.current;
+    if (!pc) return;
+    if (sharing) {
+      const sender = pc.getSenders().find((s) => s.track?.kind === "video");
+      if (sender && cameraTrack.current) await sender.replaceTrack(cameraTrack.current);
+      setSharing(false);
+      log("Ekran ulashuvi to'xtatildi — kameraga qaytdik", "ok");
+      return;
+    }
+    try {
+      const display = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+      const track = display.getVideoTracks()[0]!;
+      const sender = pc.getSenders().find((s) => s.track?.kind === "video");
+      if (sender) await sender.replaceTrack(track);
+      track.onended = () => {
+        if (sender && cameraTrack.current) void sender.replaceTrack(cameraTrack.current);
+        setSharing(false);
+      };
+      setSharing(true);
+      log("Ekran ulashildi — bitrate avtomatik moslandi", "ok");
+      await negotiate();
+    } catch {
+      toast("Ekran ulashish bekor qilindi", "err");
+    }
+  }, [log, negotiate, sharing, toast]);
+
+  const value = useMemo<CallCtx>(
+    () => ({
+      phase, peer, kind, callId, stats, advice, level: advice?.level ?? "L0", heals, spark, muted, camOff, sharing,
+      audioOnlyMode, seconds, minimized, resumable, localStream, remoteStream,
+      start, accept, reject, hangup, resume, toggleMute, toggleCam, shareScreen,
+      minimize: () => setMinimized((m) => !m),
+    }),
+    [phase, peer, kind, callId, stats, advice, heals, spark, muted, camOff, sharing, audioOnlyMode, seconds, minimized, resumable, localStream, remoteStream, start, accept, reject, hangup, resume, toggleMute, toggleCam, shareScreen],
+  );
+
+  return (
+    <Ctx.Provider value={value}>
+      {children}
+      <ModuleBoundary module="calls" title="Qo'ng'iroq oynasi">
+        <CallOverlay />
+      </ModuleBoundary>
+    </Ctx.Provider>
+  );
+}
+
+/* ================================================================== */
+/*  UI                                                                 */
+/* ================================================================== */
+
+function Video({ stream, muted, mirror, className }: { stream: MediaStream | null; muted?: boolean; mirror?: boolean; className?: string }) {
+  const ref = useRef<HTMLVideoElement | null>(null);
+  useEffect(() => {
+    if (ref.current && stream) {
+      ref.current.srcObject = stream;
+      ref.current.play().catch(() => undefined);
+    }
+  }, [stream]);
+  return <video ref={ref} muted={muted} playsInline autoPlay className={className} style={mirror ? { transform: "scaleX(-1)" } : undefined} />;
+}
+
+function Spark({ data, color, max }: { data: number[]; color: string; max: number }) {
+  if (data.length < 2) return <span className="text-[10px] opacity-50">—</span>;
+  const w = 84;
+  const h = 20;
+  const pts = data
+    .map((v, i) => `${(i / (data.length - 1)) * w},${h - Math.min(1, v / Math.max(1, max)) * h}`)
+    .join(" ");
+  return (
+    <svg width={w} height={h} className="overflow-visible">
+      <polyline points={pts} fill="none" stroke={color} strokeWidth="1.4" strokeLinejoin="round" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function QualityBars({ q }: { q: number }) {
+  const bars = q > 80 ? 4 : q > 60 ? 3 : q > 35 ? 2 : 1;
+  const color = q > 80 ? "#22c55e" : q > 55 ? "var(--accent)" : q > 30 ? "#ffb020" : "var(--danger)";
+  return (
+    <span className="flex items-end gap-[2px]" title={`Sifat ${q}/100`}>
+      {[6, 9, 12, 15].map((hh, i) => (
+        <span key={hh} className="w-[3px] rounded-sm" style={{ height: hh, background: i < bars ? color : "rgba(255,255,255,.22)" }} />
+      ))}
+    </span>
+  );
+}
+
+const LEVEL_COLOR: Record<PolicyLevel, string> = { L0: "#22c55e", L1: "#8ef0d3", L2: "#ffb020", L3: "#ff9f43", L4: "#ff5d73" };
+const LEVEL_TEXT: Record<PolicyLevel, string> = {
+  L0: "Barqaror",
+  L1: "Yumshoq pasaytirish",
+  L2: "Moslashuv",
+  L3: "Ovoz ustuvor",
+  L4: "Faqat ovoz + tiklash",
+};
+
+function fmtDuration(s: number) {
+  const m = Math.floor(s / 60);
+  return `${m.toString().padStart(2, "0")}:${(s % 60).toString().padStart(2, "0")}`;
+}
+
+function CallOverlay() {
+  const c = useCall();
+  const [showHud, setShowHud] = useState(true);
+
+  if (c.phase === "idle" || c.phase === "ended") {
+    if (!c.resumable) return null;
+    return (
+      <div className="fixed inset-x-0 top-3 z-[94] flex justify-center px-3">
+        <button onClick={c.resume} className="card pop flex items-center gap-3 px-4 py-2.5 shadow-[var(--shadow)]">
+          <span className="grid h-8 w-8 place-items-center rounded-full" style={{ background: "color-mix(in srgb,var(--accent) 20%, transparent)", color: "var(--accent)" }}>
+            <Icon name="phone" size={15} />
+          </span>
+          <span className="text-left">
+            <span className="block text-[12.5px] font-bold">Qo'ng'iroq hali faol: {c.resumable.peer?.name ?? "suhbatdosh"}</span>
+            <span className="block text-[10.5px]" style={{ color: "var(--text-dim)" }}>Bosing — qayta ulanadi (resync)</span>
+          </span>
+          <Icon name="chevron" size={15} />
+        </button>
+      </div>
+    );
+  }
+
+  if (c.phase === "incoming") {
+    return (
+      <div className="fixed inset-0 z-[96] grid place-items-center bg-black/75 p-5 backdrop-blur-md">
+        <div className="card rise w-full max-w-sm p-7 text-center shadow-[var(--shadow)]">
+          <div className="relative mx-auto w-fit">
+            <span className="pulsering absolute inset-0 rounded-full" />
+            <Avatar name={c.peer?.name ?? ""} src={c.peer?.avatarUrl} size={92} ring="accent" />
+          </div>
+          <p className="mt-4 font-display text-xl font-bold">{c.peer?.name}</p>
+          <p className="text-[13px]" style={{ color: "var(--text-dim)" }}>Kiruvchi {c.kind === "video" ? "video" : "ovozli"} qo'ng'iroq</p>
+          <div className="mt-6 flex justify-center gap-4">
+            <button onClick={c.reject} className="grid h-14 w-14 place-items-center rounded-full text-white transition-transform hover:scale-105" style={{ background: "var(--danger)" }}>
+              <Icon name="close" size={22} />
+            </button>
+            <button onClick={c.accept} className="grid h-14 w-14 place-items-center rounded-full transition-transform hover:scale-105" style={{ background: "#22c55e", color: "#04140a" }}>
+              <Icon name={c.kind === "video" ? "video" : "phone"} size={22} />
+            </button>
+          </div>
+          <p className="mt-4 text-[10.5px]" style={{ color: "var(--text-mute)" }}>Audio-first: tarmoq yomonlashsa ham ovoz uzilmaydi</p>
+        </div>
+      </div>
+    );
+  }
+
+  const waiting = c.phase === "outgoing" || c.phase === "connecting";
+  const videoVisible = c.kind === "video" && c.remoteStream && !c.advice?.audioOnly;
+
+  if (c.minimized) {
+    return (
+      <button onClick={c.minimize} className="card fixed bottom-20 right-4 z-[95] flex items-center gap-2.5 px-3 py-2 shadow-[var(--shadow)] md:bottom-5">
+        <span className="grid h-8 w-8 place-items-center rounded-full" style={{ background: "color-mix(in srgb,var(--accent) 20%, transparent)", color: "var(--accent)" }}>
+          <Icon name={c.kind === "video" ? "video" : "phone"} size={15} />
+        </span>
+        <span className="text-left">
+          <span className="block text-[12px] font-bold">{c.peer?.name}</span>
+          <span className="block text-[10px]" style={{ color: "var(--text-dim)" }}>
+            {c.phase === "live" ? fmtDuration(c.seconds) : "ulanmoqda…"} · {c.level}
+          </span>
+        </span>
+        <QualityBars q={c.stats.quality} />
+      </button>
+    );
+  }
+
+  return (
+    <div className="fixed inset-0 z-[95] overflow-hidden" style={{ background: "#05080b" }}>
+      {videoVisible ? (
+        <Video stream={c.remoteStream} className="absolute inset-0 h-full w-full object-cover" />
+      ) : (
+        <div className="absolute inset-0 grid place-items-center" style={{ background: "radial-gradient(70% 60% at 50% 30%, color-mix(in srgb,var(--accent) 16%, #05080b), #05080b 75%)" }}>
+          <div className="relative grid place-items-center">
+            {[0, 1, 2].map((i) => (
+              <span key={i} className="spinslow absolute rounded-full border" style={{ width: 220 + i * 70, height: 220 + i * 70, borderColor: "color-mix(in srgb,var(--accent) 18%, transparent)", animationDuration: `${18 + i * 9}s` }} />
+            ))}
+            <Avatar name={c.peer?.name ?? ""} src={c.peer?.avatarUrl} size={132} />
+            {c.advice?.audioOnly && (
+              <p className="absolute -bottom-9 whitespace-nowrap text-[11.5px] font-semibold text-white/85">Ovoz rejimi · video tiklanmoqda</p>
+            )}
+          </div>
+        </div>
+      )}
+
+      <div className="absolute inset-x-0 top-0 flex flex-wrap items-center gap-2 p-4" style={{ background: "linear-gradient(180deg, rgba(0,0,0,.62), transparent)" }}>
+        <div className="min-w-0">
+          <p className="flex items-center gap-2 truncate text-[15px] font-bold text-white">
+            {c.peer?.name ?? "Qo'ng'iroq"}
+            <span className="rounded-full px-2 py-0.5 text-[10px] font-semibold" style={{ background: "rgba(255,255,255,.16)" }}>
+              {c.kind === "video" ? "VIDEO" : "OVOZ"}
+            </span>
+            <span className="rounded-full px-2 py-0.5 text-[10px] font-bold" style={{ background: `${LEVEL_COLOR[c.level]}22`, color: LEVEL_COLOR[c.level] }}>
+              {c.level} · {LEVEL_TEXT[c.level]}
+            </span>
+          </p>
+          <p className="text-[11px] text-white/70">
+            {waiting ? "Ulanmoqda…" : fmtDuration(c.seconds)} · {c.stats.relay} · {c.stats.candidateType}
+          </p>
+        </div>
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          <span className="chip !bg-white/12 !text-white" style={{ borderColor: "rgba(255,255,255,.18)" }}>
+            <QualityBars q={c.stats.quality} /> {c.stats.quality}/100
+          </span>
+          <button onClick={() => setShowHud((v) => !v)} className="grid h-8 w-8 place-items-center rounded-full bg-white/12 text-white" title="Diagnostika">
+            <Icon name={showHud ? "eye" : "layers"} size={15} />
+          </button>
+          <button onClick={c.minimize} className="grid h-8 w-8 place-items-center rounded-full bg-white/12 text-white" title="Kichraytirish">
+            <Icon name="close" size={15} />
+          </button>
+        </div>
+      </div>
+
+      {c.localStream && (
+        <div className="absolute right-4 top-24 h-40 w-28 overflow-hidden rounded-2xl border-2 shadow-xl sm:h-48 sm:w-36" style={{ borderColor: "rgba(255,255,255,.22)", background: "#0b1015" }}>
+          {c.kind === "video" && !c.camOff ? (
+            <Video stream={c.localStream} muted mirror className="h-full w-full object-cover" />
+          ) : (
+            <div className="grid h-full w-full place-items-center text-white/70">
+              <Icon name={c.camOff ? "mute" : "camera"} size={22} />
+            </div>
+          )}
+          <span className="absolute bottom-1 left-1 rounded px-1.5 py-0.5 text-[9px] font-bold text-white" style={{ background: "rgba(0,0,0,.55)" }}>
+            {c.sharing ? "EKRAN" : "SIZ"}
+          </span>
+        </div>
+      )}
+
+      {showHud && (
+        <aside className="absolute left-4 top-24 hidden w-[286px] flex-col gap-2 rounded-2xl p-3 text-[11px] text-white lg:flex" style={{ background: "rgba(8,12,16,.8)", border: "1px solid rgba(255,255,255,.1)" }}>
+          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.09em]" style={{ color: "var(--accent)" }}>
+            <Icon name="bolt" size={12} /> MediaGrid diagnostika
+          </p>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-white/60">RTT</span>
+            <span className="flex items-center gap-2">
+              <Spark data={c.spark.rtt} color="#22d3ee" max={400} />
+              <b className="font-mono">{c.stats.rtt}ms</b>
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-white/60">Yo'qotish</span>
+            <span className="flex items-center gap-2">
+              <Spark data={c.spark.loss} color="#ff5d73" max={15} />
+              <b className="font-mono">{c.stats.loss}%</b>
+            </span>
+          </div>
+          {[
+            ["Jitter", `${c.stats.jitter} ms`],
+            ["Video bitrate", `${c.stats.kbps} kbps`],
+            ["Audio oqim", `${c.stats.audioKbps} kbps`],
+            ["Mavjud kanal", `${c.stats.availableOut} kbps`],
+            ["Kadr/s", String(c.stats.fps)],
+            ["Muzlashlar", `${c.stats.freezes} (${c.stats.freezeMs} ms)`],
+            ["Stalled", String(c.stats.stalled)],
+            ["ICE", `${c.stats.iceState}/${c.stats.connState}`],
+            ["Trend", `loss ${c.stats.trendLoss > 0 ? "+" : ""}${c.stats.trendLoss} · rtt ${c.stats.trendRtt > 0 ? "+" : ""}${c.stats.trendRtt}`],
+          ].map(([k, v]) => (
+            <div key={k} className="flex justify-between">
+              <span className="text-white/60">{k}</span>
+              <span className="font-mono font-semibold">{v}</span>
+            </div>
+          ))}
+          <div className="mt-1 rounded-xl p-2" style={{ background: "rgba(255,255,255,.07)" }}>
+            <p className="font-semibold" style={{ color: c.advice?.severity === "critical" ? "#ff8a9b" : c.advice?.severity === "warn" ? "#ffcf7a" : "#8ef0d3" }}>
+              {c.advice?.reason ?? "Kuzatilmoqda…"}
+            </p>
+            <p className="mt-1 text-[10px] text-white/55">
+              Policy: {c.level} · audio {c.advice?.audioPriority ? "ustuvor" : "oddiy"} · video {c.advice?.maxVideoKbps ?? 1400} kbps
+            </p>
+          </div>
+          {c.heals.length > 0 && (
+            <div className="scroll-thin max-h-28 space-y-1 overflow-y-auto pr-1">
+              {c.heals.map((h, i) => (
+                <p key={i} className="text-[10px] leading-snug" style={{ color: h.severity === "critical" ? "#ff8a9b" : h.severity === "warn" ? "#ffcf7a" : "rgba(255,255,255,.6)" }}>
+                  · {h.text}
+                </p>
+              ))}
+            </div>
+          )}
+        </aside>
+      )}
+
+      <div className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-2.5 p-5" style={{ background: "linear-gradient(0deg, rgba(0,0,0,.7), transparent)" }}>
+        <Control on={c.muted} onClick={c.toggleMute} icon={c.muted ? "mute" : "mic"} danger={c.muted} label="Mikrofon" />
+        {c.kind === "video" && <Control on={c.camOff} onClick={c.toggleCam} icon="camera" danger={c.camOff} label="Kamera" />}
+        {c.kind === "video" && <Control on={c.sharing} onClick={c.shareScreen} icon="layers" label="Ekran" />}
+        <Control on={false} onClick={() => void c.hangup("foydalanuvchi tugatdi")} icon="close" danger label="Tugatish" wide />
+      </div>
+    </div>
+  );
+}
+
+function Control({ icon, onClick, on, danger, label, wide }: { icon: Parameters<typeof Icon>[0]["name"]; onClick: () => void; on: boolean; danger?: boolean; label: string; wide?: boolean }) {
+  return (
+    <button
+      onClick={onClick}
+      title={label}
+      className={`grid place-items-center rounded-full text-white transition-transform hover:scale-105 ${wide ? "h-14 w-20" : "h-12 w-12"}`}
+      style={{ background: danger ? "var(--danger)" : on ? "rgba(255,255,255,.24)" : "rgba(255,255,255,.13)", backdropFilter: "blur(6px)" }}
+    >
+      <Icon name={icon} size={wide ? 20 : 18} />
+    </button>
+  );
+}

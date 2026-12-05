@@ -1,0 +1,6 @@
+# Barcha o'zgarishlar faqat loyiha egasi tomonidan tasdiqlanadi
+* @50gram-owner
+/src/lib/vault.ts @50gram-owner
+/src/modules/ @50gram-owner
+/.github/ @50gram-owner
+/deploy/ @50gram-owner

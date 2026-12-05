@@ -1,0 +1,105 @@
+import { eq, inArray, sql } from "drizzle-orm";
+import { db } from "@/db";
+import { chatMembers, chats, follows, users } from "@/db/schema";
+import { requireUser } from "@/lib/auth";
+import { fetchChats } from "@/lib/dto";
+import { appendBlock } from "@/lib/ledger";
+import { ensureChatExists } from "@/lib/legacy";
+
+export const dynamic = "force-dynamic";
+
+export async function GET(req: Request) {
+  const user = await requireUser();
+  const list = await fetchChats(user.id);
+
+  const { searchParams } = new URL(req.url);
+  const q = searchParams.get("q")?.trim();
+
+  const suggestions = await db
+    .select({ u: users })
+    .from(users)
+    .where(sql`${users.id} <> ${user.id}`)
+    .orderBy(sql`random()`)
+    .limit(12);
+
+  const followRows = await db.select().from(follows).where(eq(follows.followerId, user.id));
+  const following = new Set(followRows.map((f) => f.followingId));
+  const memberRows = await db.select().from(chatMembers).where(eq(chatMembers.userId, user.id));
+  const myChatIds = memberRows.map((m) => m.chatId);
+  const peerRows = myChatIds.length
+    ? await db.select({ chatId: chatMembers.chatId, userId: chatMembers.userId }).from(chatMembers).where(inArray(chatMembers.chatId, myChatIds))
+    : [];
+  const talked = new Set(peerRows.filter((p) => p.userId !== user.id).map((p) => p.userId));
+
+  const filtered = suggestions
+    .filter((s) => (q ? s.u.username.includes(q.toLowerCase()) || s.u.name.toLowerCase().includes(q.toLowerCase()) : true))
+    .map((s) => ({
+      id: s.u.id,
+      username: s.u.username,
+      name: s.u.name,
+      avatarUrl: s.u.avatarUrl,
+      verified: s.u.verified,
+      premium: s.u.premium,
+      status: s.u.status,
+      bio: s.u.bio,
+      city: s.u.city,
+      isFollowing: following.has(s.u.id),
+      hasChat: talked.has(s.u.id),
+    }));
+
+  const unreadTotal = list.reduce((a, c) => a + c.unread, 0);
+  return Response.json({ chats: list, suggestions: filtered, unreadTotal });
+}
+
+export async function POST(req: Request) {
+  const user = await requireUser();
+  const body = (await req.json().catch(() => ({}))) as {
+    type?: "direct" | "group" | "channel";
+    peerId?: string;
+    title?: string;
+    about?: string;
+    memberIds?: string[];
+    avatarUrl?: string;
+  };
+
+  if ((body.type ?? "direct") === "direct") {
+    if (!body.peerId) return Response.json({ error: "peerId kerak" }, { status: 400 });
+    const chatId = await ensureChatExists(user.id, body.peerId);
+    const block = await appendBlock({ kind: "system", refId: chatId, payload: { event: "chat.direct.opened", peerId: body.peerId } });
+    return Response.json({ id: chatId, block: { height: block.height, hash: block.hash } });
+  }
+
+  const members = Array.from(
+    new Set([user.id, ...(body.memberIds ?? []).filter((x): x is string => typeof x === "string" && x.length >= 8)]),
+  );
+  if (members.length < 2) return Response.json({ error: "Kamida 2 ta a'zo tanlang" }, { status: 400 });
+
+  const [chat] = await db
+    .insert(chats)
+    .values({
+      type: body.type ?? "group",
+      title: body.title?.trim() || "Yangi guruh",
+      about: body.about ?? null,
+      avatarUrl: body.avatarUrl ?? null,
+      ownerId: user.id,
+      membersCount: members.length,
+      lastMessageAt: new Date(),
+    })
+    .returning();
+
+  for (const [i, mid] of members.entries()) {
+    await db
+      .insert(chatMembers)
+      .values({ chatId: chat!.id, userId: mid, role: i === 0 ? "owner" : "member", pinned: i === 0 })
+      .onConflictDoNothing();
+  }
+
+  const names = await db.select({ name: users.name }).from(users).where(inArray(users.id, members));
+  const block = await appendBlock({
+    kind: "system",
+    refId: chat!.id,
+    payload: { event: "chat.created", type: body.type ?? "group", members: names.map((n) => n.name) },
+  });
+
+  return Response.json({ id: chat!.id, block: { height: block.height, hash: block.hash, shardId: block.shardId } });
+}

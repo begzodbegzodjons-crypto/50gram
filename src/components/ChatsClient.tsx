@@ -1,0 +1,619 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Avatar, Modal, useApp } from "@/components/providers";
+import { Icon } from "@/components/icons";
+import { api, clockTime, dayLabel, formatCount, timeAgo } from "@/lib/client";
+import type { ChatDTO, MessageDTO, UserLite } from "@/lib/types";
+
+const QUICK_EMOJI = ["❤", "🔥", "👍", "😂", "😮", "😢", "🙏", "🎉"];
+
+type Suggestion = UserLite & { hasChat?: boolean; isFollowing?: boolean };
+
+export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
+  const params = useSearchParams();
+  const { user, toast, settings } = useApp();
+  const [chats, setChats] = useState<ChatDTO[]>([]);
+  const [sugg, setSugg] = useState<Suggestion[]>(suggestions ?? []);
+  const [loading, setLoading] = useState(true);
+  const [activeId, setActiveId] = useState<string | null>(params.get("c"));
+  const [messages, setMessages] = useState<MessageDTO[]>([]);
+  const [draft, setDraft] = useState("");
+  const [reply, setReply] = useState<MessageDTO | null>(null);
+  const [filter, setFilter] = useState<"all" | "unread" | "groups" | "channels">("all");
+  const [search, setSearch] = useState("");
+  const [composer, setComposer] = useState(false);
+  const [groupTitle, setGroupTitle] = useState("");
+  const [picked, setPicked] = useState<string[]>([]);
+  const [chatInfo, setChatInfo] = useState(false);
+  const [emojiFor, setEmojiFor] = useState<string | null>(null);
+  const [attachOpen, setAttachOpen] = useState(false);
+  const [mediaUrl, setMediaUrl] = useState("");
+  const endRef = useRef<HTMLDivElement | null>(null);
+  const typingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const active = useMemo(() => chats.find((c) => c.id === activeId) ?? null, [chats, activeId]);
+
+  const loadChats = useCallback(async () => {
+    try {
+      const res = await api<{ chats: ChatDTO[]; suggestions: Suggestion[] }>("/api/chats");
+      setChats(res.chats);
+      setSugg(res.suggestions);
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Chatlarni yuklab bo'lmadi", "err");
+    } finally {
+      setLoading(false);
+    }
+  }, [toast]);
+
+  useEffect(() => {
+    loadChats();
+    const t = setInterval(loadChats, 12000);
+    return () => clearInterval(t);
+  }, [loadChats]);
+
+  const loadMessages = useCallback(async (chatId: string) => {
+    try {
+      const res = await api<{ messages: MessageDTO[] }>(`/api/chats/${chatId}/messages`);
+      setMessages(res.messages);
+    } catch {
+      setMessages([]);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!activeId) return;
+    loadMessages(activeId);
+    const t = setInterval(() => loadMessages(activeId), 4000);
+    return () => clearInterval(t);
+  }, [activeId, loadMessages]);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: settings.motion ? "smooth" : "auto", block: "end" });
+  }, [messages.length, activeId, settings.motion]);
+
+  const visibleChats = useMemo(() => {
+    let list = chats;
+    if (filter === "unread") list = list.filter((c) => c.unread > 0);
+    if (filter === "groups") list = list.filter((c) => c.type === "group");
+    if (filter === "channels") list = list.filter((c) => c.type === "channel");
+    if (search.trim()) {
+      const q = search.toLowerCase();
+      list = list.filter((c) => c.title.toLowerCase().includes(q) || (c.peer?.username ?? "").includes(q));
+    }
+    return list;
+  }, [chats, filter, search]);
+
+  async function openChatWith(peerId: string) {
+    try {
+      const res = await api<{ id: string }>("/api/chats", { method: "POST", body: { type: "direct", peerId } });
+      await loadChats();
+      setActiveId(res.id);
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Chat ochilmadi", "err");
+    }
+  }
+
+  async function send(kind: "text" | "image" | "video" = "text", media?: string) {
+    if (!activeId) return;
+    const text = draft.trim();
+    if (!text && !media) return;
+    setDraft("");
+    const optimistic: MessageDTO = {
+      id: `tmp-${Date.now()}`,
+      chatId: activeId,
+      senderId: user?.id ?? "",
+      sender: user ? { id: user.id, username: user.username, name: user.name, avatarUrl: user.avatarUrl, verified: user.verified, premium: user.premium, status: "online" } : null,
+      kind: media ? (kind === "video" ? "video" : "image") : "text",
+      body: text || null,
+      mediaUrl: media ?? null,
+      replyToId: reply?.id ?? null,
+      replyPreview: reply ? { id: reply.id, name: reply.sender?.name ?? "", body: reply.body ?? "" } : null,
+      forwardedFrom: null,
+      views: 0,
+      edited: false,
+      deleted: false,
+      blockHeight: null,
+      blockHash: null,
+      reactions: [],
+      createdAt: new Date().toISOString(),
+    };
+    setMessages((m) => [...m, optimistic]);
+    setReply(null);
+    setAttachOpen(false);
+    try {
+      await api(`/api/chats/${activeId}/messages`, {
+        method: "POST",
+        body: { text, kind: optimistic.kind, mediaUrl: media ?? undefined, replyToId: reply?.id ?? undefined },
+      });
+      await loadMessages(activeId);
+      loadChats();
+    } catch (e) {
+      setMessages((m) => m.filter((x) => x.id !== optimistic.id));
+      setDraft(text);
+      toast(e instanceof Error ? e.message : "Yuborilmadi", "err");
+    }
+  }
+
+  async function react(msg: MessageDTO, emoji: string) {
+    try {
+      await api(`/api/messages/${msg.id}`, { method: "PATCH", body: { emoji } });
+      setEmojiFor(null);
+      await loadMessages(msg.chatId);
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Reaksiya qo'yilmadi", "err");
+    }
+  }
+
+  async function removeMessage(msg: MessageDTO) {
+    try {
+      const res = await api<{ height: number | null }>(`/api/messages/${msg.id}`, { method: "DELETE" });
+      toast("Xabar o'chirildi", "ok");
+      await loadMessages(msg.chatId);
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "O'chirilmadi", "err");
+    }
+  }
+
+  async function createGroup() {
+    if (picked.length < 1) return toast("Kamida bitta a'zo tanlang", "err");
+    try {
+      const res = await api<{ id: string; block: { height: number } }>("/api/chats", {
+        method: "POST",
+        body: { type: "group", title: groupTitle, memberIds: picked },
+      });
+      setComposer(false);
+      setGroupTitle("");
+      setPicked([]);
+      await loadChats();
+      setActiveId(res.id);
+      toast("Guruh yaratildi", "ok");
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Guruh yaratilmadi", "err");
+    }
+  }
+
+  function onDraftChange(v: string) {
+    setDraft(v);
+    if (!activeId || !settings.typingIndicator) return;
+    if (typingTimer.current) clearTimeout(typingTimer.current);
+    api(`/api/chats/${activeId}/messages`, { method: "POST", body: { typing: true } }).catch(() => undefined);
+    typingTimer.current = setTimeout(() => undefined, 1500);
+  }
+
+  const grouped = useMemo(() => {
+    const out: { label: string; items: MessageDTO[] }[] = [];
+    for (const m of messages) {
+      const label = dayLabel(m.createdAt);
+      const last = out[out.length - 1];
+      if (last && last.label === label) last.items.push(m);
+      else out.push({ label, items: [m] });
+    }
+    return out;
+  }, [messages]);
+
+  return (
+    <div className="flex h-full">
+      {/* CHAT LIST */}
+      <section className={`flex w-full shrink-0 flex-col border-r md:w-[340px] lg:w-[380px] ${activeId ? "hidden md:flex" : "flex"}`} style={{ borderColor: "var(--border)", background: "color-mix(in srgb,var(--bg-2) 45%, transparent)" }}>
+        <div className="flex items-center gap-2 px-4 pb-2 pt-4">
+          <h1 className="font-display text-xl font-bold">Chatlar</h1>
+          <span className="chip">{visibleChats.length}</span>
+          <button onClick={() => setComposer(true)} className="btn btn-primary ml-auto !px-2.5 !py-2" title="Yangi chat">
+            <Icon name="plus" size={16} />
+          </button>
+        </div>
+
+        <div className="px-4 pb-2">
+          <div className="relative">
+            <Icon name="search" size={15} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: "var(--text-mute)" }} />
+            <input value={search} onChange={(e) => setSearch(e.target.value)} className="input !pl-9" placeholder="Chat qidirish" />
+          </div>
+        </div>
+
+        <div className="no-bar flex gap-1.5 overflow-x-auto px-4 pb-2">
+          {([["all", "Barchasi"], ["unread", "O'qilmagan"], ["groups", "Guruhlar"], ["channels", "Kanallar"]] as const).map(([k, label]) => (
+            <button
+              key={k}
+              onClick={() => setFilter(k)}
+              className="shrink-0 rounded-full px-3 py-1.5 text-[12px] font-semibold transition-colors"
+              style={filter === k ? { background: "color-mix(in srgb,var(--accent) 18%, transparent)", color: "var(--accent)" } : { background: "var(--surface-2)", color: "var(--text-dim)" }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        <div className="scroll-thin min-h-0 flex-1 overflow-y-auto px-2 pb-4">
+          {loading && Array.from({ length: 6 }).map((_, i) => <div key={i} className="shimmer mx-2 my-1.5 h-16 rounded-2xl" style={{ background: "var(--surface-2)" }} />)}
+
+          {!loading && visibleChats.length === 0 && (
+            <div className="px-4 py-10 text-center text-xs" style={{ color: "var(--text-mute)" }}>
+              Bu filtrda chat yo'q
+            </div>
+          )}
+
+          {visibleChats.map((c) => {
+            const on = c.id === activeId;
+            return (
+              <button
+                key={c.id}
+                onClick={() => setActiveId(c.id)}
+                className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors"
+                style={{ background: on ? "color-mix(in srgb,var(--accent) 12%, transparent)" : "transparent" }}
+              >
+                <div className="relative">
+                  <Avatar name={c.title} src={c.avatarUrl} size={46} status={c.type === "direct" ? c.peer?.status : undefined} />
+                  {c.type === "group" && <span className="absolute -bottom-0.5 -right-0.5 grid h-4 w-4 place-items-center rounded-full" style={{ background: "var(--surface-3)", color: "var(--accent)" }}><Icon name="users" size={10} /></span>}
+                  {c.type === "channel" && <span className="absolute -bottom-0.5 -right-0.5 grid h-4 w-4 place-items-center rounded-full" style={{ background: "var(--surface-3)", color: "var(--accent-2)" }}><Icon name="bolt" size={10} /></span>}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5">
+                    <p className="truncate text-[14px] font-bold">{c.title}</p>
+                    {c.peer?.verified && <Icon name="verified" size={12} style={{ color: "var(--accent-2)" }} />}
+                    {c.pinned && <Icon name="pin" size={11} className="ml-auto shrink-0" style={{ color: "var(--text-mute)" }} />}
+                    <span className="ml-auto shrink-0 text-[10px]" style={{ color: "var(--text-mute)" }}>
+                      {timeAgo(c.lastMessageAt)}
+                    </span>
+                  </div>
+                  <div className="mt-0.5 flex items-center gap-2">
+                    <p className="truncate text-[12px]" style={{ color: c.unread ? "var(--text)" : "var(--text-dim)" }}>
+                      {c.lastMessage?.senderId === user?.id ? "Siz: " : ""}
+                      {c.lastMessage?.kind === "image" ? "📷 rasm" : c.lastMessage?.kind === "video" ? "🎬 video" : c.lastMessage?.body ?? "Xabar yo'q"}
+                    </p>
+                    {c.unread > 0 && (
+                      <span className="ml-auto grid h-5 min-w-5 shrink-0 place-items-center rounded-full px-1.5 text-[10px] font-bold" style={{ background: c.muted ? "var(--surface-3)" : "var(--accent)", color: c.muted ? "var(--text-dim)" : "var(--accent-ink)" }}>
+                        {c.unread}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+
+          {!loading && sugg.length > 0 && (
+            <div className="mt-4 px-3">
+              <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>
+                Yangi suhbat boshlash
+              </p>
+              <div className="no-bar flex gap-2 overflow-x-auto pb-2">
+                {sugg.slice(0, 8).map((s) => (
+                  <button key={s.id} onClick={() => openChatWith(s.id)} className="flex w-[74px] shrink-0 flex-col items-center gap-1.5 rounded-2xl p-2 transition-colors hover:bg-[var(--surface-2)]">
+                    <Avatar name={s.name} src={s.avatarUrl} size={44} status={s.status} verified={s.verified} />
+                    <span className="w-full truncate text-center text-[11px]" style={{ color: "var(--text-dim)" }}>{s.name.split(" ")[0]}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* THREAD */}
+      <section className={`min-w-0 flex-1 flex-col ${activeId ? "flex" : "hidden md:flex"}`}>
+        {!active ? (
+          <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
+            <span className="spinslow grid h-24 w-24 place-items-center rounded-full" style={{ background: "color-mix(in srgb,var(--accent) 10%, transparent)", color: "var(--accent)" }}>
+              <Icon name="mesh" size={40} />
+            </span>
+            <p className="font-display text-lg font-bold">Chatni tanlang</p>
+            <p className="max-w-sm text-[13px]" style={{ color: "var(--text-dim)" }}>
+              Chapdan suhbatni oching yoki yangi guruh yarating. Yozishmalaringiz shifrlangan holda saqlanadi.
+            </p>
+            <button onClick={() => setComposer(true)} className="btn btn-primary mt-1">
+              <Icon name="plus" size={15} /> Yangi chat
+            </button>
+          </div>
+        ) : (
+          <>
+            <header className="flex h-14 shrink-0 items-center gap-3 border-b px-3 sm:px-4" style={{ borderColor: "var(--border)" }}>
+              <button onClick={() => setActiveId(null)} className="btn btn-ghost !px-2 md:hidden" aria-label="Orqaga">
+                <Icon name="arrowLeft" size={18} />
+              </button>
+              <Avatar name={active.title} src={active.avatarUrl} size={38} status={active.peer?.status} />
+              <div className="min-w-0 flex-1">
+                <p className="flex items-center gap-1 truncate text-[14px] font-bold">
+                  {active.title}
+                  {active.peer?.verified && <Icon name="verified" size={12} style={{ color: "var(--accent-2)" }} />}
+                </p>
+                <p className="truncate text-[11px]" style={{ color: "var(--text-mute)" }}>
+                  {active.type === "direct"
+                    ? active.peer?.status === "online"
+                      ? "onlayn"
+                      : `oxirgi faollik ${timeAgo(active.peer?.lastSeen ?? null)}`
+                    : `${active.membersCount} a'zo · ${active.about ?? "guruh"}`}
+                </p>
+              </div>
+              {active.type === "direct" && active.peer && (
+                <>
+                  <button
+                    onClick={() =>
+                      window.dispatchEvent(
+                        new CustomEvent("g50:call", {
+                          detail: { peer: { id: active.peer!.id, name: active.peer!.name, avatarUrl: active.peer!.avatarUrl, username: active.peer!.username }, kind: "audio" },
+                        }),
+                      )
+                    }
+                    className="btn btn-ghost !px-2.5"
+                    title="Ovozli qo'ng'iroq"
+                  >
+                    <Icon name="phone" size={18} />
+                  </button>
+                  <button
+                    onClick={() =>
+                      window.dispatchEvent(
+                        new CustomEvent("g50:call", {
+                          detail: { peer: { id: active.peer!.id, name: active.peer!.name, avatarUrl: active.peer!.avatarUrl, username: active.peer!.username }, kind: "video" },
+                        }),
+                      )
+                    }
+                    className="btn btn-primary !px-2.5"
+                    title="Video qo'ng'iroq"
+                  >
+                    <Icon name="video" size={18} />
+                  </button>
+                </>
+              )}
+              <button onClick={() => setChatInfo(true)} className="btn btn-ghost !px-2.5" title="Ma'lumot">
+                <Icon name="more" size={18} />
+              </button>
+            </header>
+
+            <div className="scroll-thin relative min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-6" style={{ backgroundImage: "var(--wallpaper)" }}>
+              {grouped.map((g) => (
+                <div key={g.label}>
+                  <div className="my-3 flex justify-center">
+                    <span className="rounded-full px-3 py-1 text-[10px] font-bold" style={{ background: "color-mix(in srgb,var(--surface) 85%, transparent)", color: "var(--text-dim)" }}>
+                      {g.label}
+                    </span>
+                  </div>
+                  <div className="mx-auto flex max-w-3xl flex-col gap-1.5">
+                    {g.items.map((m, i) => {
+                      const mine = m.senderId === user?.id;
+                      const prev = g.items[i - 1];
+                      const grouped_ = prev && prev.senderId === m.senderId;
+                      return (
+                        <div key={m.id} className={`group flex items-end gap-2 ${mine ? "justify-end" : "justify-start"}`}>
+                          {!mine && <div className="w-8 shrink-0">{!grouped_ && m.sender && <Avatar name={m.sender.name} src={m.sender.avatarUrl} size={30} />}</div>}
+                          <div className="relative max-w-[78%] sm:max-w-[62%]">
+                            {m.replyPreview && (
+                              <div className="mb-1 flex items-center gap-2 rounded-lg px-2 py-1 text-[11px]" style={{ background: "var(--surface-2)", borderLeft: "2px solid var(--accent)" }}>
+                                <span className="font-bold" style={{ color: "var(--accent)" }}>{m.replyPreview.name}</span>
+                                <span className="truncate" style={{ color: "var(--text-dim)" }}>{m.replyPreview.body}</span>
+                              </div>
+                            )}
+                            <div
+                              onDoubleClick={() => react(m, "❤")}
+                              className="px-3.5 py-2 text-[13.5px] leading-relaxed shadow-sm"
+                              style={{
+                                background: mine ? "linear-gradient(135deg, var(--accent), color-mix(in srgb,var(--accent) 62%, var(--accent-2)))" : "var(--surface-2)",
+                                color: mine ? "var(--accent-ink)" : "var(--text)",
+                                borderRadius: settings.bubbleStyle === "sharp" ? 6 : settings.bubbleStyle === "soft" ? 22 : 18,
+                                borderBottomRightRadius: mine ? 6 : undefined,
+                                borderBottomLeftRadius: mine ? undefined : 6,
+                                opacity: m.id.startsWith("tmp-") ? 0.7 : 1,
+                              }}
+                            >
+                              {!mine && !grouped_ && active.type !== "direct" && (
+                                <p className="mb-0.5 text-[11px] font-bold" style={{ color: mine ? "var(--accent-ink)" : "var(--accent)" }}>
+                                  {m.sender?.name}
+                                </p>
+                              )}
+                              {m.deleted ? (
+                                <p className="italic opacity-70">Bu xabar o'chirildi</p>
+                              ) : (
+                                <>
+                                  {m.mediaUrl && (
+                                    <div className="mb-1.5 overflow-hidden rounded-xl">
+                                      {m.kind === "video" ? (
+                                        <video src={m.mediaUrl} controls className="max-h-72 w-full object-cover" />
+                                      ) : (
+                                        // eslint-disable-next-line @next/next/no-img-element
+                                        <img src={m.mediaUrl} alt="" className="max-h-72 w-full object-cover" loading="lazy" />
+                                      )}
+                                    </div>
+                                  )}
+                                  {m.body && <p className="whitespace-pre-wrap break-words">{m.body}</p>}
+                                </>
+                              )}
+                              <p className="mt-1 flex items-center justify-end gap-1 text-[10px] opacity-70">
+                                {m.edited && <span>tahrirlangan</span>}
+                                {m.blockHash && <span title="Himoyalangan" className="inline-flex"><Icon name="lock" size={10} /></span>}
+                                {clockTime(m.createdAt)}
+                                {mine && <Icon name={settings.readReceipts ? "doubleCheck" : "check"} size={12} />}
+                              </p>
+                            </div>
+
+                            {m.reactions.length > 0 && (
+                              <div className={`mt-1 flex flex-wrap gap-1 ${mine ? "justify-end" : ""}`}>
+                                {m.reactions.map((r) => (
+                                  <button
+                                    key={r.emoji}
+                                    onClick={() => react(m, r.emoji)}
+                                    className="rounded-full px-2 py-0.5 text-[11px] font-semibold transition-transform hover:scale-105"
+                                    style={{ background: r.mine ? "color-mix(in srgb,var(--accent) 22%, transparent)" : "var(--surface-2)", color: r.mine ? "var(--accent)" : "var(--text-dim)" }}
+                                  >
+                                    {r.emoji} {r.count}
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+
+                            <div className={`absolute -top-3 ${mine ? "right-full mr-1" : "left-full ml-1"} hidden items-center gap-0.5 group-hover:flex`}>
+                              <button onClick={() => setEmojiFor(m.id)} className="btn btn-ghost !px-1.5 !py-1" title="Reaksiya">
+                                <Icon name="smile" size={14} />
+                              </button>
+                              <button onClick={() => setReply(m)} className="btn btn-ghost !px-1.5 !py-1" title="Javob">
+                                <Icon name="reply" size={14} />
+                              </button>
+                              {mine && (
+                                <button onClick={() => removeMessage(m)} className="btn btn-ghost !px-1.5 !py-1" title="O'chirish">
+                                  <Icon name="trash" size={14} />
+                                </button>
+                              )}
+                            </div>
+
+                            {emojiFor === m.id && (
+                              <div className="card pop absolute z-20 mt-1 flex gap-1 p-1.5" style={{ [mine ? "right" : "left"]: 0 }}>
+                                {QUICK_EMOJI.map((e) => (
+                                  <button key={e} onClick={() => react(m, e)} className="rounded-lg px-1.5 py-1 text-base transition-transform hover:scale-125">
+                                    {e}
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+              <div ref={endRef} />
+            </div>
+
+            <footer className="shrink-0 border-t px-3 py-3 sm:px-4" style={{ borderColor: "var(--border)" }}>
+              {reply && (
+                <div className="mb-2 flex items-center gap-2 rounded-xl px-3 py-2 text-[12px]" style={{ background: "var(--surface-2)", borderLeft: "2px solid var(--accent)" }}>
+                  <Icon name="reply" size={14} style={{ color: "var(--accent)" }} />
+                  <span className="font-bold">{reply.sender?.name}</span>
+                  <span className="truncate" style={{ color: "var(--text-dim)" }}>{reply.body ?? "media"}</span>
+                  <button onClick={() => setReply(null)} className="ml-auto" style={{ color: "var(--text-mute)" }}>
+                    <Icon name="close" size={14} />
+                  </button>
+                </div>
+              )}
+              <div className="mx-auto flex max-w-3xl items-end gap-2">
+                <div className="relative">
+                  <button onClick={() => setAttachOpen((v) => !v)} className="btn btn-ghost !px-2.5 !py-2.5" title="Biriktirish">
+                    <Icon name="clip" size={19} />
+                  </button>
+                  {attachOpen && (
+                    <div className="card pop absolute bottom-12 left-0 z-20 w-64 p-3 shadow-[var(--shadow)]">
+                      <p className="mb-2 text-[11px] font-bold uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>Media havolasi</p>
+                      <input className="input mb-2" placeholder="https://…/rasm.jpg" value={mediaUrl} onChange={(e) => setMediaUrl(e.target.value)} />
+                      <div className="flex gap-2">
+                        <button onClick={() => send("image", mediaUrl)} className="btn flex-1 !py-1.5 text-xs" disabled={!mediaUrl}>
+                          <Icon name="image" size={14} /> Rasm
+                        </button>
+                        <button onClick={() => send("video", mediaUrl)} className="btn flex-1 !py-1.5 text-xs" disabled={!mediaUrl}>
+                          <Icon name="video" size={14} /> Video
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+                <textarea
+                  rows={1}
+                  value={draft}
+                  onChange={(e) => onDraftChange(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && (settings.enterToSend ? !e.shiftKey : e.metaKey || e.ctrlKey)) {
+                      e.preventDefault();
+                      send();
+                    }
+                  }}
+                  className="input max-h-32 flex-1 resize-none !py-2.5"
+                  placeholder="Xabar yozing…"
+                />
+                <button onClick={() => send()} disabled={!draft.trim()} className="btn btn-primary !px-3.5 !py-2.5" title="Yuborish">
+                  <Icon name={draft.trim() ? "send" : "mic"} size={18} />
+                </button>
+              </div>
+              <p className="mx-auto mt-2 max-w-3xl text-[10px]" style={{ color: "var(--text-mute)" }}>
+                Enter — yuborish · Shift+Enter — yangi qator · ikki marta bosish — ❤ reaksiya
+              </p>
+            </footer>
+          </>
+        )}
+      </section>
+
+      {/* YANGI GURUH */}
+      <Modal open={composer} onClose={() => setComposer(false)} title="Yangi guruh yaratish">
+        <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>
+          Guruh nomi
+        </label>
+        <input className="input mb-4" value={groupTitle} onChange={(e) => setGroupTitle(e.target.value)} placeholder="Masalan: Oilaviy chat" />
+        <p className="mb-2 text-[11px] font-bold uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>
+          A'zolar ({picked.length} tanlandi)
+        </p>
+        <div className="scroll-thin max-h-64 space-y-1 overflow-y-auto pr-1">
+          {sugg.map((s) => {
+            const on = picked.includes(s.id);
+            return (
+              <button
+                key={s.id}
+                onClick={() => setPicked((p) => (on ? p.filter((x) => x !== s.id) : [...p, s.id]))}
+                className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors hover:bg-[var(--surface-2)]"
+                style={{ background: on ? "color-mix(in srgb,var(--accent) 12%, transparent)" : "transparent" }}
+              >
+                <Avatar name={s.name} src={s.avatarUrl} size={36} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[13px] font-semibold">{s.name}</span>
+                  <span className="block truncate text-[11px]" style={{ color: "var(--text-mute)" }}>@{s.username} · {s.city}</span>
+                </span>
+                <span className="grid h-5 w-5 place-items-center rounded-md border" style={{ borderColor: on ? "var(--accent)" : "var(--border-strong)", background: on ? "var(--accent)" : "transparent", color: "var(--accent-ink)" }}>
+                  {on && <Icon name="check" size={12} />}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="mt-4 flex justify-end gap-2">
+          <button onClick={() => setComposer(false)} className="btn">Bekor qilish</button>
+          <button onClick={createGroup} className="btn btn-primary">
+            <Icon name="plus" size={15} /> Yaratish
+          </button>
+        </div>
+      </Modal>
+
+      {/* CHAT MA'LUMOTI */}
+      <Modal open={chatInfo} onClose={() => setChatInfo(false)} title={active?.title ?? ""}>
+        {active && (
+          <div className="space-y-4">
+            <div className="flex items-center gap-4">
+              <Avatar name={active.title} src={active.avatarUrl} size={64} />
+              <div>
+                <p className="font-display text-lg font-bold">{active.title}</p>
+                <p className="text-[12px]" style={{ color: "var(--text-dim)" }}>
+                  {active.type === "direct" ? "Shaxsiy chat" : active.type === "group" ? "Guruh" : "Kanal"} · {active.membersCount} a'zo
+                </p>
+              </div>
+            </div>
+            {active.about && <p className="text-[13px]" style={{ color: "var(--text-dim)" }}>{active.about}</p>}
+            <div className="grid grid-cols-3 gap-2 text-center">
+              {[
+                ["Xabar", String(messages.length)],
+                ["Himoyalangan", String(messages.filter((m) => m.blockHash).length)],
+                ["Media", String(messages.filter((m) => m.mediaUrl).length)],
+              ].map(([k, v]) => (
+                <div key={k} className="rounded-xl px-2 py-3" style={{ background: "var(--surface-2)" }}>
+                  <p className="font-display text-lg font-bold">{v}</p>
+                  <p className="text-[10px] uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>{k}</p>
+                </div>
+              ))}
+            </div>
+            <div>
+              <p className="mb-2 text-[11px] font-bold uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>A'zolar</p>
+              <div className="space-y-1">
+                {active.members.map((m) => (
+                  <div key={m.id} className="flex items-center gap-3 rounded-xl px-2 py-1.5">
+                    <Avatar name={m.name} src={m.avatarUrl} size={32} status={m.status} />
+                    <span className="text-[13px] font-semibold">{m.name}</span>
+                    <span className="ml-auto text-[11px]" style={{ color: "var(--text-mute)" }}>@{m.username}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+      </Modal>
+    </div>
+  );
+}
+
+export function countLabel(n: number) {
+  return formatCount(n);
+}

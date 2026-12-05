@@ -1,0 +1,112 @@
+import { and, eq, sql } from "drizzle-orm";
+import { db } from "@/db";
+import { comments, follows, likes, notifications, posts, users } from "@/db/schema";
+import { requireUser } from "@/lib/auth";
+import { appendBlock } from "@/lib/ledger";
+import { addStoryView } from "@/lib/legacy";
+
+export const dynamic = "force-dynamic";
+
+type Body = {
+  action: "like" | "comment" | "follow" | "unfollow" | "share" | "story_view" | "post_view";
+  targetId?: string;
+  targetType?: "post" | "comment";
+  body?: string;
+};
+
+export async function POST(req: Request) {
+  const user = await requireUser();
+  const data = (await req.json().catch(() => ({}))) as Body;
+  const targetId = data.targetId ?? "";
+  if (!targetId) return Response.json({ error: "targetId kerak" }, { status: 400 });
+
+  if (data.action === "like") {
+    const type = data.targetType ?? "post";
+    const existing = await db
+      .select()
+      .from(likes)
+      .where(and(eq(likes.userId, user.id), eq(likes.targetId, targetId), eq(likes.targetType, type)))
+      .limit(1);
+
+    if (existing.length) {
+      await db.delete(likes).where(eq(likes.id, existing[0]!.id));
+      if (type === "post") await db.update(posts).set({ likesCount: sql`greatest(${posts.likesCount} - 1, 0)` }).where(eq(posts.id, targetId));
+      return Response.json({ ok: true, liked: false });
+    }
+
+    await db.insert(likes).values({ userId: user.id, targetId, targetType: type });
+    if (type === "post") {
+      await db.update(posts).set({ likesCount: sql`${posts.likesCount} + 1` }).where(eq(posts.id, targetId));
+      const [author] = await db.select({ authorId: posts.authorId }).from(posts).where(eq(posts.id, targetId)).limit(1);
+      if (author && author.authorId !== user.id) {
+        await db.insert(notifications).values({
+          userId: author.authorId,
+          type: "like",
+          title: `${user.name} postingizni yoqtirdi`,
+          body: "❤",
+          refId: targetId,
+        });
+      }
+    }
+    return Response.json({ ok: true, liked: true });
+  }
+
+  if (data.action === "comment") {
+    const text = (data.body ?? "").trim();
+    if (!text) return Response.json({ error: "Izoh bo'sh" }, { status: 400 });
+    const [row] = await db.insert(comments).values({ postId: targetId, userId: user.id, body: text }).returning();
+    await db.update(posts).set({ commentsCount: sql`${posts.commentsCount} + 1` }).where(eq(posts.id, targetId));
+    const block = await appendBlock({ kind: "post", refId: row!.id, payload: { event: "comment", postId: targetId, len: text.length } }).catch(() => null);
+    return Response.json({
+      ok: true,
+      comment: {
+        id: row!.id,
+        postId: targetId,
+        body: text,
+        likesCount: 0,
+        liked: false,
+        createdAt: row!.createdAt.toISOString(),
+        user: { id: user.id, username: user.username, name: user.name, avatarUrl: user.avatarUrl, verified: user.verified, premium: user.premium, status: user.status },
+      },
+      block: block ? { height: block.height } : null,
+    });
+  }
+
+  if (data.action === "follow" || data.action === "unfollow") {
+    const target = await db.select().from(users).where(eq(users.id, targetId)).limit(1);
+    if (!target.length) return Response.json({ error: "Foydalanuvchi topilmadi" }, { status: 404 });
+    if (targetId === user.id) return Response.json({ error: "O'zingizni kuzata olmaysiz" }, { status: 400 });
+
+    if (data.action === "follow") {
+      await db.insert(follows).values({ followerId: user.id, followingId: targetId }).onConflictDoNothing();
+      await db.insert(notifications).values({
+        userId: targetId,
+        type: "follow",
+        title: `${user.name} sizni kuzatmoqda`,
+        body: user.bio ?? "",
+        refId: user.id,
+      });
+      const block = await appendBlock({ kind: "profile", refId: `${user.id}:${targetId}`, payload: { event: "follow" } }).catch(() => null);
+      return Response.json({ ok: true, following: true, block: block ? { height: block.height } : null });
+    }
+    await db.delete(follows).where(and(eq(follows.followerId, user.id), eq(follows.followingId, targetId)));
+    return Response.json({ ok: true, following: false });
+  }
+
+  if (data.action === "share") {
+    await db.update(posts).set({ sharesCount: sql`${posts.sharesCount} + 1` }).where(eq(posts.id, targetId));
+    return Response.json({ ok: true });
+  }
+
+  if (data.action === "story_view") {
+    await addStoryView(targetId, user.id);
+    return Response.json({ ok: true });
+  }
+
+  if (data.action === "post_view") {
+    await db.update(posts).set({ views: sql`${posts.views} + 1` }).where(eq(posts.id, targetId));
+    return Response.json({ ok: true });
+  }
+
+  return Response.json({ error: "noma'lum action" }, { status: 400 });
+}

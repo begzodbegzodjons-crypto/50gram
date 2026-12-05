@@ -1,0 +1,49 @@
+import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "50gram — O'zbekistonning №1 super-messengeri",
+  description:
+    "Chat, feed, stories, shorts va barqaror video qo'ng'iroqlar — bitta ilovada. Maxfiyligingiz bizning ustuvorligimiz.",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#080b0f",
+  width: "device-width",
+  initialScale: 1,
+};
+
+const boot = `
+(function(){
+  try{
+    var raw = localStorage.getItem('g50-settings');
+    var s = raw ? JSON.parse(raw) : null;
+    if(!s) return;
+    var r = document.documentElement;
+    r.dataset.theme = s.theme || 'midnight';
+    r.dataset.glass = s.glass === false ? 'off' : 'on';
+    r.dataset.density = s.density || 'cozy';
+    r.dataset.motion = s.motion === false ? 'off' : 'on';
+    if(s.accent) r.style.setProperty('--accent', s.accent);
+    if(s.fontScale) r.style.setProperty('--font-scale', String(s.fontScale));
+  }catch(e){}
+})();
+`;
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="uz" data-theme="midnight" data-glass="on" data-density="cozy" data-motion="on">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet"
+        />
+        <script dangerouslySetInnerHTML={{ __html: boot }} />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}

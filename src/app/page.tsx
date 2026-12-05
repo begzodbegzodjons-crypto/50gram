@@ -1,0 +1,388 @@
+import Link from "next/link";
+import { ensureMeshCapacity } from "@/lib/mesh";
+import { ensureLegacyImport } from "@/lib/legacy";
+import { publicHealth } from "@/lib/vault";
+import { HeroVisual } from "@/components/HeroVisual";
+import { Icon } from "@/components/icons";
+import { formatCount } from "@/lib/client";
+import { isolate } from "@/modules/registry";
+
+export const dynamic = "force-dynamic";
+
+const BENTO = [
+  {
+    tag: "Yozishmalar",
+    title: "Chat, guruh va kanallar",
+    body: "Shaxsiy suhbat, guruh, kanal — javob berish, yo'naltirish, reaksiya, tahrirlash, o'chirish, o'qilganlik belgilari va «yozmoqda…» indikatori bilan.",
+    icon: "chat" as const,
+    span: "lg:col-span-3 lg:row-span-2",
+  },
+  {
+    tag: "Lenta",
+    title: "Feed, Stories va izohlar",
+    body: "24 soatlik stories, layk, izoh, joylashuv, hashtag va chiroyli profil sahifalari.",
+    icon: "image" as const,
+    span: "lg:col-span-3",
+  },
+  {
+    tag: "Video",
+    title: "Vertikal Shorts lentasi",
+    body: "Silliq o'tishli video oqim, musiqa, ko'rishlar va avtomatik ijro.",
+    icon: "shorts" as const,
+    span: "lg:col-span-2",
+  },
+  {
+    tag: "Maxfiylik",
+    title: "Shifrlangan aloqa",
+    body: "Yozishmalaringiz shifrlangan holda uzatiladi va saqlanadi.",
+    icon: "lock" as const,
+    span: "lg:col-span-2",
+  },
+  {
+    tag: "Barqarorlik",
+    title: "Yuklama oshsa ham tez",
+    body: "Tizim quvvatni o'zi kengaytiradi — siz sezmaysiz.",
+    icon: "bolt" as const,
+    span: "lg:col-span-2",
+  },
+];
+
+const CALL_POINTS = [
+  { icon: "phone" as const, t: "Ovoz har doim ustuvor", d: "Tarmoq yomonlashsa video sifati pasayadi, lekin ovoz uzilmaydi — gapirishda davom etasiz." },
+  { icon: "refresh" as const, t: "O'zini o'zi tiklaydi", d: "Uzilish aniqlansa, qo'ng'iroq siz sezmagan holda qayta ulanadi." },
+  { icon: "layers" as const, t: "Ekran ulashish", d: "Qo'ng'iroq davomida ekran, kamera va mikrofonni bir bosishda almashtiring." },
+  { icon: "sparkle" as const, t: "Cheksiz quvvat", d: "Qo'ng'iroqlar soni oshganda uzatish quvvati avtomatik kengayadi — limit yo'q." },
+];
+
+const SETTINGS_GROUPS = [
+  { icon: "palette" as const, title: "Ko'rinish", items: ["4 ta tema", "8 aksent rangi", "5 chat foni", "Shisha (glass) effekti", "Shrift o'lchami 85–125%", "Zichlik rejimi"] },
+  { icon: "lock" as const, title: "Maxfiylik", items: ["Yopiq profil", "Oxirgi faollik", "Kim yoza oladi", "O'qilganlik belgilari", "Ikki bosqichli himoya"] },
+  { icon: "bell" as const, title: "Bildirishnomalar", items: ["Shaxsiy / guruh / kanal", "Ovoz va vibratsiya", "Xabar mazmunini yashirish", "Tungi rejim"] },
+  { icon: "bolt" as const, title: "Ulanish", items: ["Sinxronizatsiya", "Xavfsiz saqlash", "Traffik tejash", "Video avto-ijro", "Aqlli tiklash"] },
+];
+
+export default async function LandingPage() {
+  await isolate("core", () => ensureLegacyImport(), null);
+  await isolate("mesh", () => ensureMeshCapacity(), null);
+  const health = await isolate("core", publicHealth, {
+    status: "degraded",
+    headline: "Tizim tekshirilmoqda",
+    responseMs: 0,
+    callResponseMs: 0,
+    uptimePct: 0,
+    callQuality: 98,
+    protection: "Shifrlangan",
+    community: 0,
+    activity: 0,
+    services: [],
+    assurance: ["Tizim holati hozircha cheklangan — birozdan so'ng qayta urinib ko'ring."],
+  });
+
+  return (
+    <div className="min-h-screen">
+      {/* NAV */}
+      <header className="sticky top-0 z-50 border-b backdrop-blur-xl" style={{ borderColor: "var(--border)", background: "color-mix(in srgb, var(--bg) 78%, transparent)" }}>
+        <div className="mx-auto flex max-w-7xl items-center gap-4 px-5 py-3">
+          <Link href="/" className="flex items-center gap-2.5">
+            <span className="grid h-9 w-9 place-items-center rounded-[11px] font-display text-[15px] font-bold" style={{ background: "linear-gradient(135deg,var(--accent),var(--accent-2))", color: "var(--accent-ink)" }}>
+              50
+            </span>
+            <span className="font-display text-lg font-bold tracking-tight">
+              gram<span style={{ color: "var(--accent)" }}>.</span>
+            </span>
+          </Link>
+          <nav className="ml-6 hidden items-center gap-1 text-sm lg:flex">
+            {[
+              ["#imkoniyatlar", "Imkoniyatlar"],
+              ["#qongiroqlar", "Qo'ng'iroqlar"],
+              ["#maxfiylik", "Maxfiylik"],
+              ["#sozlamalar", "Sozlamalar"],
+            ].map(([href, label]) => (
+              <a key={href} href={href} className="rounded-lg px-3 py-2 font-medium transition-colors hover:bg-[var(--surface-2)]" style={{ color: "var(--text-dim)" }}>
+                {label}
+              </a>
+            ))}
+          </nav>
+          <div className="ml-auto flex items-center gap-2">
+            <a href="/login" className="btn btn-ghost hidden sm:inline-flex">Kirish</a>
+            <a href="/register" className="btn btn-primary">
+              Bepul boshlash
+              <Icon name="chevron" size={15} />
+            </a>
+          </div>
+        </div>
+      </header>
+
+      {/* HERO */}
+      <section className="relative overflow-hidden">
+        <div className="grid-noise absolute inset-0 -z-10 opacity-40" />
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-16 pt-14 lg:grid-cols-[1.05fr_0.95fr] lg:pb-24 lg:pt-20">
+          <div className="rise">
+            <span className="chip" style={{ borderColor: "color-mix(in srgb,var(--accent) 40%, transparent)", color: "var(--accent)" }}>
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full opacity-75" style={{ background: "var(--accent)" }} />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full" style={{ background: "var(--accent)" }} />
+              </span>
+              {health.headline} · {health.responseMs} ms javob
+            </span>
+            <h1 className="mt-5 text-[clamp(2.6rem,6.4vw,4.6rem)] font-bold leading-[0.98]">
+              O'zbekistonning
+              <br />
+              <span style={{ color: "var(--accent)" }}>№1 super</span>-messenjeri
+            </h1>
+            <p className="mt-5 max-w-xl text-[15px] leading-relaxed" style={{ color: "var(--text-dim)" }}>
+              <strong style={{ color: "var(--text)" }}>50gram</strong> — yozishma, guruh va kanallar, feed va stories, vertikal shorts
+              hamda barqaror ovozli va video qo'ng'iroqlar bitta ilovada. Chiroyli, tez va maxfiy.
+            </p>
+
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <a href="/register" className="btn btn-primary !px-5 !py-3 !text-[15px]">
+                Hisob ochish — 30 soniya
+                <Icon name="chevron" size={16} />
+              </a>
+              <a href="/login" className="btn !px-5 !py-3 !text-[15px]">
+                <Icon name="phone" size={15} />
+                Telefon bilan kirish
+              </a>
+            </div>
+
+            <dl className="mt-9 grid max-w-2xl grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
+              {[
+                { k: "Jamoa", v: formatCount(health.community) },
+                { k: "Yozishma va post", v: formatCount(health.activity) },
+                { k: "Javob tezligi", v: `${health.responseMs} ms` },
+                { k: "Barqarorlik", v: `${health.uptimePct}%` },
+              ].map((s) => (
+                <div key={s.k}>
+                  <dt className="text-[11px] uppercase tracking-[0.09em]" style={{ color: "var(--text-mute)" }}>{s.k}</dt>
+                  <dd className="font-display text-2xl font-bold tabular-nums">{s.v}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          <div className="relative">
+            <div className="absolute -inset-8 -z-10 hidden lg:block">
+              <div className="absolute inset-0 rounded-full opacity-70 blur-3xl" style={{ background: "radial-gradient(50% 50% at 60% 40%, color-mix(in srgb,var(--accent) 24%, transparent), transparent 70%)" }} />
+              <div className="spinslow absolute inset-6 rounded-full border" style={{ borderColor: "color-mix(in srgb,var(--text) 8%, transparent)" }} />
+              <div className="spinslow absolute inset-16 rounded-full border" style={{ borderColor: "color-mix(in srgb,var(--accent) 14%, transparent)", animationDuration: "40s" }} />
+            </div>
+            <HeroVisual />
+          </div>
+        </div>
+      </section>
+
+      {/* BENTO */}
+      <section id="imkoniyatlar" className="mx-auto max-w-7xl px-5 py-16">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.14em]" style={{ color: "var(--accent)" }}>Bitta ilova — uch dunyo</p>
+            <h2 className="mt-2 text-[clamp(1.8rem,3.6vw,2.6rem)] font-bold">Hamma narsa joyida. Hech narsa kesilmagan.</h2>
+          </div>
+          <p className="max-w-md text-sm" style={{ color: "var(--text-dim)" }}>
+            Yozishma, lenta va qisqa videolar bir joyda — ilova bo'ylab qidiruv, bildirishnomalar va sozlamalar ham yagona.
+          </p>
+        </div>
+
+        <div className="grid gap-4 lg:grid-cols-6">
+          {BENTO.map((b, i) => (
+            <article key={b.title} className={`card group relative overflow-hidden p-6 transition-transform duration-300 hover:-translate-y-1 ${b.span}`} style={{ animation: `rise .5s ${i * 0.06}s both` }}>
+              <div className="absolute -right-16 -top-16 h-40 w-40 rounded-full opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-100" style={{ background: "color-mix(in srgb,var(--accent) 30%, transparent)" }} />
+              <span className="grid h-11 w-11 place-items-center rounded-xl" style={{ background: "var(--surface-2)", color: "var(--accent)" }}>
+                <Icon name={b.icon} size={20} />
+              </span>
+              <p className="mt-4 text-[11px] font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>{b.tag}</p>
+              <h3 className="mt-1.5 text-xl font-bold">{b.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed" style={{ color: "var(--text-dim)" }}>{b.body}</p>
+              {i === 0 && (
+                <ul className="mt-4 grid gap-2 text-[13px] sm:grid-cols-2">
+                  {["Javob berish va yo'naltirish", "Emoji reaksiyalar", "Guruh rollari: egasi/admin", "O'qildi ✓✓ belgilari", "Yozmoqda… indikatori", "Xabarni tahrirlash/o'chirish"].map((f) => (
+                    <li key={f} className="flex items-center gap-2" style={{ color: "var(--text-dim)" }}>
+                      <span style={{ color: "var(--accent)" }}><Icon name="check" size={14} /></span>
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* CALLS */}
+      <section id="qongiroqlar" className="border-y py-20" style={{ borderColor: "var(--border)", background: "color-mix(in srgb, var(--bg-2) 55%, transparent)" }}>
+        <div className="mx-auto max-w-7xl px-5">
+          <div className="grid items-center gap-10 lg:grid-cols-[1fr_0.9fr]">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.14em]" style={{ color: "var(--accent)" }}>Qo'ng'iroqlar</p>
+              <h2 className="mt-2 text-[clamp(1.9rem,4vw,2.8rem)] font-bold leading-tight">Video muzlamaydi. Ovoz yo'qolmaydi.</h2>
+              <p className="mt-4 text-[15px] leading-relaxed" style={{ color: "var(--text-dim)" }}>
+                Aloqa yomonlashganda 50gram sifatni o'zi moslaydi: avval ovoz kanalini saqlaydi, keyin videoni tiklaydi. Uzilish bo'lsa,
+                qo'ng'iroq o'z-o'zidan qayta ulanadi — siz hech narsa qilmaysiz.
+              </p>
+              <div className="mt-7 space-y-3">
+                {CALL_POINTS.map((f) => (
+                  <div key={f.t} className="flex gap-3">
+                    <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl" style={{ background: "var(--surface-2)", color: "var(--accent)" }}>
+                      <Icon name={f.icon} size={17} />
+                    </span>
+                    <div>
+                      <p className="text-sm font-bold">{f.t}</p>
+                      <p className="text-[13px]" style={{ color: "var(--text-dim)" }}>{f.d}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="card relative overflow-hidden p-6">
+              <div className="absolute inset-0 -z-10 opacity-70" style={{ background: "radial-gradient(70% 70% at 70% 20%, color-mix(in srgb,var(--accent) 18%, transparent), transparent 70%)" }} />
+              <div className="flex items-center gap-3">
+                <span className="relative grid h-14 w-14 place-items-center rounded-2xl" style={{ background: "var(--surface-2)", color: "var(--accent)" }}>
+                  <span className="pulsering absolute inset-0 rounded-2xl" />
+                  <Icon name="video" size={24} />
+                </span>
+                <div>
+                  <p className="text-sm font-bold">Jonli qo'ng'iroq sifati</p>
+                  <p className="text-[11.5px]" style={{ color: "var(--text-mute)" }}>o'rtacha {health.callResponseMs} ms javob</p>
+                </div>
+                <span className="ml-auto font-display text-3xl font-bold" style={{ color: "var(--accent)" }}>{health.callQuality}</span>
+              </div>
+
+              <div className="mt-5 space-y-3">
+                {[
+                  ["Ovoz kanali", 99, "ustuvor"],
+                  ["Video oqimi", 92, "adaptiv"],
+                  ["Ulanish barqarorligi", health.uptimePct > 99 ? 99 : health.uptimePct, "kuzatilmoqda"],
+                ].map(([k, v, note]) => (
+                  <div key={String(k)}>
+                    <div className="mb-1 flex items-center justify-between text-[12px]">
+                      <span className="font-semibold">{k}</span>
+                      <span style={{ color: "var(--text-mute)" }}>{note} · {v}%</span>
+                    </div>
+                    <div className="h-1.5 overflow-hidden rounded-full" style={{ background: "var(--surface-3)" }}>
+                      <span className="block h-full rounded-full" style={{ width: `${v}%`, background: "linear-gradient(90deg,var(--accent),var(--accent-2))" }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <p className="mt-5 flex items-center gap-2 text-[11.5px]" style={{ color: "var(--text-dim)" }}>
+                <Icon name="shield" size={14} style={{ color: "var(--accent)" }} />
+                Aqlli tiklash doim faol — uzilishlarni tizim o'zi bartaraf etadi.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* PRIVACY */}
+      <section id="maxfiylik" className="mx-auto max-w-7xl px-5 py-20">
+        <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr]">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.14em]" style={{ color: "var(--accent)" }}>Maxfiylik</p>
+            <h2 className="mt-2 text-[clamp(1.9rem,4vw,2.8rem)] font-bold leading-tight">Sizning siringiz — sizniki</h2>
+            <p className="mt-4 text-[15px] leading-relaxed" style={{ color: "var(--text-dim)" }}>
+              Kim sizga yoza olishini, oxirgi faollikingizni ko'rishini va profilingizni kim kuzatishini o'zingiz belgilaysiz.
+              Ichki tizim tafsilotlari esa hech qachon ochiqlanmaydi.
+            </p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {health.assurance.map((a, i) => (
+              <div key={a} className="card flex items-start gap-3 p-4" style={{ animation: `rise .5s ${i * 0.07}s both` }}>
+                <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl" style={{ background: "color-mix(in srgb,var(--accent) 14%, transparent)", color: "var(--accent)" }}>
+                  <Icon name="lock" size={15} />
+                </span>
+                <p className="text-[13px] leading-relaxed" style={{ color: "var(--text-dim)" }}>{a}</p>
+              </div>
+            ))}
+            <div className="card flex items-start gap-3 p-4 sm:col-span-2">
+              <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl" style={{ background: "color-mix(in srgb,var(--accent) 14%, transparent)", color: "var(--accent)" }}>
+                <Icon name="users" size={15} />
+              </span>
+              <div>
+                <p className="text-[13px] font-bold">Nazorat sizda</p>
+                <p className="mt-0.5 text-[12.5px]" style={{ color: "var(--text-dim)" }}>
+                  Yopiq profil, «faqat kuzatuvchilarim yoza oladi», o'qilganlik belgilarini o'chirish, ikki bosqichli himoya va
+                  hisobni bir zumda butunlay o'chirish.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SETTINGS */}
+      <section id="sozlamalar" className="border-y py-20" style={{ borderColor: "var(--border)", background: "color-mix(in srgb, var(--bg-2) 55%, transparent)" }}>
+        <div className="mx-auto max-w-7xl px-5">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.14em]" style={{ color: "var(--accent)" }}>Sozlamalar</p>
+              <h2 className="mt-2 text-[clamp(1.8rem,3.6vw,2.6rem)] font-bold">Har bir piksel sizniki</h2>
+            </div>
+            <p className="max-w-md text-sm" style={{ color: "var(--text-dim)" }}>
+              30 dan ortiq parametr: tema, aksent, fon, shrift, maxfiylik, bildirishnoma va ulanish rejimlari — hammasi bir zumda qo'llanadi.
+            </p>
+          </div>
+
+          <div className="mt-9 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+            {SETTINGS_GROUPS.map((g, i) => (
+              <div key={g.title} className="card p-5" style={{ animation: `rise .5s ${i * 0.07}s both` }}>
+                <div className="flex items-center gap-2.5">
+                  <span className="grid h-9 w-9 place-items-center rounded-xl" style={{ background: "var(--surface-2)", color: "var(--accent)" }}>
+                    <Icon name={g.icon} size={17} />
+                  </span>
+                  <h3 className="text-sm font-bold">{g.title}</h3>
+                </div>
+                <ul className="mt-3 space-y-1.5 text-[13px]" style={{ color: "var(--text-dim)" }}>
+                  {g.items.map((it) => (
+                    <li key={it} className="flex items-start gap-2">
+                      <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full" style={{ background: "var(--accent)" }} />
+                      {it}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="mx-auto max-w-7xl px-5 py-20">
+        <div className="card relative overflow-hidden px-7 py-12 text-center sm:px-14">
+          <div className="absolute inset-0 -z-10 opacity-60" style={{ background: "radial-gradient(70% 120% at 50% 0%, color-mix(in srgb,var(--accent) 22%, transparent), transparent 70%)" }} />
+          <h2 className="mx-auto max-w-2xl text-[clamp(1.9rem,4.2vw,3rem)] font-bold leading-tight">
+            Birinchi xabaringiz <span style={{ color: "var(--accent)" }}>{health.responseMs} ms</span> da yetib boradi.
+          </h2>
+          <p className="mx-auto mt-4 max-w-xl text-sm" style={{ color: "var(--text-dim)" }}>
+            Ro'yxatdan o'tish bepul: telefon raqamingizni kiriting, tasdiqlash kodi darhol keladi va 30 soniyada tayyor.
+          </p>
+          <div className="mt-7 flex flex-wrap justify-center gap-3">
+            <a href="/register" className="btn btn-primary !px-6 !py-3 !text-[15px]">Hisob ochish</a>
+            <a href="/login" className="btn !px-6 !py-3 !text-[15px]">Telefon bilan kirish</a>
+          </div>
+        </div>
+      </section>
+
+      <footer className="border-t" style={{ borderColor: "var(--border)" }}>
+        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-5 py-10 md:flex-row md:items-center">
+          <div className="flex items-center gap-2.5">
+            <span className="grid h-8 w-8 place-items-center rounded-[10px] font-display text-[13px] font-bold" style={{ background: "linear-gradient(135deg,var(--accent),var(--accent-2))", color: "var(--accent-ink)" }}>
+              50
+            </span>
+            <span className="font-display font-bold">gram.</span>
+            <span className="text-xs" style={{ color: "var(--text-mute)" }}>© {new Date().getFullYear()} · Toshkent</span>
+          </div>
+          <div className="flex flex-wrap gap-5 text-xs md:ml-auto" style={{ color: "var(--text-dim)" }}>
+            <a href="#imkoniyatlar" className="hover:text-[var(--accent)]">Imkoniyatlar</a>
+            <a href="#qongiroqlar" className="hover:text-[var(--accent)]">Qo'ng'iroqlar</a>
+            <a href="#maxfiylik" className="hover:text-[var(--accent)]">Maxfiylik</a>
+            <a href="/login" className="hover:text-[var(--accent)]">Kirish</a>
+            <a href="/register" className="hover:text-[var(--accent)]">Ro'yxatdan o'tish</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
