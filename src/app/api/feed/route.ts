@@ -68,6 +68,7 @@ export async function POST(req: Request) {
   const [row] = await insertReturning(posts, {
       authorId: user.id,
       kind,
+      title: (body.title ?? "").trim() ? (body.title ?? "").trim().slice(0, 200) : null,
       caption: body.caption?.trim() || null,
       mediaUrl: mediaUrl || "https://images.pexels.com/photos/39662656/pexels-photo-39662656.jpeg?auto=compress&cs=tinysrgb&h=900&w=1200&fit=crop",
       thumbUrl: body.thumbUrl ?? null,

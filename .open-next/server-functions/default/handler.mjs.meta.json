@@ -5317,7 +5317,7 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/chunks/_1tb1k_wmwolwi._.js": {
-      "bytes": 12324,
+      "bytes": 12390,
       "imports": [],
       "format": "cjs"
     },
@@ -12481,7 +12481,7 @@
           "bytesInOutput": 5364
         },
         ".open-next/server-functions/default/.next/server/chunks/_1tb1k_wmwolwi._.js": {
-          "bytesInOutput": 16213
+          "bytesInOutput": 16292
         },
         ".open-next/server-functions/default/.next/server/chunks/_next-internal_server_app_api_feed_route_actions_1clgxjvpr-rg5.js": {
           "bytesInOutput": 311
@@ -13156,7 +13156,7 @@
           "bytesInOutput": 101227
         }
       },
-      "bytes": 6727865
+      "bytes": 6727944
     }
   }
 }
