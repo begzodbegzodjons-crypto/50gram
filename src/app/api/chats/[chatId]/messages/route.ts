@@ -49,13 +49,6 @@ export async function GET(req: Request, ctx: Ctx) {
 export async function POST(req: Request, ctx: Ctx) {
   const user = await requireUser();
   const { chatId } = await ctx.params;
-  const member = await db
-    .select()
-    .from(chatMembers)
-    .where(and(eq(chatMembers.chatId, chatId), eq(chatMembers.userId, user.id)))
-    .limit(1);
-  if (!member.length) return Response.json({ error: "forbidden" }, { status: 403 });
-
   const body = (await req.json().catch(() => ({}))) as {
     text?: string;
     kind?: string;
@@ -77,16 +70,26 @@ export async function POST(req: Request, ctx: Ctx) {
   const kind = body.kind ?? "text";
   if (!text && !body.mediaUrl) return Response.json({ error: "Bo'sh xabar yuborib bo'lmaydi" }, { status: 400 });
 
-  const [chatRow] = await db.select().from(chats).where(eq(chats.id, chatId)).limit(1);
-
-  // Bloklash + maxfiylik: direct chat uchun BITTA JOIN so'rov (oldin 4-5 ta ketma-ket edi)
-  if (chatRow?.type === "direct") {
-    const peerRows = await db
+  // RAUND 1: a'zoligim+chat turi VA peer sozlamalari PARALLEL
+  const [checkRows, peerRows] = await Promise.all([
+    db
+      .select({ myRole: chatMembers.role, chatType: chats.type })
+      .from(chatMembers)
+      .innerJoin(chats, eq(chats.id, chatMembers.chatId))
+      .where(and(eq(chatMembers.chatId, chatId), eq(chatMembers.userId, user.id)))
+      .limit(1),
+    db
       .select({ peerId: chatMembers.userId, settings: users.settings, name: users.name })
       .from(chatMembers)
       .innerJoin(users, eq(users.id, chatMembers.userId))
       .where(and(eq(chatMembers.chatId, chatId), sql`${chatMembers.userId} <> ${user.id}`))
-      .limit(1);
+      .limit(1),
+  ]);
+  if (!checkRows[0]) return Response.json({ error: "forbidden" }, { status: 403 });
+  const chatType = checkRows[0]!.chatType;
+
+  // Bloklash + maxfiylik (direct chat)
+  if (chatType === "direct") {
     const peer = peerRows[0];
     if (peer) {
       if (await isBlockedBetween(user.id, peer.peerId)) {
@@ -110,7 +113,10 @@ export async function POST(req: Request, ctx: Ctx) {
   }
 
   const msgId = newId();
-  const [row] = await insertReturning(messages, {
+
+  // RAUND 2: barcha yozuvlar PARALLEL (insert, chat update, ledger queue, bildirishnoma)
+  await Promise.all([
+    db.insert(messages).values({
       id: msgId,
       chatId,
       senderId: user.id,
@@ -119,19 +125,18 @@ export async function POST(req: Request, ctx: Ctx) {
       mediaUrl: body.mediaUrl ?? null,
       replyToId: body.replyToId ?? null,
       forwardedFrom: body.forwardedFrom ?? null,
-    });
-
-  await db.update(chats).set({ lastMessageAt: new Date() }).where(eq(chats.id, chatId));
-
-  // Ledger navbatiga (tez): muhrlash fon rejimida bajariladi
-  await queueBlock({ kind: "chat", refId: row!.id, payload: { chatId, senderId: user.id, kind, len: text.length, at: Date.now() } }).catch(() => undefined);
-
-  // Boshqa a'zolarga bildirishnoma
-  const others = await db.select({ userId: chatMembers.userId }).from(chatMembers).where(eq(chatMembers.chatId, chatId));
-  const noteRows = others
-    .filter((o) => o.userId !== user.id)
-    .map((o) => ({ userId: o.userId, type: "message", title: user.name, body: text.slice(0, 90) || (kind === "image" ? "📷 rasm" : "🎬 video"), refId: chatId }));
-  if (noteRows.length) await db.insert(notifications).values(noteRows).catch(() => undefined);
+      createdAt: new Date(),
+    }),
+    db.update(chats).set({ lastMessageAt: new Date() }).where(eq(chats.id, chatId)),
+    queueBlock({ kind: "chat", refId: msgId, payload: { chatId, senderId: user.id, kind, len: text.length, at: Date.now() } }).catch(() => undefined),
+    db
+      .execute(
+        sql`INSERT INTO ng_notifications (id, user_id, type, title, body, ref_id, created_at)
+            SELECT ${newId()}, cm.user_id, 'message', ${user.name}, ${text.slice(0, 90) || (kind === "image" ? "📷 rasm" : "🎬 video")}, ${chatId}, NOW(3)
+            FROM ng_chat_members cm WHERE cm.chat_id = ${chatId} AND cm.user_id <> ${user.id}`,
+      )
+      .catch(() => undefined),
+  ]);
 
   invalidate("chats:");
   // Javobda qayta o'qish YO'Q (mijozda optimistic message bor, polling yangilaydi) — 2-3 so'rov tejaldi

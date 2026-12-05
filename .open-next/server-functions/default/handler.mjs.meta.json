@@ -4998,7 +4998,7 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/chunks/_1e6dc3ppiqb-s._.js": {
-      "bytes": 10556,
+      "bytes": 10638,
       "imports": [],
       "format": "cjs"
     },
@@ -12511,7 +12511,7 @@
           "bytesInOutput": 328
         },
         ".open-next/server-functions/default/.next/server/chunks/_1e6dc3ppiqb-s._.js": {
-          "bytesInOutput": 13670
+          "bytesInOutput": 13718
         },
         ".open-next/server-functions/default/.next/server/chunks/src_lib_dto_ts_1fl5p4-ac9i8a._.js": {
           "bytesInOutput": 8091
@@ -13237,7 +13237,7 @@
           "bytesInOutput": 101227
         }
       },
-      "bytes": 6735434
+      "bytes": 6735482
     }
   }
 }
