@@ -1,0 +1,13 @@
+{
+  // STAGING: yangi ilova alohida Worker'da sinovdan o'tkaziladi (production'ga tegmaydi)
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "gram50-new",
+  "main": ".open-next/worker/index.js",
+  "compatibility_date": "2026-11-10",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "vars": { "APP_ENV": "production", "MODULE_ISOLATION": "isolated-v1" },
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "50gram-files" }],
+  "observability": { "enabled": true }
+  // Sirlar (qo'lda, bir marta): wrangler secret put TIDB_DATABASE_URL / OWNER_KEY / TURN_STATIC_AUTH_SECRET
+}

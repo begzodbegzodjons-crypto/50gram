@@ -1,0 +1,28 @@
+{
+  // CUTOVER: production Worker nomi "50gram" — mavjud sirlar (TIDB_DATABASE_URL, JWT_SECRET,
+  // VAULT_MASTER_KEY, TURN_*) va R2/DO bindinglari MEROS bo'lib o'tadi.
+  // Eski DO migratsiya zanjiri to'liq saqlangan (hech narsa orphan qolmaydi).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "50gram",
+  "main": ".open-next/worker/index.js",
+  "compatibility_date": "2026-11-10",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "50gram-files" }],
+  "durable_objects": {
+    "bindings": [
+      { "name": "SPIDERWEB", "class_name": "SpiderwebSignaling" },
+      { "name": "QALQON", "class_name": "QalqonDO" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["UserSocket"] },
+    { "tag": "v2", "new_sqlite_classes": ["SecFirewall"] },
+    { "tag": "v206", "new_sqlite_classes": ["SpiderwebSignalingDO"] },
+    { "tag": "v212", "new_sqlite_classes": ["RelayRoom"] },
+    { "tag": "v300", "deleted_classes": ["UserSocket", "SecFirewall", "SpiderwebSignalingDO", "RelayRoom"], "new_sqlite_classes": ["LiveHub"] },
+    { "tag": "v301", "deleted_classes": ["LiveHub"], "new_sqlite_classes": ["SpiderwebSignaling"] },
+    { "tag": "v316", "new_sqlite_classes": ["QalqonDO"] }
+  ],
+  "observability": { "enabled": true }
+}
