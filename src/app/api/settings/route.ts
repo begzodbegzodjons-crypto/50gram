@@ -43,6 +43,11 @@ export async function PATCH(req: Request) {
     if (typeof body[key] === "string") patch[key] = body[key] as string;
   }
 
+  // Profil rasmi yangilansa — lentada ko'rsatish uchun vaqt belgilanadi
+  if (typeof body.avatarUrl === "string" && body.avatarUrl.trim() && body.avatarUrl !== user.avatarUrl) {
+    patch.avatarUpdatedAt = new Date();
+  }
+
   if (typeof body.username === "string") {
     const uname = body.username.trim().toLowerCase().replace(/^@/, "");
     if (!/^[a-z0-9_]{3,24}$/.test(uname)) return Response.json({ error: "Login formati noto'g'ri" }, { status: 400 });

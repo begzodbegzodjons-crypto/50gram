@@ -197,3 +197,28 @@ export const WALLPAPERS = [
 export function mergeSettings(raw: unknown): Settings {
   return { ...DEFAULT_SETTINGS, ...((raw as Partial<Settings>) ?? {}) };
 }
+
+/** Lenta elementlari: e'lon/maqola/rasm postlari, story'lar va yangi profil rasmlari. */
+export type LentaItem =
+  | {
+      type: "post";
+      id: string;
+      kind: string;
+      title: string | null;
+      text: string | null;
+      mediaUrl: string | null;
+      thumbUrl: string | null;
+      mediaType: string;
+      hashtags: string[];
+      location: string | null;
+      views: number;
+      likes: number;
+      liked: boolean;
+      commentsCount: number;
+      reactions: { emoji: string; count: number; mine: boolean }[];
+      author: UserLite;
+      createdAt: string;
+      comments: { id: string; body: string; createdAt: string; user: UserLite }[];
+    }
+  | { type: "story"; id: string; userId: string; mediaUrl: string; caption: string | null; author: UserLite; createdAt: string; views: number }
+  | { type: "avatar"; id: string; userId: string; avatarUrl: string; author: UserLite; createdAt: string };

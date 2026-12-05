@@ -52,6 +52,7 @@ export const users = mysqlTable(
     premium: boolean("premium").notNull().default(false),
     status: varchar("status", { length: 16 }).notNull().default("offline"),
     lastSeen: timestamp("last_seen", { mode: "date" }),
+    avatarUpdatedAt: timestamp("avatar_updated_at", { mode: "date" }),
     settings: json("settings").$type<Record<string, unknown>>(),
     createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
   },
@@ -191,7 +192,8 @@ export const posts = mysqlTable(
   {
     id: varchar("id", { length: 36 }).primaryKey().$defaultFn(uid),
     authorId: varchar("author_id", { length: 36 }).notNull(),
-    kind: varchar("kind", { length: 12 }).notNull().default("feed"),
+    kind: varchar("kind", { length: 16 }).notNull().default("feed"),
+    title: varchar("title", { length: 200 }),
     caption: text("caption"),
     mediaUrl: varchar("media_url", { length: 1024 }).notNull(),
     thumbUrl: varchar("thumb_url", { length: 1024 }),
@@ -211,6 +213,18 @@ export const posts = mysqlTable(
     createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
   },
   (t) => [index("ngx_posts_kind_idx").on(t.kind, t.createdAt), index("ngx_posts_author_idx").on(t.authorId, t.createdAt)],
+);
+
+export const postReactions = mysqlTable(
+  "ng_post_reactions",
+  {
+    id: varchar("id", { length: 36 }).primaryKey().$defaultFn(uid),
+    postId: varchar("post_id", { length: 36 }).notNull(),
+    userId: varchar("user_id", { length: 36 }).notNull(),
+    emoji: varchar("emoji", { length: 32 }).notNull().default("❤"),
+    createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("ngx_post_reactions_triple").on(t.postId, t.userId, t.emoji), index("ngx_post_reactions_post").on(t.postId)],
 );
 
 export const comments = mysqlTable(

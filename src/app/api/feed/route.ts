@@ -3,6 +3,7 @@ import { db, insertReturning, updateReturning } from "@/db";
 import { posts, users } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { fetchPosts, invalidate, memo } from "@/lib/dto";
+import { buildLenta } from "@/lib/lenta";
 import { appendBlock } from "@/lib/ledger";
 
 export const dynamic = "force-dynamic";
@@ -10,7 +11,15 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
   const user = await requireUser();
   const url = new URL(req.url);
-  const kind = (url.searchParams.get("kind") ?? "feed") as "feed" | "short" | "story";
+  const kindParam = url.searchParams.get("kind") ?? "feed";
+
+  // LENTA: butun ilova bo'ylab yagona taymlayn (e'lon, maqola, rasm + story + yangi avatar)
+  if (kindParam === "lenta") {
+    const items = await buildLenta(user.id, Number(url.searchParams.get("limit") ?? 30));
+    return Response.json({ kind: "lenta", items });
+  }
+
+  const kind = kindParam as "feed" | "short" | "story";
   const authorId = url.searchParams.get("authorId") ?? undefined;
   const limit = Number(url.searchParams.get("limit") ?? 24);
   const offset = Number(url.searchParams.get("offset") ?? 0);
@@ -32,7 +41,8 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const user = await requireUser();
   const body = (await req.json().catch(() => ({}))) as {
-    kind?: "feed" | "short" | "story";
+    kind?: "feed" | "short" | "story" | "announcement" | "article";
+    title?: string;
     caption?: string;
     mediaUrl?: string;
     mediaType?: "image" | "video";
@@ -44,6 +54,11 @@ export async function POST(req: Request) {
 
   const kind = body.kind ?? "feed";
   const mediaUrl = body.mediaUrl?.trim();
+  const allowed = ["feed", "short", "story", "announcement", "article"];
+  if (!allowed.includes(kind)) return Response.json({ error: "Noto'g'ri tur" }, { status: 400 });
+  if ((kind === "announcement" || kind === "article") && !(body.title ?? "").trim()) {
+    return Response.json({ error: kind === "article" ? "Maqola sarlavhasi kerak" : "E'lon sarlavhasi kerak" }, { status: 400 });
+  }
   if (kind !== "story" && !mediaUrl && !(body.caption ?? "").trim()) {
     return Response.json({ error: "Media yoki matn kiriting" }, { status: 400 });
   }
@@ -73,6 +88,7 @@ export async function POST(req: Request) {
   if (block) await db.update(posts).set({ blockHash: block.hash }).where(eq(posts.id, row!.id));
   invalidate("feed:");
   invalidate("stories:");
+  invalidate("lenta:");
 
   await db
     .update(users)

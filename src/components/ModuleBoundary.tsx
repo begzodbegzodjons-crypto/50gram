@@ -48,7 +48,8 @@ export class ModuleBoundary extends Component<Props, State> {
 
 const ROUTE_MODULE: [string, ModuleId, string][] = [
   ["/app/chats", "chat", "Yozishmalar"],
-  ["/app/feed", "feed", "Feed"],
+  ["/app/feed", "feed", "Lenta"],
+  ["/app/lenta", "feed", "Lenta"],
   ["/app/shorts", "shorts", "Shorts"],
   ["/app/people", "people", "Odamlar"],
   ["/app/media", "calls", "Qo'ng'iroqlar"],

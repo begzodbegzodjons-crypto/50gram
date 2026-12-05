@@ -16,7 +16,7 @@ const OWNER_HREFS: Record<string, string> = { mesh: "/app/console/mesh", media: 
 
 const NAV: NavItem[] = [
   { href: "/app/chats", label: "Chatlar", icon: "chat", key: "chats", primary: true },
-  { href: "/app/feed", label: "Feed", icon: "feed", key: "feed", primary: true },
+  { href: "/app/lenta", label: "Lenta", icon: "feed", key: "feed", primary: true },
   { href: "/app/shorts", label: "Shorts", icon: "shorts", key: "shorts", primary: true },
   { href: "/app/media", label: "MediaGrid", icon: "video", key: "media" },
   { href: "/app/people", label: "Odamlar", icon: "people", key: "people" },

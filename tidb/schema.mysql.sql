@@ -29,6 +29,7 @@ CREATE TABLE IF NOT EXISTS ng_users (
   premium         TINYINT(1)   NOT NULL DEFAULT 0,
   status          VARCHAR(16)  NOT NULL DEFAULT 'offline',
   last_seen       DATETIME(3)  NULL,
+  avatar_updated_at DATETIME(3) NULL,
   settings        JSON         NULL,
   created_at      DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   UNIQUE KEY ngx_uq_users_username (username),
@@ -143,7 +144,8 @@ CREATE TABLE IF NOT EXISTS ng_reactions (
 CREATE TABLE IF NOT EXISTS ng_posts (
   id            CHAR(36)   NOT NULL PRIMARY KEY,
   author_id     CHAR(36)   NOT NULL,
-  kind          VARCHAR(12) NOT NULL DEFAULT 'feed',
+  kind          VARCHAR(16) NOT NULL DEFAULT 'feed',
+  title         VARCHAR(200) NULL,
   caption       TEXT       NULL,
   media_url     VARCHAR(1024) NOT NULL,
   thumb_url     VARCHAR(1024) NULL,
@@ -163,6 +165,16 @@ CREATE TABLE IF NOT EXISTS ng_posts (
   created_at    DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   KEY ngx_idx_posts_kind_created (kind, created_at),
   KEY ngx_idx_posts_author (author_id, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS ng_post_reactions (
+  id         CHAR(36)   NOT NULL PRIMARY KEY,
+  post_id    CHAR(36)   NOT NULL,
+  user_id    CHAR(36)   NOT NULL,
+  emoji      VARCHAR(32) NOT NULL DEFAULT '❤',
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  UNIQUE KEY ngx_post_reactions_triple (post_id, user_id, emoji),
+  KEY ngx_post_reactions_post (post_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS ng_comments (

@@ -1,6 +1,6 @@
 import { and, eq, sql } from "drizzle-orm";
 import { db, insertReturning, updateReturning } from "@/db";
-import { comments, follows, likes, notifications, posts, users } from "@/db/schema";
+import { comments, follows, likes, notifications, postReactions, posts, users } from "@/db/schema";
 import { isBlockedBetween } from "@/lib/blocks";
 import { requireUser } from "@/lib/auth";
 import { appendBlock } from "@/lib/ledger";
@@ -10,7 +10,7 @@ import { addStoryView } from "@/lib/legacy";
 export const dynamic = "force-dynamic";
 
 type Body = {
-  action: "like" | "comment" | "follow" | "unfollow" | "share" | "story_view" | "post_view" | "delete_post" | "delete_comment";
+  action: "like" | "comment" | "follow" | "unfollow" | "share" | "story_view" | "post_view" | "delete_post" | "delete_comment" | "react_post";
   targetId?: string;
   targetType?: "post" | "comment";
   body?: string;
@@ -21,6 +21,22 @@ export async function POST(req: Request) {
   const data = (await req.json().catch(() => ({}))) as Body;
   const targetId = data.targetId ?? "";
   if (!targetId) return Response.json({ error: "targetId kerak" }, { status: 400 });
+
+  if (data.action === "react_post") {
+    const emoji = String((data as { emoji?: string }).emoji ?? "❤").slice(0, 8);
+    const existing = await db
+      .select()
+      .from(postReactions)
+      .where(and(eq(postReactions.postId, targetId), eq(postReactions.userId, user.id), eq(postReactions.emoji, emoji)))
+      .limit(1);
+    if (existing.length) {
+      await db.delete(postReactions).where(eq(postReactions.id, existing[0]!.id));
+      return Response.json({ ok: true, removed: emoji });
+    }
+    const { newId } = await import("@/lib/crypto");
+    await db.insert(postReactions).values({ id: newId(), postId: targetId, userId: user.id, emoji });
+    return Response.json({ ok: true, added: emoji });
+  }
 
   if (data.action === "delete_post") {
     const rows = await db.select().from(posts).where(eq(posts.id, targetId)).limit(1);
