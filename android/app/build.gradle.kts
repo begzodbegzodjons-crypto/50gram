@@ -1,6 +1,6 @@
 import java.util.Properties
 
-val storePass = System.getenv("APK_STORE_PASSWORD") ?: "gram50-release-2026"
+val storePass = System.getenv("APK_STORE_PASSWORD")?.takeIf { it.isNotBlank() } ?: "gram50-release-2026"
 val keystoreFile = file("release.keystore")
 
 plugins {
