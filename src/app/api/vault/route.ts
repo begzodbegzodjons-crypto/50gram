@@ -7,7 +7,7 @@ import { meshSnapshot } from "@/lib/mesh";
 import { relaySnapshot } from "@/lib/rtc";
 import { ARCHITECTURE, isOwner, ownerKey } from "@/lib/vault";
 import { ensureLegacyImport, legacyStats } from "@/lib/legacy";
-import { bootstrapAll } from "@/lib/tidb-bootstrap";
+import { bootstrapStage, type Stage } from "@/lib/tidb-bootstrap";
 
 export const dynamic = "force-dynamic";
 
@@ -48,12 +48,13 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  const body = (await req.json().catch(() => ({}))) as { action?: string; key?: string };
+  const body = (await req.json().catch(() => ({}))) as { action?: string; key?: string; stage?: string };
 
   // BOOTSTRAP: jadvallar hali mavjud emasligi mumkin → sessiyasiz, faqat maxfiy kalit bilan
   if (body.action === "bootstrap" && typeof body.key === "string" && body.key === ownerKey()) {
-    const res = await bootstrapAll();
-    return Response.json({ ok: true, bootstrap: res });
+    const st = ["ddl", "alter", "relax", "migrate", "verify", "all"].includes(String(body.stage)) ? String(body.stage) : "all";
+    const res = await bootstrapStage(st as Stage);
+    return Response.json({ ok: true, stage: st, bootstrap: res });
   }
 
   const me = await requireUser();

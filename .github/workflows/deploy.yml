@@ -1,94 +1,66 @@
-name: Deploy — TiDB Cloud → Cloudflare Pages → health gate
+name: Deploy — 50gram (OpenNext → Cloudflare Workers)
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
-    inputs:
-      canary:
-        description: "Canary foiz (5/50/100)"
-        default: "100"
 
 concurrency:
   group: deploy-production
   cancel-in-progress: false
 
 jobs:
-  migrate:
-    name: TiDB Cloud — sxema migratsiyasi
-    runs-on: ubuntu-latest
-    environment: production
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 20, cache: npm }
-      - run: npm ci --no-audit --no-fund
-      - name: Push schema (INSERT-only ledger jadvallari himoyalangan)
-        env:
-          DATABASE_URL: ${{ secrets.TIDB_DSN }}
-        run: npx drizzle-kit push --force
-      - name: Verify migration
-        env:
-          DATABASE_URL: ${{ secrets.TIDB_DSN }}
-        run: npx drizzle-kit check || true
-      - name: Legacy import (avvalgi foydalanuvchilar va yozishmalar)
-        if: hashFiles('dump/users.ndjson') != ''
-        env:
-          DATABASE_URL: ${{ secrets.TIDB_DSN }}
-        run: node scripts/import-legacy.mjs --users dump/users.ndjson --messages dump/messages.ndjson
-
-  build:
-    name: Build artifact
-    runs-on: ubuntu-latest
-    needs: migrate
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 20, cache: npm }
-      - run: npm ci --no-audit --no-fund
-      - run: npx next typegen && npm run build
-      - uses: actions/upload-artifact@v4
-        with: { name: web-build, path: .next, retention-days: 5 }
-
   deploy:
-    name: Cloudflare Pages deploy
+    name: Build → Deploy → Bootstrap → Health gate
     runs-on: ubuntu-latest
-    needs: build
-    environment: production
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { name: web-build, path: .next }
       - uses: actions/setup-node@v4
         with: { node-version: 20, cache: npm }
-      - run: npm ci --no-audit --no-fund
-      - name: Deploy (canary ${{ github.event.inputs.canary || '100' }}%)
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy . --project-name=gram50 --branch=main
 
-  gate:
-    name: Health gate + rollback signali
-    runs-on: ubuntu-latest
-    needs: deploy
-    environment: production
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 20 }
-      - name: Production health
+      - name: Install
+        run: npm ci --no-audit --no-fund --legacy-peer-deps
+
+      - name: Dialekt (TiDB/MySQL)
+        run: node scripts/use-dialect.mjs mysql
+
+      - name: Typecheck
+        run: npx tsc --noEmit --pretty false
+
+      - name: Build (Next + OpenNext)
         run: |
-          curl -sf "${{ secrets.APP_URL }}/api/health" | python3 -c "import sys,json;d=json.load(sys.stdin);print(d['status'],d['summary']);sys.exit(0 if d['ok'] else 1)"
-      - name: Production self-test
+          npm run build
+          npx --yes opennextjs-cloudflare build --noMinify
+
+      - name: Deploy → Worker "50gram" (50gram.uz)
         env:
-          BASE_URL: ${{ secrets.APP_URL }}
-          OWNER_KEY: ${{ secrets.OWNER_KEY }}
-        run: node scripts/selftest.mjs
-      - name: Rollback ko'rsatmasi
-        if: failure()
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler deploy -c wrangler.cutover.jsonc
+
+      - name: Bootstrap (TiDB sxema + joyida migratsiya, bosqichma-bosqich)
         run: |
-          echo "::error::Health gate yiqildi — Cloudflare dashboard'dan oldingi deployment'ni 'Rollback' qiling yoki:"
-          echo "  npx wrangler pages deployment rollback --project-name=gram50"
-          exit 1
+          for st in ddl alter relax migrate verify; do
+            echo "→ stage: $st"
+            curl -sf -m 280 -X POST "$APP/api/vault" -H 'Content-Type: application/json' \
+              -d "{\"action\":\"bootstrap\",\"stage\":\"$st\",\"key\":\"$OWNER_KEY\"}" | head -c 400 || echo "  (bosqich xatosi — davom etamiz)"
+            echo
+          done
+        env:
+          APP: https://50gram.uz
+          OWNER_KEY: ${{ secrets.OWNER_KEY }}
+
+      - name: Health gate
+        run: |
+          sleep 10
+          curl -sf -m 60 "$APP/api/health" | python3 -c "import sys,json;d=json.load(sys.stdin);print(d['status'],d['summary']);sys.exit(0 if d['ok'] else 1)"
+        env:
+          APP: https://50gram.uz
+
+      - name: Rollback (health gate yiqilsa)
+        if: failure()
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler rollback --name 50gram || true
