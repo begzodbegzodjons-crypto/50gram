@@ -3,6 +3,7 @@ import { db, insertReturning, updateReturning } from "@/db";
 import { comments, follows, likes, notifications, posts, users } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { appendBlock } from "@/lib/ledger";
+import { invalidate } from "@/lib/dto";
 import { addStoryView } from "@/lib/legacy";
 
 export const dynamic = "force-dynamic";
@@ -31,7 +32,8 @@ export async function POST(req: Request) {
     if (existing.length) {
       await db.delete(likes).where(eq(likes.id, existing[0]!.id));
       if (type === "post") await db.update(posts).set({ likesCount: sql`greatest(${posts.likesCount} - 1, 0)` }).where(eq(posts.id, targetId));
-      return Response.json({ ok: true, liked: false });
+      invalidate("posts:");
+    return Response.json({ ok: true, liked: false });
     }
 
     await insertReturning(likes, { userId: user.id, targetId, targetType: type });
@@ -57,6 +59,7 @@ export async function POST(req: Request) {
     const [row] = await insertReturning(comments, { postId: targetId, userId: user.id, body: text });
     await db.update(posts).set({ commentsCount: sql`${posts.commentsCount} + 1` }).where(eq(posts.id, targetId));
     const block = await appendBlock({ kind: "post", refId: row!.id, payload: { event: "comment", postId: targetId, len: text.length } }).catch(() => null);
+    invalidate("posts:");
     return Response.json({
       ok: true,
       comment: {

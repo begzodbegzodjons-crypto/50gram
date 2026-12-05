@@ -138,6 +138,10 @@ export async function fetchChatMessages(chatId: string, userId: string, opts: { 
 }
 
 export async function fetchChats(userId: string): Promise<ChatDTO[]> {
+  return memo(`chats:${userId}`, 8_000, () => fetchChatsRaw(userId));
+}
+
+async function fetchChatsRaw(userId: string): Promise<ChatDTO[]> {
   const memberships = await db.select().from(chatMembers).where(eq(chatMembers.userId, userId));
   if (!memberships.length) return [];
   const chatIds = memberships.map((m) => m.chatId);
@@ -212,6 +216,11 @@ export async function fetchChats(userId: string): Promise<ChatDTO[]> {
 }
 
 export async function fetchPosts(userId: string, kind: "feed" | "short" | "story", opts: { limit?: number; offset?: number; authorId?: string } = {}) {
+  const key = `posts:${kind}:${userId}:${opts.limit ?? 24}:${opts.offset ?? 0}:${opts.authorId ?? ""}`;
+  return memo(key, kind === "story" ? 25_000 : 15_000, () => fetchPostsRaw(userId, kind, opts));
+}
+
+async function fetchPostsRaw(userId: string, kind: "feed" | "short" | "story", opts: { limit?: number; offset?: number; authorId?: string } = {}) {
   const conds = [eq(posts.kind, kind)];
   if (opts.authorId) conds.push(eq(posts.authorId, opts.authorId));
   if (kind === "story") conds.push(or(sql`${posts.expiresAt} is null`, gt(posts.expiresAt, new Date()))!);
@@ -227,20 +236,13 @@ export async function fetchPosts(userId: string, kind: "feed" | "short" | "story
   const authorMap = await loadUsers(rows.map((r) => r.authorId));
   const postIds = rows.map((r) => r.id);
 
-  const likeRows = await db
-    .select()
-    .from(likes)
-    .where(and(inArray(likes.targetId, postIds), eq(likes.userId, userId), eq(likes.targetType, "post")));
+  const [likeRows, followRows, commentRows] = await Promise.all([
+    db.select().from(likes).where(and(inArray(likes.targetId, postIds), eq(likes.userId, userId), eq(likes.targetType, "post"))),
+    db.select().from(follows).where(eq(follows.followerId, userId)),
+    db.select().from(comments).where(inArray(comments.postId, postIds)).orderBy(desc(comments.createdAt)),
+  ]);
   const likedSet = new Set(likeRows.map((l) => l.targetId));
-
-  const followRows = await db.select().from(follows).where(eq(follows.followerId, userId));
   const followingSet = new Set(followRows.map((f) => f.followingId));
-
-  const commentRows = await db
-    .select()
-    .from(comments)
-    .where(inArray(comments.postId, postIds))
-    .orderBy(desc(comments.createdAt));
   const commentUsers = await loadUsers(commentRows.map((c) => c.userId));
   const commentMap = new Map<string, CommentDTO[]>();
   for (const c of commentRows) {

@@ -24068,7 +24068,7 @@ var require_load_manifest_external = __commonJS({
         return '{"version":4,"routes":{"/_global-error":{"routeType":"page","response":"complete","compute":"static","htmlSize":8891,"experimentalBypassFor":[{"type":"header","key":"next-action"},{"type":"header","key":"content-type","value":"multipart/form-data;.*"}],"initialRevalidateSeconds":false,"srcRoute":"/_global-error","dataRoute":"/_global-error.rsc","allowHeader":["host","x-matched-path","x-prerender-revalidate","x-prerender-revalidate-if-generated","x-next-revalidated-tags","x-next-revalidate-tag-token"]},"/_not-found":{"initialStatus":404,"routeType":"page","response":"complete","compute":"static","htmlSize":10660,"experimentalBypassFor":[{"type":"header","key":"next-action"},{"type":"header","key":"content-type","value":"multipart/form-data;.*"}],"initialRevalidateSeconds":false,"srcRoute":"/_not-found","dataRoute":"/_not-found.rsc","allowHeader":["host","x-matched-path","x-prerender-revalidate","x-prerender-revalidate-if-generated","x-next-revalidated-tags","x-next-revalidate-tag-token"]}},"dynamicRoutes":{},"notFoundRoutes":[],"preview":{"previewModeId":"93cc5f709ed2437c239f084d1a3a76a0","previewModeSigningKey":"2b779693a88c1514025fb96c28271c2328e50dcbe9db30752d5af241e5697b00","previewModeEncryptionKey":"769667555106a50fa959c956950d608a6badd8b99915d2641504aca448f1c5a3"}}';
       }
       if (path3.endsWith("/build-manifest.json")) {
-        return '{"pages":{"/_app":[]},"devFiles":[],"polyfillFiles":["static/chunks/0cz1d0mv5g_q7.js"],"lowPriorityFiles":["static/gzDd5pfrcAFGMOydEJOpO/_buildManifest.js","static/gzDd5pfrcAFGMOydEJOpO/_ssgManifest.js","static/gzDd5pfrcAFGMOydEJOpO/_clientMiddlewareManifest.js"],"rootMainFiles":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js","static/chunks/turbopack-2u1d16houkiyo.js"],"rootMainFilesTree":{},"pagesChunkGroupBootstrapParams":{"/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/_not-found/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/_global-error/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/chats/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/console/diagnostics/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/console/media/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/console/mesh/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/contacts/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/feed/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/media/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/mesh/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/people/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/settings/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/shorts/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/u/[username]/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/vault/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/login/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/register/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]}},"chunkLoadingGlobal":"TURBOPACK"}';
+        return '{"pages":{"/_app":[]},"devFiles":[],"polyfillFiles":["static/chunks/0cz1d0mv5g_q7.js"],"lowPriorityFiles":["static/VLdw3auNX5RbxL5crlMKG/_buildManifest.js","static/VLdw3auNX5RbxL5crlMKG/_ssgManifest.js","static/VLdw3auNX5RbxL5crlMKG/_clientMiddlewareManifest.js"],"rootMainFiles":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js","static/chunks/turbopack-2u1d16houkiyo.js"],"rootMainFilesTree":{},"pagesChunkGroupBootstrapParams":{"/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/_not-found/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/_global-error/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/chats/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/console/diagnostics/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/console/media/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/console/mesh/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/contacts/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/feed/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/media/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/mesh/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/people/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/settings/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/shorts/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/u/[username]/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/app/vault/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/login/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]},"/register/page":{"otherChunks":["static/chunks/310vm2bl3xxpt.js","static/chunks/1d-3ziz_810o8.js","static/chunks/39_j1bdzreq0m.js","static/chunks/0gy1dczh8t-w0.js"],"runtimeModuleIds":[94553]}},"chunkLoadingGlobal":"TURBOPACK"}';
       }
       if (path3.endsWith("/app-path-routes-manifest.json")) {
         return '{"/_global-error/page":"/_global-error","/_not-found/page":"/_not-found","/api/auth/route":"/api/auth","/api/chats/[chatId]/messages/route":"/api/chats/[chatId]/messages","/api/chats/route":"/api/chats","/api/contacts/route":"/api/contacts","/api/download/apk/route":"/api/download/apk","/api/feed/route":"/api/feed","/api/health/route":"/api/health","/api/interactions/route":"/api/interactions","/api/media/route":"/api/media","/api/mesh/route":"/api/mesh","/api/messages/[id]/route":"/api/messages/[id]","/api/rtc/[action]/route":"/api/rtc/[action]","/api/search/route":"/api/search","/api/settings/route":"/api/settings","/api/users/route":"/api/users","/api/vault/route":"/api/vault","/app/chats/page":"/app/chats","/app/console/diagnostics/page":"/app/console/diagnostics","/app/console/media/page":"/app/console/media","/app/console/mesh/page":"/app/console/mesh","/app/contacts/page":"/app/contacts","/app/feed/page":"/app/feed","/app/media/page":"/app/media","/app/mesh/page":"/app/mesh","/app/page":"/app","/app/people/page":"/app/people","/app/settings/page":"/app/settings","/app/shorts/page":"/app/shorts","/app/u/[username]/page":"/app/u/[username]","/app/vault/page":"/app/vault","/login/page":"/login","/page":"/","/register/page":"/register"}';
@@ -24103,10 +24103,10 @@ var require_load_manifest_external = __commonJS({
       if (path3.endsWith("/server/app/login/page/react-loadable-manifest.json")) {
         return "{}";
       }
-      if (path3.endsWith("/server/app/app/page/react-loadable-manifest.json")) {
+      if (path3.endsWith("/server/app/_not-found/page/react-loadable-manifest.json")) {
         return "{}";
       }
-      if (path3.endsWith("/server/app/_not-found/page/react-loadable-manifest.json")) {
+      if (path3.endsWith("/server/app/app/page/react-loadable-manifest.json")) {
         return "{}";
       }
       if (path3.endsWith("/server/app/_global-error/page/react-loadable-manifest.json")) {
@@ -72261,10 +72261,10 @@ var require_e6dc3ppiqb_s = __commonJS({
       async function M(e2, t2, r2, v2, I2, R2, x2) {
         let M2 = await y.prepare(e2, t2, { srcPage: v2, multiZoneDraftMode: I2 });
         if (!M2) return t2.statusCode = 400, t2.end("Bad Request"), null == r2.waitUntil || r2.waitUntil.call(r2, Promise.resolve()), null;
-        let { buildId: E, deploymentId: C, params: T, nextConfig: U, parsedUrl: A, isDraftMode: P, prerenderManifest: k, routerServerContext: O, isOnDemandRevalidate: S, revalidateOnlyGenerated: q, resolvedPathname: D, clientReferenceManifest: j, serverActionsManifest: H, previewProps: $ } = M2, _ = (0, l.f)(v2), N = !!k.routes[D] && (y.isDev || (0, b.f)(D, y.cacheOwner, k.routes[D])), F = !!(k.dynamicRoutes[_] || N), G = async () => ((null == O ? void 0 : O.render404) ? await O.render404(e2, t2, A, false) : t2.end("This page could not be found"), null);
+        let { buildId: E, deploymentId: C, params: T, nextConfig: U, parsedUrl: A, isDraftMode: P, prerenderManifest: k, routerServerContext: O, isOnDemandRevalidate: S, revalidateOnlyGenerated: q, resolvedPathname: D, clientReferenceManifest: j, serverActionsManifest: H, previewProps: $ } = M2, N = (0, l.f)(v2), _ = !!k.routes[D] && (y.isDev || (0, b.f)(D, y.cacheOwner, k.routes[D])), F = !!(k.dynamicRoutes[N] || _), G = async () => ((null == O ? void 0 : O.render404) ? await O.render404(e2, t2, A, false) : t2.end("This page could not be found"), null);
         if (F && !P) {
-          let e3 = k.dynamicRoutes[_];
-          if (e3 && false === e3.fallback && !N) {
+          let e3 = k.dynamicRoutes[N];
+          if (e3 && false === e3.fallback && !_) {
             if (U.adapterPath) return await G();
             throw new f.NoFallbackError();
           }
@@ -72305,7 +72305,7 @@ var require_e6dc3ppiqb_s = __commonJS({
             Q && F || i2.delete(w.M), !s3.cacheControl || t2.getHeader("Cache-Control") || i2.get("Cache-Control") || i2.set("Cache-Control", (0, p.f)(s3.cacheControl)), await (0, h.f)(z, X, new Response(s3.value.body, { headers: i2, status: s3.value.status || 200 }));
             return;
           } catch (a2) {
-            if (a2 instanceof f.NoFallbackError || await y.onRequestError(e2, a2, { routerKind: "App Router", routePath: _, routeType: "route", revalidateReason: (0, c.f)({ isStaticGeneration: null !== L, isOnDemandRevalidate: S }) }, false, O), F) throw a2;
+            if (a2 instanceof f.NoFallbackError || await y.onRequestError(e2, a2, { routerKind: "App Router", routePath: N, routeType: "route", revalidateReason: (0, c.f)({ isStaticGeneration: null !== L, isOnDemandRevalidate: S }) }, false, O), F) throw a2;
             if (t2.headersSent) {
               if (s2) {
                 let e3 = a2 instanceof Error ? a2 : Error("Unknown app route error");
@@ -72322,7 +72322,7 @@ var require_e6dc3ppiqb_s = __commonJS({
               let a2 = K.getRootSpanAttributes();
               if (!a2) return;
               if (a2.get("next.span_type") !== d.q.handleRequest) return console.warn(`Unexpected root span type '${a2.get("next.span_type")}'. Please report this Next.js issue https://github.com/vercel/next.js`);
-              let r3 = a2.get("next.route") || _, n3 = `${B} ${r3}`;
+              let r3 = a2.get("next.route") || N, n3 = `${B} ${r3}`;
               s2.setAttributes({ "next.route": r3, "http.route": r3, "next.span_name": n3 }), s2.updateName(n3), x2 && x2 !== s2 && (x2.setAttribute("http.route", r3), x2.updateName(n3));
             })();
           }
@@ -72363,6 +72363,7 @@ var require_e6dc3ppiqb_s = __commonJS({
         await r.r.update(s.chats).set({ lastMessageAt: /* @__PURE__ */ new Date() }).where((0, t.u)(s.chats.id, d));
         let f = await (0, l.X)({ kind: "chat", refId: w.id, payload: { chatId: d, senderId: u2.id, kind: m, len: h.length, at: Date.now() } }).catch(() => null);
         for (let e3 of (f && await r.r.update(s.messages).set({ blockHeight: f.height, blockHash: f.hash }).where((0, t.u)(s.messages.id, w.id)), await r.r.select({ userId: s.chatMembers.userId }).from(s.chatMembers).where((0, t.u)(s.chatMembers.chatId, d)))) e3.userId !== u2.id && await r.r.insert(s.notifications).values({ userId: e3.userId, type: "message", title: u2.name, body: h.slice(0, 90) || ("image" === m ? "\u{1F4F7} rasm" : "\u{1F3AC} video"), refId: d });
+        (0, n.N)("chats:");
         let b = await (0, n.I)(d, u2.id, { since: new Date(w.createdAt.getTime() - 1e3).toISOString(), limit: 5 });
         return Response.json({ message: b[b.length - 1] ?? null, block: f });
       }
@@ -72414,6 +72415,9 @@ var require_src_lib_dto_ts_1fl5p4_ac9i8a = __commonJS({
         return l2.reverse(), m(l2, d2);
       }
       async function c(e2) {
+        return n(`chats:${e2}`, 8e3, () => h(e2));
+      }
+      async function h(e2) {
         let d2 = await r.r.select().from(i.chatMembers).where((0, t.u)(i.chatMembers.userId, e2));
         if (!d2.length) return [];
         let n2 = d2.map((e3) => e3.chatId), l2 = await r.r.select().from(i.chats).where((0, t.y)(i.chats.id, n2)).orderBy((0, a.A)(i.chats.lastMessageAt)), u2 = await r.r.select({ m: i.chatMembers, u: i.users }).from(i.chatMembers).innerJoin(i.users, (0, t.u)(i.users.id, i.chatMembers.userId)).where((0, t.y)(i.chatMembers.chatId, n2)), c2 = await r.r.select().from(i.messages).where((0, t.y)(i.messages.chatId, n2)).orderBy((0, a.A)(i.messages.createdAt)).limit(300), h2 = /* @__PURE__ */ new Map();
@@ -72421,28 +72425,31 @@ var require_src_lib_dto_ts_1fl5p4_ac9i8a = __commonJS({
           let t2 = h2.get(e3.chatId) ?? [];
           t2.length < 6 && t2.push(e3), h2.set(e3.chatId, t2);
         }
-        let p = new Map((await r.r.select({ chatId: i.messages.chatId, c: s.B`count(*)` }).from(i.messages).innerJoin(i.chatMembers, (0, t.b)((0, t.u)(i.chatMembers.chatId, i.messages.chatId), (0, t.u)(i.chatMembers.userId, e2))).where((0, t.b)((0, t.y)(i.messages.chatId, n2), s.B`${i.messages.senderId} <> ${e2}`, s.B`${i.messages.createdAt} > coalesce(${i.chatMembers.lastReadAt}, ${i.chatMembers.joinedAt})`)).groupBy(i.messages.chatId)).map((e3) => [e3.chatId, e3.c])), f = new Map((await m(l2.map((e3) => h2.get(e3.id)?.[0]).filter(Boolean), e2)).map((e3) => [e3.chatId, e3]));
+        let f2 = new Map((await r.r.select({ chatId: i.messages.chatId, c: s.B`count(*)` }).from(i.messages).innerJoin(i.chatMembers, (0, t.b)((0, t.u)(i.chatMembers.chatId, i.messages.chatId), (0, t.u)(i.chatMembers.userId, e2))).where((0, t.b)((0, t.y)(i.messages.chatId, n2), s.B`${i.messages.senderId} <> ${e2}`, s.B`${i.messages.createdAt} > coalesce(${i.chatMembers.lastReadAt}, ${i.chatMembers.joinedAt})`)).groupBy(i.messages.chatId)).map((e3) => [e3.chatId, e3.c])), p2 = new Map((await m(l2.map((e3) => h2.get(e3.id)?.[0]).filter(Boolean), e2)).map((e3) => [e3.chatId, e3]));
         return l2.map((t2) => {
           let a2 = u2.filter((e3) => e3.m.chatId === t2.id).map((e3) => o(e3.u)), s2 = a2.find((t3) => t3.id !== e2) ?? null, r2 = Date.now();
-          return { id: t2.id, type: t2.type, title: t2.title ?? s2?.name ?? "Chat", avatarUrl: t2.avatarUrl ?? s2?.avatarUrl ?? null, about: t2.about, membersCount: t2.membersCount, members: a2, peer: s2, lastMessage: f.get(t2.id) ?? null, unread: p.get(t2.id) ?? 0, pinned: d2.find((e3) => e3.chatId === t2.id)?.pinned ?? false, muted: d2.find((e3) => e3.chatId === t2.id)?.muted ?? false, typing: false, lastMessageAt: t2.lastMessageAt?.toISOString() ?? null, lastActiveAgo: r2 };
+          return { id: t2.id, type: t2.type, title: t2.title ?? s2?.name ?? "Chat", avatarUrl: t2.avatarUrl ?? s2?.avatarUrl ?? null, about: t2.about, membersCount: t2.membersCount, members: a2, peer: s2, lastMessage: p2.get(t2.id) ?? null, unread: f2.get(t2.id) ?? 0, pinned: d2.find((e3) => e3.chatId === t2.id)?.pinned ?? false, muted: d2.find((e3) => e3.chatId === t2.id)?.muted ?? false, typing: false, lastMessageAt: t2.lastMessageAt?.toISOString() ?? null, lastActiveAgo: r2 };
         });
       }
-      async function h(e2, d2, n2 = {}) {
+      async function f(e2, t2, a2 = {}) {
+        return n(`posts:${t2}:${e2}:${a2.limit ?? 24}:${a2.offset ?? 0}:${a2.authorId ?? ""}`, "story" === t2 ? 25e3 : 15e3, () => p(e2, t2, a2));
+      }
+      async function p(e2, d2, n2 = {}) {
         let m2 = [(0, t.u)(i.posts.kind, d2)];
         n2.authorId && m2.push((0, t.u)(i.posts.authorId, n2.authorId)), "story" === d2 && m2.push((0, t.F)(s.B`${i.posts.expiresAt} is null`, (0, t.H)(i.posts.expiresAt, /* @__PURE__ */ new Date())));
         let u2 = await r.r.select().from(i.posts).where((0, t.b)(...m2)).orderBy((0, a.A)(i.posts.createdAt)).limit(n2.limit ?? 24).offset(n2.offset ?? 0);
         if (!u2.length) return [];
-        let c2 = await l(u2.map((e3) => e3.authorId)), p = u2.map((e3) => e3.id), f = new Set((await r.r.select().from(i.likes).where((0, t.b)((0, t.y)(i.likes.targetId, p), (0, t.u)(i.likes.userId, e2), (0, t.u)(i.likes.targetType, "post")))).map((e3) => e3.targetId)), I = new Set((await r.r.select().from(i.follows).where((0, t.u)(i.follows.followerId, e2))).map((e3) => e3.followingId)), g = await r.r.select().from(i.comments).where((0, t.y)(i.comments.postId, p)).orderBy((0, a.A)(i.comments.createdAt)), w = await l(g.map((e3) => e3.userId)), y = /* @__PURE__ */ new Map();
+        let c2 = await l(u2.map((e3) => e3.authorId)), h2 = u2.map((e3) => e3.id), [f2, I, g] = await Promise.all([r.r.select().from(i.likes).where((0, t.b)((0, t.y)(i.likes.targetId, h2), (0, t.u)(i.likes.userId, e2), (0, t.u)(i.likes.targetType, "post"))), r.r.select().from(i.follows).where((0, t.u)(i.follows.followerId, e2)), r.r.select().from(i.comments).where((0, t.y)(i.comments.postId, h2)).orderBy((0, a.A)(i.comments.createdAt))]), w = new Set(f2.map((e3) => e3.targetId)), y = new Set(I.map((e3) => e3.followingId)), b = await l(g.map((e3) => e3.userId)), A = /* @__PURE__ */ new Map();
         for (let e3 of g) {
-          let t2 = w.get(e3.userId), a2 = { id: e3.id, postId: e3.postId, body: e3.body, likesCount: e3.likesCount, liked: false, createdAt: e3.createdAt.toISOString(), user: t2 ? o(t2) : { id: e3.userId, username: "user", name: "Foydalanuvchi", avatarUrl: null, verified: false, premium: false, status: "offline" } }, s2 = y.get(e3.postId) ?? [];
-          s2.unshift(a2), y.set(e3.postId, s2);
+          let t2 = b.get(e3.userId), a2 = { id: e3.id, postId: e3.postId, body: e3.body, likesCount: e3.likesCount, liked: false, createdAt: e3.createdAt.toISOString(), user: t2 ? o(t2) : { id: e3.userId, username: "user", name: "Foydalanuvchi", avatarUrl: null, verified: false, premium: false, status: "offline" } }, s2 = A.get(e3.postId) ?? [];
+          s2.unshift(a2), A.set(e3.postId, s2);
         }
         return u2.map((e3) => {
           let t2 = c2.get(e3.authorId);
-          return { id: e3.id, kind: e3.kind, caption: e3.caption, mediaUrl: e3.mediaUrl, thumbUrl: e3.thumbUrl, mediaType: e3.mediaType, location: e3.location, music: e3.music, hashtags: e3.hashtags ?? [], durationSec: e3.durationSec, views: e3.views, likesCount: e3.likesCount, commentsCount: e3.commentsCount, sharesCount: e3.sharesCount, liked: f.has(e3.id), saved: false, author: t2 ? o(t2, { isFollowing: I.has(t2.id) }) : { id: e3.authorId, username: "user", name: "Foydalanuvchi", avatarUrl: null, verified: false, premium: false, status: "offline" }, comments: y.get(e3.id) ?? [], blockHash: e3.blockHash, createdAt: e3.createdAt.toISOString() };
+          return { id: e3.id, kind: e3.kind, caption: e3.caption, mediaUrl: e3.mediaUrl, thumbUrl: e3.thumbUrl, mediaType: e3.mediaType, location: e3.location, music: e3.music, hashtags: e3.hashtags ?? [], durationSec: e3.durationSec, views: e3.views, likesCount: e3.likesCount, commentsCount: e3.commentsCount, sharesCount: e3.sharesCount, liked: w.has(e3.id), saved: false, author: t2 ? o(t2, { isFollowing: y.has(t2.id) }) : { id: e3.authorId, username: "user", name: "Foydalanuvchi", avatarUrl: null, verified: false, premium: false, status: "offline" }, comments: A.get(e3.id) ?? [], blockHash: e3.blockHash, createdAt: e3.createdAt.toISOString() };
         });
       }
-      e.s(["I", 0, u, "A", 0, c, "D", 0, h, "N", 0, function(e2) {
+      e.s(["I", 0, u, "A", 0, c, "D", 0, f, "N", 0, function(e2) {
         for (let t2 of [...d.keys()]) t2.startsWith(e2) && d.delete(t2);
       }, "L", 0, n, "i", 0, m, "m", 0, o]);
     }];
@@ -72469,21 +72476,21 @@ var require_qajwoo36c_fo = __commonJS({
       async function C(e2, t2, a2, R2, b2, x2, I2) {
         let C2 = await y.prepare(e2, t2, { srcPage: R2, multiZoneDraftMode: b2 });
         if (!C2) return t2.statusCode = 400, t2.end("Bad Request"), null == a2.waitUntil || a2.waitUntil.call(a2, Promise.resolve()), null;
-        let { buildId: E, deploymentId: T, params: A, nextConfig: U, parsedUrl: P, isDraftMode: k, prerenderManifest: S, routerServerContext: M, isOnDemandRevalidate: O, revalidateOnlyGenerated: j, resolvedPathname: q, clientReferenceManifest: L, serverActionsManifest: D, previewProps: $ } = C2, _ = (0, o.f)(R2), N = !!S.routes[q] && (y.isDev || (0, v.f)(q, y.cacheOwner, S.routes[q])), B = !!(S.dynamicRoutes[_] || N), G = async () => ((null == M ? void 0 : M.render404) ? await M.render404(e2, t2, P, false) : t2.end("This page could not be found"), null);
+        let { buildId: E, deploymentId: A, params: T, nextConfig: U, parsedUrl: P, isDraftMode: k, prerenderManifest: S, routerServerContext: M, isOnDemandRevalidate: O, revalidateOnlyGenerated: j, resolvedPathname: q, clientReferenceManifest: D, serverActionsManifest: L, previewProps: N } = C2, $ = (0, o.f)(R2), _ = !!S.routes[q] && (y.isDev || (0, v.f)(q, y.cacheOwner, S.routes[q])), B = !!(S.dynamicRoutes[$] || _), G = async () => ((null == M ? void 0 : M.render404) ? await M.render404(e2, t2, P, false) : t2.end("This page could not be found"), null);
         if (B && !k) {
-          let e3 = S.dynamicRoutes[_];
-          if (e3 && false === e3.fallback && !N) {
+          let e3 = S.dynamicRoutes[$];
+          if (e3 && false === e3.fallback && !_) {
             if (U.adapterPath) return await G();
             throw new w.NoFallbackError();
           }
         }
         let H = null;
-        !B || y.isDev || k || (H = "/index" === (H = q) ? "/" : H), D && L && (0, s.f)({ page: R2, clientReferenceManifest: L, serverActionsManifest: D });
-        let F = e2.method || "GET", K = (0, n.v)(), J = !!(null == M ? void 0 : M.isWrappedByNextServer), Q = !!(0, i.w)(e2, "minimalMode"), V = (0, i.w)(e2, "incrementalCache") || await y.getIncrementalCache(e2, U, $, S, Q);
+        !B || y.isDev || k || (H = "/index" === (H = q) ? "/" : H), L && D && (0, s.f)({ page: R2, clientReferenceManifest: D, serverActionsManifest: L });
+        let F = e2.method || "GET", K = (0, n.v)(), J = !!(null == M ? void 0 : M.isWrappedByNextServer), Q = !!(0, i.w)(e2, "minimalMode"), V = (0, i.w)(e2, "incrementalCache") || await y.getIncrementalCache(e2, U, N, S, Q);
         null == V || V.resetRequestCache(), globalThis.__incrementalCache = V;
-        let W = { params: A, previewProps: $, renderOpts: { experimental: { authInterrupts: !!U.experimental.authInterrupts, useCacheTimeout: U.experimental.useCacheTimeout, durableUseCacheEntries: !!U.experimental.durableUseCacheEntries }, cacheComponents: !!U.cacheComponents, validationLevel: U.experimental.instantInsights.validationLevel, isDraftMode: k, incrementalCache: V, hmrRefreshHash: (0, i.w)(e2, "hmrRefreshHash"), cacheLifeProfiles: U.cacheLife, staticPageGenerationTimeout: U.staticPageGenerationTimeout, waitUntil: a2.waitUntil, onClose: (e3) => {
+        let W = { params: T, previewProps: N, renderOpts: { experimental: { authInterrupts: !!U.experimental.authInterrupts, useCacheTimeout: U.experimental.useCacheTimeout, durableUseCacheEntries: !!U.experimental.durableUseCacheEntries }, cacheComponents: !!U.cacheComponents, validationLevel: U.experimental.instantInsights.validationLevel, isDraftMode: k, incrementalCache: V, hmrRefreshHash: (0, i.w)(e2, "hmrRefreshHash"), cacheLifeProfiles: U.cacheLife, staticPageGenerationTimeout: U.staticPageGenerationTimeout, waitUntil: a2.waitUntil, onClose: (e3) => {
           t2.on("close", e3);
-        }, onAfterTaskError: void 0 }, sharedContext: { buildId: E, deploymentId: T } }, X = new l.x(e2), z = new l.e(t2), Y = u.k.fromNodeNextRequest(X, (0, u.t)(t2)), Z = async ({ previousCacheEntry: r2 }) => {
+        }, onAfterTaskError: void 0 }, sharedContext: { buildId: E, deploymentId: A } }, X = new l.x(e2), z = new l.e(t2), Y = u.k.fromNodeNextRequest(X, (0, u.t)(t2)), Z = async ({ previousCacheEntry: r2 }) => {
           try {
             if (!Q && O && j && !r2) return t2.statusCode = 404, t2.setHeader("x-nextjs-cache", "REVALIDATED"), t2.end("This page could not be found"), null;
             let i2 = null === H ? await y.handle(Y, W) : await y.prerender(Y, W);
@@ -72504,7 +72511,7 @@ var require_qajwoo36c_fo = __commonJS({
         }, ee = async (i2) => {
           try {
             var s2, o2;
-            let i3 = await y.handleResponse({ req: e2, nextConfig: U, cacheKey: H, routeKind: r.f.APP_ROUTE, isFallback: false, previewProps: $, prerenderManifest: S, isRoutePPREnabled: false, isOnDemandRevalidate: O, revalidateOnlyGenerated: j, responseGenerator: Z, waitUntil: a2.waitUntil, isMinimalMode: Q });
+            let i3 = await y.handleResponse({ req: e2, nextConfig: U, cacheKey: H, routeKind: r.f.APP_ROUTE, isFallback: false, previewProps: N, prerenderManifest: S, isRoutePPREnabled: false, isOnDemandRevalidate: O, revalidateOnlyGenerated: j, responseGenerator: Z, waitUntil: a2.waitUntil, isMinimalMode: Q });
             if (null !== i3 && "error" in i3) throw i3.error;
             if (!B) return;
             if ((null == i3 || null == (s2 = i3.value) ? void 0 : s2.kind) !== g.x.APP_ROUTE) throw Error(`Invariant: app-route received invalid cache entry ${null == i3 || null == (o2 = i3.value) ? void 0 : o2.kind}`);
@@ -72513,7 +72520,7 @@ var require_qajwoo36c_fo = __commonJS({
             Q && B || n2.delete(f.M), !i3.cacheControl || t2.getHeader("Cache-Control") || n2.get("Cache-Control") || n2.set("Cache-Control", (0, m.f)(i3.cacheControl)), await (0, h.f)(X, z, new Response(i3.value.body, { headers: n2, status: i3.value.status || 200 }));
             return;
           } catch (r2) {
-            if (r2 instanceof w.NoFallbackError || await y.onRequestError(e2, r2, { routerKind: "App Router", routePath: _, routeType: "route", revalidateReason: (0, c.f)({ isStaticGeneration: null !== H, isOnDemandRevalidate: O }) }, false, M), B) throw r2;
+            if (r2 instanceof w.NoFallbackError || await y.onRequestError(e2, r2, { routerKind: "App Router", routePath: $, routeType: "route", revalidateReason: (0, c.f)({ isStaticGeneration: null !== H, isOnDemandRevalidate: O }) }, false, M), B) throw r2;
             if (t2.headersSent) {
               if (i2) {
                 let e3 = r2 instanceof Error ? r2 : Error("Unknown app route error");
@@ -72530,7 +72537,7 @@ var require_qajwoo36c_fo = __commonJS({
               let r2 = K.getRootSpanAttributes();
               if (!r2) return;
               if (r2.get("next.span_type") !== d.q.handleRequest) return console.warn(`Unexpected root span type '${r2.get("next.span_type")}'. Please report this Next.js issue https://github.com/vercel/next.js`);
-              let a3 = r2.get("next.route") || _, s3 = `${F} ${a3}`;
+              let a3 = r2.get("next.route") || $, s3 = `${F} ${a3}`;
               i2.setAttributes({ "next.route": a3, "http.route": a3, "next.span_name": s3 }), i2.updateName(s3), I2 && I2 !== i2 && (I2.setAttribute("http.route", a3), I2.updateName(s3));
             })();
           }
@@ -72544,7 +72551,7 @@ var require_qajwoo36c_fo = __commonJS({
       "use strict";
       var t = e.i(75225), r = e.i(18899), a = e.i(79371), i = e.i(18916), n = e.i(79832), s = e.i(97149), o = e.i(59861), l = e.i(39451);
       async function u(e2) {
-        let o2 = await (0, n.f)(), l2 = await (0, s.L)(`chats:${o2.id}`, 8e3, () => (0, s.A)(o2.id)), { searchParams: u2 } = new URL(e2.url), d2 = u2.get("q")?.trim(), c = await a.r.select({ u: i.users }).from(i.users).where(r.B`${i.users.id} <> ${o2.id}`).orderBy(r.B`random()`).limit(12), h = new Set((await a.r.select().from(i.follows).where((0, t.u)(i.follows.followerId, o2.id))).map((e3) => e3.followingId)), p = (await a.r.select().from(i.chatMembers).where((0, t.u)(i.chatMembers.userId, o2.id))).map((e3) => e3.chatId), m = new Set((p.length ? await a.r.select({ chatId: i.chatMembers.chatId, userId: i.chatMembers.userId }).from(i.chatMembers).where((0, t.y)(i.chatMembers.chatId, p)) : []).filter((e3) => e3.userId !== o2.id).map((e3) => e3.userId)), f = c.filter((e3) => !d2 || e3.u.username.includes(d2.toLowerCase()) || e3.u.name.toLowerCase().includes(d2.toLowerCase())).map((e3) => ({ id: e3.u.id, username: e3.u.username, name: e3.u.name, avatarUrl: e3.u.avatarUrl, verified: e3.u.verified, premium: e3.u.premium, status: e3.u.status, bio: e3.u.bio, city: e3.u.city, isFollowing: h.has(e3.u.id), hasChat: m.has(e3.u.id) })), w = l2.reduce((e3, t2) => e3 + t2.unread, 0);
+        let o2 = await (0, n.f)(), l2 = await (0, s.L)(`chats:${o2.id}`, 8e3, () => (0, s.A)(o2.id)), { searchParams: u2 } = new URL(e2.url), d2 = u2.get("q")?.trim(), c = await a.r.select({ u: i.users }).from(i.users).where(r.B`${i.users.id} <> ${o2.id}`).orderBy(r.B`RAND()`).limit(12), h = new Set((await a.r.select().from(i.follows).where((0, t.u)(i.follows.followerId, o2.id))).map((e3) => e3.followingId)), p = (await a.r.select().from(i.chatMembers).where((0, t.u)(i.chatMembers.userId, o2.id))).map((e3) => e3.chatId), m = new Set((p.length ? await a.r.select({ chatId: i.chatMembers.chatId, userId: i.chatMembers.userId }).from(i.chatMembers).where((0, t.y)(i.chatMembers.chatId, p)) : []).filter((e3) => e3.userId !== o2.id).map((e3) => e3.userId)), f = c.filter((e3) => !d2 || e3.u.username.includes(d2.toLowerCase()) || e3.u.name.toLowerCase().includes(d2.toLowerCase())).map((e3) => ({ id: e3.u.id, username: e3.u.username, name: e3.u.name, avatarUrl: e3.u.avatarUrl, verified: e3.u.verified, premium: e3.u.premium, status: e3.u.status, bio: e3.u.bio, city: e3.u.city, isFollowing: h.has(e3.u.id), hasChat: m.has(e3.u.id) })), w = l2.reduce((e3, t2) => e3 + t2.unread, 0);
         return Response.json({ chats: l2, suggestions: f, unreadTotal: w });
       }
       async function d(e2) {
@@ -76274,7 +76281,7 @@ var require_kfynno9m3s5u = __commonJS({
     "use strict";
     module.exports = [41788, (e) => {
       "use strict";
-      var t = e.i(47909), r = e.i(74017), a = e.i(96250), i = e.i(59756), o = e.i(61916), s = e.i(74677), n = e.i(69741), l = e.i(16795), u = e.i(87718), d = e.i(95169), c = e.i(47587), p = e.i(66012), h = e.i(70101), f = e.i(26937), w = e.i(10372), m = e.i(93695), v = e.i(9580);
+      var t = e.i(47909), r = e.i(74017), a = e.i(96250), i = e.i(59756), s = e.i(61916), o = e.i(74677), n = e.i(69741), l = e.i(16795), u = e.i(87718), d = e.i(95169), c = e.i(47587), p = e.i(66012), h = e.i(70101), f = e.i(26937), w = e.i(10372), m = e.i(93695), v = e.i(9580);
       e.i(52474);
       var R = e.i(220);
       let g = new t.AppRouteRouteModule({ definition: { kind: r.f.APP_ROUTE, page: "/api/interactions/route", pathname: "/api/interactions", filename: "route", bundlePath: "" }, distDir: ".next", relativeProjectDir: "", resolvedPagePath: "[project]/src/app/api/interactions/route.ts", nextConfigOutput: "standalone", userland: () => e.r(1405), ...{} }), { workAsyncStorage: k, workUnitAsyncStorage: y, serverHooks: b } = g;
@@ -76282,38 +76289,38 @@ var require_kfynno9m3s5u = __commonJS({
         r2.requestMeta && (0, i.R)(e2, r2.requestMeta), g.isDev && (0, i.i)(e2, "devRequestTimingInternalsEnd", process.hrtime.bigint());
         let a2 = "/api/interactions/route";
         a2 = a2.replace(/\/index$/, "") || "/";
-        let { instrumentation: s2 } = await g.ensureInstrumentation(e2, { deferSpans: true });
-        return g.traceRequest(e2, { tracer: (0, o.v)(), spanName: `${e2.method || "GET"} ${a2}`, httpTarget: e2.url, instrumentation: s2 }, (i2, o2) => I(e2, t2, r2, a2, false, i2, o2));
+        let { instrumentation: o2 } = await g.ensureInstrumentation(e2, { deferSpans: true });
+        return g.traceRequest(e2, { tracer: (0, s.v)(), spanName: `${e2.method || "GET"} ${a2}`, httpTarget: e2.url, instrumentation: o2 }, (i2, s2) => I(e2, t2, r2, a2, false, i2, s2));
       }
       async function I(e2, t2, a2, k2, y2, b2, C2) {
         let I2 = await g.prepare(e2, t2, { srcPage: k2, multiZoneDraftMode: y2 });
         if (!I2) return t2.statusCode = 400, t2.end("Bad Request"), null == a2.waitUntil || a2.waitUntil.call(a2, Promise.resolve()), null;
-        let { buildId: x, deploymentId: E, params: T, nextConfig: A, parsedUrl: P, isDraftMode: O, prerenderManifest: U, routerServerContext: j, isOnDemandRevalidate: S, revalidateOnlyGenerated: $, resolvedPathname: q, clientReferenceManifest: _, serverActionsManifest: M, previewProps: B } = I2, D = (0, n.f)(k2), N = !!U.routes[q] && (g.isDev || (0, v.f)(q, g.cacheOwner, U.routes[q])), z = !!(U.dynamicRoutes[D] || N), H = async () => ((null == j ? void 0 : j.render404) ? await j.render404(e2, t2, P, false) : t2.end("This page could not be found"), null);
+        let { buildId: x, deploymentId: E, params: T, nextConfig: A, parsedUrl: P, isDraftMode: O, prerenderManifest: U, routerServerContext: j, isOnDemandRevalidate: S, revalidateOnlyGenerated: $, resolvedPathname: q, clientReferenceManifest: _, serverActionsManifest: M, previewProps: N } = I2, B = (0, n.f)(k2), D = !!U.routes[q] && (g.isDev || (0, v.f)(q, g.cacheOwner, U.routes[q])), z = !!(U.dynamicRoutes[B] || D), H = async () => ((null == j ? void 0 : j.render404) ? await j.render404(e2, t2, P, false) : t2.end("This page could not be found"), null);
         if (z && !O) {
-          let e3 = U.dynamicRoutes[D];
-          if (e3 && false === e3.fallback && !N) {
+          let e3 = U.dynamicRoutes[B];
+          if (e3 && false === e3.fallback && !D) {
             if (A.adapterPath) return await H();
             throw new m.NoFallbackError();
           }
         }
         let G = null;
-        !z || g.isDev || O || (G = "/index" === (G = q) ? "/" : G), M && _ && (0, s.f)({ page: k2, clientReferenceManifest: _, serverActionsManifest: M });
-        let L = e2.method || "GET", F = (0, o.v)(), K = !!(null == j ? void 0 : j.isWrappedByNextServer), J = !!(0, i.w)(e2, "minimalMode"), Q = (0, i.w)(e2, "incrementalCache") || await g.getIncrementalCache(e2, A, B, U, J);
+        !z || g.isDev || O || (G = "/index" === (G = q) ? "/" : G), M && _ && (0, o.f)({ page: k2, clientReferenceManifest: _, serverActionsManifest: M });
+        let L = e2.method || "GET", F = (0, s.v)(), K = !!(null == j ? void 0 : j.isWrappedByNextServer), J = !!(0, i.w)(e2, "minimalMode"), Q = (0, i.w)(e2, "incrementalCache") || await g.getIncrementalCache(e2, A, N, U, J);
         null == Q || Q.resetRequestCache(), globalThis.__incrementalCache = Q;
-        let V = { params: T, previewProps: B, renderOpts: { experimental: { authInterrupts: !!A.experimental.authInterrupts, useCacheTimeout: A.experimental.useCacheTimeout, durableUseCacheEntries: !!A.experimental.durableUseCacheEntries }, cacheComponents: !!A.cacheComponents, validationLevel: A.experimental.instantInsights.validationLevel, isDraftMode: O, incrementalCache: Q, hmrRefreshHash: (0, i.w)(e2, "hmrRefreshHash"), cacheLifeProfiles: A.cacheLife, staticPageGenerationTimeout: A.staticPageGenerationTimeout, waitUntil: a2.waitUntil, onClose: (e3) => {
+        let V = { params: T, previewProps: N, renderOpts: { experimental: { authInterrupts: !!A.experimental.authInterrupts, useCacheTimeout: A.experimental.useCacheTimeout, durableUseCacheEntries: !!A.experimental.durableUseCacheEntries }, cacheComponents: !!A.cacheComponents, validationLevel: A.experimental.instantInsights.validationLevel, isDraftMode: O, incrementalCache: Q, hmrRefreshHash: (0, i.w)(e2, "hmrRefreshHash"), cacheLifeProfiles: A.cacheLife, staticPageGenerationTimeout: A.staticPageGenerationTimeout, waitUntil: a2.waitUntil, onClose: (e3) => {
           t2.on("close", e3);
         }, onAfterTaskError: void 0 }, sharedContext: { buildId: x, deploymentId: E } }, W = new l.x(e2), X = new l.e(t2), Y = u.k.fromNodeNextRequest(W, (0, u.t)(t2)), Z = async ({ previousCacheEntry: r2 }) => {
           try {
             if (!J && S && $ && !r2) return t2.statusCode = 404, t2.setHeader("x-nextjs-cache", "REVALIDATED"), t2.end("This page could not be found"), null;
             let i2 = null === G ? await g.handle(Y, V) : await g.prerender(Y, V);
             e2.fetchMetrics = V.renderOpts.fetchMetrics;
-            let o2 = V.renderOpts.pendingWaitUntil;
-            o2 && a2.waitUntil && (a2.waitUntil(o2), o2 = void 0);
-            let s2 = V.renderOpts.collectedTags;
-            if (!z) return await (0, p.f)(W, X, i2, o2), null;
+            let s2 = V.renderOpts.pendingWaitUntil;
+            s2 && a2.waitUntil && (a2.waitUntil(s2), s2 = void 0);
+            let o2 = V.renderOpts.collectedTags;
+            if (!z) return await (0, p.f)(W, X, i2, s2), null;
             {
               let e3 = await i2.blob(), t3 = (0, h.S)(i2.headers);
-              s2 && (t3[w.M] = s2), !t3["content-type"] && e3.type && (t3["content-type"] = e3.type);
+              o2 && (t3[w.M] = o2), !t3["content-type"] && e3.type && (t3["content-type"] = e3.type);
               let r3 = void 0 !== V.renderOpts.collectedRevalidate && !(V.renderOpts.collectedRevalidate >= w.Q) && V.renderOpts.collectedRevalidate, a3 = void 0 === V.renderOpts.collectedExpire || V.renderOpts.collectedExpire >= w.Q ? false !== r3 && r3 > 0 ? A.expireTime : void 0 : V.renderOpts.collectedExpire;
               return { value: { kind: R.x.APP_ROUTE, status: i2.status, body: Buffer.from(await e3.arrayBuffer()), headers: t3 }, cacheControl: { revalidate: r3, expire: a3 } };
             }
@@ -76322,21 +76329,21 @@ var require_kfynno9m3s5u = __commonJS({
           }
         }, ee = async (i2) => {
           try {
-            var s2, n2;
-            let i3 = await g.handleResponse({ req: e2, nextConfig: A, cacheKey: G, routeKind: r.f.APP_ROUTE, isFallback: false, previewProps: B, prerenderManifest: U, isRoutePPREnabled: false, isOnDemandRevalidate: S, revalidateOnlyGenerated: $, responseGenerator: Z, waitUntil: a2.waitUntil, isMinimalMode: J });
+            var o2, n2;
+            let i3 = await g.handleResponse({ req: e2, nextConfig: A, cacheKey: G, routeKind: r.f.APP_ROUTE, isFallback: false, previewProps: N, prerenderManifest: U, isRoutePPREnabled: false, isOnDemandRevalidate: S, revalidateOnlyGenerated: $, responseGenerator: Z, waitUntil: a2.waitUntil, isMinimalMode: J });
             if (null !== i3 && "error" in i3) throw i3.error;
             if (!z) return;
-            if ((null == i3 || null == (s2 = i3.value) ? void 0 : s2.kind) !== R.x.APP_ROUTE) throw Error(`Invariant: app-route received invalid cache entry ${null == i3 || null == (n2 = i3.value) ? void 0 : n2.kind}`);
+            if ((null == i3 || null == (o2 = i3.value) ? void 0 : o2.kind) !== R.x.APP_ROUTE) throw Error(`Invariant: app-route received invalid cache entry ${null == i3 || null == (n2 = i3.value) ? void 0 : n2.kind}`);
             J || t2.setHeader("x-nextjs-cache", S ? "REVALIDATED" : i3.isMiss ? "MISS" : i3.isStale ? "STALE" : "HIT"), O && t2.setHeader("Cache-Control", "private, no-cache, no-store, max-age=0, must-revalidate");
-            let o2 = (0, h.G)(i3.value.headers);
-            J && z || o2.delete(w.M), !i3.cacheControl || t2.getHeader("Cache-Control") || o2.get("Cache-Control") || o2.set("Cache-Control", (0, f.f)(i3.cacheControl)), await (0, p.f)(W, X, new Response(i3.value.body, { headers: o2, status: i3.value.status || 200 }));
+            let s2 = (0, h.G)(i3.value.headers);
+            J && z || s2.delete(w.M), !i3.cacheControl || t2.getHeader("Cache-Control") || s2.get("Cache-Control") || s2.set("Cache-Control", (0, f.f)(i3.cacheControl)), await (0, p.f)(W, X, new Response(i3.value.body, { headers: s2, status: i3.value.status || 200 }));
             return;
           } catch (r2) {
-            if (r2 instanceof m.NoFallbackError || await g.onRequestError(e2, r2, { routerKind: "App Router", routePath: D, routeType: "route", revalidateReason: (0, c.f)({ isStaticGeneration: null !== G, isOnDemandRevalidate: S }) }, false, j), z) throw r2;
+            if (r2 instanceof m.NoFallbackError || await g.onRequestError(e2, r2, { routerKind: "App Router", routePath: B, routeType: "route", revalidateReason: (0, c.f)({ isStaticGeneration: null !== G, isOnDemandRevalidate: S }) }, false, j), z) throw r2;
             if (t2.headersSent) {
               if (i2) {
                 let e3 = r2 instanceof Error ? r2 : Error("Unknown app route error");
-                i2.recordException(e3), i2.setStatus({ code: o.J.ERROR, message: e3.message }), i2.setAttribute("error.type", e3.name);
+                i2.recordException(e3), i2.setStatus({ code: s.J.ERROR, message: e3.message }), i2.setAttribute("error.type", e3.name);
               }
               t2.writableEnded || t2.destroyed || t2.end();
             } else await (0, p.f)(W, X, new Response(null, { status: 500 }));
@@ -76345,12 +76352,12 @@ var require_kfynno9m3s5u = __commonJS({
             (() => {
               if (!i2) return;
               let e3 = t2.statusCode;
-              i2.setAttributes({ "http.status_code": e3, "next.rsc": false }), e3 && e3 >= 500 && (i2.setStatus({ code: o.J.ERROR }), i2.setAttribute("error.type", e3.toString()));
+              i2.setAttributes({ "http.status_code": e3, "next.rsc": false }), e3 && e3 >= 500 && (i2.setStatus({ code: s.J.ERROR }), i2.setAttribute("error.type", e3.toString()));
               let r2 = F.getRootSpanAttributes();
               if (!r2) return;
               if (r2.get("next.span_type") !== d.q.handleRequest) return console.warn(`Unexpected root span type '${r2.get("next.span_type")}'. Please report this Next.js issue https://github.com/vercel/next.js`);
-              let a3 = r2.get("next.route") || D, s3 = `${L} ${a3}`;
-              i2.setAttributes({ "next.route": a3, "http.route": a3, "next.span_name": s3 }), i2.updateName(s3), C2 && C2 !== i2 && (C2.setAttribute("http.route", a3), C2.updateName(s3));
+              let a3 = r2.get("next.route") || B, o3 = `${L} ${a3}`;
+              i2.setAttributes({ "next.route": a3, "http.route": a3, "next.span_name": o3 }), i2.updateName(o3), C2 && C2 !== i2 && (C2.setAttribute("http.route", a3), C2.updateName(o3));
             })();
           }
         };
@@ -76361,41 +76368,41 @@ var require_kfynno9m3s5u = __commonJS({
       }, "routeModule", 0, g, "serverHooks", 0, b, "workAsyncStorage", 0, k, "workUnitAsyncStorage", 0, y]);
     }, 1405, (e) => {
       "use strict";
-      var t = e.i(75225), r = e.i(18899), a = e.i(79371), i = e.i(18916), o = e.i(79832), s = e.i(59861), n = e.i(39451);
-      async function l(e2) {
-        let l2 = await (0, o.f)(), u = await e2.json().catch(() => ({})), d = u.targetId ?? "";
-        if (!d) return Response.json({ error: "targetId kerak" }, { status: 400 });
-        if ("like" === u.action) {
-          let e3 = u.targetType ?? "post", o2 = await a.r.select().from(i.likes).where((0, t.b)((0, t.u)(i.likes.userId, l2.id), (0, t.u)(i.likes.targetId, d), (0, t.u)(i.likes.targetType, e3))).limit(1);
-          if (o2.length) return await a.r.delete(i.likes).where((0, t.u)(i.likes.id, o2[0].id)), "post" === e3 && await a.r.update(i.posts).set({ likesCount: r.B`greatest(${i.posts.likesCount} - 1, 0)` }).where((0, t.u)(i.posts.id, d)), Response.json({ ok: true, liked: false });
-          if (await (0, a.k)(i.likes, { userId: l2.id, targetId: d, targetType: e3 }), "post" === e3) {
-            await a.r.update(i.posts).set({ likesCount: r.B`${i.posts.likesCount} + 1` }).where((0, t.u)(i.posts.id, d));
-            let [e4] = await a.r.select({ authorId: i.posts.authorId }).from(i.posts).where((0, t.u)(i.posts.id, d)).limit(1);
-            e4 && e4.authorId !== l2.id && await a.r.insert(i.notifications).values({ userId: e4.authorId, type: "like", title: `${l2.name} postingizni yoqtirdi`, body: "\u2764", refId: d });
+      var t = e.i(75225), r = e.i(18899), a = e.i(79371), i = e.i(18916), s = e.i(79832), o = e.i(59861), n = e.i(97149), l = e.i(39451);
+      async function u(e2) {
+        let u2 = await (0, s.f)(), d = await e2.json().catch(() => ({})), c = d.targetId ?? "";
+        if (!c) return Response.json({ error: "targetId kerak" }, { status: 400 });
+        if ("like" === d.action) {
+          let e3 = d.targetType ?? "post", s2 = await a.r.select().from(i.likes).where((0, t.b)((0, t.u)(i.likes.userId, u2.id), (0, t.u)(i.likes.targetId, c), (0, t.u)(i.likes.targetType, e3))).limit(1);
+          if (s2.length) return await a.r.delete(i.likes).where((0, t.u)(i.likes.id, s2[0].id)), "post" === e3 && await a.r.update(i.posts).set({ likesCount: r.B`greatest(${i.posts.likesCount} - 1, 0)` }).where((0, t.u)(i.posts.id, c)), (0, n.N)("posts:"), Response.json({ ok: true, liked: false });
+          if (await (0, a.k)(i.likes, { userId: u2.id, targetId: c, targetType: e3 }), "post" === e3) {
+            await a.r.update(i.posts).set({ likesCount: r.B`${i.posts.likesCount} + 1` }).where((0, t.u)(i.posts.id, c));
+            let [e4] = await a.r.select({ authorId: i.posts.authorId }).from(i.posts).where((0, t.u)(i.posts.id, c)).limit(1);
+            e4 && e4.authorId !== u2.id && await a.r.insert(i.notifications).values({ userId: e4.authorId, type: "like", title: `${u2.name} postingizni yoqtirdi`, body: "\u2764", refId: c });
           }
           return Response.json({ ok: true, liked: true });
         }
-        if ("comment" === u.action) {
-          let e3 = (u.body ?? "").trim();
+        if ("comment" === d.action) {
+          let e3 = (d.body ?? "").trim();
           if (!e3) return Response.json({ error: "Izoh bo'sh" }, { status: 400 });
-          let [o2] = await (0, a.k)(i.comments, { postId: d, userId: l2.id, body: e3 });
-          await a.r.update(i.posts).set({ commentsCount: r.B`${i.posts.commentsCount} + 1` }).where((0, t.u)(i.posts.id, d));
-          let n2 = await (0, s.X)({ kind: "post", refId: o2.id, payload: { event: "comment", postId: d, len: e3.length } }).catch(() => null);
-          return Response.json({ ok: true, comment: { id: o2.id, postId: d, body: e3, likesCount: 0, liked: false, createdAt: o2.createdAt.toISOString(), user: { id: l2.id, username: l2.username, name: l2.name, avatarUrl: l2.avatarUrl, verified: l2.verified, premium: l2.premium, status: l2.status } }, block: n2 ? { height: n2.height } : null });
+          let [s2] = await (0, a.k)(i.comments, { postId: c, userId: u2.id, body: e3 });
+          await a.r.update(i.posts).set({ commentsCount: r.B`${i.posts.commentsCount} + 1` }).where((0, t.u)(i.posts.id, c));
+          let l2 = await (0, o.X)({ kind: "post", refId: s2.id, payload: { event: "comment", postId: c, len: e3.length } }).catch(() => null);
+          return (0, n.N)("posts:"), Response.json({ ok: true, comment: { id: s2.id, postId: c, body: e3, likesCount: 0, liked: false, createdAt: s2.createdAt.toISOString(), user: { id: u2.id, username: u2.username, name: u2.name, avatarUrl: u2.avatarUrl, verified: u2.verified, premium: u2.premium, status: u2.status } }, block: l2 ? { height: l2.height } : null });
         }
-        if ("follow" === u.action || "unfollow" === u.action) {
-          if (!(await a.r.select().from(i.users).where((0, t.u)(i.users.id, d)).limit(1)).length) return Response.json({ error: "Foydalanuvchi topilmadi" }, { status: 404 });
-          if (d === l2.id) return Response.json({ error: "O'zingizni kuzata olmaysiz" }, { status: 400 });
-          if ("follow" === u.action) {
-            await a.r.insert(i.follows).values({ followerId: l2.id, followingId: d }).onDuplicateKeyUpdate({ set: { id: r.B`id` } }), await a.r.insert(i.notifications).values({ userId: d, type: "follow", title: `${l2.name} sizni kuzatmoqda`, body: l2.bio ?? "", refId: l2.id });
-            let e3 = await (0, s.X)({ kind: "profile", refId: `${l2.id}:${d}`, payload: { event: "follow" } }).catch(() => null);
+        if ("follow" === d.action || "unfollow" === d.action) {
+          if (!(await a.r.select().from(i.users).where((0, t.u)(i.users.id, c)).limit(1)).length) return Response.json({ error: "Foydalanuvchi topilmadi" }, { status: 404 });
+          if (c === u2.id) return Response.json({ error: "O'zingizni kuzata olmaysiz" }, { status: 400 });
+          if ("follow" === d.action) {
+            await a.r.insert(i.follows).values({ followerId: u2.id, followingId: c }).onDuplicateKeyUpdate({ set: { id: r.B`id` } }), await a.r.insert(i.notifications).values({ userId: c, type: "follow", title: `${u2.name} sizni kuzatmoqda`, body: u2.bio ?? "", refId: u2.id });
+            let e3 = await (0, o.X)({ kind: "profile", refId: `${u2.id}:${c}`, payload: { event: "follow" } }).catch(() => null);
             return Response.json({ ok: true, following: true, block: e3 ? { height: e3.height } : null });
           }
-          return await a.r.delete(i.follows).where((0, t.b)((0, t.u)(i.follows.followerId, l2.id), (0, t.u)(i.follows.followingId, d))), Response.json({ ok: true, following: false });
+          return await a.r.delete(i.follows).where((0, t.b)((0, t.u)(i.follows.followerId, u2.id), (0, t.u)(i.follows.followingId, c))), Response.json({ ok: true, following: false });
         }
-        return "share" === u.action ? (await a.r.update(i.posts).set({ sharesCount: r.B`${i.posts.sharesCount} + 1` }).where((0, t.u)(i.posts.id, d)), Response.json({ ok: true })) : "story_view" === u.action ? (await (0, n.f)(d, l2.id), Response.json({ ok: true })) : "post_view" === u.action ? (await a.r.update(i.posts).set({ views: r.B`${i.posts.views} + 1` }).where((0, t.u)(i.posts.id, d)), Response.json({ ok: true })) : Response.json({ error: "noma'lum action" }, { status: 400 });
+        return "share" === d.action ? (await a.r.update(i.posts).set({ sharesCount: r.B`${i.posts.sharesCount} + 1` }).where((0, t.u)(i.posts.id, c)), Response.json({ ok: true })) : "story_view" === d.action ? (await (0, l.f)(c, u2.id), Response.json({ ok: true })) : "post_view" === d.action ? (await a.r.update(i.posts).set({ views: r.B`${i.posts.views} + 1` }).where((0, t.u)(i.posts.id, c)), Response.json({ ok: true })) : Response.json({ error: "noma'lum action" }, { status: 400 });
       }
-      e.s(["POST", 0, l, "dynamic", 0, "force-dynamic"]);
+      e.s(["POST", 0, u, "dynamic", 0, "force-dynamic"]);
     }];
   }
 });
@@ -95585,19 +95592,22 @@ var require_src_lib_dto_ts_0_2823308420g = __commonJS({
         let c2 = Array.from(new Set(a2.filter(Boolean)));
         return c2.length ? new Map((await e.r.select().from(f.users).where((0, b.y)(f.users.id, c2))).map((a3) => [a3.id, a3])) : /* @__PURE__ */ new Map();
       }
-      async function k(a2, g2, h2 = {}) {
-        let l = [(0, b.u)(f.posts.kind, g2)];
-        h2.authorId && l.push((0, b.u)(f.posts.authorId, h2.authorId)), "story" === g2 && l.push((0, b.F)(d.B`${f.posts.expiresAt} is null`, (0, b.H)(f.posts.expiresAt, /* @__PURE__ */ new Date())));
-        let m = await e.r.select().from(f.posts).where((0, b.b)(...l)).orderBy((0, c.A)(f.posts.createdAt)).limit(h2.limit ?? 24).offset(h2.offset ?? 0);
+      async function k(a2, b2, c2 = {}) {
+        return h(`posts:${b2}:${a2}:${c2.limit ?? 24}:${c2.offset ?? 0}:${c2.authorId ?? ""}`, "story" === b2 ? 25e3 : 15e3, () => l(a2, b2, c2));
+      }
+      async function l(a2, g2, h2 = {}) {
+        let k2 = [(0, b.u)(f.posts.kind, g2)];
+        h2.authorId && k2.push((0, b.u)(f.posts.authorId, h2.authorId)), "story" === g2 && k2.push((0, b.F)(d.B`${f.posts.expiresAt} is null`, (0, b.H)(f.posts.expiresAt, /* @__PURE__ */ new Date())));
+        let m = await e.r.select().from(f.posts).where((0, b.b)(...k2)).orderBy((0, c.A)(f.posts.createdAt)).limit(h2.limit ?? 24).offset(h2.offset ?? 0);
         if (!m.length) return [];
-        let n = await j(m.map((a3) => a3.authorId)), o = m.map((a3) => a3.id), p = new Set((await e.r.select().from(f.likes).where((0, b.b)((0, b.y)(f.likes.targetId, o), (0, b.u)(f.likes.userId, a2), (0, b.u)(f.likes.targetType, "post")))).map((a3) => a3.targetId)), q = new Set((await e.r.select().from(f.follows).where((0, b.u)(f.follows.followerId, a2))).map((a3) => a3.followingId)), r = await e.r.select().from(f.comments).where((0, b.y)(f.comments.postId, o)).orderBy((0, c.A)(f.comments.createdAt)), s = await j(r.map((a3) => a3.userId)), t = /* @__PURE__ */ new Map();
+        let n = await j(m.map((a3) => a3.authorId)), o = m.map((a3) => a3.id), [p, q, r] = await Promise.all([e.r.select().from(f.likes).where((0, b.b)((0, b.y)(f.likes.targetId, o), (0, b.u)(f.likes.userId, a2), (0, b.u)(f.likes.targetType, "post"))), e.r.select().from(f.follows).where((0, b.u)(f.follows.followerId, a2)), e.r.select().from(f.comments).where((0, b.y)(f.comments.postId, o)).orderBy((0, c.A)(f.comments.createdAt))]), s = new Set(p.map((a3) => a3.targetId)), t = new Set(q.map((a3) => a3.followingId)), u = await j(r.map((a3) => a3.userId)), v = /* @__PURE__ */ new Map();
         for (let a3 of r) {
-          let b2 = s.get(a3.userId), c2 = { id: a3.id, postId: a3.postId, body: a3.body, likesCount: a3.likesCount, liked: false, createdAt: a3.createdAt.toISOString(), user: b2 ? i(b2) : { id: a3.userId, username: "user", name: "Foydalanuvchi", avatarUrl: null, verified: false, premium: false, status: "offline" } }, d2 = t.get(a3.postId) ?? [];
-          d2.unshift(c2), t.set(a3.postId, d2);
+          let b2 = u.get(a3.userId), c2 = { id: a3.id, postId: a3.postId, body: a3.body, likesCount: a3.likesCount, liked: false, createdAt: a3.createdAt.toISOString(), user: b2 ? i(b2) : { id: a3.userId, username: "user", name: "Foydalanuvchi", avatarUrl: null, verified: false, premium: false, status: "offline" } }, d2 = v.get(a3.postId) ?? [];
+          d2.unshift(c2), v.set(a3.postId, d2);
         }
         return m.map((a3) => {
           let b2 = n.get(a3.authorId);
-          return { id: a3.id, kind: a3.kind, caption: a3.caption, mediaUrl: a3.mediaUrl, thumbUrl: a3.thumbUrl, mediaType: a3.mediaType, location: a3.location, music: a3.music, hashtags: a3.hashtags ?? [], durationSec: a3.durationSec, views: a3.views, likesCount: a3.likesCount, commentsCount: a3.commentsCount, sharesCount: a3.sharesCount, liked: p.has(a3.id), saved: false, author: b2 ? i(b2, { isFollowing: q.has(b2.id) }) : { id: a3.authorId, username: "user", name: "Foydalanuvchi", avatarUrl: null, verified: false, premium: false, status: "offline" }, comments: t.get(a3.id) ?? [], blockHash: a3.blockHash, createdAt: a3.createdAt.toISOString() };
+          return { id: a3.id, kind: a3.kind, caption: a3.caption, mediaUrl: a3.mediaUrl, thumbUrl: a3.thumbUrl, mediaType: a3.mediaType, location: a3.location, music: a3.music, hashtags: a3.hashtags ?? [], durationSec: a3.durationSec, views: a3.views, likesCount: a3.likesCount, commentsCount: a3.commentsCount, sharesCount: a3.sharesCount, liked: s.has(a3.id), saved: false, author: b2 ? i(b2, { isFollowing: t.has(b2.id) }) : { id: a3.authorId, username: "user", name: "Foydalanuvchi", avatarUrl: null, verified: false, premium: false, status: "offline" }, comments: v.get(a3.id) ?? [], blockHash: a3.blockHash, createdAt: a3.createdAt.toISOString() };
         });
       }
       a.s(["D", 0, k, "L", 0, h, "m", 0, i]);
@@ -102575,12 +102585,13 @@ var require_route4 = __commonJS({
     var R = require_turbopack_runtime2()("server/app/api/interactions/route.js");
     R.c("server/chunks/[externals]__0mae3n-rvojgm._.js");
     R.c("server/chunks/src_lib_authflow_ts_1e1udiv8_fkjo._.js");
-    R.c("server/chunks/src_lib_legacy_ts_1aflj7nc_8y4d._.js");
     R.c("server/chunks/src_lib_ledger_ts_0jud-dh8fbqye._.js");
-    R.c("server/chunks/_1kfynno9m3s5u._.js");
+    R.c("server/chunks/src_lib_dto_ts_1fl5p4-ac9i8a._.js");
+    R.c("server/chunks/src_lib_legacy_ts_1aflj7nc_8y4d._.js");
+    R.c("server/chunks/_1wls_p3bv7foq._.js");
     R.c("server/chunks/_0rruveslt6asl._.js");
     R.c("server/chunks/[root-of-the-server]__0acg_8kcqr1gn._.js");
-    R.c("server/chunks/_1wls_p3bv7foq._.js");
+    R.c("server/chunks/_1kfynno9m3s5u._.js");
     R.c("server/chunks/_next-internal_server_app_api_interactions_route_actions_1kxc-fk3dx0io.js");
     R.m(41788);
     module.exports = R.m(41788).exports;
@@ -123387,7 +123398,7 @@ var NEXT_DIR = path.join("", ".next");
 var OPEN_NEXT_DIR = path.join("", ".open-next");
 debug({ NEXT_DIR, OPEN_NEXT_DIR });
 var NextConfig = { "env": {}, "webpack": null, "typescript": { "ignoreBuildErrors": false }, "typedRoutes": false, "distDir": ".next", "cleanDistDir": true, "assetPrefix": "", "cacheMaxMemorySize": 52428800, "configOrigin": "next.config.ts", "useFileSystemPublicRoutes": true, "generateEtags": true, "pageExtensions": ["tsx", "ts", "jsx", "js"], "instrumentationClientInject": [], "poweredByHeader": true, "compress": true, "images": { "deviceSizes": [640, 750, 828, 1080, 1200, 1920, 2048, 3840], "imageSizes": [32, 48, 64, 96, 128, 256, 384], "path": "/_next/image", "loader": "default", "loaderFile": "", "domains": [], "disableStaticImages": false, "minimumCacheTTL": 14400, "formats": ["image/webp"], "maximumRedirects": 3, "maximumResponseBody": 5e7, "dangerouslyAllowLocalIP": false, "dangerouslyAllowSVG": false, "contentSecurityPolicy": "script-src 'none'; frame-src 'none'; sandbox;", "contentDispositionType": "attachment", "localPatterns": [{ "pathname": "**", "search": "" }], "remotePatterns": [], "qualities": [75], "unoptimized": false, "customCacheHandler": false }, "devIndicators": { "position": "bottom-left" }, "onDemandEntries": { "maxInactiveAge": 6e4, "pagesBufferLength": 5 }, "basePath": "", "sassOptions": {}, "trailingSlash": false, "i18n": null, "productionBrowserSourceMaps": false, "excludeDefaultMomentLocales": true, "reactProductionProfiling": false, "reactStrictMode": null, "reactMaxHeadersLength": 6e3, "httpAgentOptions": { "keepAlive": true }, "logging": { "serverFunctions": true, "browserToTerminal": "warn" }, "compiler": {}, "expireTime": 31536e3, "staticPageGenerationTimeout": 60, "output": "standalone", "modularizeImports": { "@mui/icons-material": { "transform": "@mui/icons-material/{{member}}" }, "lodash": { "transform": "lodash/{{member}}" } }, "outputFileTracingRoot": "/app", "enablePrerenderSourceMaps": true, "cacheComponents": false, "cacheLife": { "default": { "stale": 300, "revalidate": 900, "expire": 4294967294 }, "seconds": { "stale": 30, "revalidate": 1, "expire": 60 }, "minutes": { "stale": 300, "revalidate": 60, "expire": 3600 }, "hours": { "stale": 300, "revalidate": 3600, "expire": 86400 }, "days": { "stale": 300, "revalidate": 86400, "expire": 604800 }, "weeks": { "stale": 300, "revalidate": 604800, "expire": 2592e3 }, "max": { "stale": 300, "revalidate": 2592e3, "expire": 31536e3 } }, "cacheHandlers": {}, "deprecated": {}, "experimental": { "agentUpgrade": "security", "agentFeedback": false, "coldCacheBadge": false, "collapseAdapterRoutes": true, "devValidationWorker": true, "useSkewCookie": false, "cssChunking": true, "multiZoneDraftMode": false, "appNavFailHandling": false, "parallelRouteMetadata": false, "prerenderEarlyExit": true, "serverMinification": true, "linkNoTouchStart": false, "caseSensitiveRoutes": false, "cachedNavigations": false, "dynamicOnHover": false, "reactBrowserBailout": true, "useOffline": false, "varyParams": true, "optimisticRouting": true, "concurrentRouterQueue": false, "instrumentationClientRouterTransitionEvents": false, "prefetchInlining": { "maxSize": 2048, "maxBundleSize": 10240 }, "preloadEntriesOnStart": true, "clientRouterFilter": true, "clientRouterFilterRedirects": false, "fetchCacheKeyPrefix": "", "proxyPrefetch": "flexible", "optimisticClientCache": true, "manualClientBasePath": false, "cpus": 3, "memoryBasedWorkersCount": false, "imgOptConcurrency": null, "imgOptOperationCache": null, "imgOptTimeoutInSeconds": 7, "imgOptMaxInputPixels": 268402689, "imgOptSequentialRead": null, "imgOptMozjpeg": true, "isrFlushToDisk": true, "workerThreads": false, "optimizeCss": false, "nextScriptWorkers": false, "scrollRestoration": false, "externalDir": false, "devMemoryThresholdRestart": true, "disableOptimizedLoading": false, "gzipSize": true, "craCompat": false, "esmExternals": true, "fullySpecified": false, "swcTraceProfiling": false, "forceSwcTransforms": false, "requestInsights": false, "largePageDataBytes": 128e3, "typedEnv": false, "parallelServerCompiles": false, "parallelServerBuildTraces": false, "ppr": false, "authInterrupts": false, "webpackMemoryOptimizations": false, "optimizeServerReact": true, "strictRouteTypes": false, "useTypeScriptCli": true, "removeUncaughtErrorAndRejectionListeners": false, "validateRSCRequestHeaders": true, "staleTimes": { "dynamic": 0, "static": 300 }, "reactDebugChannel": true, "serverComponentsHmrCache": true, "serverComponentsHmrCancellation": false, "staticGenerationMaxConcurrency": 8, "staticGenerationMinPagesPerWorker": 25, "transitionIndicator": false, "gestureTransition": false, "inlineCss": false, "useCache": false, "useCacheStaticRootParamTracking": false, "globalNotFound": false, "explicitParallelRouteChildren": true, "strictRouteMatching": true, "browserDebugInfoInTerminal": "warn", "lockDistDir": true, "disableResumeDataCacheCompression": false, "proxyClientMaxBodySize": 10485760, "hideLogsAfterAbort": false, "mcpServer": true, "exposeRuntimeErrorsToHMR": false, "turbopackFileSystemCacheForDev": true, "turbopackFileSystemCacheForBuild": true, "turbopackStaleOutputMaxAge": 6048e5, "turbopackInferModuleSideEffects": true, "turbopackPluginRuntimeStrategy": "childProcesses", "turbopackSharedRuntime": true, "turbopackMemoryEvictionMode": "auto", "optimizePackageImports": ["lucide-react", "date-fns", "lodash-es", "ramda", "antd", "react-bootstrap", "ahooks", "@ant-design/icons", "@headlessui/react", "@headlessui-float/react", "@heroicons/react/20/solid", "@heroicons/react/24/solid", "@heroicons/react/24/outline", "@visx/visx", "@tremor/react", "rxjs", "@mui/material", "@mui/icons-material", "recharts", "react-use", "effect", "@effect/schema", "@effect/platform", "@effect/platform-node", "@effect/platform-browser", "@effect/platform-bun", "@effect/sql", "@effect/sql-mssql", "@effect/sql-mysql2", "@effect/sql-pg", "@effect/sql-sqlite-node", "@effect/sql-sqlite-bun", "@effect/sql-sqlite-wasm", "@effect/sql-sqlite-react-native", "@effect/rpc", "@effect/rpc-http", "@effect/typeclass", "@effect/experimental", "@effect/opentelemetry", "@material-ui/core", "@material-ui/icons", "@tabler/icons-react", "mui-core", "react-icons/ai", "react-icons/bi", "react-icons/bs", "react-icons/cg", "react-icons/ci", "react-icons/di", "react-icons/fa", "react-icons/fa6", "react-icons/fc", "react-icons/fi", "react-icons/gi", "react-icons/go", "react-icons/gr", "react-icons/hi", "react-icons/hi2", "react-icons/im", "react-icons/io", "react-icons/io5", "react-icons/lia", "react-icons/lib", "react-icons/lu", "react-icons/md", "react-icons/pi", "react-icons/ri", "react-icons/rx", "react-icons/si", "react-icons/sl", "react-icons/tb", "react-icons/tfi", "react-icons/ti", "react-icons/vsc", "react-icons/wi"], "useCacheTimeout": 54, "instantInsights": { "validationLevel": "warning" }, "trustHostHeader": false, "isExperimentalCompile": false }, "htmlLimitedBots": "[\\w-]+-Google|Google-[\\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight", "bundlePagesRouterDependencies": false, "configFileName": "next.config.ts", "repoRoot": "/app", "turbopack": { "root": "/app" }, "distDirRoot": ".next" };
-var BuildId = "gzDd5pfrcAFGMOydEJOpO";
+var BuildId = "VLdw3auNX5RbxL5crlMKG";
 var HtmlPages = ["/404", "/500"];
 var RoutesManifest = { "basePath": "", "caseSensitive": false, "rewrites": { "beforeFiles": [], "afterFiles": [], "fallback": [] }, "redirects": [{ "source": "/:path+/", "destination": "/:path+", "internal": true, "priority": true, "statusCode": 308, "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))/$" }], "routes": { "static": [{ "page": "/", "regex": "^/(?:/)?$", "routeKeys": {}, "namedRegex": "^/(?:/)?$" }, { "page": "/_global-error", "regex": "^/_global\\-error(?:/)?$", "routeKeys": {}, "namedRegex": "^/_global\\-error(?:/)?$" }, { "page": "/_not-found", "regex": "^/_not\\-found(?:/)?$", "routeKeys": {}, "namedRegex": "^/_not\\-found(?:/)?$" }, { "page": "/api/auth", "regex": "^/api/auth(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/auth(?:/)?$" }, { "page": "/api/chats", "regex": "^/api/chats(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/chats(?:/)?$" }, { "page": "/api/contacts", "regex": "^/api/contacts(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/contacts(?:/)?$" }, { "page": "/api/download/apk", "regex": "^/api/download/apk(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/download/apk(?:/)?$" }, { "page": "/api/feed", "regex": "^/api/feed(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/feed(?:/)?$" }, { "page": "/api/health", "regex": "^/api/health(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/health(?:/)?$" }, { "page": "/api/interactions", "regex": "^/api/interactions(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/interactions(?:/)?$" }, { "page": "/api/media", "regex": "^/api/media(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/media(?:/)?$" }, { "page": "/api/mesh", "regex": "^/api/mesh(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/mesh(?:/)?$" }, { "page": "/api/search", "regex": "^/api/search(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/search(?:/)?$" }, { "page": "/api/settings", "regex": "^/api/settings(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/settings(?:/)?$" }, { "page": "/api/users", "regex": "^/api/users(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/users(?:/)?$" }, { "page": "/api/vault", "regex": "^/api/vault(?:/)?$", "routeKeys": {}, "namedRegex": "^/api/vault(?:/)?$" }, { "page": "/app", "regex": "^/app(?:/)?$", "routeKeys": {}, "namedRegex": "^/app(?:/)?$" }, { "page": "/app/chats", "regex": "^/app/chats(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/chats(?:/)?$" }, { "page": "/app/console/diagnostics", "regex": "^/app/console/diagnostics(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/console/diagnostics(?:/)?$" }, { "page": "/app/console/media", "regex": "^/app/console/media(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/console/media(?:/)?$" }, { "page": "/app/console/mesh", "regex": "^/app/console/mesh(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/console/mesh(?:/)?$" }, { "page": "/app/contacts", "regex": "^/app/contacts(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/contacts(?:/)?$" }, { "page": "/app/feed", "regex": "^/app/feed(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/feed(?:/)?$" }, { "page": "/app/media", "regex": "^/app/media(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/media(?:/)?$" }, { "page": "/app/mesh", "regex": "^/app/mesh(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/mesh(?:/)?$" }, { "page": "/app/people", "regex": "^/app/people(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/people(?:/)?$" }, { "page": "/app/settings", "regex": "^/app/settings(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/settings(?:/)?$" }, { "page": "/app/shorts", "regex": "^/app/shorts(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/shorts(?:/)?$" }, { "page": "/app/vault", "regex": "^/app/vault(?:/)?$", "routeKeys": {}, "namedRegex": "^/app/vault(?:/)?$" }, { "page": "/login", "regex": "^/login(?:/)?$", "routeKeys": {}, "namedRegex": "^/login(?:/)?$" }, { "page": "/register", "regex": "^/register(?:/)?$", "routeKeys": {}, "namedRegex": "^/register(?:/)?$" }], "dynamic": [{ "page": "/api/chats/[chatId]/messages", "regex": "^/api/chats/([^/]+?)/messages(?:/)?$", "routeKeys": { "nxtPchatId": "nxtPchatId" }, "namedRegex": "^/api/chats/(?<nxtPchatId>[^/]+?)/messages(?:/)?$" }, { "page": "/api/messages/[id]", "regex": "^/api/messages/([^/]+?)(?:/)?$", "routeKeys": { "nxtPid": "nxtPid" }, "namedRegex": "^/api/messages/(?<nxtPid>[^/]+?)(?:/)?$" }, { "page": "/api/rtc/[action]", "regex": "^/api/rtc/([^/]+?)(?:/)?$", "routeKeys": { "nxtPaction": "nxtPaction" }, "namedRegex": "^/api/rtc/(?<nxtPaction>[^/]+?)(?:/)?$" }, { "page": "/app/u/[username]", "regex": "^/app/u/([^/]+?)(?:/)?$", "routeKeys": { "nxtPusername": "nxtPusername" }, "namedRegex": "^/app/u/(?<nxtPusername>[^/]+?)(?:/)?$" }], "data": { "static": [], "dynamic": [] } }, "locales": [] };
 var PrerenderManifest = { "version": 4, "routes": { "/_global-error": { "routeType": "page", "response": "complete", "compute": "static", "htmlSize": 8891, "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/_global-error", "dataRoute": "/_global-error.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/_not-found": { "initialStatus": 404, "routeType": "page", "response": "complete", "compute": "static", "htmlSize": 10660, "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/_not-found", "dataRoute": "/_not-found.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] } }, "dynamicRoutes": {}, "notFoundRoutes": [], "preview": { "previewModeId": "93cc5f709ed2437c239f084d1a3a76a0", "previewModeSigningKey": "2b779693a88c1514025fb96c28271c2328e50dcbe9db30752d5af241e5697b00", "previewModeEncryptionKey": "769667555106a50fa959c956950d608a6badd8b99915d2641504aca448f1c5a3" } };
@@ -123397,7 +123408,7 @@ var AppPathRoutesManifest = { "/_global-error/page": "/_global-error", "/_not-fo
 var FunctionsConfigManifest = { "version": 1, "functions": {} };
 var PagesManifest = { "/404": "pages/404.html", "/500": "pages/500.html" };
 process.env.NEXT_BUILD_ID = BuildId;
-process.env.OPEN_NEXT_BUILD_ID = "gzDd5pfrcAFGMOydEJOpO";
+process.env.OPEN_NEXT_BUILD_ID = "VLdw3auNX5RbxL5crlMKG";
 process.env.NEXT_PREVIEW_MODE_ID = PrerenderManifest?.preview?.previewModeId;
 init_logger();
 var mod = (init_node_module(), __toCommonJS2(node_module_exports));

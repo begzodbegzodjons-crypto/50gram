@@ -19,7 +19,7 @@ export async function GET(req: Request) {
     .select({ u: users })
     .from(users)
     .where(sql`${users.id} <> ${user.id}`)
-    .orderBy(sql`random()`)
+    .orderBy(sql`RAND()`)
     .limit(12);
 
   const followRows = await db.select().from(follows).where(eq(follows.followerId, user.id));

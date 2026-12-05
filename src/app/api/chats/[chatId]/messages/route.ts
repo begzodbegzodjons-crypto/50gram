@@ -4,6 +4,7 @@ import { chatMembers, chats, follows, messages, notifications, users } from "@/d
 import { requireUser } from "@/lib/auth";
 import { fetchChatMessages } from "@/lib/dto";
 import { appendBlock } from "@/lib/ledger";
+import { invalidate } from "@/lib/dto";
 
 export const dynamic = "force-dynamic";
 
@@ -137,6 +138,7 @@ export async function POST(req: Request, ctx: Ctx) {
     });
   }
 
+  invalidate("chats:");
   const serialized = await fetchChatMessages(chatId, user.id, { since: new Date(row!.createdAt.getTime() - 1000).toISOString(), limit: 5 });
   return Response.json({ message: serialized[serialized.length - 1] ?? null, block });
 }
