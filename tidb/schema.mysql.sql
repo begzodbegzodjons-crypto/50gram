@@ -11,7 +11,7 @@
 SET NAMES utf8mb4;
 
 -- ---------------------------------------------------------------- foydalanuvchilar
-CREATE TABLE IF NOT EXISTS users (
+CREATE TABLE IF NOT EXISTS ng_users (
   id              CHAR(36)     NOT NULL PRIMARY KEY,
   username        VARCHAR(32)  NOT NULL,
   name            VARCHAR(120) NOT NULL,
@@ -31,22 +31,22 @@ CREATE TABLE IF NOT EXISTS users (
   last_seen       DATETIME(3)  NULL,
   settings        JSON         NULL,
   created_at      DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-  UNIQUE KEY g2x_uq_users_username (username),
-  UNIQUE KEY g2x_uq_users_phone (phone),
-  KEY g2x_idx_users_city (city)
+  UNIQUE KEY ngx_uq_users_username (username),
+  UNIQUE KEY ngx_uq_users_phone (phone),
+  KEY ngx_idx_users_city (city)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS g2_sessions (
+CREATE TABLE IF NOT EXISTS ng_sessions (
   id         CHAR(36)    NOT NULL PRIMARY KEY,
   user_id    CHAR(36)    NOT NULL,
   device     VARCHAR(255) NULL,
   region     VARCHAR(120) NULL,
   created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   expires_at DATETIME(3) NOT NULL,
-  KEY g2x_idx_sessions_user (user_id, created_at)
+  KEY ngx_idx_sessions_user (user_id, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS g2_auth_codes (
+CREATE TABLE IF NOT EXISTS ng_auth_codes (
   id         CHAR(36)    NOT NULL PRIMARY KEY,
   phone      VARCHAR(32) NOT NULL,
   code_hash  CHAR(64)    NOT NULL,
@@ -56,31 +56,31 @@ CREATE TABLE IF NOT EXISTS g2_auth_codes (
   consumed   TINYINT(1)  NOT NULL DEFAULT 0,
   expires_at DATETIME(3) NOT NULL,
   created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-  KEY g2x_idx_auth_codes_phone (phone, created_at)
+  KEY ngx_idx_auth_codes_phone (phone, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS g2_contacts (
+CREATE TABLE IF NOT EXISTS ng_contacts (
   id         CHAR(36)    NOT NULL PRIMARY KEY,
   user_id    CHAR(36)    NOT NULL,
   phone      VARCHAR(32) NOT NULL,
   name       VARCHAR(160) NULL,
   source     VARCHAR(16) NOT NULL DEFAULT 'manual',
   created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-  UNIQUE KEY g2x_uq_contacts_user_phone (user_id, phone),
-  KEY g2x_idx_contacts_phone (phone)
+  UNIQUE KEY ngx_uq_contacts_user_phone (user_id, phone),
+  KEY ngx_idx_contacts_phone (phone)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS g2_follows (
+CREATE TABLE IF NOT EXISTS ng_follows (
   id           CHAR(36)   NOT NULL PRIMARY KEY,
   follower_id  CHAR(36)   NOT NULL,
   following_id CHAR(36)   NOT NULL,
   created_at   DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-  UNIQUE KEY g2x_uq_follows_pair (follower_id, following_id),
-  KEY g2x_idx_follows_target (following_id)
+  UNIQUE KEY ngx_uq_follows_pair (follower_id, following_id),
+  KEY ngx_idx_follows_target (following_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------- yozishmalar
-CREATE TABLE IF NOT EXISTS chats (
+CREATE TABLE IF NOT EXISTS ng_chats (
   id              CHAR(36)     NOT NULL PRIMARY KEY,
   type            VARCHAR(12)  NOT NULL DEFAULT 'direct',
   title           VARCHAR(200) NULL,
@@ -90,10 +90,10 @@ CREATE TABLE IF NOT EXISTS chats (
   members_count   INT          NOT NULL DEFAULT 1,
   last_message_at DATETIME(3)  NULL,
   created_at      DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-  KEY g2x_idx_chats_last (last_message_at)
+  KEY ngx_idx_chats_last (last_message_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS chat_members (
+CREATE TABLE IF NOT EXISTS ng_chat_members (
   id           CHAR(36)   NOT NULL PRIMARY KEY,
   chat_id      CHAR(36)   NOT NULL,
   user_id      CHAR(36)   NOT NULL,
@@ -103,11 +103,11 @@ CREATE TABLE IF NOT EXISTS chat_members (
   last_read_at DATETIME(3) NULL,
   typing_until DATETIME(3) NULL,
   joined_at    DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-  UNIQUE KEY g2x_uq_chat_members_pair (chat_id, user_id),
-  KEY g2x_idx_chat_members_user (user_id)
+  UNIQUE KEY ngx_uq_chat_members_pair (chat_id, user_id),
+  KEY ngx_idx_chat_members_user (user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS messages (
+CREATE TABLE IF NOT EXISTS ng_messages (
   id              CHAR(36)   NOT NULL PRIMARY KEY,
   chat_id         CHAR(36)   NOT NULL,
   sender_id       CHAR(36)   NOT NULL,
@@ -122,23 +122,23 @@ CREATE TABLE IF NOT EXISTS messages (
   block_height    BIGINT     NULL,
   block_hash      CHAR(64)   NULL,
   created_at      DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-  KEY g2x_idx_messages_chat_created (chat_id, created_at, id),
-  KEY g2x_idx_messages_sender (sender_id, created_at),
-  KEY g2x_idx_messages_reply (reply_to_id)
+  KEY ngx_idx_messages_chat_created (chat_id, created_at, id),
+  KEY ngx_idx_messages_sender (sender_id, created_at),
+  KEY ngx_idx_messages_reply (reply_to_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS g2_reactions (
+CREATE TABLE IF NOT EXISTS ng_reactions (
   id         CHAR(36)   NOT NULL PRIMARY KEY,
   message_id CHAR(36)   NOT NULL,
   user_id    CHAR(36)   NOT NULL,
   emoji      VARCHAR(32) NOT NULL DEFAULT '❤',
   created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-  UNIQUE KEY g2x_uq_reactions_triple (message_id, user_id, emoji),
-  KEY g2x_idx_reactions_msg (message_id)
+  UNIQUE KEY ngx_uq_reactions_triple (message_id, user_id, emoji),
+  KEY ngx_idx_reactions_msg (message_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------- feed / shorts / stories
-CREATE TABLE IF NOT EXISTS posts (
+CREATE TABLE IF NOT EXISTS ng_posts (
   id            CHAR(36)   NOT NULL PRIMARY KEY,
   author_id     CHAR(36)   NOT NULL,
   kind          VARCHAR(12) NOT NULL DEFAULT 'feed',
@@ -158,31 +158,31 @@ CREATE TABLE IF NOT EXISTS posts (
   block_hash    CHAR(64)   NULL,
   expires_at    DATETIME(3) NULL,
   created_at    DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-  KEY g2x_idx_posts_kind_created (kind, created_at),
-  KEY g2x_idx_posts_author (author_id, created_at)
+  KEY ngx_idx_posts_kind_created (kind, created_at),
+  KEY ngx_idx_posts_author (author_id, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS g2_comments (
+CREATE TABLE IF NOT EXISTS ng_comments (
   id          CHAR(36)  NOT NULL PRIMARY KEY,
   post_id     CHAR(36)  NOT NULL,
   user_id     CHAR(36)  NOT NULL,
   body        TEXT      NOT NULL,
   likes_count INT       NOT NULL DEFAULT 0,
   created_at  DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-  KEY g2x_idx_comments_post (post_id, created_at)
+  KEY ngx_idx_comments_post (post_id, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS g2_likes (
+CREATE TABLE IF NOT EXISTS ng_likes (
   id          CHAR(36)  NOT NULL PRIMARY KEY,
   user_id     CHAR(36)  NOT NULL,
   target_id   CHAR(36)  NOT NULL,
   target_type VARCHAR(12) NOT NULL DEFAULT 'post',
   created_at  DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-  UNIQUE KEY g2x_uq_likes_triple (user_id, target_id, target_type),
-  KEY g2x_idx_likes_target (target_id)
+  UNIQUE KEY ngx_uq_likes_triple (user_id, target_id, target_type),
+  KEY ngx_idx_likes_target (target_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS g2_notifications (
+CREATE TABLE IF NOT EXISTS ng_notifications (
   id         CHAR(36)   NOT NULL PRIMARY KEY,
   user_id    CHAR(36)   NOT NULL,
   type       VARCHAR(24) NOT NULL DEFAULT 'message',
@@ -191,7 +191,7 @@ CREATE TABLE IF NOT EXISTS g2_notifications (
   ref_id     CHAR(36)   NULL,
   `read`     TINYINT(1) NOT NULL DEFAULT 0,
   created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-  KEY g2x_idx_notifications_user (user_id, created_at)
+  KEY ngx_idx_notifications_user (user_id, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------- WebMesh ledger
@@ -209,8 +209,8 @@ CREATE TABLE IF NOT EXISTS wm_blocks (
   size_bytes  INT         NOT NULL DEFAULT 0,
   latency_ms  INT         NOT NULL DEFAULT 0,
   sealed_at   DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-  KEY g2x_idx_blocks_hash (hash),
-  KEY g2x_idx_blocks_shard (shard_id, height)
+  KEY ngx_idx_blocks_hash (hash),
+  KEY ngx_idx_blocks_shard (shard_id, height)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS wm_nodes (
@@ -232,7 +232,7 @@ CREATE TABLE IF NOT EXISTS wm_nodes (
   y               DOUBLE      NOT NULL DEFAULT 0.5,
   last_ping       DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   created_at      DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-  KEY g2x_idx_nodes_status (status)
+  KEY ngx_idx_nodes_status (status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS wm_network_meta (
@@ -279,7 +279,7 @@ CREATE TABLE IF NOT EXISTS turn_nodes (
   last_failure_at     DATETIME(3) NULL,
   last_ping           DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   created_at          DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-  KEY g2x_idx_turn_status (status, score)
+  KEY ngx_idx_turn_status (status, score)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS rtc_sessions (
@@ -314,8 +314,8 @@ CREATE TABLE IF NOT EXISTS rtc_sessions (
   ended_at       DATETIME(3) NULL,
   ended_reason   VARCHAR(120) NULL,
   block_hash     CHAR(64)   NULL,
-  KEY g2x_idx_rtc_callee (callee_id, status),
-  KEY g2x_idx_rtc_started (started_at)
+  KEY ngx_idx_rtc_callee (callee_id, status),
+  KEY ngx_idx_rtc_started (started_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS rtc_events (
@@ -325,7 +325,7 @@ CREATE TABLE IF NOT EXISTS rtc_events (
   type       VARCHAR(16) NOT NULL DEFAULT 'stats',
   payload    JSON      NULL,
   created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-  KEY g2x_idx_rtc_events_call (call_id, created_at)
+  KEY ngx_idx_rtc_events_call (call_id, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS rtc_signals (
@@ -336,8 +336,8 @@ CREATE TABLE IF NOT EXISTS rtc_signals (
   kind       VARCHAR(20) NOT NULL,
   payload    JSON        NULL,
   created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-  KEY g2x_idx_rtc_signals_call (call_id, id),
-  KEY g2x_idx_rtc_signals_created (created_at)
+  KEY ngx_idx_rtc_signals_call (call_id, id),
+  KEY ngx_idx_rtc_signals_created (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO wm_network_meta (id, simulated_users, simulated_calls, epoch)

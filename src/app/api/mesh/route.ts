@@ -25,10 +25,10 @@ export async function GET() {
 
   const totals = await db
     .select({
-      users: sql<number>`(select count(*) from users)`,
-      messages: sql<number>`(select count(*) from messages)`,
-      posts: sql<number>`(select count(*) from posts)`,
-      chats: sql<number>`(select count(*) from chats)`,
+      users: sql<number>`(select count(*) from ng_users)`,
+      messages: sql<number>`(select count(*) from ng_messages)`,
+      posts: sql<number>`(select count(*) from ng_posts)`,
+      chats: sql<number>`(select count(*) from ng_chats)`,
     })
     .from(users)
     .limit(1);

@@ -119,9 +119,9 @@ export const ARCHITECTURE = [
 export async function publicHealth() {
   const [counts] = await db
     .select({
-      users: sql<number>`(select count(*) from users)`,
-      messages: sql<number>`(select count(*) from messages)`,
-      posts: sql<number>`(select count(*) from posts)`,
+      users: sql<number>`(select count(*) from ng_users)`,
+      messages: sql<number>`(select count(*) from ng_messages)`,
+      posts: sql<number>`(select count(*) from ng_posts)`,
     })
     .from(users)
     .limit(1);

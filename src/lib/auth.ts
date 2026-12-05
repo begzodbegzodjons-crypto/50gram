@@ -69,8 +69,8 @@ export function publicUser(u: CurrentUser) {
     phoneVerified: u.phoneVerified,
     migrated: u.migrated,
     status: u.status,
-    lastSeen: u.lastSeen?.toISOString() ?? null,
+    lastSeen: u.lastSeen ? new Date(u.lastSeen).toISOString() : null,
     settings: (u.settings ?? {}) as Record<string, unknown>,
-    createdAt: u.createdAt.toISOString(),
+    createdAt: u.createdAt ? new Date(u.createdAt).toISOString() : new Date().toISOString(),
   };
 }

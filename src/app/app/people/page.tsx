@@ -31,7 +31,7 @@ export default async function PeoplePage() {
         .select({
           followers: sql<number>`(select count(*) from follows where following_id = ${u.id})`,
           following: sql<number>`(select count(*) from follows where follower_id = ${u.id})`,
-          postsCount: sql<number>`(select count(*) from posts where author_id = ${u.id} and kind <> 'story')`,
+          postsCount: sql<number>`(select count(*) from ng_posts where author_id = ${u.id} and kind <> 'story')`,
         })
         .from(users)
         .where(eq(users.id, u.id));

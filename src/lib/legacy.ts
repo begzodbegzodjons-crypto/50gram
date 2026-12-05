@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { newId } from "@/lib/crypto";
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
@@ -113,11 +113,11 @@ export type LegacyReport = {
 export async function legacyStats() {
   const [row] = await db
     .select({
-      users: sql<number>`(select count(*) from users)`,
-      migrated: sql<number>`(select count(*) from users where migrated = true)`,
-      chats: sql<number>`(select count(*) from chats)`,
-      messages: sql<number>`(select count(*) from messages)`,
-      posts: sql<number>`(select count(*) from posts)`,
+      users: sql<number>`(select count(*) from ng_users)`,
+      migrated: sql<number>`(select count(*) from ng_users where migrated = true)`,
+      chats: sql<number>`(select count(*) from ng_chats)`,
+      messages: sql<number>`(select count(*) from ng_messages)`,
+      posts: sql<number>`(select count(*) from ng_posts)`,
       follows: sql<number>`(select count(*) from follows)`,
     })
     .from(users)
@@ -162,7 +162,7 @@ export async function ensureLegacyImport(force = false): Promise<LegacyReport> {
     usedUsernames.add(uname);
 
     legacyUsers.push({
-      id: randomUUID(),
+      id: newId(),
       username: uname,
       name,
       phone,
@@ -194,18 +194,18 @@ export async function ensureLegacyImport(force = false): Promise<LegacyReport> {
     const a = ids[Math.floor(rnd() * ids.length)]!;
     let b = ids[Math.floor(rnd() * ids.length)]!;
     if (a === b) b = ids[(ids.indexOf(a) + 7) % ids.length]!;
-    const chatId = randomUUID();
+    const chatId = newId();
     const createdAt = new Date(Date.now() - Math.floor(rnd() * 120) * 864e5);
     chatRows.push({ id: chatId, type: "direct", ownerId: a, membersCount: 2, createdAt, lastMessageAt: new Date(createdAt.getTime() + 36e5) });
-    memberRows.push({ id: randomUUID(), chatId, userId: a, role: "owner", joinedAt: createdAt });
-    memberRows.push({ id: randomUUID(), chatId, userId: b, role: "member", joinedAt: createdAt });
+    memberRows.push({ id: newId(), chatId, userId: a, role: "owner", joinedAt: createdAt });
+    memberRows.push({ id: newId(), chatId, userId: b, role: "member", joinedAt: createdAt });
 
     const turns = 3 + Math.floor(rnd() * 9);
     let t = createdAt.getTime();
     for (let m = 0; m < turns; m++) {
       t += (2 + Math.floor(rnd() * 240)) * 60000;
       messageRows.push({
-        id: randomUUID(),
+        id: newId(),
         chatId,
         senderId: m % 2 === 0 ? a : b,
         kind: "text",
@@ -218,7 +218,7 @@ export async function ensureLegacyImport(force = false): Promise<LegacyReport> {
 
   const GROUPS = 22;
   for (let g = 0; g < GROUPS; g++) {
-    const chatId = randomUUID();
+    const chatId = newId();
     const owner = ids[Math.floor(rnd() * ids.length)]!;
     const size = 4 + Math.floor(rnd() * 14);
     const members = new Set<string>([owner]);
@@ -228,7 +228,7 @@ export async function ensureLegacyImport(force = false): Promise<LegacyReport> {
     chatRows.push({ id: chatId, type: "group", title, ownerId: owner, membersCount: members.size, about: pick(["Guruh suhbatlari", "Umumiy mavzular", "Reja va yangiliklar"]), createdAt, lastMessageAt: new Date() });
     let first = true;
     for (const mid of members) {
-      memberRows.push({ id: randomUUID(), chatId, userId: mid, role: first ? "owner" : "member", pinned: first, joinedAt: createdAt });
+      memberRows.push({ id: newId(), chatId, userId: mid, role: first ? "owner" : "member", pinned: first, joinedAt: createdAt });
       first = false;
     }
     const turns = 6 + Math.floor(rnd() * 14);
@@ -236,7 +236,7 @@ export async function ensureLegacyImport(force = false): Promise<LegacyReport> {
     for (let m = 0; m < turns; m++) {
       t += (5 + Math.floor(rnd() * 400)) * 60000;
       messageRows.push({
-        id: randomUUID(),
+        id: newId(),
         chatId,
         senderId: Array.from(members)[Math.floor(rnd() * members.size)]!,
         kind: "text",
@@ -248,14 +248,14 @@ export async function ensureLegacyImport(force = false): Promise<LegacyReport> {
 
   const CHANNELS = 5;
   for (let c = 0; c < CHANNELS; c++) {
-    const chatId = randomUUID();
+    const chatId = newId();
     const owner = ids[Math.floor(rnd() * ids.length)]!;
     const title = pick(["Yangiliklar 50gram", "Kun yangiliklari", "Texnologiya", "Sport yangiliklari", "Madaniyat va san'at"]);
     chatRows.push({ id: chatId, type: "channel", title, ownerId: owner, membersCount: 60, about: "Rasmiy kanal", createdAt: new Date(Date.now() - 300 * 864e5), lastMessageAt: new Date() });
-    memberRows.push({ id: randomUUID(), chatId, userId: owner, role: "owner", pinned: true, joinedAt: new Date(Date.now() - 300 * 864e5) });
+    memberRows.push({ id: newId(), chatId, userId: owner, role: "owner", pinned: true, joinedAt: new Date(Date.now() - 300 * 864e5) });
     for (let m = 0; m < 6; m++) {
       messageRows.push({
-        id: randomUUID(),
+        id: newId(),
         chatId,
         senderId: owner,
         kind: "text",
@@ -275,7 +275,7 @@ export async function ensureLegacyImport(force = false): Promise<LegacyReport> {
   for (let i = 0; i < 3200; i++) {
     const a = ids[Math.floor(rnd() * ids.length)]!;
     const b = ids[Math.floor(rnd() * ids.length)]!;
-    if (a !== b) followRows.push({ id: randomUUID(), followerId: a, followingId: b });
+    if (a !== b) followRows.push({ id: newId(), followerId: a, followingId: b });
   }
   await chunked(followRows, 800, (b) => db.insert(follows).values(b).onDuplicateKeyUpdate({ set: { id: sql`id` } }));
 
@@ -283,7 +283,7 @@ export async function ensureLegacyImport(force = false): Promise<LegacyReport> {
   const postRows: (typeof posts.$inferInsert)[] = [];
   for (let i = 0; i < 26; i++) {
     postRows.push({
-      id: randomUUID(),
+      id: newId(),
       authorId: ids[Math.floor(rnd() * ids.length)]!,
       kind: "feed",
       caption: pick(CAPTIONS),
@@ -301,7 +301,7 @@ export async function ensureLegacyImport(force = false): Promise<LegacyReport> {
   for (let i = 0; i < SHORTS.length * 2; i++) {
     const s = SHORTS[i % SHORTS.length]!;
     postRows.push({
-      id: randomUUID(),
+      id: newId(),
       authorId: ids[Math.floor(rnd() * ids.length)]!,
       kind: "short",
       caption: pick(["Yangi trend 🔥", "Bir kunlik hayot 15 soniyada", "Do'stlar bilan", "Siz ham takrorlang", "Kecha shaharda"]),
@@ -319,7 +319,7 @@ export async function ensureLegacyImport(force = false): Promise<LegacyReport> {
   }
   for (let i = 0; i < 18; i++) {
     postRows.push({
-      id: randomUUID(),
+      id: newId(),
       authorId: ids[Math.floor(rnd() * ids.length)]!,
       kind: "story",
       caption: pick(["Bugun ertalab", "Ish jarayoni", "Yo'lda", "Kofe va kitob", "Yangi kadr", "Oqshom"]),
@@ -339,9 +339,9 @@ export async function ensureLegacyImport(force = false): Promise<LegacyReport> {
   const likeRows: (typeof likes.$inferInsert)[] = [];
   feedIds.forEach((pid, i) => {
     for (let c = 0; c < 2 + (i % 4); c++) {
-      commentRows.push({ id: randomUUID(), postId: pid, userId: ids[Math.floor(rnd() * ids.length)]!, body: pick(COMMENT_TEXTS), likesCount: Math.floor(rnd() * 9), createdAt: new Date(Date.now() - i * 3.4 * 36e5 + c * 9e5) });
+      commentRows.push({ id: newId(), postId: pid, userId: ids[Math.floor(rnd() * ids.length)]!, body: pick(COMMENT_TEXTS), likesCount: Math.floor(rnd() * 9), createdAt: new Date(Date.now() - i * 3.4 * 36e5 + c * 9e5) });
     }
-    for (let l = 0; l < 5; l++) likeRows.push({ id: randomUUID(), userId: ids[Math.floor(rnd() * ids.length)]!, targetId: pid, targetType: "post" });
+    for (let l = 0; l < 5; l++) likeRows.push({ id: newId(), userId: ids[Math.floor(rnd() * ids.length)]!, targetId: pid, targetType: "post" });
   });
   await chunked(commentRows, 400, (b) => db.insert(comments).values(b));
   await chunked(likeRows, 800, (b) => db.insert(likes).values(b).onDuplicateKeyUpdate({ set: { id: sql`id` } }));
@@ -390,11 +390,11 @@ export async function ensureChatExists(userId: string, peerId: string) {
     const members = await db.select().from(chatMembers).where(eq(chatMembers.chatId, r.chatId));
     if (members.some((m) => m.userId === peerId)) return r.chatId;
   }
-  const chatId = randomUUID();
+  const chatId = newId();
   await db.insert(chats).values({ id: chatId, type: "direct", ownerId: userId, membersCount: 2, lastMessageAt: new Date() });
   await db.insert(chatMembers).values([
-    { id: randomUUID(), chatId, userId },
-    { id: randomUUID(), chatId, userId: peerId },
+    { id: newId(), chatId, userId },
+    { id: newId(), chatId, userId: peerId },
   ]);
   return chatId;
 }

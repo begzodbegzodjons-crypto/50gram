@@ -25,9 +25,9 @@ async function check(id: string): Promise<Detail> {
     case "chat":
       return { chats: await count("chats"), messages: await count("messages") };
     case "notifications":
-      return { total: await count("g2_notifications"), unread: await countWhere("g2_notifications", "`read` = 0") };
+      return { total: await count("ng_notifications"), unread: await countWhere("ng_notifications", "`read` = 0") };
     case "search": {
-      const r = await one(`select count(*) as c from users where username like '%a%' limit 1`);
+      const r = await one(`select count(*) as c from ng_users where username like '%a%' limit 1`);
       return { matched: Number(r.c ?? 0) };
     }
     case "feed":
@@ -37,7 +37,7 @@ async function check(id: string): Promise<Detail> {
     case "shorts":
       return { shorts: await countWhere("posts", "kind = 'short'") };
     case "people":
-      return { follows: await count("g2_follows") };
+      return { follows: await count("ng_follows") };
     case "calls":
       return { sessions: await count("rtc_sessions"), active: await countWhere("rtc_sessions", "status in ('ringing','active')") };
     case "media":

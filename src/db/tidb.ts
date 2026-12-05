@@ -5,9 +5,9 @@
  */
 import type { MySqlTable } from "drizzle-orm/mysql-core";
 import { db } from "@/db";
-import { randomUUID } from "node:crypto";
+import { newId } from "@/lib/crypto";
 
-export const uid = () => randomUUID();
+export const uid = () => newId();
 
 /** INSERT → yangi AUTO_INCREMENT id (blocks, rtc_signals). */
 export async function insertReturningId(table: MySqlTable, values: Record<string, unknown>): Promise<number> {

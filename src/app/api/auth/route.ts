@@ -34,11 +34,11 @@ type Body = {
 async function statsFor(id: string) {
   const [row] = await db
     .select({
-      chats: sql<number>`(select count(*) from chat_members where user_id = ${id})`,
-      posts: sql<number>`(select count(*) from posts where author_id = ${id})`,
+      chats: sql<number>`(select count(*) from ng_chat_members where user_id = ${id})`,
+      posts: sql<number>`(select count(*) from ng_posts where author_id = ${id})`,
       followers: sql<number>`(select count(*) from follows where following_id = ${id})`,
       following: sql<number>`(select count(*) from follows where follower_id = ${id})`,
-      messages: sql<number>`(select count(*) from messages where sender_id = ${id})`,
+      messages: sql<number>`(select count(*) from ng_messages where sender_id = ${id})`,
       contacts: sql<number>`(select count(*) from contacts where user_id = ${id})`,
     })
     .from(users)
@@ -55,6 +55,25 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  try {
+    return await handleAuth(req);
+  } catch (e) {
+    const err = e as Error & { cause?: { message?: string; code?: string; errno?: number; sqlMessage?: string } };
+    const message = err?.message ?? String(e);
+    const cause = err?.cause;
+    const detail = [
+      message.slice(0, 900),
+      cause ? `CAUSE: ${String(cause.sqlMessage ?? cause.message ?? cause).slice(0, 500)}` : "",
+      cause?.code ? `CODE: ${cause.code} ${cause.errno ?? ""}` : "",
+    ]
+      .filter(Boolean)
+      .join(" | ");
+    console.error("[50gram][auth]", detail);
+    return Response.json({ error: "Ro'yxatdan o'tishda xatolik", detail }, { status: 500 });
+  }
+}
+
+async function handleAuth(req: Request) {
   const b = (await req.json().catch(() => ({}))) as Body;
   const action = b.action ?? "send_code";
 
@@ -138,13 +157,13 @@ export async function POST(req: Request) {
 
     await createSession(row!.id, req.headers.get("user-agent") ?? "web");
     const mesh = await ensureMeshCapacity().catch(() => null);
-    const block = await appendBlock({ kind: "profile", refId: row!.id, payload: { event: "user.registered.phone", username } });
+    const block = await appendBlock({ kind: "profile", refId: String(row!.id), payload: { event: "user.registered.phone", username } }).catch(() => null);
 
     return Response.json({
       status: "registered",
       user: { ...publicUser(row!), settings: mergeSettings(row!.settings) },
       stats: await statsFor(row!.id),
-      block: { height: block.height, hash: block.hash },
+      block: block ? { height: block.height, hash: block.hash } : null,
       mesh: mesh ? { nodes: mesh.totalNodes } : null,
     });
   }

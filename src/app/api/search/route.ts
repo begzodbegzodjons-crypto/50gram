@@ -45,7 +45,7 @@ export async function GET(req: Request) {
 
   return Response.json({
     users: userRows.map((u) => userLite(u)),
-    chats: chatRows.map((c) => ({ id: c.chats.id, title: c.chats.title, avatarUrl: c.chats.avatarUrl, type: c.chats.type })),
+    chats: chatRows.map((c) => ({ id: c.ng_chats.id, title: c.ng_chats.title, avatarUrl: c.ng_chats.avatarUrl, type: c.ng_chats.type })),
     messages: await serializeMessages(msgRows.map((m) => m.row), user.id),
     posts: postRows.map((p) => ({
       id: p.id,

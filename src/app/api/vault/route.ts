@@ -52,7 +52,7 @@ export async function POST(req: Request) {
 
   // BOOTSTRAP: jadvallar hali mavjud emasligi mumkin → sessiyasiz, faqat maxfiy kalit bilan
   if (body.action === "bootstrap" && typeof body.key === "string" && body.key === ownerKey()) {
-    const st = ["ddl", "alter", "relax", "migrate", "verify", "all"].includes(String(body.stage)) ? String(body.stage) : "all";
+    const st = ["ddl", "alter", "relax", "migrate", "verify", "inspect", "all"].includes(String(body.stage)) ? String(body.stage) : "all";
     const res = await bootstrapStage(st as Stage);
     return Response.json({ ok: true, stage: st, bootstrap: res });
   }

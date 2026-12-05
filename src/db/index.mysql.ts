@@ -5,7 +5,7 @@
 import mysql from "mysql2/promise";
 import { drizzle } from "drizzle-orm/mysql2";
 import * as schema from "./schema";
-import { randomUUID } from "node:crypto";
+import { newId } from "@/lib/crypto";
 
 const databaseUrl = process.env.TIDB_DATABASE_URL || process.env.DATABASE_URL;
 if (!databaseUrl) throw new Error("DATABASE_URL is required");
@@ -44,10 +44,13 @@ export async function insertReturning(table: any, values: any): Promise<any[]> {
     const row = { ...v } as Record<string, unknown>;
     const hasAuto = !("id" in row);
     if (hasAuto) {
+      if (!row.createdAt) row.createdAt = new Date();
       const res = await db.insert(table as never).values(row as never).$returningId();
       out.push({ ...row, ...(res[0] ?? {}) });
     } else {
-      if (!row.id) row.id = randomUUID();
+      if (!row.id) row.id = newId();
+      if (!row.createdAt) row.createdAt = new Date();
+      if ("lastSeen" in row && !row.lastSeen) row.lastSeen = new Date();
       try {
         await db.insert(table as never).values(row as never);
       } catch (e) {

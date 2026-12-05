@@ -5,7 +5,7 @@
 import { connect } from "@tidbcloud/serverless";
 import { drizzle } from "drizzle-orm/tidb-serverless";
 import * as schema from "./schema";
-import { randomUUID } from "node:crypto";
+import { newId } from "@/lib/crypto";
 
 const globalForDb = globalThis as typeof globalThis & { __gram50Tidb?: ReturnType<typeof connect> };
 
@@ -56,10 +56,13 @@ export async function insertReturning(table: any, values: any): Promise<any[]> {
     const row = { ...v } as Record<string, unknown>;
     const hasAuto = !("id" in row);
     if (hasAuto) {
+      if (!row.createdAt) row.createdAt = new Date();
       const res = await db.insert(table as never).values(row as never).$returningId();
       out.push({ ...row, ...(res[0] ?? {}) });
     } else {
-      if (!row.id) row.id = randomUUID();
+      if (!row.id) row.id = newId();
+      if (!row.createdAt) row.createdAt = new Date();
+      if ("lastSeen" in row && !row.lastSeen) row.lastSeen = new Date();
       try {
         await db.insert(table as never).values(row as never);
       } catch (e) {

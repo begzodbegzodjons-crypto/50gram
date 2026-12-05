@@ -1,3 +1,4 @@
+import { newId } from "@/lib/crypto";
 import { createHash, createHmac, randomUUID } from "node:crypto";
 
 /**
@@ -178,7 +179,7 @@ export function mediaUrlFor(key: string) {
 
 export function mediaKey(userId: string, filename: string) {
   const ext = (filename.split(".").pop() ?? "bin").replace(/[^a-z0-9]/gi, "").slice(0, 5) || "bin";
-  return `media/${userId}/${Date.now()}-${randomUUID().slice(0, 8)}.${ext.toLowerCase()}`;
+  return `media/${userId}/${Date.now()}-${newId().slice(0, 8)}.${ext.toLowerCase()}`;
 }
 
 export const R2_LIMITS = { maxBytes: 25 * 1024 * 1024, allowed: /^image\/|^video\/|^audio\/|application\/pdf$/ };

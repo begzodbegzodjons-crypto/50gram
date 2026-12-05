@@ -13,7 +13,7 @@ async function statsFor(id: string) {
     .select({
       followers: sql<number>`(select count(*) from follows where following_id = ${id})`,
       following: sql<number>`(select count(*) from follows where follower_id = ${id})`,
-      postsCount: sql<number>`(select count(*) from posts where author_id = ${id} and kind <> 'story')`,
+      postsCount: sql<number>`(select count(*) from ng_posts where author_id = ${id} and kind <> 'story')`,
     })
     .from(users)
     .where(eq(users.id, id));
