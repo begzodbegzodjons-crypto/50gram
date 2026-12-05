@@ -92,6 +92,45 @@ export async function appendBlock(tx: Tx) {
   return row!;
 }
 
+/** Bir nechta tranzaksiyani bitta so'rovda zanjirga muhrlash (navbatni flush qilish uchun). */
+export async function sealBatch(items: { kind: Tx["kind"]; refId: string; payload: Record<string, unknown> }[]) {
+  const prev = (await ensureGenesis())!;
+  const nodeList = await db.select({ id: nodes.id }).from(nodes);
+  const ids = nodeList.length ? nodeList.map((n) => n.id) : ["web-core-01"];
+  const shards = await shardCount();
+  const values: (typeof blocks.$inferInsert)[] = [];
+  let height = prev.height;
+  let prevHash = prev.hash;
+
+  for (const item of items) {
+    height += 1;
+    const shardId = pickShard(item.refId, shards);
+    const nodeId = ids[parseInt(sha256(item.refId).slice(0, 6), 16) % ids.length]!;
+    const txHash = sha256(canonical({ ...item, shardId, nodeId, height }));
+    const merkleRoot = sha256(`${txHash}:${shardId}:${nodeId}:${height}`);
+    const hash = sha256(`${prevHash}${merkleRoot}${txHash}${height}`);
+    values.push({
+      height,
+      hash,
+      prevHash,
+      txHash,
+      merkleRoot,
+      shardId,
+      nodeId,
+      kind: item.kind,
+      refId: item.refId,
+      txCount: 1,
+      sizeBytes: canonical(item.payload).length + 220,
+      latencyMs: 6 + (parseInt(sha256(item.refId).slice(0, 4), 16) % 14),
+      sealedAt: new Date(),
+    });
+    prevHash = hash;
+  }
+
+  if (values.length) await db.insert(blocks).values(values);
+  return { count: values.length, head: prevHash, sealed: values.map((v) => ({ refId: v.refId ?? "", height: v.height ?? 0, hash: v.hash ?? "" })) };
+}
+
 /**
  * Tez yozish navbati: xabar yuborilganda faqat 1 INSERT qilinadi,
  * ledger'ga muhrlash fon rejimida (health/flush chaqiruvlarida) bajariladi.

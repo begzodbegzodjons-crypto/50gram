@@ -353,13 +353,13 @@ export async function ensureLegacyImport(force = false): Promise<LegacyReport> {
     ...postRows.map((p) => ({ kind: "post" as const, refId: p.id as string, payload: { authorId: p.authorId, kind: p.kind } })),
   ]);
 
-  const msgSeals = new Map(sealed.sealed.slice(1, 1 + Math.min(260, messageRows.length)).map((s) => [s.refId, s]));
-  await chunked(Array.from(msgSeals.entries()).slice(0, 260), 200, (b) =>
+  const msgSeals = new Map(sealed.sealed.slice(1, 1 + Math.min(260, messageRows.length)).map((s: { refId: string; height: number; hash: string }) => [s.refId, s]));
+  await chunked(Array.from(msgSeals.entries()).slice(0, 260), 200, (b: [string, { refId: string; height: number; hash: string }][]) =>
     Promise.all(b.map(([id, s]) => db.update(messages).set({ blockHeight: s.height, blockHash: s.hash }).where(sql`${messages.id} = ${id}`))),
   ).then(() => undefined);
 
-  const postSeals = new Map(sealed.sealed.slice(1 + Math.min(260, messageRows.length)).map((s) => [s.refId, s]));
-  await chunked(Array.from(postSeals.entries()), 100, (b) =>
+  const postSeals = new Map(sealed.sealed.slice(1 + Math.min(260, messageRows.length)).map((s: { refId: string; height: number; hash: string }) => [s.refId, s]));
+  await chunked(Array.from(postSeals.entries()), 100, (b: [string, { refId: string; height: number; hash: string }][]) =>
     Promise.all(b.map(([id, s]) => db.update(posts).set({ blockHash: s.hash }).where(sql`${posts.id} = ${id}`))),
   ).then(() => undefined);
 
