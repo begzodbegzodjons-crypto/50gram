@@ -25,6 +25,7 @@ const SIGNAL_KINDS = new Set<string>([
   'ice',
   'restart',
   'media',
+  'chunk',
   'invite',
   'leave',
   'bye',

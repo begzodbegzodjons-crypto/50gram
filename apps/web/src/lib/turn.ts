@@ -26,7 +26,24 @@ interface CachedTurn {
   expiresAt: number;
 }
 
+/**
+ * MediaGrid konfiguratsiyasi: relay parametrlari va HMAC ephemeral credential.
+ * /api/calls/turn javobining `grid` maydonidan olinadi (TURN o'rnidagi
+ * ichki zaxira kanal — UDP kerak emas).
+ */
+export interface GridConfig {
+  version: string;
+  relay: boolean;
+  maxChunkBytes: number;
+  timesliceMs: number;
+  playoutBufferMs: number;
+  kid: string;
+  token: string;
+  exp: number;
+}
+
 let cached: CachedTurn | null = null;
+let gridConfig: GridConfig | null = null;
 let pending: Promise<RTCIceServer[]> | null = null;
 let failureUntil = 0;
 
@@ -56,6 +73,32 @@ function normalizeServers(value: unknown): RTCIceServer[] {
   return servers;
 }
 
+function asGridConfig(value: unknown): GridConfig | null {
+  const record = asRecord(value);
+  if (!record) return null;
+  if (
+    typeof record.version !== 'string' ||
+    typeof record.token !== 'string' ||
+    typeof record.exp !== 'number' ||
+    typeof record.kid !== 'string' ||
+    typeof record.maxChunkBytes !== 'number' ||
+    typeof record.timesliceMs !== 'number' ||
+    typeof record.playoutBufferMs !== 'number'
+  ) {
+    return null;
+  }
+  return {
+    version: record.version,
+    relay: record.relay !== false,
+    maxChunkBytes: record.maxChunkBytes,
+    timesliceMs: record.timesliceMs,
+    playoutBufferMs: record.playoutBufferMs,
+    kid: record.kid,
+    token: record.token,
+    exp: record.exp,
+  };
+}
+
 function authHeaders(): Record<string, string> {
   const token = getTokens()?.accessToken;
   return token ? { Authorization: `Bearer ${token}` } : {};
@@ -82,9 +125,12 @@ async function fetchTurnServers(): Promise<RTCIceServer[]> {
   }
   if (!response.ok) throw new Error('TURN ma\'lumotlari olinmadi');
   const data = (await response.json()) as unknown;
-  const raw = Array.isArray(data) ? data : asRecord(data)?.iceServers;
+  const record = asRecord(data);
+  const raw = Array.isArray(data) ? data : record?.iceServers;
   const servers = normalizeServers(raw);
   if (!servers.length) throw new Error('TURN ro\'yxati bo\'sh');
+  // MediaGrid parametrlari javobdan ajratib olinadi (bo'lmasa eski rejim).
+  gridConfig = asGridConfig(record?.grid);
   return servers;
 }
 
@@ -123,4 +169,16 @@ export async function getIceConfiguration(): Promise<RTCConfiguration> {
     bundlePolicy: 'max-bundle',
     rtcpMuxPolicy: 'require',
   };
+}
+
+/** MediaGrid relay konfiguratsiyasi (muddati o'tgan bo'lsa null). */
+export function getGridConfig(): GridConfig | null {
+  if (!gridConfig) return null;
+  if (gridConfig.exp * 1000 < Date.now()) {
+    gridConfig = null;
+    // Credential muddati tugadi — fonda yangilaymiz (natijani kutmaymiz).
+    void getTurnIceServers();
+    return null;
+  }
+  return gridConfig;
 }

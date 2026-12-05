@@ -20,7 +20,8 @@ import type {
 } from '@50gram/shared';
 import { SIGNAL_TOPIC } from '@50gram/shared';
 import type { CallAction } from './reducer';
-import { getIceConfiguration } from './turn';
+import { RELAY_TIMEOUT_MS, RelaySession, relaySupported, type ChunkPayload, type RelayDeps } from './relay';
+import { getGridConfig, getIceConfiguration } from './turn';
 /** Qo'ng'iroq sifati: 720p/30 fps va aniq ovoz. */
 const VIDEO_CONSTRAINTS: MediaTrackConstraints = {
   width: { ideal: 1280 },
@@ -61,6 +62,8 @@ const RESTART_BUDGET = 3;
 /** Qayta muzokaralar bir-birining ustiga chiqmasligi uchun. */
 const RECOVERY_COOLDOWN_MS = 5_000;
 const DISCONNECT_GRACE_MS = 6_000;
+/** MediaGrid relay urinishlari orasidagi tanaffus (spam oldini olish). */
+const RELAY_RETRY_MS = 20_000;
 
 export interface CallControllerDeps {
   signaling: SignalingClient;
@@ -281,8 +284,11 @@ class WebRtcCallController implements CallController {
   private offerKind: CallKind | null = null;
   private lateMediaPending = false;
   private answerInFlight = false;
-  /** Ulanish o'rnashgan payt: dastlabki media oynasi tiklanishdan himoyalanadi. */
+  /** Ulanish o'rashgan payt: dastlabki media oynasi tiklanishdan himoyalanadi. */
   private connectedAt = 0;
+  private relay: RelaySession | null = null;
+  private relayTimer: ReturnType<typeof setTimeout> | null = null;
+  private relayLastTryAt = 0;
 
   constructor(deps: CallControllerDeps) {
     this.signaling = deps.signaling;
@@ -339,6 +345,124 @@ class WebRtcCallController implements CallController {
     this.timers.delete(timer);
   }
 
+  private isP2pHealthy(): boolean {
+    const pc = this.pc;
+    return (
+      !!pc &&
+      pc.connectionState === 'connected' &&
+      this.fixBudget > 0 &&
+      this.zeroAudioWindows === 0
+    );
+  }
+
+  private buildRelayDeps(): RelayDeps {
+    return {
+      identity: this.identity,
+      send: (payload: ChunkPayload) => {
+        if (this.target && this.targetTopic) this.send('chunk', this.targetTopic, this.target, payload);
+      },
+      onNote: (note) => this.dispatch({ type: 'MEDIA_NOTE', note }),
+      onEstablished: () => {
+        this.clearTimer(this.relayTimer);
+        this.relayTimer = null;
+        // Relay ishlayapti — WebRTC yo'li yopiladi, media stream saqlanadi.
+        if (this.pc) this.closePeerKeepMedia();
+        const status = this.getState().status;
+        if (status === 'connecting' || status === 'ringing') {
+          this.dispatch({ type: 'ACTIVE', remoteStream: null });
+        }
+      },
+      onDenied: () => {
+        // Qarshi tomon P2P ni sog'lom deb hisoblaydi — relay o'chiriladi,
+        // WebRTC tiklanishiga qaytamiz (PC o'chirilmagan edi).
+        this.relay?.stop();
+        this.relay = null;
+        this.relayLastTryAt = Date.now();
+      },
+      isP2pHealthy: () => this.isP2pHealthy(),
+    };
+  }
+
+  /**
+   * MediaGrid zaxira kanali: P2P ishlamasa qo'ng'iroq o'lmaydi — ovoz
+   * signaling WebSocket oqimi orqali uzatiladi (TURN kerak emas).
+   * Relay qo'llanmasa eski xatolik qaytariladi.
+   */
+  private async tryRelay(reason: string): Promise<void> {
+    if (this.disposed || !this.target || !this.targetTopic) return;
+    if (this.relay && (this.relay.phase === 'active' || this.relay.phase === 'negotiating')) return;
+    const config = getGridConfig();
+    if (!config?.relay || !relaySupported()) {
+      this.closeConnection();
+      this.dispatch({ type: 'END', error: reason });
+      return;
+    }
+    if (Date.now() - this.relayLastTryAt < RELAY_RETRY_MS) return;
+    this.relayLastTryAt = Date.now();
+    if (!this.localStream?.getAudioTracks().length) {
+      const kind = this.getState().kind;
+      const stream = await this.acquireStream(kind === 'video' ? 'video' : 'audio');
+      if (this.disposed) {
+        stopStream(stream);
+        return;
+      }
+      if (stream) {
+        this.localStream = stream;
+        this.applyLocalPreferences(stream);
+        this.dispatch({ type: 'LOCAL_STREAM', stream });
+      }
+    }
+    if (!this.localStream?.getAudioTracks().length) {
+      this.closeConnection();
+      this.dispatch({ type: 'END', error: reason });
+      return;
+    }
+    const relay = new RelaySession(this.buildRelayDeps());
+    this.relay = relay;
+    relay.begin(this.localStream);
+    if (relay.phase !== 'negotiating') {
+      relay.stop();
+      this.relay = null;
+      this.closeConnection();
+      this.dispatch({ type: 'END', error: reason });
+      return;
+    }
+    this.clearTimer(this.relayTimer);
+    const token = this.generation;
+    this.relayTimer = this.later(() => {
+      if (this.disposed || token !== this.generation) return;
+      if (this.relay && this.relay.phase === 'active') return;
+      this.relay?.stop();
+      this.relay = null;
+      this.closeConnection();
+      this.dispatch({ type: 'END', error: reason });
+    }, RELAY_TIMEOUT_MS);
+  }
+
+  /** Qarshi tomon relay so'raganda — biz ham sessiyani ochamiz. */
+  private ensureRelayForHello(): void {
+    if (this.relay || this.disposed) return;
+    const config = getGridConfig();
+    if (!config?.relay || !relaySupported()) return;
+    if (!this.localStream?.getAudioTracks().length) return;
+    const relay = new RelaySession(this.buildRelayDeps());
+    this.relay = relay;
+    relay.begin(this.localStream);
+    if (relay.phase !== 'negotiating') {
+      relay.stop();
+      this.relay = null;
+      return;
+    }
+    this.clearTimer(this.relayTimer);
+    const token = this.generation;
+    this.relayTimer = this.later(() => {
+      if (this.disposed || token !== this.generation) return;
+      if (this.relay && this.relay.phase === 'active') return;
+      this.relay?.stop();
+      this.relay = null;
+    }, RELAY_TIMEOUT_MS);
+  }
+
   private clearRingTimer(): void {
     this.clearTimer(this.ringTimer);
     this.ringTimer = null;
@@ -361,8 +485,8 @@ class WebRtcCallController implements CallController {
     this.connectTimer = this.later(() => {
       if (this.disposed || token !== this.generation) return;
       if (this.getState().status === 'active') return;
-      this.closeConnection();
-      this.dispatch({ type: 'END', error: 'Ulanish vaqti tugadi, qayta urinib ko‘ring' });
+      // MediaGrid: P2P o'rnamasa qo'ng'iroq o'lmaydi — relay zaxira kanali.
+      void this.tryRelay('Ulanish vaqti tugadi, qayta urinib ko‘ring');
     }, CONNECT_TIMEOUT_MS);
   }
 
@@ -371,7 +495,11 @@ class WebRtcCallController implements CallController {
     this.connectTimer = null;
   }
 
-  private closeConnection(): void {
+  /**
+   * WebRTC yo'lini yopadi, lekin media stream va relay sessiyasini saqlaydi.
+   * MediaGrid relay rejimiga o'tishda ishlatiladi.
+   */
+  private closePeerKeepMedia(): void {
     this.generation += 1;
     this.clearRecoveryTimers();
     for (const timer of [...this.timers]) {
@@ -385,26 +513,15 @@ class WebRtcCallController implements CallController {
       this.pc.close();
       this.pc = null;
     }
-    stopStream(this.localStream);
-    this.localStream = null;
     this.remoteMerged = null;
     this.queuedCandidates = [];
-    this.pending = null;
-    this.target = null;
-    this.targetTopic = null;
-    this.peerUserId = null;
-    this.peerDevice = null;
     this.lastOffer = null;
     this.lastHandledOfferSdp = null;
     this.lastHandledAnswerSdp = null;
-    this.offerKind = null;
-    this.lateMediaPending = false;
     this.answerInFlight = false;
     this.remoteSends = null;
     this.remoteUfrag = null;
     this.localUfrag = null;
-    this.peerMediaAt = null;
-    this.peerMediaFlags = null;
     this.connectedAt = 0;
     this.zeroAudioWindows = 0;
     this.videoBytes = -1;
@@ -413,6 +530,28 @@ class WebRtcCallController implements CallController {
     this.fixBudget = FIX_BUDGET;
     this.restartBudget = RESTART_BUDGET;
     this.lastRecoveryAt = 0;
+  }
+
+  private closeConnection(): void {
+    if (this.relay) {
+      this.relay.stop();
+      this.relay = null;
+    }
+    this.clearTimer(this.relayTimer);
+    this.relayTimer = null;
+    this.closePeerKeepMedia();
+    stopStream(this.localStream);
+    this.localStream = null;
+    this.pending = null;
+    this.target = null;
+    this.targetTopic = null;
+    this.peerUserId = null;
+    this.peerDevice = null;
+    this.offerKind = null;
+    this.lateMediaPending = false;
+    this.peerMediaAt = null;
+    this.peerMediaFlags = null;
+    this.relayLastTryAt = 0;
   }
 
   private async createPeer(): Promise<RTCPeerConnection> {
@@ -819,7 +958,8 @@ class WebRtcCallController implements CallController {
     const pc = this.pc;
     if (!pc || !this.target || !this.targetTopic) return;
     if (this.fixBudget <= 0) {
-      this.dispatch({ type: 'MEDIA_NOTE', note: reason });
+      // Tiklash byudjeti tugadi — MediaGrid relay zaxira kanali (qo'ng'iroq o'lmaydi).
+      void this.tryRelay(reason);
       return;
     }
     const now = Date.now();
@@ -846,7 +986,9 @@ class WebRtcCallController implements CallController {
     if (typeof getStats !== 'function') return;
     this.watchTimer = setInterval(() => {
       const pc = this.pc;
-      if (!pc || pc.connectionState !== 'connected' || this.fixBudget <= 0) return;
+      if (!pc || pc.connectionState !== 'connected') return;
+      // Relay rejimida WebRTC statistikasi qarama-qarshi emas — kuzatuvni to'xtatamiz.
+      if (this.relay && this.relay.phase !== 'idle') return;
       void getStats.call(pc).then((report) => {
         if (this.pc !== pc || pc.connectionState !== 'connected') return;
         if ((pc.signalingState ?? 'stable') !== 'stable') return; // qayta muzokara davom etyapti
@@ -1015,6 +1157,8 @@ class WebRtcCallController implements CallController {
     if (this.target && this.targetTopic) {
       this.send('bye', this.targetTopic, this.target, { ended: true });
       this.send('leave', this.targetTopic, this.target, { ended: true });
+      // Relay rejimida ham qarshi tomonni ovoz oqimini to'xtatamiz.
+      this.send('chunk', this.targetTopic, this.target, { type: 'end' });
     } else if (this.pending) {
       this.send('leave', this.pending.replyTopic, this.pending.peerId, { ended: true });
     }
@@ -1117,6 +1261,30 @@ class WebRtcCallController implements CallController {
         this.peerMediaFlags = flags;
         this.peerMediaAt = Date.now();
         this.dispatch({ type: 'PEER_MEDIA', audio: flags.audio, video: flags.video });
+        break;
+      }
+      case 'chunk': {
+        // MediaGrid relay kanali: hello/accept/deny/data/end/ping.
+        if (!isForSelf(envelope.to, this.identity)) return;
+        if (this.peerDevice && !this.isPeerId(envelope.from)) return;
+        const chunkPayload = asRecord(envelope.payload);
+        if (!chunkPayload) return;
+        if (chunkPayload.type === 'hello') {
+          if (this.isP2pHealthy()) {
+            // Bizning P2P tirik — relay shart emas.
+            if (this.target && this.targetTopic) {
+              this.send('chunk', this.targetTopic, this.target, { type: 'deny', reason: 'p2p-ok' });
+            }
+            return;
+          }
+          if (!this.relay) this.ensureRelayForHello();
+        }
+        if (chunkPayload.type === 'end' && this.relay) {
+          this.relay.stop();
+          this.relay = null;
+          return;
+        }
+        this.relay?.handlePayload(envelope.payload);
         break;
       }
       case 'restart':

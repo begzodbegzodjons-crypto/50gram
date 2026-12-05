@@ -106,6 +106,7 @@ export type SignalKind =
   | 'ice'
   | 'restart'
   | 'media'
+  | 'chunk'
   | 'invite'
   | 'leave'
   | 'bye'

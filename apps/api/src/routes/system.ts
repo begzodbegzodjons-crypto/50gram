@@ -680,12 +680,14 @@ export async function serveMedia(
   });
 }
 
-/* ------------------------------- TURN ---------------------------------- */
+/* ----------------------------- MediaGrid -------------------------------- */
 
-interface TurnEnv extends Env {
+interface GridEnv extends Env {
   TURN_USERNAME?: string;
   TURN_CREDENTIAL?: string;
   CF_API_TOKEN?: string;
+  GRID_SECRET?: string;
+  TURN_ENABLED?: string;
 }
 
 interface TurnIceServer {
@@ -694,11 +696,33 @@ interface TurnIceServer {
   credential?: string;
 }
 
+/**
+ * MediaGrid — Cloudflare TURN o'rnidagi ichki media tizimi:
+ *  1) STUN-only P2P (ko'pchilik tarmoqlarda yetarli);
+ *  2) P2P ishlamasa — ovoz signaling WebSocket oqimi orqali uzatiladi
+ *     (chunk kanali, UDP talab qilmaydi);
+ *  3) har bir mijozga HMAC-SHA256 imzolangan qisqa muddatli credential
+ *     beriladi (keyid + token + exp) — relay zaxira kanalining attestatsiyasi.
+ * Cloudflare TURN faqat `TURN_ENABLED=true` bo'lsa oxirgi zaxira sifatida
+ * qo'shiladi (odatda o'chirilgan — kvota va beqarorlik muammosi).
+ */
+interface GridInfo {
+  version: 'mg1';
+  relay: boolean;
+  maxChunkBytes: number;
+  timesliceMs: number;
+  playoutBufferMs: number;
+  kid: string;
+  token: string;
+  exp: number;
+}
+
 interface TurnResponse {
   iceServers: TurnIceServer[];
-  provider: 'cloudflare' | 'stun-only';
+  provider: 'mediagrid' | 'cloudflare' | 'stun-only';
   minted: boolean;
   ttl: number;
+  grid: GridInfo | null;
 }
 
 const STUN_ONLY: TurnResponse = {
@@ -706,7 +730,116 @@ const STUN_ONLY: TurnResponse = {
   provider: 'stun-only',
   minted: false,
   ttl: 300,
+  grid: null,
 };
+
+/** MediaGrid STUN ro'yxati: bir provayder bloklansa ikkinchisi ishlaydi. */
+const MEDIA_GRID_ICE: TurnIceServer[] = [
+  { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] },
+  { urls: ['stun:stun.cloudflare.com:3478'] },
+];
+
+const GRID_VERSION = 'mg1' as const;
+const GRID_KID = 'grid-1';
+const GRID_TTL_SECONDS = 6 * 60 * 60;
+const GRID_CACHE_TTL_MS = 60 * 60 * 1000;
+/** Signal envelope chegarasi 64 KB — chunk chegarasi xavfsizlik chegarasi. */
+const GRID_MAX_CHUNK_BYTES = 48_000;
+const GRID_TIMESLICE_MS = 300;
+const GRID_PLAYOUT_MS = 350;
+
+let gridCache: { info: GridInfo; expiresAt: number } | null = null;
+
+function gridSecret(env: GridEnv): string {
+  return (
+    env.GRID_SECRET?.trim() ||
+    env.INTERNAL_SECRET?.trim() ||
+    env.JWT_SECRET?.trim() ||
+    ''
+  );
+}
+
+function b64urlEncode(bytes: Uint8Array): string {
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function b64urlDecode(value: string): Uint8Array {
+  const padded = value.replace(/-/g, '+').replace(/_/g, '/');
+  const binary = atob(padded + '='.repeat((4 - (padded.length % 4)) % 4));
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+async function gridHmacKey(secret: string): Promise<CryptoKey> {
+  return crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign', 'verify'],
+  );
+}
+
+/** Qisqa muddatli HMAC credential: token = base64url(sig) + '.' + body. */
+async function mintGridCredential(env: GridEnv): Promise<GridInfo | null> {
+  const secret = gridSecret(env);
+  if (!secret || typeof crypto?.subtle?.importKey !== 'function') return null;
+  try {
+    const now = Math.floor(Date.now() / 1000);
+    const exp = now + GRID_TTL_SECONDS;
+    const body = `${GRID_VERSION}.${GRID_KID}.${now}.${exp}`;
+    const signature = await crypto.subtle.sign(
+      'HMAC',
+      await gridHmacKey(secret),
+      new TextEncoder().encode(body),
+    );
+    return {
+      version: GRID_VERSION,
+      relay: true,
+      maxChunkBytes: GRID_MAX_CHUNK_BYTES,
+      timesliceMs: GRID_TIMESLICE_MS,
+      playoutBufferMs: GRID_PLAYOUT_MS,
+      kid: GRID_KID,
+      token: `${b64urlEncode(new Uint8Array(signature))}.${body}`,
+      exp,
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function verifyGridCredential(
+  env: GridEnv,
+  token: unknown,
+): Promise<{ valid: boolean; kid?: string; exp?: number; reason?: string }> {
+  const secret = gridSecret(env);
+  if (!secret) return { valid: false, reason: 'no-secret' };
+  if (typeof token !== 'string' || !token.includes('.')) return { valid: false, reason: 'format' };
+  const dot = token.indexOf('.');
+  const signaturePart = token.slice(0, dot);
+  const body = token.slice(dot + 1);
+  const parts = body.split('.');
+  if (parts.length !== 4) return { valid: false, reason: 'body' };
+  try {
+    const ok = await crypto.subtle.verify(
+      'HMAC',
+      await gridHmacKey(secret),
+      b64urlDecode(signaturePart) as unknown as ArrayBuffer,
+      new TextEncoder().encode(body),
+    );
+    if (!ok) return { valid: false, reason: 'signature' };
+    const exp = Number.parseInt(parts[3], 10);
+    if (!Number.isFinite(exp) || exp * 1000 < Date.now()) return { valid: false, reason: 'expired' };
+    return { valid: true, kid: parts[1], exp };
+  } catch {
+    return { valid: false, reason: 'error' };
+  }
+}
 
 const TURN_TTL_SECONDS = 7200;
 const TURN_CACHE_MS = 2 * 60 * 60 * 1000;
@@ -722,7 +855,7 @@ function asIceServers(value: unknown): TurnIceServer[] | null {
   return servers.length > 0 ? servers : null;
 }
 
-async function mintTurnCredentials(env: TurnEnv): Promise<TurnResponse> {
+async function mintTurnCredentials(env: GridEnv): Promise<TurnResponse> {
   const username = env.TURN_USERNAME?.trim();
   if (!username) return STUN_ONLY;
   const credentials = [env.TURN_CREDENTIAL, env.CF_API_TOKEN].filter(
@@ -757,7 +890,13 @@ async function mintTurnCredentials(env: TurnEnv): Promise<TurnResponse> {
   try {
     const iceServers = await Promise.any(attempts);
     turnCache = { iceServers, expiresAt: Date.now() + TURN_CACHE_MS };
-    return { iceServers, provider: 'cloudflare', minted: true, ttl: TURN_TTL_SECONDS };
+    return {
+      iceServers,
+      provider: 'cloudflare',
+      minted: true,
+      ttl: TURN_TTL_SECONDS,
+      grid: gridCache?.info ?? null,
+    };
   } catch {
     // Barcha variantlar ishlamasa STUN bilan davom etamiz; sirlar yozilmaydi.
     return STUN_ONLY;
@@ -824,19 +963,69 @@ systemRoutes.get('/dbdiag', async (c) => {
   return c.json(result);
 });
 
-/** Cloudflare Realtime TURN; muvaffaqiyatsizlikda STUN-only (xizmat to'xtamaydi). */
+/**
+ * MediaGrid handler: STUN-only P2P + relay parametrlari + HMAC credential.
+ * Cloudflare TURN faqat TURN_ENABLED=true bo'lsa javobga qo'shiladi.
+ */
 const turnHandler = async (c: Context<AppEnv>) => {
-  if (turnCache && turnCache.expiresAt > Date.now()) {
+  const env = c.env as GridEnv;
+  const nowSeconds = Math.floor(Date.now() / 1000);
+  if (gridCache && gridCache.expiresAt > Date.now()) {
+    const ttl = Math.max(60, gridCache.info.exp - nowSeconds);
+    const legacy = env.TURN_ENABLED === 'true' && turnCache && turnCache.expiresAt > Date.now()
+      ? turnCache.iceServers
+      : null;
     return c.json({
-      iceServers: turnCache.iceServers,
-      provider: 'cloudflare',
-      minted: true,
-      ttl: TURN_TTL_SECONDS,
+      iceServers: legacy ? [...MEDIA_GRID_ICE, ...legacy] : MEDIA_GRID_ICE,
+      provider: 'mediagrid',
+      minted: Boolean(legacy),
+      ttl,
+      grid: gridCache.info,
     } satisfies TurnResponse);
   }
-  const response = await mintTurnCredentials(c.env as TurnEnv);
-  return c.json(response);
+  const info = await mintGridCredential(env);
+  if (info) {
+    gridCache = { info, expiresAt: Date.now() + Math.min(GRID_CACHE_TTL_MS, GRID_TTL_SECONDS * 1000 - 60_000) };
+    if (env.TURN_ENABLED === 'true') {
+      // Oxirgi zaxira: CF TURN olinmasa ham javob STUN + grid bilan qaytadi.
+      void mintTurnCredentials(env).catch(() => undefined);
+    }
+    return c.json({
+      iceServers: MEDIA_GRID_ICE,
+      provider: 'mediagrid',
+      minted: false,
+      ttl: Math.max(60, info.exp - nowSeconds),
+      grid: info,
+    } satisfies TurnResponse);
+  }
+  return c.json(STUN_ONLY);
 };
+
+/** MediaGrid boshqaruv tekisligi holati: qobiliyatlar va joriy konfiguratsiya. */
+systemRoutes.get('/grid/status', (c) =>
+  c.json({
+    ok: true,
+    provider: 'mediagrid',
+    version: GRID_VERSION,
+    kid: GRID_KID,
+    iceServers: MEDIA_GRID_ICE,
+    relay: {
+      enabled: true,
+      maxChunkBytes: GRID_MAX_CHUNK_BYTES,
+      timesliceMs: GRID_TIMESLICE_MS,
+      playoutBufferMs: GRID_PLAYOUT_MS,
+    },
+    time: new Date().toISOString(),
+  }),
+);
+
+/** HMAC ephemeral credential tekshiruvi (relay zaxira kanali attestatsiyasi). */
+systemRoutes.post('/grid/verify', async (c) => {
+  const body = (await c.req.json().catch(() => null)) as { token?: unknown } | null;
+  const result = await verifyGridCredential(c.env as GridEnv, body?.token);
+  return c.json(result, result.valid ? 200 : 401);
+});
+
 systemRoutes.get('/calls/turn', turnHandler);
 // Ba'zi proxy'lar GET ni bloklaydi — klient fallbacki ham ishlaydi.
 systemRoutes.post('/calls/turn', turnHandler);
