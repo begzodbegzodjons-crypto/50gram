@@ -135,3 +135,60 @@ export async function flushBlockQueue(limit = 200) {
   await db.execute(sql.raw(`DELETE FROM ${QUEUE} WHERE id IN (${ids})`)).catch(() => undefined);
   return { sealed: sealed.count };
 }
+
+/** Zanjir yaxlitligini tekshirish — har bir blokni qayta hisoblaymiz. */
+export async function verifyChain(limit = 400) {
+  const rows = await db.select().from(blocks).orderBy(asc(blocks.height)).limit(limit);
+  let checked = 0;
+  let brokenAt: number | null = null;
+  let prevHash = rows[0]?.prevHash ?? GENESIS_HASH;
+
+  for (const row of rows) {
+    const merkleRoot = sha256(`${row.txHash}:${row.shardId}:${row.nodeId}:${row.height}`);
+    const hash = sha256(`${row.prevHash}${merkleRoot}${row.txHash}${row.height}`);
+    if (row.prevHash !== prevHash || hash !== row.hash) {
+      brokenAt = row.height;
+      break;
+    }
+    prevHash = row.hash;
+    checked += 1;
+  }
+
+  const total = rows.length;
+  return {
+    checked,
+    total,
+    brokenAt,
+    integrity: total === 0 ? 100 : Math.round((checked / total) * 1000) / 10,
+    head: rows[rows.length - 1] ?? null,
+    genesis: rows[0] ?? null,
+  };
+}
+
+export async function ledgerStats() {
+  const [row] = await db
+    .select({
+      total: sql<number>`count(*)`,
+      size: sql<number>`coalesce(sum(size_bytes),0)`,
+      avgLatency: sql<number>`coalesce(avg(latency_ms),0)`,
+      shards: sql<number>`count(distinct shard_id)`,
+      nodesUsed: sql<number>`count(distinct node_id)`,
+    })
+    .from(blocks);
+  return row!;
+}
+
+export async function recentBlocks(limit = 12) {
+  return db.select().from(blocks).orderBy(desc(blocks.height)).limit(limit);
+}
+
+export async function blockByHeight(height: number) {
+  const rows = await db.select().from(blocks).where(eq(blocks.height, height)).limit(1);
+  return rows[0] ?? null;
+}
+
+export async function blockNeighbors(height: number) {
+  const prevRows = await db.select().from(blocks).where(sql`${blocks.height} = ${height - 1}`).limit(1);
+  const nextRows = await db.select().from(blocks).where(sql`${blocks.height} = ${height + 1}`).limit(1);
+  return { prev: prevRows[0] ?? null, next: nextRows[0] ?? null };
+}
