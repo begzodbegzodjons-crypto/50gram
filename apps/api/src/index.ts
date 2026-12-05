@@ -7,6 +7,7 @@ import { handleError } from './errors';
 import { serveLegacyMedia } from './legacy';
 import { isValidDeviceId } from './modules/signaling';
 import { authRoutes } from './routes/auth';
+import { actionRoutes } from './routes/actions';
 import { blockRoutes } from './routes/blocks';
 import { chatRoutes } from './routes/chats';
 import { feedRoutes } from './routes/feed';
@@ -60,8 +61,8 @@ app.use('*', async (c, next) => {
     c.header(
       'Content-Security-Policy',
       "default-src 'self'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; " +
-        "script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; " +
-        "font-src 'self' data:; connect-src 'self' https: wss:; worker-src 'self' blob:; " +
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+        "font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https: wss:; worker-src 'self' blob:; " +
         "frame-src https://www.youtube.com https://www.youtube-nocookie.com " +
         "https://www.instagram.com https://www.facebook.com https://www.facebook.com/plugins; " +
         "child-src https:; frame-ancestors 'none'; base-uri 'self'",
@@ -79,6 +80,7 @@ app.notFound((c) => c.json({ error: { code: 'NOT_FOUND', message: 'Yo\'nalish to
  */
 const PUBLIC_API_PATHS = [
   /^\/api\/health$/,
+  /^\/api\/actions$/,
   /^\/api\/auth\//,
   /^\/api\/calls\/turn$/,
   /^\/api\/dbdiag$/,
@@ -97,6 +99,7 @@ app.get('/api/health', (c) =>
 );
 
 app.route('/api', authRoutes);
+app.route('/api', actionRoutes);
 app.route('/api', userRoutes);
 app.route('/api', chatRoutes);
 app.route('/api', feedRoutes);

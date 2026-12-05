@@ -41,3 +41,11 @@ Thumbs.db
 *.swp
 *.swo
 *~
+
+# Sandbox platforma papkalari (repoga kirmaydi)
+/upload/
+/skills/
+/download/
+/tool-results/
+/ref/
+/scripts/

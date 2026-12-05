@@ -160,6 +160,19 @@ const NEW_TABLE_DDL: readonly string[] = [
       UNIQUE KEY uq_g2_chat_settings_pair (chat_id, user_id),
       KEY idx_g2_chat_settings_user (user_id, archived, pinned)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+  /**
+   * v327 — "50 GRAM ZBEKISTON №1" ilovasining yozuvlari (/api/actions):
+   * gram_posts (lenta postlari) va gram_messages (suhbat xabarlari) to'plamlari.
+   * id = "<collection>:<idempotency_key>" — deterministik PK: klient qayta
+   * yuborsa bitta qator yangilanadi (retry dublikati yo'q). value — JSON.
+   */
+  `CREATE TABLE IF NOT EXISTS g2_gram_records (
+      id VARCHAR(192) NOT NULL PRIMARY KEY,
+      collection VARCHAR(64) NOT NULL,
+      value LONGTEXT NOT NULL,
+      created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+      KEY idx_g2_gram_records_coll (collection, created_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
 ];
 
 let schemaReady = false;
