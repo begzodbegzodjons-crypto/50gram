@@ -139,8 +139,8 @@ async function handle(req: Request) {
         body: user.bio ?? "",
         refId: user.id,
       });
-      const block = await appendBlock({ kind: "profile", refId: `${user.id}:${targetId}`, payload: { event: "follow" } }).catch(() => null);
-      return Response.json({ ok: true, following: true, block: block ? { height: block.height } : null });
+      await queueBlock({ kind: "profile", refId: `${user.id}:${targetId}`, payload: { event: "follow" } }).catch(() => undefined);
+      return Response.json({ ok: true, following: true });
     }
     await db.delete(follows).where(and(eq(follows.followerId, user.id), eq(follows.followingId, targetId)));
     return Response.json({ ok: true, following: false });
