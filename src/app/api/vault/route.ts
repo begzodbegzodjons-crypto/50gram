@@ -7,7 +7,7 @@ import { meshSnapshot } from "@/lib/mesh";
 import { relaySnapshot } from "@/lib/rtc";
 import { ARCHITECTURE, isOwner, ownerKey } from "@/lib/vault";
 import { ensureLegacyImport, legacyStats } from "@/lib/legacy";
-import { bootstrapStage, type Stage } from "@/lib/tidb-bootstrap";
+import { bootstrapAll, bootstrapStage, type Stage } from "@/lib/tidb-bootstrap";
 
 export const dynamic = "force-dynamic";
 
