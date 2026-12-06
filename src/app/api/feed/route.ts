@@ -5,18 +5,28 @@ import { requireUser } from "@/lib/auth";
 import { fetchPosts, invalidate, memo } from "@/lib/dto";
 import { buildLenta } from "@/lib/lenta";
 import { queueBlock } from "@/lib/ledger";
+import { createPerf, logRequestDone, timed } from "@/lib/observability";
+
+function perfRes(perf: ReturnType<typeof createPerf>, res: Response): Response {
+  logRequestDone(perf, res.status);
+  const h = new Headers(res.headers);
+  h.set("x-request-id", perf.requestId);
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
+}
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: Request) {
-  const user = await requireUser();
+  const perf = createPerf(req);
+  try {
+  const user = await timed(perf, "auth", () => requireUser());
   const url = new URL(req.url);
   const kindParam = url.searchParams.get("kind") ?? "feed";
 
   // LENTA: butun ilova bo'ylab yagona taymlayn (e'lon, maqola, rasm + story + yangi avatar)
   if (kindParam === "lenta") {
-    const items = await buildLenta(user.id, Number(url.searchParams.get("limit") ?? 30));
-    return Response.json({ kind: "lenta", items });
+    const items = await timed(perf, "db.lenta", () => buildLenta(user.id, Number(url.searchParams.get("limit") ?? 30)));
+    return perfRes(perf, Response.json({ kind: "lenta", items }));
   }
 
   const kind = kindParam as "feed" | "short" | "story";
@@ -34,8 +44,9 @@ export async function GET(req: Request) {
     return Response.json({ stories: stories.map((s) => ({ ...s, storyCount: counts.get(s.author.id) ?? 1 })), all });
   }
 
-  const list = await memo(`${kind}:${user.id}:${offset}:${authorId ?? ""}`, 15_000, () => fetchPosts(user.id, kind, { limit, offset, authorId }));
-  return Response.json({ posts: list, kind });
+  const list = await timed(perf, "db.feed", () => memo(`${kind}:${user.id}:${offset}:${authorId ?? ""}`, 15_000, () => fetchPosts(user.id, kind, { limit, offset, authorId })));
+  return perfRes(perf, Response.json({ posts: list, kind }));
+  } catch (e) { logRequestDone(perf, 500); throw e; }
 }
 
 export async function POST(req: Request) {

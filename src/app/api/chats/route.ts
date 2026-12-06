@@ -5,24 +5,35 @@ import { requireUser } from "@/lib/auth";
 import { fetchChats, invalidate, memo } from "@/lib/dto";
 import { appendBlock } from "@/lib/ledger";
 import { ensureChatExists } from "@/lib/legacy";
+import { createPerf, logRequestDone, timed } from "@/lib/observability";
+
+function perfRes(perf: ReturnType<typeof createPerf>, res: Response): Response {
+  logRequestDone(perf, res.status);
+  const h = new Headers(res.headers);
+  h.set("x-request-id", perf.requestId);
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
+}
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: Request) {
-  const user = await requireUser();
-  const list = await memo(`chats:${user.id}`, 8_000, () => fetchChats(user.id));
+  const perf = createPerf(req);
+  try {
+  const user = await timed(perf, "auth", () => requireUser());
+  const list = await timed(perf, "db.chats", () => memo(`chats:${user.id}`, 8_000, () => fetchChats(user.id)));
 
   const { searchParams } = new URL(req.url);
   const q = searchParams.get("q")?.trim();
 
-  const suggestions = await db
+  const suggestions = await timed(perf, "db.suggestions", () =>
+    db
     .select({ u: users })
     .from(users)
     .where(sql`${users.id} <> ${user.id}`)
     .orderBy(sql`RAND()`)
-    .limit(12);
+    .limit(12));
 
-  const followRows = await db.select().from(follows).where(eq(follows.followerId, user.id));
+  const followRows = await timed(perf, "db.social", () => db.select().from(follows).where(eq(follows.followerId, user.id)));
   const following = new Set(followRows.map((f) => f.followingId));
   const memberRows = await db.select().from(chatMembers).where(eq(chatMembers.userId, user.id));
   const myChatIds = memberRows.map((m) => m.chatId);
@@ -48,7 +59,8 @@ export async function GET(req: Request) {
     }));
 
   const unreadTotal = list.reduce((a, c) => a + c.unread, 0);
-  return Response.json({ chats: list, suggestions: filtered, unreadTotal });
+  return perfRes(perf, Response.json({ chats: list, suggestions: filtered, unreadTotal }));
+  } catch (e) { logRequestDone(perf, 500); throw e; }
 }
 
 export async function POST(req: Request) {

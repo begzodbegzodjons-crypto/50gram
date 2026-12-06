@@ -7,13 +7,23 @@ import { fetchChatMessages } from "@/lib/dto";
 import { queueBlock } from "@/lib/ledger";
 import { isBlockedBetween } from "@/lib/blocks";
 import { invalidate } from "@/lib/dto";
+import { createPerf, logRequestDone, timed } from "@/lib/observability";
+
+function perfRes(perf: ReturnType<typeof createPerf>, res: Response): Response {
+  logRequestDone(perf, res.status);
+  const h = new Headers(res.headers);
+  h.set("x-request-id", perf.requestId);
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
+}
 
 export const dynamic = "force-dynamic";
 
 type Ctx = { params: Promise<{ chatId: string }> };
 
 export async function GET(req: Request, ctx: Ctx) {
-  const user = await requireUser();
+  const perf = createPerf(req);
+  try {
+  const user = await timed(perf, "auth", () => requireUser());
   const { chatId } = await ctx.params;
   const member = await db
     .select()
@@ -26,7 +36,7 @@ export async function GET(req: Request, ctx: Ctx) {
   const since = url.searchParams.get("since") ?? undefined;
   const before = url.searchParams.get("before") ?? undefined;
 
-  const list = await fetchChatMessages(chatId, user.id, { since, before, limit: 80 });
+  const list = await timed(perf, "db.messages", () => fetchChatMessages(chatId, user.id, { since, before, limit: 80 }));
 
   if (list.length) {
     await db.update(chatMembers).set({ lastReadAt: new Date() }).where(and(eq(chatMembers.chatId, chatId), eq(chatMembers.userId, user.id)));
@@ -38,16 +48,19 @@ export async function GET(req: Request, ctx: Ctx) {
     .from(chatMembers)
     .where(eq(chatMembers.chatId, chatId));
 
-  return Response.json({
+  return perfRes(perf, Response.json({
     messages: list,
     chat: chat ? { id: chat.id, type: chat.type, title: chat.title, about: chat.about, membersCount: chat.membersCount } : null,
     typing: typing.some((t) => t.userId !== user.id && t.typingUntil && t.typingUntil.getTime() > Date.now()),
     sealed: list.filter((m) => m.blockHash).length,
-  });
+  }));
+  } catch (e) { logRequestDone(perf, 500); throw e; }
 }
 
 export async function POST(req: Request, ctx: Ctx) {
-  const user = await requireUser();
+  const perf = createPerf(req);
+  try {
+  const user = await timed(perf, "auth", () => requireUser());
   const { chatId } = await ctx.params;
   const body = (await req.json().catch(() => ({}))) as {
     text?: string;
@@ -71,7 +84,7 @@ export async function POST(req: Request, ctx: Ctx) {
   if (!text && !body.mediaUrl) return Response.json({ error: "Bo'sh xabar yuborib bo'lmaydi" }, { status: 400 });
 
   // RAUND 1: a'zoligim+chat turi VA peer sozlamalari PARALLEL
-  const [checkRows, peerRows] = await Promise.all([
+  const [checkRows, peerRows] = await timed(perf, "db.check", () => Promise.all([
     db
       .select({ myRole: chatMembers.role, chatType: chats.type })
       .from(chatMembers)
@@ -84,7 +97,7 @@ export async function POST(req: Request, ctx: Ctx) {
       .innerJoin(users, eq(users.id, chatMembers.userId))
       .where(and(eq(chatMembers.chatId, chatId), sql`${chatMembers.userId} <> ${user.id}`))
       .limit(1),
-  ]);
+  ]));
   if (!checkRows[0]) return Response.json({ error: "forbidden" }, { status: 403 });
   const chatType = checkRows[0]!.chatType;
 
@@ -115,7 +128,7 @@ export async function POST(req: Request, ctx: Ctx) {
   const msgId = newId();
 
   // RAUND 2: barcha yozuvlar PARALLEL (insert, chat update, ledger queue, bildirishnoma)
-  await Promise.all([
+  await timed(perf, "db.write", () => Promise.all([
     db.insert(messages).values({
       id: msgId,
       chatId,
@@ -136,11 +149,11 @@ export async function POST(req: Request, ctx: Ctx) {
             FROM ng_chat_members cm WHERE cm.chat_id = ${chatId} AND cm.user_id <> ${user.id}`,
       )
       .catch(() => undefined),
-  ]);
+  ]));
 
   invalidate("chats:");
   // Javobda qayta o'qish YO'Q (mijozda optimistic message bor, polling yangilaydi) — 2-3 so'rov tejaldi
-  return Response.json({
+  return perfRes(perf, Response.json({
     message: {
       id: msgId,
       chatId,
@@ -161,5 +174,6 @@ export async function POST(req: Request, ctx: Ctx) {
       createdAt: new Date().toISOString(),
     },
     sealed: "queued",
-  });
+  }));
+  } catch (e) { logRequestDone(perf, 500); throw e; }
 }

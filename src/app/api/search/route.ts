@@ -3,17 +3,27 @@ import { db } from "@/db";
 import { chatMembers, chats, messages, posts, users } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { serializeMessages, userLite } from "@/lib/dto";
+import { createPerf, logRequestDone, timed } from "@/lib/observability";
+
+function perfRes(perf: ReturnType<typeof createPerf>, res: Response): Response {
+  logRequestDone(perf, res.status);
+  const h = new Headers(res.headers);
+  h.set("x-request-id", perf.requestId);
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
+}
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: Request) {
-  const user = await requireUser();
+  const perf = createPerf(req);
+  try {
+  const user = await timed(perf, "auth", () => requireUser());
   const q = (new URL(req.url).searchParams.get("q") ?? "").trim();
   if (q.length < 1) return Response.json({ users: [], chats: [], messages: [], posts: [], tags: [] });
 
   const like = `%${q}%`;
 
-  const [userRows, chatRows, msgRows, postRows] = await Promise.all([
+  const [userRows, chatRows, msgRows, postRows] = await timed(perf, "db.search", () => Promise.all([
     db
       .select()
       .from(users)
@@ -38,12 +48,12 @@ export async function GET(req: Request) {
       .where(sql`${posts.caption} like ${like} or ${posts.location} like ${like}`)
       .orderBy(desc(posts.createdAt))
       .limit(8),
-  ]);
+  ]));
 
   const authorIds = Array.from(new Set(postRows.map((p) => p.authorId)));
   const postAuthors = authorIds.length ? await db.select().from(users).where(inArray(users.id, authorIds)) : [];
 
-  return Response.json({
+  return perfRes(perf, Response.json({
     users: userRows.map((u) => userLite(u)),
     chats: chatRows.map((c) => ({ id: c.ng_chats.id, title: c.ng_chats.title, avatarUrl: c.ng_chats.avatarUrl, type: c.ng_chats.type })),
     messages: await serializeMessages(msgRows.map((m) => m.row), user.id),
@@ -61,5 +71,6 @@ export async function GET(req: Request) {
     })),
     tags: Array.from(new Set(postRows.flatMap((p) => p.hashtags ?? []).filter((t) => t.includes(q.toLowerCase())))),
     phoneQuery: q.replace(/\D/g, "").length >= 6,
-  });
+  }));
+  } catch (e) { logRequestDone(perf, 500); throw e; }
 }
