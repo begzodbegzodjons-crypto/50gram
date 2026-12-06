@@ -35,6 +35,17 @@ export function invalidate(prefix: string) {
   for (const k of [...memCache.keys()]) if (k.startsWith(prefix)) memCache.delete(k);
 }
 
+/**
+ * TASK 7: chat keshini aniq foydalanuvchilar bo'yicha tozalash.
+ * Xabar yuborish / o'chirish / a'zo o'zgarishida chaqiriladi.
+ * Kesh kaliti shakli: `chats:<userId>:...`
+ */
+export function invalidateChatCache(userIds: string[], _chatId: string) {
+  for (const uid of userIds) {
+    invalidate(`chats:${uid}:`);
+  }
+}
+
 export function userLite(u: UserRow, extra?: Partial<UserLite>): UserLite {
   return {
     id: u.id,
@@ -342,7 +353,7 @@ async function serializePostsPage(userId: string, rows: (typeof posts.$inferSele
 
 export async function fetchPosts(userId: string, kind: "feed" | "short" | "story", opts: { limit?: number; offset?: number; authorId?: string } = {}) {
   const key = `posts:${kind}:${userId}:${opts.limit ?? 24}:${opts.offset ?? 0}:${opts.authorId ?? ""}`;
-  return memo(key, kind === "story" ? 25_000 : 15_000, () => fetchPostsRaw(userId, kind, opts));
+  return memo(key, kind === "story" ? 25_000 : 10_000, () => fetchPostsRaw(userId, kind, opts));
 }
 
 async function fetchPostsRaw(userId: string, kind: "feed" | "short" | "story", opts: { limit?: number; offset?: number; authorId?: string } = {}) {
