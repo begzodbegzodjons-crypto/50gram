@@ -128,12 +128,40 @@ jobs:
           BEST=0
           for i in 1 2; do
             BASE_URL="${{ secrets.APP_URL }}" OWNER_KEY="${{ secrets.OWNER_KEY }}" node scripts/selftest.mjs > /tmp/selftest.log 2>&1 || true
-            SCORE=$(grep -oE '[0-9]+/[0-9]+' /tmp/selftest.log | head -1 | cut -d/ -f1)
+            SCORE=$(sed -n 's/^Natija: \([0-9]*\)\/[0-9]* muvaffaqiyatli$/\1/p' /tmp/selftest.log | head -1)
+            SCORE=${SCORE:-0}
             echo "urinish $i: $SCORE/58"
             BEST=$(( SCORE > BEST ? SCORE : BEST ))
             [ "$BEST" -ge 55 ] && break
             sleep 20
           done
           echo "ENG YAXSHI NATIJA: $BEST/58"
-          if [ "$BEST" -lt 50 ]; then echo "::error::selftest juda past ($BEST/58) — regressiya bor"; exit 1; fi
+          if [ "$BEST" -lt 50 ]; then
+            echo "---- selftest yakuniy qismi (xato detalari) ----"
+            tail -80 /tmp/selftest.log || true
+            echo "::error::selftest juda past ($BEST/58) — regressiya bor"; exit 1
+          fi
           [ "$BEST" -lt 55 ] && echo "::warning::selftest $BEST/58 — shared TiDB throttling transientlari (qarang /tmp/selftest.log)" || true
+
+      # TASK 15: production deploy — barcha gates (verify → migrate → build →
+      # dry-run → staging → health → selftest) dan KEYIN. --keep-vars prod
+      # secret'larini (TIDB_DATABASE_URL va boshqalar) saqlab qoladi —
+      # secret'lar faqat Cloudflare dashboard'da boshqariladi.
+      - name: Deploy production (50gram.uz)
+        run: npx wrangler deploy -c wrangler.cutover.jsonc --keep-vars
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Production health gate (50gram.uz)
+        run: |
+          sleep 20
+          curl -fsS "https://www.50gram.uz/api/health" | tee /tmp/prod-health.json || \
+            { echo "::warning::prod health 1-urinishda yiqildi — 30s kutib qayta urinish"; sleep 30; curl -fsS "https://www.50gram.uz/api/health" | tee /tmp/prod-health.json; }
+          node -e "
+            const h=require('/tmp/prod-health.json');
+            const dbOk = h.deps && h.deps.db && h.deps.db.ok;
+            if (!h.ok || !dbOk) { console.error('FATAL: prod health:', JSON.stringify({ok:h.ok, deps:h.deps||{}})); process.exit(1); }
+            console.log('prod health:', h.status, h.summary.healthy + '/' + h.summary.total);
+          "
+
