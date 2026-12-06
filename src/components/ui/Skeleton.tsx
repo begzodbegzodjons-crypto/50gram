@@ -4,18 +4,21 @@ import type { JSX } from "react";
 
 /* Skeleton shakllari: text | avatar | bubble | card. Spinner o'rniga ishlatiladi. */
 export function Skeleton({
-  shape = "text",
+  shape = "line",
   className = "",
 }: {
-  shape?: "text" | "avatar" | "bubble" | "card";
+  shape?: "line" | "circle" | "bubble" | "card" | "text" | "avatar";
   className?: string;
 }) {
   const base = "shimmer block bg-surface-2";
   const shapes: Record<string, string> = {
-    text: "h-4 w-full rounded-full",
-    avatar: "h-11 w-11 rounded-full",
+    line: "h-4 w-full rounded-full",
+    circle: "h-11 w-11 rounded-full",
     bubble: "h-12 w-2/3 rounded-bubble",
     card: "h-24 w-full rounded-md",
+    // eski nomlar (moslik)
+    text: "h-4 w-full rounded-full",
+    avatar: "h-11 w-11 rounded-full",
   };
   return <span aria-hidden="true" className={`${base} ${shapes[shape]} ${className}`} />;
 }

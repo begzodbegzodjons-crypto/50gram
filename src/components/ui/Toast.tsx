@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { Icon } from "@/components/icons";
 
 export type ToastKind = "ok" | "err" | "info";
-export type ToastItem = { id: number; text: string; kind?: ToastKind };
+export type ToastItem = { id: number; text: string; kind?: ToastKind; actionLabel?: string; onAction?: () => void };
 
 /*
  * Desktopda tepada, mobilda pastda; 4 soniyadan keyin o'chadi.
@@ -36,6 +36,14 @@ export function Toast({ toast, onDismiss }: { toast: ToastItem; onDismiss?: (id:
         <Icon name={err ? "close" : ok ? "check" : "bell"} size={15} />
       </span>
       <span className="min-w-0 flex-1 font-medium">{toast.text}</span>
+      {toast.actionLabel && toast.onAction && (
+        <button
+          onClick={() => { toast.onAction?.(); onDismiss?.(toast.id); }}
+          className="min-h-11 shrink-0 t-label font-medium text-brand md:min-h-0"
+        >
+          {toast.actionLabel}
+        </button>
+      )}
     </div>
   );
 }

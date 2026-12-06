@@ -7,7 +7,7 @@ import { DEFAULT_SETTINGS, mergeSettings, WALLPAPERS, type Settings } from "@/li
 import { Icon, Logo } from "@/components/icons";
 import { ToastViewport, type ToastItem } from "@/components/ui/Toast";
 import { useDialog } from "@/components/ui/dialog";
-import { initials, hueFrom } from "@/lib/client";
+import { initials } from "@/lib/client";
 
 export type SessionUser = {
   id: string;
@@ -62,7 +62,6 @@ function applyToDocument(s: Settings) {
   root.style.setProperty("--font-scale", String(s.fontScale));
   const wp = WALLPAPERS.find((w) => w.id === s.wallpaper) ?? WALLPAPERS[0]!;
   root.style.setProperty("--wallpaper", wp.css);
-  root.style.setProperty("--accent-2", mixAccent(s.accent));
 }
 
 /* Urg'u rangi yorqin bo'lsa — to'q matn, to'q bo'lsa — oq matn (kontrast AA) */
@@ -75,11 +74,6 @@ function inkFor(hex: string) {
   const b = parseInt(h.slice(4, 6), 16) / 255;
   const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
   return L > 0.55 ? "rgb(4, 18, 14)" : "rgb(255, 255, 255)";
-}
-
-function mixAccent(hex: string) {
-  const h = hueFrom(hex);
-  return `hsl(${(h + 46) % 360} 85% 60%)`;
 }
 
 export function AppProvider({ user, children }: { user: SessionUser | null; children: ReactNode }) {
@@ -167,7 +161,6 @@ export function Avatar({
   onClick?: () => void;
   className?: string;
 }) {
-  const hue = hueFrom(name);
   const Wrapper = onClick ? "button" : "div";
   return (
     <Wrapper onClick={onClick} className={`relative shrink-0 ${onClick ? "cursor-pointer" : ""} ${className}`} style={{ width: size, height: size }}>
@@ -190,12 +183,8 @@ export function Avatar({
           <img src={src} alt={name} className="h-full w-full rounded-full object-cover" loading="lazy" />
         ) : (
           <span
-            className="grid h-full w-full place-items-center rounded-full font-medium"
-            style={{
-              fontSize: size * 0.4,
-              background: `linear-gradient(140deg, hsl(${hue} 70% 42%), hsl(${(hue + 48) % 360} 72% 30%))`,
-              color: "var(--on-media)",
-            }}
+            className="grid h-full w-full place-items-center rounded-full bg-surface-2 font-medium"
+            style={{ fontSize: size * 0.4, color: "var(--text-2)" }}
           >
             {initials(name)}
           </span>

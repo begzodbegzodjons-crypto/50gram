@@ -500,7 +500,7 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
               <div className="no-bar flex gap-2 overflow-x-auto pb-2">
                 {sugg.slice(0, 8).map((s) => (
                   <button key={s.id} onClick={() => openChatWith(s.id)} className="flex w-19 shrink-0 flex-col items-center gap-1.5 rounded-md p-2 transition-colors hover:bg-surface-2">
-                    <Avatar name={s.name} src={s.avatarUrl} size={44} online={s.status === "online"} verified={s.verified} />
+                    <Avatar name={s.name} src={s.avatarUrl} size={42} online={s.status === "online"} verified={s.verified} />
                     <span className="w-full truncate text-center text-xs text-text-2">{s.name.split(" ")[0]}</span>
                   </button>
                 ))}

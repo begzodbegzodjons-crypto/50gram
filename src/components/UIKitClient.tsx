@@ -5,16 +5,19 @@ import {
   Avatar,
   Badge,
   BadgeText,
+  BottomSheet,
   Button,
   Card,
+  ChatRow,
+  ContextMenu,
   EmptyState,
   IconButton,
   Input,
   ListItem,
   Menu,
+  MessageBubble,
   Modal,
   SectionHeader,
-  Sheet,
   Skeleton,
   SkeletonText,
   Switch,
@@ -27,6 +30,7 @@ import {
 
 function KitPane({ label }: { label: string }) {
   const [sheet, setSheet] = useState(false);
+  const [ctx, setCtx] = useState<{ x: number; y: number } | null>(null);
   const [modal, setModal] = useState(false);
   const [sw1, setSw1] = useState(true);
   const [sw2, setSw2] = useState(false);
@@ -74,7 +78,7 @@ function KitPane({ label }: { label: string }) {
         <div className="flex flex-wrap items-end gap-3">
           <Avatar name="Aziza Karimova" size={28} />
           <Avatar name="Bekzod Tosh" size={36} online />
-          <Avatar name="Samarqand User" size={44} online verified />
+          <Avatar name="Samarqand User" size={42} online verified />
           <Avatar name="Dilnoza Rustamova" size={56} />
           <Avatar name="Jasur" size={96} />
         </div>
@@ -101,9 +105,9 @@ function KitPane({ label }: { label: string }) {
           <Button onClick={() => setSheet(true)}>Sheet ochish</Button>
           <Button variant="secondary" onClick={() => setModal(true)}>Modal ochish</Button>
         </div>
-        <Sheet open={sheet} onClose={() => setSheet(false)} title="Sheet">
-          <p className="text-sm text-text-2">Mobilda — pastdan chiquvchi, desktopda — markazda.</p>
-        </Sheet>
+        <BottomSheet open={sheet} onClose={() => setSheet(false)} title="BottomSheet">
+          <p className="text-sm text-text-2">Mobilda — pastdan chiquvchi (burchak 16px, max 85dvh), desktopda — markazda (max 480px).</p>
+        </BottomSheet>
         <Modal open={modal} onClose={() => setModal(false)} title="Modal" footer={<Button onClick={() => setModal(false)}>Yopish</Button>}>
           <p className="text-sm text-text-2">max-w-lg, ichki scroll, backdrop va Escape yopadi.</p>
         </Modal>
@@ -207,6 +211,57 @@ function KitPane({ label }: { label: string }) {
           </div>
           <Skeleton shape="card" />
         </div>
+      </div>
+
+      <div className="flex flex-col gap-2 px-4">
+        <SectionHeader>ChatRow</SectionHeader>
+        <div className="overflow-hidden rounded-md border border-border">
+          <ChatRow name="Aziza Karimova" online time="12:40" preview="Rasm" previewIcon="image" unread={2} onClick={() => push("Chat tanlandi", "info")} />
+          <ChatRow name="Bekzod Toshmatov" time="10:05" preview="Yozgan xabaringizni o'qidi" muted selected />
+          <ChatRow name="Umumiy guruh" time="9ch" preview="Aziza: bugun ko'rishamizmi?" pinned unread={12} />
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-2 px-4">
+        <SectionHeader>MessageBubble</SectionHeader>
+        <div className="flex flex-col gap-1 rounded-md p-2" style={{ background: "var(--bg-chat)" }}>
+          <div className="flex justify-start">
+            <MessageBubble mine={false} time="12:40" tick="read">Salom! Qalaysiz?</MessageBubble>
+          </div>
+          <div className="flex justify-end">
+            <MessageBubble mine grouped time="12:41" tick="sent">Yaxshi, rahmat! Sizchi?</MessageBubble>
+          </div>
+          <div className="flex justify-end">
+            <MessageBubble mine time="12:41" tick="clock">Kutilmoqda (offline)</MessageBubble>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-2 px-4">
+        <SectionHeader>ContextMenu (long-press / right-click)</SectionHeader>
+        <button
+          className="grid min-h-11 w-full place-items-center rounded-md border border-border bg-surface-2 t-label text-text-2"
+          onContextMenu={(e) => { e.preventDefault(); setCtx({ x: e.clientX, y: e.clientY }); }}
+          onTouchStart={(e) => {
+            const t = e.touches[0];
+            if (!t) return;
+            const timer = setTimeout(() => setCtx({ x: t.clientX, y: t.clientY }), 500);
+            const clear = () => clearTimeout(timer);
+            e.currentTarget.addEventListener("touchend", clear, { once: true });
+            e.currentTarget.addEventListener("touchmove", clear, { once: true });
+          }}
+        >
+          Bu yerga bosib turing yoki o'ng tugma bilan bosing
+        </button>
+        <ContextMenu
+          position={ctx}
+          onClose={() => setCtx(null)}
+          items={[
+            { icon: "eye", label: "Ko'rish", onClick: () => push("Ko'rish", "info") },
+            { icon: "edit", label: "Tahrirlash", onClick: () => push("Tahrirlash", "info") },
+            { icon: "trash", label: "O'chirish", danger: true, onClick: () => push("O'chirish", "err") },
+          ]}
+        />
       </div>
 
       <div className="flex flex-col gap-2 px-4">

@@ -24,7 +24,7 @@ export function IconButton({
       style={{ transitionDuration: "var(--fast)", transitionTimingFunction: "var(--ease)" }}
       {...rest}
     >
-      {icon ? <Icon name={icon} size={20} /> : children}
+      {icon ? <Icon name={icon} size={22} /> : children}
     </button>
   );
 }

@@ -34,7 +34,7 @@ export function Input({
         <input
           id={id}
           aria-invalid={invalid || undefined}
-          className={`h-11 w-full rounded-md border bg-bg-subtle text-text outline-none transition-colors placeholder:text-text-3 ${invalid ? "border-danger" : "border-border focus:border-brand"} ${leading ? "pl-9" : "px-3"}`}
+          className={`h-11 w-full rounded-md border bg-bg-subtle text-text outline-none transition-colors placeholder:text-text-3 ${invalid ? "border-danger" : "border-border focus:border-brand focus:ring-1 focus:ring-brand"} ${leading ? "pl-9" : "px-3"}`}
           style={{ transitionDuration: "var(--fast)" }}
           {...rest}
         />

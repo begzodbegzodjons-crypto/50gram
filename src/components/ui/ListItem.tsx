@@ -12,7 +12,7 @@ export function ListItem({
   avatar,
   avatarName,
   avatarSrc,
-  avatarSize = 44,
+  avatarSize = 42,
   online,
   title,
   subtitle,
