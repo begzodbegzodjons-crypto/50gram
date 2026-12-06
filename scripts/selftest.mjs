@@ -24,19 +24,19 @@ async function call(path, { method = "GET", body, raw = false, anon = false } = 
     headers: { "Content-Type": "application/json", ...(!anon && cookie ? { cookie } : {}) },
     body: body ? JSON.stringify(body) : undefined,
   });
-  if (!res.ok && !raw) {
-    const text = await res.text().catch(() => "");
+  if (!anon) {
+    for (const c of res.headers.getSetCookie?.() ?? []) cookie = c.split(";")[0];
+  }
+  if (raw) return { status: res.status, body: null, text: "" };
+  // Tana BIR marta o'qiladi — keyin xato yig'uvchi va JSON parse shu matndan ishlaydi.
+  const text = await res.text();
+  if (!res.ok) {
     let j = null;
     try { j = text ? JSON.parse(text) : null; } catch {}
     if (httpErrors.length < 40) {
       httpErrors.push(`${res.status} ${method} ${path} ${(j?.error ?? j?.detail ?? "").slice(0, 70)}`);
     }
   }
-  if (!anon) {
-    for (const c of res.headers.getSetCookie?.() ?? []) cookie = c.split(";")[0];
-  }
-  if (raw) return { status: res.status, body: null, text: "" };
-  const text = await res.text();
   let json = null;
   try { json = text ? JSON.parse(text) : null; } catch { json = null; }
   return { status: res.status, body: json, text };
