@@ -92,7 +92,12 @@ const handler = {
       }
 
       const id = env.CALL_ROOMS.idFromName(callId);
-      return env.CALL_ROOMS.get(id).fetch(request);
+      // DO fanout — osilib qolmasin (TASK 2): 5s timeout, qisqa retry
+      return withTimeout(
+        retry(() => env.CALL_ROOMS.get(id).fetch(request), { attempts: 2, baseMs: 80, label: "do-fanout" }),
+        5000,
+        "do-fanout",
+      );
     }
     return nextWorker.fetch(request, env, ctx);
   },
@@ -109,5 +114,24 @@ const handler = {
     }
   },
 };
+
+
+/* --- timeout/retry yordamchilari (TASK 2, modul doirasida) --- */
+function withTimeout(promise, ms, label = "operation") {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(label + " timed out after " + ms + "ms")), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+async function retry(fn, opts = {}) {
+  const attempts = opts.attempts ?? 2;
+  const baseMs = opts.baseMs ?? 100;
+  let last;
+  for (let i = 0; i < attempts; i++) {
+    try { return await fn(); } catch (e) { last = e; if (i === attempts - 1) break; await new Promise((r) => setTimeout(r, baseMs * 2 ** i)); }
+  }
+  throw last;
+}
 
 export default handler;

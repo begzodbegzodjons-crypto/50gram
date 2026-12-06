@@ -3,6 +3,7 @@ import { and, asc, desc, eq, inArray, lt, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { networkMeta, rtcSessions, rtcSignals, turnNodes, users } from "@/db/schema";
 import { sha256 } from "@/lib/crypto";
+import { retry, withTimeout } from "@/lib/timeout";
 
 /* ================================================================== */
 /*  MediaGrid 2.5 — TURN/WebRTC boshqaruv tekisligi                    */
@@ -174,11 +175,15 @@ export async function cloudflareTurnServers(ttlSec = 86400): Promise<IceServer[]
   if (!id || !token) return null;
   if (turnCache && Date.now() - turnCache.at < 3_600_000) return turnCache.servers;
   try {
-    const res = await fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${id}/credentials/generate-ice-servers`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ ttl: ttlSec }),
-    });
+    const res = await withTimeout(
+      retry(() => fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${id}/credentials/generate-ice-servers`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ ttl: ttlSec }),
+      }), { attempts: 2, baseMs: 150, label: "turn-credentials" }),
+      3000,
+      "turn-credentials",
+    );
     if (!res.ok) return null;
     const d = (await res.json()) as { iceServers?: IceServer[] };
     if (!d.iceServers?.length) return null;
