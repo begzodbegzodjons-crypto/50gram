@@ -76,7 +76,7 @@ async function verifyTicket(ticket, callId, userId, secret) {
 
 /* ---------------- default export: WS yo'nalishi + OpenNext ---------------- */
 
-export default {
+const handler = {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === "/api/rtc/ws") {
@@ -109,3 +109,5 @@ export default {
     }
   },
 };
+
+export default handler;

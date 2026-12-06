@@ -21,11 +21,11 @@ export default defineConfig([
   },
   globalIgnores([
     ".next/**",
+    ".open-next/**",
     "out/**",
     "build/**",
     "next-env.d.ts",
     "scripts/**",
     "backups/**",
-    "cloudflare/worker-signaling.js",
   ]),
 ]);

@@ -834,7 +834,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
         if (st.cameraOff != null) log(st.cameraOff ? "Suhbatdosh kamerani o'chirdi" : "Suhbatdosh kamerani yoqdi", "ok");
       }
     },
-    [user?.id, cleanup, flushCandidates, log, send, toast],
+    [user, cleanup, flushCandidates, log, send, toast],
   );
 
   /* ---------------- WebSocket signallash (asosiy yo'l, ~30ms) ---------------- */
@@ -897,7 +897,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
 
       wsRef.current = sock;
     },
-    [handleSignal, send, user?.id],
+    [handleSignal, send, user],
   );
 
   /* ---------------- zaxira: HTTP polling (faqat WS umuman ishlamasa) ---------------- */
@@ -926,7 +926,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
       clearInterval(poll);
       clearInterval(wsProbe);
     };
-  }, [signalingMode, callId, phase, user?.id, handleSignal, connectSignaling]);
+  }, [signalingMode, callId, phase, user, handleSignal, connectSignaling]);
 
   // 20 soniyalik heartbeat — oraliq proksilar bo'sh socketni yopib qo'ymasin
   useEffect(() => {
