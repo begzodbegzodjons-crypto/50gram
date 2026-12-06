@@ -83,7 +83,7 @@ export default async function LandingPage() {
         <div className="mx-auto flex max-w-7xl items-center gap-4 px-5 py-3">
           <Link href="/" className="flex items-center gap-2.5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-50gram.png" alt="50gram logotipi" width={40} height={40} className="h-10 w-10 rounded-full object-cover shadow-0_4px_18px_rgba(212,175,55,0.35)]" />
+            <img src="/logo-50gram.png" alt="50gram logotipi" width={40} height={40} className="h-10 w-10 rounded-full object-cover" style={{ boxShadow: "0 4px 18px rgba(212, 175, 55, 0.35)" }} />
             <span className="font-display text-lg font-medium tracking-tight">
               50gram<span style={{ color: "var(--accent)" }}>.</span>
             </span>
@@ -168,7 +168,7 @@ export default async function LandingPage() {
               <div className="spinslow absolute inset-6 rounded-full border" style={{ borderColor: "color-mix(in srgb,var(--gold) 22%, transparent)" }} />
             </div>
             {/* Nur yaltirab o'tadigan hero rasm */}
-            <div className="shine-wrap relative mx-auto w-full max-w-110 overflow-hidden rounded-bubble border shadow-0_30px_80px_rgba(0,0,0,0.45)]" style={{ borderColor: "rgba(212,175,55,0.45)" }}>
+            <div className="shine-wrap relative mx-auto w-full max-w-110 overflow-hidden rounded-bubble border" style={{ borderColor: "rgba(212, 175, 55, 0.45)", boxShadow: "0 30px 80px rgba(0, 0, 0, 0.45)" }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/hero-50gram.jpg" alt="50gram — o'zbek super-messenteri" className="block w-full object-cover" />
               <span className="shine-sweep" aria-hidden="true" />
