@@ -37,7 +37,7 @@ export function Avatar({
         <img src={src} alt={name} width={size} height={size} className="h-full w-full rounded-full object-cover" loading="lazy" />
       ) : (
         <span
-          className="grid h-full w-full place-items-center rounded-full font-semibold text-white"
+          className="grid h-full w-full place-items-center rounded-full font-medium text-white"
           style={{ fontSize: Math.round(size * 0.38), background: `linear-gradient(140deg, hsl(${hue} 62% 42%), hsl(${(hue + 48) % 360} 64% 30%))` }}
         >
           {initials(name)}

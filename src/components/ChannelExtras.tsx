@@ -56,7 +56,7 @@ export function ChannelManager({ chat, onChanged, onClosed }: { chat: ChannelInf
     <div className="space-y-4">
       <div className="flex gap-2">
         {(["settings", "members"] as const).map((t) => (
-          <button key={t} onClick={() => setTab(t)} className="rounded-full px-4 py-1.5 text-xs font-semibold" style={tab === t ? { background: "var(--accent)", color: "var(--accent-ink)" } : { background: "var(--surface-2)", color: "var(--text-dim)" }}>
+          <button key={t} onClick={() => setTab(t)} className="rounded-full px-4 py-1.5 text-xs font-medium" style={tab === t ? { background: "var(--accent)", color: "var(--accent-ink)" } : { background: "var(--surface-2)", color: "var(--text-dim)" }}>
             {t === "settings" ? "Sozlamalar" : `A'zolar (${members.length})`}
           </button>
         ))}
@@ -65,11 +65,11 @@ export function ChannelManager({ chat, onChanged, onClosed }: { chat: ChannelInf
       {tab === "settings" && (
         <div className="space-y-3">
           <label className="block">
-            <span className="mb-1 block text-xs font-bold uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>Nomi</span>
+            <span className="mb-1 block text-xs font-medium uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>Nomi</span>
             <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} disabled={!isAdmin} />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-bold uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>Tavsif</span>
+            <span className="mb-1 block text-xs font-medium uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>Tavsif</span>
             <textarea className="input min-h-16 resize-none" value={about} onChange={(e) => setAbout(e.target.value)} disabled={!isAdmin} />
           </label>
           <label className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5" style={{ background: "var(--surface-2)" }}>
@@ -121,7 +121,7 @@ export function ChannelManager({ chat, onChanged, onClosed }: { chat: ChannelInf
             <div key={m.userId} className="flex items-center gap-2.5 rounded-xl px-2 py-1.5" style={{ background: "var(--surface-2)" }}>
               <Avatar name={m.name ?? "?"} src={m.avatarUrl} size={32} />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-semibold">{m.name ?? "Foydalanuvchi"}</p>
+                <p className="truncate text-xs font-medium">{m.name ?? "Foydalanuvchi"}</p>
                 <p className="truncate text-xs" style={{ color: "var(--text-mute)" }}>@{m.username ?? "—"} · {m.role === "owner" ? "ega" : m.role === "admin" ? "admin" : "a'zo"}</p>
               </div>
               {isOwner && m.userId !== user?.id && m.role !== "owner" && (
@@ -352,7 +352,7 @@ export function LivePanel({ chatId, onClosed }: { chatId: string; onClosed: () =
           <Icon name="video" size={17} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-bold">Jonli efir</p>
+          <p className="text-sm font-medium">Jonli efir</p>
           <p className="text-xs" style={{ color: "var(--text-dim)" }}>
             {live ? `${viewers} tomoshabin · ${timeAgo(live.callId ? new Date().toISOString() : null)}` : "Hozircha efir yo'q"}
           </p>
@@ -422,7 +422,7 @@ export function DiscoverChannels({ onJoined }: { onJoined: (id: string) => void 
 
   return (
     <div className="mt-4 px-3">
-      <p className="mb-2 text-xs font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Kanallarni topish</p>
+      <p className="mb-2 text-xs font-medium uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Kanallarni topish</p>
       <div className="relative mb-2">
         <Icon name="search" size={14} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: "var(--text-mute)" }} />
         <input className="input !py-2 !pl-9 text-xs" placeholder="Kanal nomi bo'yicha qidirish" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -432,7 +432,7 @@ export function DiscoverChannels({ onJoined }: { onJoined: (id: string) => void 
           <div key={c.id} className="flex items-center gap-2.5 rounded-xl px-2 py-1.5" style={{ background: "var(--surface-2)" }}>
             <Avatar name={c.title} src={c.avatarUrl} size={32} />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-semibold">{c.title}</p>
+              <p className="truncate text-xs font-medium">{c.title}</p>
               <p className="truncate text-xs" style={{ color: "var(--text-mute)" }}>
                 {c.type === "channel" ? "kanal" : "guruh"} · {formatCount(c.membersCount)} a'zo
               </p>
@@ -492,7 +492,7 @@ export function CreateChatModal({ open, onClose, onCreated, people }: { open: bo
       <div className="space-y-3">
         <div className="flex gap-2">
           {([["group", "Guruh", "users"], ["channel", "Kanal", "bolt"]] as const).map(([v, label, icon]) => (
-            <button key={v} onClick={() => setType(v)} className="flex flex-1 items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold" style={type === v ? { background: "var(--accent)", color: "var(--accent-ink)" } : { background: "var(--surface-2)", color: "var(--text-dim)" }}>
+            <button key={v} onClick={() => setType(v)} className="flex flex-1 items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium" style={type === v ? { background: "var(--accent)", color: "var(--accent-ink)" } : { background: "var(--surface-2)", color: "var(--text-dim)" }}>
               <Icon name={icon} size={15} /> {label}
             </button>
           ))}

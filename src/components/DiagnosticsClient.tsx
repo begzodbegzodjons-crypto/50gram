@@ -313,7 +313,7 @@ export function DiagnosticsClient() {
     <div className="mx-auto max-w-6xl px-4 py-6 lg:px-6">
       <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="flex items-center gap-2 font-display text-2xl font-bold">
+          <h1 className="flex items-center gap-2 font-display text-2xl font-medium">
             Diagnostika
             <span className="chip !text-xs" style={{ color: "var(--accent)" }}>{health?.version ?? "50gram"}</span>
           </h1>
@@ -346,7 +346,7 @@ export function DiagnosticsClient() {
             <Icon name={health.status === "healthy" ? "shield" : "clock"} size={22} />
           </span>
           <div>
-            <p className="font-display text-lg font-bold">
+            <p className="font-display text-lg font-medium">
               {health.status === "healthy" ? "Barcha modullar sog'lom" : `${health.summary.failed.length} modulda muammo`}
             </p>
             <p className="text-xs" style={{ color: "var(--text-dim)" }}>
@@ -366,7 +366,7 @@ export function DiagnosticsClient() {
       {results && (
         <div className="card mb-5 overflow-hidden">
           <div className="flex items-center justify-between border-b px-4 py-3" style={{ borderColor: "var(--border)" }}>
-            <p className="text-sm font-bold">Self-test natijalari</p>
+            <p className="text-sm font-medium">Self-test natijalari</p>
             <span className="chip !text-xs" style={{ color: passed === results.length ? "var(--online)" : "var(--danger)" }}>
               {passed}/{results.length} muvaffaqiyatli
             </span>
@@ -381,7 +381,7 @@ export function DiagnosticsClient() {
                   <Icon name={r.ok ? "check" : "close"} size={13} />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs font-semibold">{r.name}</p>
+                  <p className="truncate text-xs font-medium">{r.name}</p>
                   <p className="truncate text-xs" style={{ color: "var(--text-mute)" }}>{r.note}</p>
                 </div>
                 <span className="shrink-0 font-mono text-xs" style={{ color: "var(--text-dim)" }}>{r.ms}ms</span>
@@ -396,7 +396,7 @@ export function DiagnosticsClient() {
         if (!list.length) return null;
         return (
           <section key={g} className="mb-5">
-            <p className="mb-2 text-xs font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>
+            <p className="mb-2 text-xs font-medium uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>
               {g === "infrastructure" ? "Infratuzilma" : g === "account" ? "Hisob" : g === "messenger" ? "Messenger" : g === "social" ? "Ijtimoiy" : "Real vaqt"}
             </p>
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -404,7 +404,7 @@ export function DiagnosticsClient() {
                 <div key={m.id} className="card p-4">
                   <div className="flex items-center gap-2">
                     <span className="h-2 w-2 rounded-full" style={{ background: m.ok ? "var(--online)" : "var(--danger)" }} />
-                    <p className="text-sm font-bold">{m.name}</p>
+                    <p className="text-sm font-medium">{m.name}</p>
                     {m.critical && <span className="chip ml-auto !py-0 !text-xs">kritik</span>}
                     <span className={`ml-auto font-mono text-xs ${m.critical ? "" : ""}`} style={{ color: "var(--text-mute)" }}>{m.ms}ms</span>
                   </div>

@@ -21,7 +21,7 @@ export function EmptyState({
         <Icon name={icon} size={24} />
       </span>
       <div>
-        <p className="text-lg font-semibold">{title}</p>
+        <p className="text-lg font-medium">{title}</p>
         {hint && <p className="mt-1 max-w-sm text-sm text-text-2">{hint}</p>}
       </div>
       {action}

@@ -25,7 +25,7 @@ export function Tabs<T extends string>({
             role="tab"
             aria-selected={on}
             onClick={() => onChange(t.value)}
-            className={`relative flex min-h-11 shrink-0 items-center gap-1.5 px-3 text-sm font-semibold transition-colors ${on ? "text-text" : "text-text-3 hover:text-text-2"}`}
+            className={`relative flex min-h-11 shrink-0 items-center gap-1.5 px-3 text-sm font-medium transition-colors ${on ? "text-text" : "text-text-3 hover:text-text-2"}`}
             style={{ transitionDuration: "var(--fast)" }}
           >
             {t.label}

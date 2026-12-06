@@ -47,7 +47,7 @@ export function StatusClient({ health, ownerHref }: { health: Health; ownerHref?
     <div className="mx-auto max-w-4xl px-4 py-6 lg:px-6">
       <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-bold">Tizim holati</h1>
+          <h1 className="font-display text-2xl font-medium">Tizim holati</h1>
           <p className="mt-1 text-sm" style={{ color: "var(--text-dim)" }}>
             50gram xizmatlarining jonli holati. Ichki tuzilma tafsilotlari xavfsizlik sababli ochiqlanmaydi.
           </p>
@@ -72,7 +72,7 @@ export function StatusClient({ health, ownerHref }: { health: Health; ownerHref?
           <Icon name={ok ? "shield" : "clock"} size={26} />
         </span>
         <div className="min-w-45 flex-1">
-          <p className="font-display text-xl font-bold">{data.headline}</p>
+          <p className="font-display text-xl font-medium">{data.headline}</p>
           <p className="text-xs" style={{ color: "var(--text-dim)" }}>
             So'nggi tekshiruv: {new Date().toLocaleTimeString("uz-UZ", { hour: "2-digit", minute: "2-digit" })} · himoya: {data.protection}
           </p>
@@ -90,10 +90,10 @@ export function StatusClient({ health, ownerHref }: { health: Health; ownerHref?
           { k: "Jamoa", v: `${data.community}`, icon: "users" as IconName },
         ].map((s) => (
           <div key={s.k} className="card px-4 py-3">
-            <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.09em]" style={{ color: "var(--text-mute)" }}>
+            <p className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.09em]" style={{ color: "var(--text-mute)" }}>
               <Icon name={s.icon} size={12} style={{ color: "var(--accent)" }} /> {s.k}
             </p>
-            <p className="mt-1 font-display text-xl font-bold tabular-nums">{s.v}</p>
+            <p className="mt-1 font-display text-xl font-medium tabular-nums">{s.v}</p>
           </div>
         ))}
       </div>
@@ -105,7 +105,7 @@ export function StatusClient({ health, ownerHref }: { health: Health; ownerHref?
               <Icon name="check" size={16} />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-bold">{s.name}</p>
+              <p className="text-sm font-medium">{s.name}</p>
               <p className="text-xs" style={{ color: "var(--text-dim)" }}>{s.note}</p>
             </div>
             <span className="chip !text-xs" style={{ color: "var(--online)" }}>ishlayapti</span>
@@ -114,7 +114,7 @@ export function StatusClient({ health, ownerHref }: { health: Health; ownerHref?
       </div>
 
       <div className="card p-5">
-        <p className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>
+        <p className="mb-3 flex items-center gap-2 text-xs font-medium uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>
           <Icon name="lock" size={13} style={{ color: "var(--accent)" }} /> Maxfiylik kafolati
         </p>
         <ul className="space-y-2 text-xs" style={{ color: "var(--text-dim)" }}>
@@ -151,7 +151,7 @@ export function CallQualityClient({ quality, people, ownerHref }: { quality: Cal
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 lg:px-6">
       <header className="mb-5">
-        <h1 className="font-display text-2xl font-bold">Qo'ng'iroqlar</h1>
+        <h1 className="font-display text-2xl font-medium">Qo'ng'iroqlar</h1>
         <p className="mt-1 text-sm" style={{ color: "var(--text-dim)" }}>
           Ovozli va video qo'ng'iroqlar. Tarmoq yomonlashsa ham aloqa uzilmaydi — tizim o'zini o'zi tiklaydi.
         </p>
@@ -170,23 +170,23 @@ export function CallQualityClient({ quality, people, ownerHref }: { quality: Cal
           { k: "Qo'ng'iroqlarim", v: quality.totalCalls, icon: "phone" as IconName },
         ].map((s) => (
           <div key={s.k} className="card px-4 py-3">
-            <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.09em]" style={{ color: "var(--text-mute)" }}>
+            <p className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.09em]" style={{ color: "var(--text-mute)" }}>
               <Icon name={s.icon} size={12} style={{ color: "var(--accent)" }} /> {s.k}
             </p>
-            <p className="mt-1 font-display text-xl font-bold tabular-nums">{s.v}</p>
+            <p className="mt-1 font-display text-xl font-medium tabular-nums">{s.v}</p>
           </div>
         ))}
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
         <div className="card p-4">
-          <p className="mb-3 text-xs font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Kimga qo'ng'iroq qilamiz</p>
+          <p className="mb-3 text-xs font-medium uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Kimga qo'ng'iroq qilamiz</p>
           <div className="grid gap-2 sm:grid-cols-2">
             {people.map((p) => (
               <div key={p.id} className="flex items-center gap-2.5 rounded-xl px-3 py-2.5" style={{ background: "var(--surface-2)" }}>
                 <Avatar name={p.name} src={p.avatarUrl} size={38} status={p.status} />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold">{p.name}</p>
+                  <p className="truncate text-sm font-medium">{p.name}</p>
                   <p className="truncate text-xs" style={{ color: "var(--text-mute)" }}>@{p.username}</p>
                 </div>
                 <button
@@ -209,12 +209,12 @@ export function CallQualityClient({ quality, people, ownerHref }: { quality: Cal
 
           {quality.history.length > 0 && (
             <>
-              <p className="mb-2 mt-5 text-xs font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>So'nggi qo'ng'iroqlarim</p>
+              <p className="mb-2 mt-5 text-xs font-medium uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>So'nggi qo'ng'iroqlarim</p>
               <div className="space-y-1.5">
                 {quality.history.map((h) => (
                   <div key={h.id} className="flex items-center gap-3 rounded-xl px-3 py-2" style={{ background: "var(--surface-2)" }}>
                     <Icon name={h.kind === "Video" ? "video" : "phone"} size={15} style={{ color: "var(--accent)" }} />
-                    <span className="text-xs font-semibold">{h.kind}</span>
+                    <span className="text-xs font-medium">{h.kind}</span>
                     <span className="text-xs" style={{ color: "var(--text-mute)" }}>{timeAgo(h.when)} · {h.durationHint}</span>
                     <span className="ml-auto chip !text-xs" style={{ color: h.quality > 70 ? "var(--accent)" : "var(--warning)" }}>sifat {h.quality}</span>
                   </div>
@@ -226,7 +226,7 @@ export function CallQualityClient({ quality, people, ownerHref }: { quality: Cal
 
         <div className="space-y-4">
           <div className="card p-4">
-            <p className="mb-2 text-xs font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Kafolatlar</p>
+            <p className="mb-2 text-xs font-medium uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Kafolatlar</p>
             <ul className="space-y-2 text-xs" style={{ color: "var(--text-dim)" }}>
               {quality.guarantees.map((g) => (
                 <li key={g} className="flex gap-2">
@@ -237,7 +237,7 @@ export function CallQualityClient({ quality, people, ownerHref }: { quality: Cal
             </ul>
           </div>
           <div className="card p-4">
-            <p className="mb-1 flex items-center gap-1.5 text-xs font-bold">
+            <p className="mb-1 flex items-center gap-1.5 text-xs font-medium">
               <Icon name="sparkle" size={14} style={{ color: "var(--accent)" }} /> Aqlli tiklash faol
             </p>
             <p className="text-xs leading-relaxed" style={{ color: "var(--text-dim)" }}>

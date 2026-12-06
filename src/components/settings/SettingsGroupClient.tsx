@@ -223,7 +223,7 @@ export function SettingsGroupClient({ group, sessions }: { group: string; sessio
                       <Icon name="globe" size={16} />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold">{s.region ?? "noma'lum region"}</p>
+                      <p className="truncate text-sm font-medium">{s.region ?? "noma'lum region"}</p>
                       <p className="truncate text-xs text-text-3">{(s.device ?? "web").slice(0, 60)} · kirish: {s.createdAt.slice(0, 10)}</p>
                     </div>
                     <span className="chip !text-xs">faol</span>
@@ -260,7 +260,7 @@ export function SettingsGroupClient({ group, sessions }: { group: string; sessio
                     }}
                   >
                     <span className="text-xl">{l.flag}</span>
-                    <p className="mt-1.5 text-base font-semibold">{l.label}</p>
+                    <p className="mt-1.5 text-base font-medium">{l.label}</p>
                     <p className="text-xs text-text-3">
                       {l.id === "uz" ? "Lotin yozuvi" : l.id === "ru" ? "Кириллица/латиница" : "Latin script"}
                     </p>
@@ -333,7 +333,7 @@ export function SettingsGroupClient({ group, sessions }: { group: string; sessio
                       <span className="h-6 w-14 rounded-sm" style={{ background: "rgba(255,255,255,.08)" }} />
                     </span>
                     <span className="block px-3 py-2">
-                      <span className="block text-sm font-semibold">{th.label}</span>
+                      <span className="block text-sm font-medium">{th.label}</span>
                       <span className="block text-xs text-text-3">{th.hint}</span>
                     </span>
                   </button>
@@ -368,7 +368,7 @@ export function SettingsGroupClient({ group, sessions }: { group: string; sessio
                     aria-pressed={settings.wallpaper === w.id}
                   >
                     <span className="block h-16 w-full" style={{ backgroundImage: w.css }} />
-                    <span className="block px-2 py-1.5 text-xs font-semibold">{w.label}</span>
+                    <span className="block px-2 py-1.5 text-xs font-medium">{w.label}</span>
                   </button>
                 ))}
               </div>
@@ -410,7 +410,7 @@ export function SettingsGroupClient({ group, sessions }: { group: string; sessio
                   <Icon name="database" size={20} />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold">Kesh hajmi: {cacheUsage !== null ? fmt(cacheUsage) : "o'lchanmagan"}</p>
+                  <p className="text-sm font-medium">Kesh hajmi: {cacheUsage !== null ? fmt(cacheUsage) : "o'lchanmagan"}</p>
                   <p className="text-xs text-text-3">Keshni tozalash sozlamalaringizni o'chirmaydi.</p>
                 </div>
                 <Button variant="secondary" size="sm" onClick={measureCache}>O'lchash</Button>
@@ -431,7 +431,7 @@ export function SettingsGroupClient({ group, sessions }: { group: string; sessio
                 <Icon name="mesh" size={19} />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold">Tizim holati</p>
+                <p className="text-sm font-medium">Tizim holati</p>
                 <p className="text-xs text-text-2">Xizmatlar holati, javob tezligi va qo'ng'iroq sifati</p>
               </div>
               <Link href="/app/mesh" className="btn btn-primary !py-2 text-sm">
@@ -459,7 +459,7 @@ export function SettingsGroupClient({ group, sessions }: { group: string; sessio
                 ].map(([k, v]) => (
                   <div key={k} className="rounded-md px-3 py-2.5" style={{ background: "var(--surface-2)" }}>
                     <p className="text-xs uppercase tracking-[0.08em] text-text-3">{k}</p>
-                    <p className="text-sm font-semibold">{v}</p>
+                    <p className="text-sm font-medium">{v}</p>
                   </div>
                 ))}
               </div>
@@ -478,7 +478,7 @@ export function SettingsGroupClient({ group, sessions }: { group: string; sessio
 
             {/* Xavfli amallar — alohida guruh, pastda, --danger */}
             <section className="rounded-md border p-4" style={{ borderColor: "color-mix(in srgb, var(--danger) 35%, transparent)", background: "var(--danger-soft)" }}>
-              <h2 className="text-lg font-semibold" style={{ color: "var(--danger)" }}>{t("s.danger")}</h2>
+              <h2 className="text-lg font-medium" style={{ color: "var(--danger)" }}>{t("s.danger")}</h2>
               <p className="mt-1 text-sm text-text-2">Bu amallar qaytarilmaydi.</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <Button variant="secondary" size="sm" onClick={logout}>

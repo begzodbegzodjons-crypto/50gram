@@ -11,7 +11,7 @@ export function Panel({ title, hint, children }: { title: string; hint?: string;
   return (
     <section className="min-w-0 rounded-md border border-border bg-surface p-4 sm:p-5">
       <header className="mb-3">
-        <h2 className="text-lg font-semibold">{title}</h2>
+        <h2 className="text-lg font-medium">{title}</h2>
         {hint && <p className="mt-0.5 text-sm text-text-2">{hint}</p>}
       </header>
       {children}
@@ -22,7 +22,7 @@ export function Panel({ title, hint, children }: { title: string; hint?: string;
 export function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.08em] text-text-3">{label}</span>
+      <span className="mb-1.5 block text-xs font-medium uppercase tracking-[0.08em] text-text-3">{label}</span>
       {children}
     </label>
   );
@@ -84,7 +84,7 @@ export function BlockedList() {
         <div key={r.id} className="flex items-center gap-3 rounded-md px-3 py-2" style={{ background: "var(--surface-2)" }}>
           <Avatar name={r.user?.name ?? "?"} src={r.user?.avatarUrl} size={36} />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold">{r.user?.name ?? "Foydalanuvchi"}</p>
+            <p className="truncate text-sm font-medium">{r.user?.name ?? "Foydalanuvchi"}</p>
             <p className="truncate text-xs text-text-3">@{r.user?.username ?? "—"}</p>
           </div>
           <button
@@ -193,13 +193,13 @@ export function SpiderMeshPanel({ settings, update }: { settings: Settings; upda
         <Toggle checked={sm.chargingOnly} onChange={(v) => setSm({ chargingOnly: v })} label="Faqat quvvatlash paytida" />
       </Row>
       <div className="py-3">
-        <p className="mb-2 text-sm font-semibold">Xotira ajratish</p>
+        <p className="mb-2 text-sm font-medium">Xotira ajratish</p>
         <div className="flex flex-wrap gap-2">
           {QUOTA_CHOICES.map((q) => (
             <button
               key={q.bytes}
               onClick={() => setSm({ quotaBytes: q.bytes })}
-              className="min-h-11 rounded-md border px-3 text-xs font-semibold"
+              className="min-h-11 rounded-md border px-3 text-xs font-medium"
               style={{
                 borderColor: sm.quotaBytes === q.bytes ? "var(--brand)" : "var(--border)",
                 background: sm.quotaBytes === q.bytes ? "var(--brand-soft)" : "var(--surface-2)",
@@ -220,7 +220,7 @@ export function SpiderMeshPanel({ settings, update }: { settings: Settings; upda
           {nodes.map((n) => (
             <div key={n.id} className="flex items-center justify-between rounded-md px-3 py-2" style={{ background: "var(--surface-2)" }}>
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold">
+                <p className="truncate text-sm font-medium">
                   {n.platform} · {n.enabled ? "faol" : "o'chiq"}
                 </p>
                 <p className="text-xs text-text-3">
@@ -255,7 +255,7 @@ export function GroupHeader({ title, hint }: { title: string; hint?: string }) {
         <Icon name="arrowLeft" size={20} />
       </Link>
       <div className="min-w-0">
-        <h1 className="truncate text-xl font-semibold">{title}</h1>
+        <h1 className="truncate text-xl font-medium">{title}</h1>
         {hint && <p className="truncate text-sm text-text-2">{hint}</p>}
       </div>
     </div>

@@ -213,7 +213,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div className="flex min-w-0 items-center gap-2 md:hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/logo-50gram.png" alt="50gram" width={32} height={32} className="h-8 w-8 rounded-sm object-cover" />
-              <span className="truncate text-lg font-semibold">{translate(`nav.${active}` as DictKey, settings.language)}</span>
+              <span className="truncate text-lg font-medium">{translate(`nav.${active}` as DictKey, settings.language)}</span>
             </div>
 
             <button
@@ -267,7 +267,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <div style={{ maxHeight: "70vh" }} className="card pop absolute right-0 top-12 z-80 w-60 overflow-y-auto scroll-thin shadow-lg">
                     {user && (
                       <div className="border-b border-border px-4 py-3">
-                        <p className="flex items-center gap-1 text-sm font-semibold">
+                        <p className="flex items-center gap-1 text-sm font-medium">
                           {user.name} {user.verified && <Icon name="verified" size={13} style={{ color: "var(--accent-2)" }} />}
                         </p>
                         <p className="text-xs text-text-3">@{user.username}{user.premium ? " · PREMIUM" : ""}</p>
@@ -293,7 +293,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     ))}
                     <button
                       onClick={logout}
-                      className="flex min-h-11 w-full items-center gap-2.5 border-t border-border px-4 text-left text-sm font-semibold transition-colors hover:bg-surface-2"
+                      className="flex min-h-11 w-full items-center gap-2.5 border-t border-border px-4 text-left text-sm font-medium transition-colors hover:bg-surface-2"
                       style={{ color: "var(--danger)" }}
                     >
                       <Icon name="logout" size={16} />
@@ -374,9 +374,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div className="scroll-thin overflow-y-auto p-2" style={{ maxHeight: "52vh" }}>
               {!results && !searching && (
                 <div className="px-3 py-8 text-center text-xs text-text-3">
-                  Qidiruv natijalari shu yerda ko'rinadi. Masalan: <span className="font-semibold text-text-2">samarqand</span>,{" "}
-                  <span className="font-semibold text-text-2">aziza</span>,{" "}
-                  <span className="font-semibold text-text-2">registon</span>
+                  Qidiruv natijalari shu yerda ko'rinadi. Masalan: <span className="font-medium text-text-2">samarqand</span>,{" "}
+                  <span className="font-medium text-text-2">aziza</span>,{" "}
+                  <span className="font-medium text-text-2">registon</span>
                 </div>
               )}
               {results && (
@@ -436,11 +436,11 @@ function NotesPanel({
   return (
     <div style={{ maxHeight: "70vh" }} className="card pop absolute right-0 top-12 z-80 w-75 overflow-y-auto scroll-thin shadow-lg">
       <div className="flex items-center justify-between border-b border-border px-4 py-3">
-        <p className="text-sm font-semibold">Bildirishnomalar</p>
+        <p className="text-sm font-medium">Bildirishnomalar</p>
         <div className="flex items-center gap-2">
           <span className="chip !py-0.5 !text-xs">{unreadNotes} yangi</span>
           {unreadNotes > 0 && (
-            <button onClick={onReadAll} className="min-h-11 text-xs font-semibold text-brand md:min-h-0">
+            <button onClick={onReadAll} className="min-h-11 text-xs font-medium text-brand md:min-h-0">
               O'qilgan
             </button>
           )}
@@ -471,7 +471,7 @@ function NotesPanel({
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="mb-1">
-      <p className="px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-text-3">
+      <p className="px-3 py-1.5 text-xs font-medium uppercase tracking-[0.08em] text-text-3">
         {title}
       </p>
       {children}

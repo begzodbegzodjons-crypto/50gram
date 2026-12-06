@@ -190,7 +190,7 @@ export function Avatar({
           <img src={src} alt={name} className="h-full w-full rounded-full object-cover" loading="lazy" />
         ) : (
           <span
-            className="grid h-full w-full place-items-center rounded-full font-bold"
+            className="grid h-full w-full place-items-center rounded-full font-medium"
             style={{
               fontSize: size * 0.4,
               background: `linear-gradient(140deg, hsl(${hue} 70% 42%), hsl(${(hue + 48) % 360} 72% 30%))`,
@@ -257,7 +257,7 @@ export function Segmented<T extends string>({
         <button
           key={o.value}
           onClick={() => onChange(o.value)}
-          className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg font-semibold transition-all ${size === "sm" ? "px-2.5 py-1 text-xs" : "px-3 py-1.5 text-sm"}`}
+          className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg font-medium transition-all ${size === "sm" ? "px-2.5 py-1 text-xs" : "px-3 py-1.5 text-sm"}`}
           style={
             value === o.value
               ? { background: "var(--surface-3)", color: "var(--text)", boxShadow: "0 2px 10px rgba(0,0,0,.25)" }
@@ -302,7 +302,7 @@ export function Slider({
           accentColor: "var(--accent)",
         }}
       />
-      <span className="w-14 shrink-0 text-right text-xs font-semibold tabular-nums" style={{ color: "var(--text-dim)" }}>
+      <span className="w-14 shrink-0 text-right text-xs font-medium tabular-nums" style={{ color: "var(--text-dim)" }}>
         {value}
         {suffix}
       </span>
@@ -341,7 +341,7 @@ export function Modal({
       >
         {title && (
           <div className="flex items-center justify-between gap-4 border-b border-border px-5 py-4">
-            <h3 className="text-base font-semibold">{title}</h3>
+            <h3 className="text-base font-medium">{title}</h3>
             <button className="btn btn-ghost !px-2 !py-1.5" onClick={onClose} aria-label="Yopish">
               <Icon name="close" size={17} />
             </button>
@@ -370,7 +370,7 @@ export function EmptyState({ icon = "sparkle", title, hint, action }: { icon?: P
         <Icon name={icon} size={24} />
       </span>
       <div>
-        <p className="text-sm font-bold">{title}</p>
+        <p className="text-sm font-medium">{title}</p>
         {hint && <p className="mt-1 max-w-sm text-xs" style={{ color: "var(--text-dim)" }}>{hint}</p>}
       </div>
       {action}
@@ -381,11 +381,11 @@ export function EmptyState({ icon = "sparkle", title, hint, action }: { icon?: P
 export function Stat({ label, value, hint, icon }: { label: string; value: ReactNode; hint?: string; icon?: Parameters<typeof Icon>[0]["name"] }) {
   return (
     <div className="card px-4 py-3">
-      <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em]" style={{ color: "var(--text-mute)" }}>
+      <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.08em]" style={{ color: "var(--text-mute)" }}>
         {icon && <Icon name={icon} size={13} />}
         {label}
       </div>
-      <div className="mt-1 font-display text-2xl font-bold tabular-nums">{value}</div>
+      <div className="mt-1 font-display text-2xl font-medium tabular-nums">{value}</div>
       {hint && <div className="text-xs" style={{ color: "var(--text-dim)" }}>{hint}</div>}
     </div>
   );
@@ -395,7 +395,7 @@ export function Row({ title, hint, children }: { title: string; hint?: string; c
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b py-3 last:border-0" style={{ borderColor: "var(--border)" }}>
       <div className="min-w-0 flex-1 basis-45">
-        <p className="text-sm font-semibold">{title}</p>
+        <p className="text-sm font-medium">{title}</p>
         {hint && <p className="mt-0.5 text-xs" style={{ color: "var(--text-dim)" }}>{hint}</p>}
       </div>
       <div className="shrink-0">{children}</div>

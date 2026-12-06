@@ -125,7 +125,7 @@ export function ShortsClient({ initial }: { initial: PostDTO[] }) {
             <span className="mx-auto grid h-14 w-14 place-items-center rounded-lg bg-brand-soft text-brand">
               <Icon name="shorts" size={26} />
             </span>
-            <p className="mt-3 font-display text-lg font-bold">Hozircha short video yo'q</p>
+            <p className="mt-3 font-display text-lg font-medium">Hozircha short video yo'q</p>
             <p className="mt-1 text-xs" style={{ color: "var(--text-dim)" }}>
               Birinchi short videoni siz joylang — barcha foydalanuvchilar lentasida va Shorts bo'limida ko'rinadi.
             </p>
@@ -207,7 +207,7 @@ export function ShortsClient({ initial }: { initial: PostDTO[] }) {
                   <span className="grid h-11 w-11 place-items-center rounded-full bg-black/35 backdrop-blur transition-transform active:scale-90" style={{ color: b.color }} aria-hidden="true">
                     <Icon name={b.icon} size={22} className={b.on ? "pop" : undefined} />
                   </span>
-                  {b.n > 0 && <span className="text-xs font-semibold drop-shadow" style={{ color: "var(--on-media)" }}>{formatCount(b.n)}</span>}
+                  {b.n > 0 && <span className="text-xs font-medium drop-shadow" style={{ color: "var(--on-media)" }}>{formatCount(b.n)}</span>}
                 </button>
               ))}
               {p.music && (
@@ -219,7 +219,7 @@ export function ShortsClient({ initial }: { initial: PostDTO[] }) {
 
             {/* pastki ma'lumot — caption max-width 70%, safe-area */}
             <div className="absolute inset-x-0 bottom-0 p-4 pr-20" style={{ paddingLeft: "calc(16px + env(safe-area-inset-left))", paddingBottom: "calc(16px + env(safe-area-inset-bottom))", paddingRight: "calc(80px + env(safe-area-inset-right))" }}>
-              <p className="flex items-center gap-1.5 text-sm font-semibold" style={{ color: "var(--on-media)" }}>
+              <p className="flex items-center gap-1.5 text-sm font-medium" style={{ color: "var(--on-media)" }}>
                 <button onClick={() => router.push(`/app/u/${p.author.username}`)} className="hover:underline">@{p.author.username}</button>
                 {p.author.verified && <Icon name="verified" size={13} style={{ color: "var(--accent)" }} />}
                 <span className="text-xs font-normal" style={{ color: "var(--on-media-dim)" }}>· {timeAgo(p.createdAt)}</span>
@@ -310,7 +310,7 @@ export function ShortsClient({ initial }: { initial: PostDTO[] }) {
                 <div key={c.id} className="flex gap-2.5">
                   <Avatar name={c.user.name} src={c.user.avatarUrl} size={30} />
                   <div className="flex-1 rounded-2xl px-3 py-2" style={{ background: "var(--surface-2)" }}>
-                    <p className="text-xs font-bold">{c.user.name}</p>
+                    <p className="text-xs font-medium">{c.user.name}</p>
                     <p className="text-xs">{c.body}</p>
                     <p className="mt-0.5 text-xs" style={{ color: "var(--text-mute)" }}>{timeAgo(c.createdAt)}</p>
                   </div>

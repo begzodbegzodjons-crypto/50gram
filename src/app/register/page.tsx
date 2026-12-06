@@ -38,18 +38,18 @@ export default async function RegisterPage() {
           <span className="chip" style={{ color: "var(--accent)" }}>
             <Icon name="sparkle" size={12} /> 30 soniyada tayyor
           </span>
-          <h1 className="mt-5 font-display font-bold leading-tight" style={{ fontSize: "clamp(2rem, 3.2vw, 2.8rem)" }}>
+          <h1 className="mt-5 font-display font-medium leading-tight" style={{ fontSize: "clamp(2rem, 3.2vw, 2.8rem)" }}>
             Ro'yxatdan o'ting va darhol yozishmani boshlang
           </h1>
 
           <ol className="mt-8 space-y-5">
             {steps.map((s) => (
               <li key={s.n} className="flex gap-4">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl font-display text-sm font-bold" style={{ background: "color-mix(in srgb,var(--accent) 18%, transparent)", color: "var(--accent)" }}>
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl font-display text-sm font-medium" style={{ background: "color-mix(in srgb,var(--accent) 18%, transparent)", color: "var(--accent)" }}>
                   {s.n}
                 </span>
                 <div className="card flex-1 px-4 py-3">
-                  <p className="text-sm font-bold">{s.t}</p>
+                  <p className="text-sm font-medium">{s.t}</p>
                   <p className="mt-0.5 text-xs" style={{ color: "var(--text-dim)" }}>{s.d}</p>
                 </div>
               </li>

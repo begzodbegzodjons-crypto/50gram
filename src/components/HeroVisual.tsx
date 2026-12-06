@@ -45,7 +45,7 @@ export function HeroVisual() {
         <div className="flex items-center gap-3 border-b px-4 py-3" style={{ borderColor: "var(--border)" }}>
           <Avatar name="Aziza Karimova" src="https://images.pexels.com/photos/15028891/pexels-photo-15028891.jpeg?auto=compress&cs=tinysrgb&dpr=1&h=120&w=120&fit=crop" size={38} status="online" verified />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-bold">Aziza Karimova</p>
+            <p className="truncate text-sm font-medium">Aziza Karimova</p>
             <p className="flex items-center gap-1.5 text-xs" style={{ color: "var(--accent)" }}>
               <span className="inline-block h-1.5 w-1.5 rounded-full bg-accent" />
               onlayn · himoyalangan ulanish
@@ -59,7 +59,7 @@ export function HeroVisual() {
           {STORIES.map((s) => (
             <div key={s.name} className="flex flex-col items-center gap-1">
               <span className="grid h-11 w-11 place-items-center rounded-full p-1" style={{ background: `conic-gradient(from 200deg, hsl(${s.hue} 80% 60%), var(--accent), hsl(${s.hue} 80% 60%))` }}>
-                <span className="grid h-full w-full place-items-center rounded-full text-xs font-bold" style={{ background: "var(--surface)" }}>
+                <span className="grid h-full w-full place-items-center rounded-full text-xs font-medium" style={{ background: "var(--surface)" }}>
                   {s.name.slice(0, 2).toUpperCase()}
                 </span>
               </span>
@@ -123,7 +123,7 @@ export function HeroVisual() {
       </div>
       <div className="card absolute -right-1 bottom-24 hidden px-3 py-2 shadow-lg lg:block" style={{ animation: "rise .6s .5s both" }}>
         <p className="text-xs uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>javob vaqti</p>
-        <p className="font-display text-sm font-bold">11 ms</p>
+        <p className="font-display text-sm font-medium">11 ms</p>
       </div>
     </div>
   );

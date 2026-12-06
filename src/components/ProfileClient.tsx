@@ -75,7 +75,7 @@ export function ProfileClient({
           <div className="-mt-12 flex flex-wrap items-end gap-4">
             <Avatar name={profile.name} src={profile.avatarUrl} size={96} ring="accent" verified={profile.verified} status={profile.status} />
             <div className="min-w-0 flex-1">
-              <h1 className="flex flex-wrap items-center gap-2 font-display text-2xl font-bold">
+              <h1 className="flex flex-wrap items-center gap-2 font-display text-2xl font-medium">
                 {profile.name}
                 {profile.premium && (
                   <span className="chip !text-xs" style={{ color: "var(--warning)", borderColor: "rgba(255,176,32,.35)" }}>
@@ -134,7 +134,7 @@ export function ProfileClient({
               [formatCount(profile.following), "kuzatilgan"],
             ].map(([v, k]) => (
               <div key={k}>
-                <p className="font-display text-lg font-bold tabular-nums">{v}</p>
+                <p className="font-display text-lg font-medium tabular-nums">{v}</p>
                 <p className="text-xs uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>{k}</p>
               </div>
             ))}
@@ -150,7 +150,7 @@ export function ProfileClient({
           <button
             key={k}
             onClick={() => setTab(k)}
-            className="flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-bold transition-colors"
+            className="flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium transition-colors"
             style={{ borderColor: tab === k ? "var(--accent)" : "transparent", color: tab === k ? "var(--accent)" : "var(--text-dim)" }}
           >
             <Icon name={icon} size={15} /> {label}
@@ -172,13 +172,13 @@ export function ProfileClient({
           ].map(([k, v]) => (
             <div key={k} className="flex items-center justify-between rounded-xl px-3 py-2.5" style={{ background: "var(--surface-2)" }}>
               <span className="text-xs" style={{ color: "var(--text-dim)" }}>{k}</span>
-              <span className="text-sm font-semibold">{v}</span>
+              <span className="text-sm font-medium">{v}</span>
             </div>
           ))}
         </div>
       ) : list.length === 0 ? (
         <div className="card mt-4 p-12 text-center">
-          <p className="text-sm font-bold">Hozircha {tab === "shorts" ? "shorts" : "post"} yo'q</p>
+          <p className="text-sm font-medium">Hozircha {tab === "shorts" ? "shorts" : "post"} yo'q</p>
           <p className="mt-1 text-xs" style={{ color: "var(--text-dim)" }}>
             {isMe ? "Feed bo'limidan birinchi postingizni joylang." : "Bu foydalanuvchi hali joylamagan."}
           </p>
@@ -199,7 +199,7 @@ export function ProfileClient({
                 <img src={p.mediaUrl} alt={p.caption ?? ""} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
               )}
               <span className="absolute inset-0 opacity-0 transition-opacity group-hover:opacity-100" style={{ background: "linear-gradient(180deg, transparent 45%, rgba(0,0,0,.75))" }} />
-              <span className="absolute inset-x-2 bottom-2 flex items-center gap-3 text-xs font-bold text-white opacity-0 transition-opacity group-hover:opacity-100">
+              <span className="absolute inset-x-2 bottom-2 flex items-center gap-3 text-xs font-medium text-white opacity-0 transition-opacity group-hover:opacity-100">
                 <span className="flex items-center gap-1"><Icon name="heart" size={12} />{formatCount(p.likesCount)}</span>
                 <span className="flex items-center gap-1"><Icon name="comment" size={12} />{formatCount(p.commentsCount)}</span>
                 <span className="ml-auto flex items-center gap-1"><Icon name="eye" size={12} />{formatCount(p.views)}</span>
@@ -229,7 +229,7 @@ export function ProfileClient({
               <div className="flex items-center gap-2.5 border-b pb-3" style={{ borderColor: "var(--border)" }}>
                 <Avatar name={open.author.name} src={open.author.avatarUrl} size={36} verified={open.author.verified} />
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-bold">{open.author.name}</p>
+                  <p className="truncate text-sm font-medium">{open.author.name}</p>
                   <p className="truncate text-xs" style={{ color: "var(--text-mute)" }}>{timeAgo(open.createdAt)}{open.location ? ` · ${open.location}` : ""}</p>
                 </div>
               </div>
@@ -240,7 +240,7 @@ export function ProfileClient({
                   <div key={c.id} className="flex gap-2">
                     <Avatar name={c.user.name} src={c.user.avatarUrl} size={26} />
                     <div className="min-w-0">
-                      <p className="text-xs font-bold">{c.user.name}</p>
+                      <p className="text-xs font-medium">{c.user.name}</p>
                       <p className="text-xs">{c.body}</p>
                     </div>
                   </div>
@@ -252,7 +252,7 @@ export function ProfileClient({
                     await api("/api/interactions", { method: "POST", body: { action: "like", targetId: open.id } }).catch(() => undefined);
                     setOpen((o) => (o ? { ...o, liked: !o.liked, likesCount: o.likesCount + (o.liked ? -1 : 1) } : o));
                   }}
-                  className="flex items-center gap-1.5 font-bold"
+                  className="flex items-center gap-1.5 font-medium"
                   style={{ color: open.liked ? "var(--danger)" : "var(--text-dim)" }}
                 >
                   <Icon name="heart" size={17} /> {formatCount(open.likesCount)}

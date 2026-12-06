@@ -40,7 +40,7 @@ export function Sheet({
       >
         {title && (
           <div className="flex items-center justify-between gap-4 border-b border-border px-5 py-3">
-            <h3 className="text-lg font-semibold">{title}</h3>
+            <h3 className="text-lg font-medium">{title}</h3>
             <IconButton icon="close" label="Yopish" onClick={onClose} />
           </div>
         )}

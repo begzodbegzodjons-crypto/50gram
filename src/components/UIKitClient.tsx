@@ -39,7 +39,7 @@ function KitPane({ label }: { label: string }) {
   return (
     <div className="flex flex-col gap-6">
       <header className="sticky top-0 z-10 border-b border-border bg-surface px-4 py-3">
-        <h1 className="text-xl font-semibold">UI Kit — {label}</h1>
+        <h1 className="text-xl font-medium">UI Kit — {label}</h1>
         <p className="text-sm text-text-2">Barcha primitivlar, barcha holatlar</p>
       </header>
 

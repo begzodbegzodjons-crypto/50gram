@@ -34,7 +34,7 @@ export default async function LoginPage() {
           <span className="chip" style={{ color: "var(--accent)" }}>
             <Icon name="bolt" size={12} /> {health.headline} · {health.responseMs} ms
           </span>
-          <h1 className="mt-5 font-display font-bold leading-tight" style={{ fontSize: "clamp(2rem, 3.4vw, 3rem)" }}>
+          <h1 className="mt-5 font-display font-medium leading-tight" style={{ fontSize: "clamp(2rem, 3.4vw, 3rem)" }}>
             Yozishmangiz, kadrlaringiz va qisqa videolaringiz — <span style={{ color: "var(--accent)" }}>bitta ilovada</span>.
           </h1>
           <p className="mt-4 text-sm leading-relaxed" style={{ color: "var(--text-dim)" }}>
@@ -50,7 +50,7 @@ export default async function LoginPage() {
                 <Icon name={f.icon} size={17} />
               </span>
               <div>
-                <p className="text-sm font-bold">{f.t}</p>
+                <p className="text-sm font-medium">{f.t}</p>
                 <p className="text-xs" style={{ color: "var(--text-dim)" }}>{f.d}</p>
               </div>
             </div>

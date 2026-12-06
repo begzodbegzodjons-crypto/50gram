@@ -73,7 +73,7 @@ export function StoryViewer({ stories, index, onClose, onIndex }: { stories: Pos
         <div className="absolute inset-x-0 top-7 z-10 flex items-center gap-2.5 px-4 pt-2">
           <Avatar name={story.author.name} src={story.author.avatarUrl} size={34} ring="accent" />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-bold text-white">{story.author.name}</p>
+            <p className="truncate text-sm font-medium text-white">{story.author.name}</p>
             <p className="text-xs text-white/70">{timeAgo(story.createdAt)}</p>
           </div>
           <button onClick={onClose} className="grid h-8 w-8 place-items-center rounded-full bg-white/15 text-white">
@@ -259,7 +259,7 @@ export function FeedClient({ initialPosts, stories }: { initialPosts: PostDTO[];
           <div className="card flex items-center gap-3 p-3">
             <Avatar name={user?.name ?? ""} src={user?.avatarUrl} size={46} status="online" verified={user?.verified} onClick={() => user && router.push(`/app/u/${user.username}`)} />
             <div className="min-w-0">
-              <p className="truncate text-sm font-bold">{user?.name}</p>
+              <p className="truncate text-sm font-medium">{user?.name}</p>
               <p className="truncate text-xs" style={{ color: "var(--text-mute)" }}>@{user?.username}</p>
             </div>
             <button onClick={() => router.push("/app/settings")} className="btn btn-ghost ml-auto !px-2">
@@ -268,7 +268,7 @@ export function FeedClient({ initialPosts, stories }: { initialPosts: PostDTO[];
           </div>
 
           <div className="card p-4">
-            <p className="mb-3 text-xs font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Trenddagi hashtaglar</p>
+            <p className="mb-3 text-xs font-medium uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Trenddagi hashtaglar</p>
             <div className="flex flex-wrap gap-1.5">
               {Array.from(new Set(posts.flatMap((p) => p.hashtags))).slice(0, 10).map((h) => (
                 <span key={h} className="chip cursor-pointer transition-colors hover:!text-accent">#{h}</span>
@@ -278,16 +278,16 @@ export function FeedClient({ initialPosts, stories }: { initialPosts: PostDTO[];
           </div>
 
           <div className="card p-4">
-            <p className="mb-3 text-xs font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Takliflar</p>
+            <p className="mb-3 text-xs font-medium uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Takliflar</p>
             <div className="space-y-3">
               {storyList.slice(0, 5).map((s) => (
                 <div key={s.id} className="flex items-center gap-2.5">
                   <Avatar name={s.author.name} src={s.author.avatarUrl} size={34} onClick={() => router.push(`/app/u/${s.author.username}`)} />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-xs font-semibold">{s.author.name}</p>
+                    <p className="truncate text-xs font-medium">{s.author.name}</p>
                     <p className="truncate text-xs" style={{ color: "var(--text-mute)" }}>{s.author.city ?? "@user"}</p>
                   </div>
-                  <button onClick={() => router.push(`/app/u/${s.author.username}`)} className="text-xs font-bold" style={{ color: "var(--accent)" }}>
+                  <button onClick={() => router.push(`/app/u/${s.author.username}`)} className="text-xs font-medium" style={{ color: "var(--accent)" }}>
                     Kuzatish
                   </button>
                 </div>
@@ -309,15 +309,15 @@ export function FeedClient({ initialPosts, stories }: { initialPosts: PostDTO[];
                 <div key={c.id} className="flex gap-2.5">
                   <Avatar name={c.user.name} src={c.user.avatarUrl} size={32} />
                   <div className="min-w-0 flex-1 rounded-2xl px-3 py-2" style={{ background: "var(--surface-2)" }}>
-                    <p className="text-xs font-bold">{c.user.name}</p>
+                    <p className="text-xs font-medium">{c.user.name}</p>
                     <p className="text-sm">{c.body}</p>
                     <p className="mt-1 flex items-center gap-3 text-xs" style={{ color: "var(--text-mute)" }}>
                       {timeAgo(c.createdAt)}
                       <span className="flex items-center gap-1"><Icon name="heart" size={10} />{c.likesCount}</span>
-                      <button className="font-semibold">Javob</button>
+                      <button className="font-medium">Javob</button>
                       {c.user.id === user?.id && (
                         <button
-                          className="font-semibold"
+                          className="font-medium"
                           style={{ color: "var(--danger)" }}
                           onClick={async () => {
                             try {
@@ -359,7 +359,7 @@ export function FeedClient({ initialPosts, stories }: { initialPosts: PostDTO[];
       <Modal open={composer !== null} onClose={() => setComposer(null)} title={composer === "story" ? "Story joylash" : "Yangi post"}>
         <div className="space-y-3">
           <label className="block">
-            <span className="mb-1.5 block text-xs font-bold uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>Media havolasi (rasm/video)</span>
+            <span className="mb-1.5 block text-xs font-medium uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>Media havolasi (rasm/video)</span>
             <input className="input" value={mediaUrl} onChange={(e) => setMediaUrl(e.target.value)} placeholder="https://images.pexels.com/…" />
           </label>
           {mediaUrl && (
@@ -373,11 +373,11 @@ export function FeedClient({ initialPosts, stories }: { initialPosts: PostDTO[];
             </div>
           )}
           <label className="block">
-            <span className="mb-1.5 block text-xs font-bold uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>Sarlavha</span>
+            <span className="mb-1.5 block text-xs font-medium uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>Sarlavha</span>
             <textarea className="input min-h-20 resize-none" value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="Nima bo'ldi? #hashtag qo'shing" />
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-xs font-bold uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>Joylashuv</span>
+            <span className="mb-1.5 block text-xs font-medium uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>Joylashuv</span>
             <input className="input" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Samarqand · Registon" />
           </label>
           <label className="btn w-full !py-2 text-xs">
@@ -460,7 +460,7 @@ function PostCard({
       <header className="flex min-h-11 items-center gap-3 px-4 py-2">
         <Avatar name={p.author.name} src={p.author.avatarUrl} size={36} verified={p.author.verified} onClick={() => router.push(`/app/u/${p.author.username}`)} />
         <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-1.5 text-sm font-semibold">
+          <p className="flex items-center gap-1.5 text-sm font-medium">
             <button onClick={() => router.push(`/app/u/${p.author.username}`)} className="hover:underline">{p.author.name}</button>
             {p.author.premium && <span className="chip !py-0 !text-xs">PREMIUM</span>}
           </p>
@@ -485,11 +485,11 @@ function PostCard({
         <p className="px-4 pb-3 pt-1 text-sm leading-relaxed">
           {shown}
           {long && !expanded && (
-            <button onClick={() => setExpanded(true)} className="ml-1 font-semibold text-brand">yana</button>
+            <button onClick={() => setExpanded(true)} className="ml-1 font-medium text-brand">yana</button>
           )}
           {expanded && " "}
           {p.hashtags.map((h) => (
-            <span key={h} className="font-semibold text-brand">
+            <span key={h} className="font-medium text-brand">
               {" "}#{h}
             </span>
           ))}
@@ -522,17 +522,17 @@ function PostCard({
       </div>
 
       <div className="px-4 pb-3">
-        <p className="text-sm font-semibold">
+        <p className="text-sm font-medium">
           {formatCount(p.likesCount)} ta yoqtirish · <span className="text-text-2">{formatCount(p.views)} ko'rish</span>
         </p>
         {p.comments.slice(0, 2).map((c) => (
           <p key={c.id} className="mt-1 truncate text-sm">
-            <button onClick={() => router.push(`/app/u/${c.user.username}`)} className="font-semibold hover:underline">{c.user.name}</button>{" "}
+            <button onClick={() => router.push(`/app/u/${c.user.username}`)} className="font-medium hover:underline">{c.user.name}</button>{" "}
             <span className="text-text-2">{c.body}</span>
           </p>
         ))}
         {p.commentsCount > 2 && (
-          <button onClick={onComment} className="mt-1 text-xs font-semibold text-text-3">Barcha {p.commentsCount} izohni ko'rish</button>
+          <button onClick={onComment} className="mt-1 text-xs font-medium text-text-3">Barcha {p.commentsCount} izohni ko'rish</button>
         )}
         <p className="mt-2 flex items-center gap-1.5 text-xs text-text-3">
           <Icon name="lock" size={11} /> himoyalangan
