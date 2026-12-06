@@ -41,9 +41,8 @@ Har bir funksiya alohida "quti"da. Bir modul qulasa yoki sekin ishlasa, boshqala
 ```bash
 npx next typegen                 # route tiplari
 npx tsc --noEmit                 # typecheck
-npm run build                    # production build
-docker compose up -d --build     # 3 quti: web + postgres + TURN relay
-BASE_URL=http://127.0.0.1:3000 node scripts/selftest.mjs   # 36 funksional test
+npm run build:cf                 # next build + OpenNext (Workers bundle)
+BASE_URL=http://127.0.0.1:3000 node scripts/selftest.mjs   # 39 funksional test
 ```
 
 `scripts/selftest.mjs` har bir modulni real API orqali tekshiradi: register/login, noto'g'ri parol, chat ochish,
@@ -56,10 +55,13 @@ In-app diagnostika: `/app/diagnostics` (faqat ega) — modul salomatligi + brauz
 
 ---
 
-## 3. Konteynerlar ("qutilar")
+## 3. Konteynerlar (eski lokal dev — legacy)
+
+Production endi Cloudflare Workers + TiDB Cloud'da (quyidagi 6-bo'lim). Docker-compose
+yo'li faqat eski lokal ishlab chiqish uchun saqlangan:
 
 ```bash
-cp .env.example .env             # sirlarni to'ldiring
+cp .env.example .env             # sirlarni to'ldiring (TIDB_DATABASE_URL mysql:// ko'rinishida)
 docker compose up -d --build
 ```
 
@@ -85,9 +87,9 @@ git push -u origin main
 
 Repo sozlamalari:
 - **Branch protection:** `main` — majburiy PR, `CI` status check, `CODEOWNERS` tasdig'i.
-- **Secrets:** `TIDB_DATABASE_URL`, `OWNER_KEY`, `TURN_STATIC_AUTH_SECRET`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `APP_URL`, `OWNER_USERNAMES`.
-- **Workflows:** `.github/workflows/ci.yml` (lint → typecheck → schema → build → health gate → self-test → secrecy gate),
-  `.github/workflows/deploy.yml` (TiDB migratsiya → build → Pages deploy → production health gate + self-test → rollback signali).
+- **Secrets:** `TIDB_DATABASE_URL`, `OWNER_KEY`, `TURN_STATIC_AUTH_SECRET`, `RTC_TICKET_SECRET`, `CF_TURN_KEY_ID`, `CF_TURN_KEY_TOKEN`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `APP_URL`, `OWNER_USERNAMES`.
+- **Workflows:** `.github/workflows/ci.yml` (lint → typecheck → build → OpenNext),
+  `.github/workflows/deploy.yml` (typecheck → TiDB migratsiya → build → Workers deploy → health gate).
 
 ---
 
@@ -118,22 +120,41 @@ R2_PUBLIC_BASE_URL=        # ixtiyoriy: ochiq r2.dev domeni (bo'lmasa signed GET
 
 ---
 
-## 6. Cloudflare (Pages + Workers)
+## 6. Cloudflare (Workers — OpenNext; Pages yo'li olib tashlandi)
+
+Deploy FAQAT Worker yo'li bilan ketadi: qo'ng'iroq signallash Durable Object'ga
+(CALL_ROOMS → CallRoom) asoslangan — DO Pages'da ishlamaydi.
+
+Bir marta (KV/Queue id'lari wrangler.jsonc'ga yozilgan):
 
 ```bash
-npm i -g wrangler
-wrangler login
-wrangler pages project create gram50 --production-branch=main
-wrangler pages secret put DATABASE_URL --project-name=gram50
-wrangler pages secret put OWNER_KEY --project-name=gram50
-wrangler pages secret put TURN_STATIC_AUTH_SECRET --project-name=gram50
-wrangler pages deploy . --project-name=gram50 --branch=main
+npx wrangler kv namespace create CACHE     # → c8b94d1797984258821af6e192319e87
+npx wrangler queues create 50gram-jobs
 ```
 
-- `wrangler.toml` — loyiha nomi, `nodejs_compat`, `pages_build_output_dir`, ochiq `vars` (sirlar emas).
-- Media: R2 bucket (`gram50-media`), sessiya keshi: KV, qo'ng'iroq xonasi: Durable Object (`cloudflare/worker-signaling.js`).
-- TURN relay konteynerlari edge'da (UDP 3478 / TLS 5349); WAF va Bot Management yoqilgan holda.
-- Rollback: `npx wrangler pages deployment rollback --project-name=gram50`.
+Deploy:
+
+```bash
+npm run build:cf                 # next build + opennextjs-cloudflare build
+npx wrangler deploy              # staging: gram50-new Worker (wrangler.jsonc)
+npx wrangler deploy -c wrangler.cutover.jsonc   # production: 50gram (50gram.uz)
+```
+
+Sirlar (bir marta, qiymatlar repoga yozilmaydi):
+
+```bash
+npx wrangler secret put TIDB_DATABASE_URL
+npx wrangler secret put OWNER_KEY
+npx wrangler secret put TURN_STATIC_AUTH_SECRET
+npx wrangler secret put RTC_TICKET_SECRET
+npx wrangler secret put CF_TURN_KEY_ID
+npx wrangler secret put CF_TURN_KEY_TOKEN
+```
+
+- `wrangler.jsonc` — staging Worker (gram50-new): R2 MEDIA, KV CACHE, DO CALL_ROOMS, Queue JOBS.
+- `worker-entry.js` — /api/rtc/ws WebSocket upgrade'ni ushlaydi (CallRoom DO), eski DO sinflar saqlangan.
+- Media: R2 bucket (`50gram-files`), qo'ng'iroq xonasi: Durable Object, sessiya keshi: KV.
+- Rollback: `npx wrangler rollback --name gram50-new`.
 
 ---
 
