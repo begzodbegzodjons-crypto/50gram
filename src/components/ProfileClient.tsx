@@ -7,6 +7,7 @@ import { Avatar, Modal, useApp } from "@/components/providers";
 import { Icon, type IconName } from "@/components/icons";
 import { IconButton } from "@/components/ui/IconButton";
 import { Menu } from "@/components/ui/Menu";
+import { QrModal } from "@/components/ui/QrModal";
 import { api, formatCount, timeAgo } from "@/lib/client";
 import type { PostDTO, UserLite } from "@/lib/types";
 
@@ -93,6 +94,7 @@ export function ProfileClient({
           </>
         )}
       </header>
+      <QrModal open={qrOpen} onClose={() => setQrOpen(false)} data={`https://50gram.uz/u/${profile.username}`} label={`@${profile.username}`} />
       <div className="card overflow-hidden">
         <div className="relative h-44 sm:h-56" style={{ background: profile.coverUrl ? undefined : "linear-gradient(120deg, color-mix(in srgb,var(--accent) 40%, var(--overlay-bg-2)), var(--overlay-bg-2))" }}>
           {profile.coverUrl && (

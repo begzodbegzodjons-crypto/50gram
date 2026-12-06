@@ -6,6 +6,20 @@ export const metadata: Metadata = {
   title: "50gram — O'zbekistonning №1 super-messengeri",
   description:
     "Chat, feed, stories, shorts va barqaror video qo'ng'iroqlar — bitta ilovada. Maxfiyligingiz bizning ustuvorligimiz.",
+  metadataBase: new URL("https://50gram.uz"),
+  openGraph: {
+    title: "50gram — O'zbekistonning №1 super-messengeri",
+    description: "Chat, feed, stories, shorts va barqaror video qo'ng'iroqlar — bitta ilovada.",
+    url: "https://50gram.uz",
+    siteName: "50gram",
+    locale: "uz_UZ",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "50gram",
+    description: "O'zbekistonning №1 super-messengeri.",
+  },
 };
 
 export const viewport: Viewport = {
