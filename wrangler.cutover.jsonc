@@ -38,6 +38,27 @@
       "new_sqlite_classes": ["CallRoom"]
     }
   ],
+  "kv_namespaces": [
+    {
+      "binding": "CACHE",
+      "id": "bc81598c08f74602b292322882c7fcca"
+    }
+  ],
+  "queues": {
+    "producers": [
+      {
+        "binding": "JOBS",
+        "queue": "50gram-jobs-prod"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "50gram-jobs-prod",
+        "max_batch_size": 25,
+        "max_retries": 3
+      }
+    ]
+  },
   "r2_buckets": [
     {
       "binding": "MEDIA",

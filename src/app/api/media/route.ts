@@ -1,6 +1,6 @@
 import { requireUser } from "@/lib/auth";
 import { mediaKey, mediaUrlFor, R2_LIMITS, r2Config, r2GetStream, r2Head, r2List, r2Put, r2SignedGet, r2SignedPut } from "@/lib/r2";
-import { appendBlock } from "@/lib/ledger";
+import { enqueueJob } from "@/lib/jobs";
 import { createPerf, logRequestDone, timed } from "@/lib/observability";
 
 function perfRes(perf: ReturnType<typeof createPerf>, res: Response): Response {
@@ -92,7 +92,7 @@ export async function POST(req: Request) {
 
   const key = mediaKey(me.id, filename);
   const res = await r2Put(key, buffer, mime);
-  await appendBlock({ kind: "system", refId: key, payload: { event: "media.uploaded", size: res.size, mime } }).catch(() => null);
+  await enqueueJob({ kind: "ledger.append", payload: { kind: "system", refId: key, event: "media.uploaded", size: res.size, mime } });
 
   return Response.json({ ok: true, key, size: res.size, contentType: mime, url: mediaUrlFor(key), bucket: cfg.bucket });
 }

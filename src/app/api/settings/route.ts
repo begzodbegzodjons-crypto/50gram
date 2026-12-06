@@ -3,7 +3,7 @@ import { db, insertReturning, updateReturning } from "@/db";
 import { chatMembers, messages, posts, sessions, users } from "@/db/schema";
 import { destroySession, publicUser, requireUser } from "@/lib/auth";
 import { hashPassword, verifyPassword } from "@/lib/crypto";
-import { appendBlock } from "@/lib/ledger";
+import { enqueueJob } from "@/lib/jobs";
 import { DEFAULT_SETTINGS, mergeSettings } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -63,7 +63,7 @@ export async function PATCH(req: Request) {
   }
 
   const [updated] = await updateReturning(users, patch, eq(users.id, user.id));
-  await appendBlock({ kind: "profile", refId: user.id, payload: { event: "profile.updated", keys: Object.keys(body) } }).catch(() => null);
+  await enqueueJob({ kind: "ledger.append", payload: { kind: "profile", refId: user.id, event: "profile.updated", keys: Object.keys(body) } });
 
   return Response.json({ user: { ...publicUser(updated!), settings: nextSettings }, settings: nextSettings });
 }
@@ -76,7 +76,7 @@ export async function DELETE(req: Request) {
     return Response.json({ ok: true, revoked: body.sessionId });
   }
 
-  await appendBlock({ kind: "system", refId: user.id, payload: { event: "account.deleted", username: user.username } }).catch(() => null);
+  await enqueueJob({ kind: "ledger.append", payload: { kind: "system", refId: user.id, event: "account.deleted", username: user.username } });
   await db.delete(messages).where(eq(messages.senderId, user.id));
   await db.delete(posts).where(eq(posts.authorId, user.id));
   await db.delete(chatMembers).where(eq(chatMembers.userId, user.id));

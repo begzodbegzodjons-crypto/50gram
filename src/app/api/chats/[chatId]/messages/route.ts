@@ -4,7 +4,7 @@ import { chatMembers, chats, follows, messages, notifications, users } from "@/d
 import { requireUser } from "@/lib/auth";
 import { newId } from "@/lib/crypto";
 import { fetchChatMessages } from "@/lib/dto";
-import { queueBlock } from "@/lib/ledger";
+import { enqueueJob } from "@/lib/jobs";
 import { isBlockedBetween } from "@/lib/blocks";
 import { invalidate, invalidateChatCache } from "@/lib/dto";
 import { createPerf, logRequestDone, timed } from "@/lib/observability";
@@ -147,14 +147,8 @@ export async function POST(req: Request, ctx: Ctx) {
       lastMessageId: msgId,
       lastMessagePreview: (text.slice(0, 180) || (kind === "image" ? "📷 rasm" : kind === "video" ? "🎬 video" : "📎 fayl")).slice(0, 200),
     }).where(eq(chats.id, chatId)),
-    queueBlock({ kind: "chat", refId: msgId, payload: { chatId, senderId: user.id, kind, len: text.length, at: Date.now() } }).catch(() => undefined),
-    db
-      .execute(
-        sql`INSERT INTO ng_notifications (id, user_id, type, title, body, ref_id, created_at)
-            SELECT ${newId()}, cm.user_id, 'message', ${user.name}, ${text.slice(0, 90) || (kind === "image" ? "📷 rasm" : "🎬 video")}, ${chatId}, NOW(3)
-            FROM ng_chat_members cm WHERE cm.chat_id = ${chatId} AND cm.user_id <> ${user.id}`,
-      )
-      .catch(() => undefined),
+    enqueueJob({ kind: "ledger.append", payload: { kind: "chat", refId: msgId, chatId, senderId: user.id, msgKind: kind, len: text.length, at: Date.now() } }),
+    enqueueJob({ kind: "notification.push", payload: { chatId, senderId: user.id, senderName: user.name, text: text.slice(0, 90) || (kind === "image" ? "📷 rasm" : "🎬 video") } }),
   ]));
 
   invalidateChatCache([user.id], chatId);

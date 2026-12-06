@@ -2,7 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { db, insertReturning, updateReturning } from "@/db";
 import { messages, reactions } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
-import { appendBlock } from "@/lib/ledger";
+import { enqueueJob } from "@/lib/jobs";
 
 export const dynamic = "force-dynamic";
 
@@ -28,8 +28,9 @@ export async function PATCH(req: Request, ctx: Ctx) {
       return Response.json({ ok: true, removed: body.emoji });
     }
     await insertReturning(reactions, { messageId: id, userId: user.id, emoji: body.emoji });
-    const block = await appendBlock({ kind: "reaction", refId: `${id}:${user.id}`, payload: { emoji: body.emoji } }).catch(() => null);
-    return Response.json({ ok: true, added: body.emoji, block: block ? { height: block.height } : null });
+    // Muhr navbatdan keyin qo'yiladi (async) — height keyinchalik to'ladi
+    const queued = await enqueueJob({ kind: "ledger.append", payload: { kind: "reaction", refId: `${id}:${user.id}`, emoji: body.emoji } });
+    return Response.json({ ok: true, added: body.emoji, block: queued ? { height: null } : null });
   }
 
   if (msg.senderId !== user.id) return Response.json({ error: "Faqat o'z xabaringizni tahrirlay olasiz" }, { status: 403 });
@@ -49,6 +50,6 @@ export async function DELETE(_req: Request, ctx: Ctx) {
 
   // Zanjirdagi yozuv o'chmaydi — faqat belgilanadi (immutable ledger)
   await db.update(messages).set({ deleted: true, body: null }).where(eq(messages.id, id));
-  const block = await appendBlock({ kind: "chat", refId: id, payload: { event: "message.deleted" } }).catch(() => null);
-  return Response.json({ ok: true, sealed: Boolean(block), height: block?.height ?? null });
+  const queued = await enqueueJob({ kind: "ledger.append", payload: { kind: "chat", refId: id, event: "message.deleted" } });
+  return Response.json({ ok: true, sealed: queued, height: null });
 }

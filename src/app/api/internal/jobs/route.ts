@@ -1,0 +1,80 @@
+/**
+ * 50gram — Ichki job ishlovchi (4-bosqich, TASK 8).
+ * Worker queue consumer'i shu route'ga forward qiladi (lib'ga to'liq kirish uchun).
+ * Himoya: x-internal-secret sarlavhasi (INTERNAL_JOB_SECRET ?? RTC_TICKET_SECRET).
+ */
+import { sql } from "drizzle-orm";
+import { db } from "@/db";
+import { newId } from "@/lib/crypto";
+import { queueBlock } from "@/lib/ledger";
+import { retry, withTimeout } from "@/lib/timeout";
+
+export const dynamic = "force-dynamic";
+
+type Job = { kind: string; payload?: Record<string, unknown>; userIds?: string[]; keys?: string[]; key?: string; name?: string; by?: number; contentType?: string };
+
+function secretOk(req: Request): boolean {
+  const expected = process.env.INTERNAL_JOB_SECRET ?? process.env.RTC_TICKET_SECRET ?? "";
+  if (!expected) return false; // secret yo'q bo'lsa umuman qabul qilinmaydi
+  return req.headers.get("x-internal-secret") === expected;
+}
+
+export async function POST(req: Request) {
+  if (!secretOk(req)) return Response.json({ error: "forbidden" }, { status: 403 });
+
+  const job = (await req.json().catch(() => null)) as Job | null;
+  if (!job?.kind) return Response.json({ error: "job.kind kerak" }, { status: 400 });
+
+  try {
+    switch (job.kind) {
+      // Ledger yozuvlari — hash zanjiri bilan (retry + timeout bilan)
+      case "ledger.append": {
+        const payload = (job.payload ?? {}) as { kind?: "chat" | "post" | "profile" | "system" | "reaction"; refId?: string };
+        if (!payload.refId || !payload.kind) return Response.json({ error: "payload.kind/refId kerak" }, { status: 400 });
+        await withTimeout(
+          retry(() => queueBlock({ kind: payload.kind!, refId: payload.refId!, payload: payload as Record<string, unknown> }), { attempts: 2, label: "job.ledger" }),
+          6000,
+          "job.ledger",
+        );
+        return Response.json({ ok: true });
+      }
+
+      // Bildirishnoma fanout — bir INSERT..SELECT (chat a'zolariga)
+      case "notification.push": {
+        const p = (job.payload ?? {}) as { chatId?: string; senderId?: string; senderName?: string; text?: string };
+        if (!p.chatId || !p.senderId) return Response.json({ error: "payload.chatId/senderId kerak" }, { status: 400 });
+        await db.execute(
+          sql`INSERT INTO ng_notifications (id, user_id, type, title, body, ref_id, created_at)
+              SELECT ${newId()}, cm.user_id, 'message', ${p.senderName ?? "50gram"}, ${String(p.text ?? "").slice(0, 90)}, ${p.chatId}, NOW(3)
+              FROM ng_chat_members cm WHERE cm.chat_id = ${p.chatId} AND cm.user_id <> ${p.senderId}`,
+        );
+        return Response.json({ ok: true });
+      }
+
+      // R2 cleanup — o'chirilgan media kalitlari (hozircha log; binding delete media route orqali)
+      case "media.cleanup": {
+        const keys = Array.isArray(job.keys) ? job.keys.slice(0, 50) : [];
+        console.log(JSON.stringify({ level: "info", kind: "media_cleanup", count: keys.length }));
+        return Response.json({ ok: true, deleted: 0 });
+      }
+
+      // Thumbnail ishlov berish — Workers'da sharp yo'q; TODO: Image binding
+      case "media.thumbnail": {
+        console.log(JSON.stringify({ level: "info", kind: "media_thumbnail_skip", key: job.key ?? "" }));
+        return Response.json({ ok: true, skipped: true });
+      }
+
+      // Statistika — hozircha log (jadval yaratilganda DB'ga yoziladi)
+      case "stats.increment": {
+        console.log(JSON.stringify({ level: "info", kind: "stats_increment", name: job.name ?? "", by: job.by ?? 1 }));
+        return Response.json({ ok: true });
+      }
+
+      default:
+        return Response.json({ error: `noma'lum job.kind: ${job.kind}` }, { status: 400 });
+    }
+  } catch (e) {
+    // retry qilinishi uchun 500 — queue consumer msg.retry() qiladi
+    return Response.json({ error: String(e).slice(0, 200) }, { status: 500 });
+  }
+}

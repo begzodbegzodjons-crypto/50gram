@@ -102,13 +102,33 @@ const handler = {
     return nextWorker.fetch(request, env, ctx);
   },
 
-  // Queue consumer (50gram-jobs): hozircha navbat xabarlari loglanadi va tasdiqlanadi.
+  // Queue consumer (TASK 8): job'larni Next serverning /api/internal/jobs
+  // route'iga forward qiladi (lib'ga to'liq kirish). Xato bo'lsa msg.retry().
   async queue(batch, env, ctx) {
+    const secret = env.INTERNAL_JOB_SECRET || env.RTC_TICKET_SECRET || "";
     for (const msg of batch.messages) {
       try {
-        console.log("[50gram][queue]", msg.body);
-        msg.ack();
-      } catch {
+        const res = await withTimeout(
+          nextWorker.fetch(
+            new Request("https://internal/api/internal/jobs", {
+              method: "POST",
+              headers: { "content-type": "application/json", "x-internal-secret": secret },
+              body: JSON.stringify(msg.body),
+            }),
+            env,
+            ctx,
+          ),
+          15000,
+          "job-handle",
+        );
+        if (res.ok) {
+          msg.ack();
+        } else {
+          console.error(JSON.stringify({ level: "error", kind: "job_failed", job: msg.body, status: res.status }));
+          msg.retry();
+        }
+      } catch (e) {
+        console.error(JSON.stringify({ level: "error", kind: "job_failed", job: msg.body, error: String(e).slice(0, 120) }));
         msg.retry();
       }
     }
