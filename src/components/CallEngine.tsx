@@ -314,6 +314,47 @@ export function CallProvider({ children }: { children: ReactNode }) {
   }, []);
 
   /* ---------------- lokal media (video ishlamasa — audio bilan davom) ---------------- */
+  /**
+   * Simulcast: audio ustuvor (48kbps, high priority) + 3 video qatlami (q/h/f).
+   * Tarmoq yomonlashganda bitta qatlam o'rniga sifat pasayadi — kadr muzmaydi.
+   * Safari ba'zi versiyalarda scaleResolutionDownBy qo'llamaydi — xato bo'lsa
+   * bitta encoding'ga qaytamiz (iOS qo'ng'iroqni yo'qotmaydi).
+   */
+  const attachTracks = useCallback(async (pc: RTCPeerConnection, stream: MediaStream, wantVideo: boolean) => {
+    const audioTrack = stream.getAudioTracks()[0];
+    if (audioTrack) {
+      const audioTx = pc.addTransceiver(audioTrack, { direction: "sendrecv", streams: [stream] });
+      try {
+        const p = audioTx.sender.getParameters();
+        p.encodings = [{ maxBitrate: 48_000, priority: "high", networkPriority: "high" }];
+        await audioTx.sender.setParameters(p);
+      } catch { /* ba'zi brauzerlar rad etadi — standart ovoz sifati ishlaydi */ }
+    }
+    const videoTrack = stream.getVideoTracks()[0];
+    if (videoTrack && wantVideo) {
+      const tx = pc.addTransceiver(videoTrack, {
+        direction: "sendrecv",
+        streams: [stream],
+        sendEncodings: [
+          { rid: "q", maxBitrate: 180_000, scaleResolutionDownBy: 4, maxFramerate: 20 },
+          { rid: "h", maxBitrate: 600_000, scaleResolutionDownBy: 2, maxFramerate: 30 },
+          { rid: "f", maxBitrate: 1_800_000, scaleResolutionDownBy: 1, maxFramerate: 30 },
+        ],
+      });
+      try {
+        const p = tx.sender.getParameters();
+        if (p.encodings?.length) await tx.sender.setParameters(p);
+      } catch {
+        // Safari fallback: bitta qatlam — qo'ng'iroq davom etadi
+        try {
+          const p = tx.sender.getParameters();
+          p.encodings = [{}];
+          await tx.sender.setParameters(p);
+        } catch { /* ignore */ }
+      }
+    }
+  }, []);
+
   const attachLocal = useCallback(
     async (pc: RTCPeerConnection, wantVideo: boolean) => {
       let stream: MediaStream;
@@ -333,11 +374,11 @@ export function CallProvider({ children }: { children: ReactNode }) {
       localRef.current?.getTracks().forEach((t) => t.stop());
       localRef.current = stream;
       cameraTrack.current = stream.getVideoTracks()[0] ?? null;
-      stream.getTracks().forEach((t) => pc.addTrack(t, stream));
+      await attachTracks(pc, stream, wantVideo);
       setLocalStream(stream);
       return stream;
     },
-    [log, toast],
+    [attachTracks, log, toast],
   );
 
   /* ---------------- perfect negotiation ---------------- */
@@ -483,26 +524,48 @@ export function CallProvider({ children }: { children: ReactNode }) {
         const isVideo = sender.track.kind === "video";
         try {
           const params = sender.getParameters();
-          const enc = (params.encodings && params.encodings[0]) || ({} as RTCRtpEncodingParameters);
           if (isVideo) {
-            params.encodings = [
-              {
-                ...enc,
-                maxBitrate: a.audioOnly ? 40_000 : a.maxVideoKbps * 1000,
-                maxFramerate: a.audioOnly ? 5 : a.maxFramerate,
-                scaleResolutionDownBy: a.scaleResolutionDownBy,
+            // L4: video o'chadi (40kbps placeholder), lekin audio hech qachon tegilmaydi
+            const base = a.audioOnly ? 40_000 : a.maxVideoKbps * 1000;
+            const fps = a.audioOnly ? 5 : a.maxFramerate;
+            const layers = params.encodings?.length ?? 0;
+            if (a.audioOnly || layers <= 1) {
+              const enc = (params.encodings && params.encodings[0]) || ({} as RTCRtpEncodingParameters);
+              params.encodings = [
+                {
+                  ...enc,
+                  maxBitrate: base,
+                  maxFramerate: fps,
+                  scaleResolutionDownBy: a.scaleResolutionDownBy,
+                  degradationPreference: a.degradationPreference,
+                } as RTCRtpEncodingParameters,
+              ];
+            } else {
+              // Simulcast: har qatlam proporsional pasayadi (muzlash o'rniga sifat tushadi)
+              const ratio = layers >= 3 ? [0.13, 0.43, 1] : [0.33, 1];
+              params.encodings = params.encodings.map((e, i) => ({
+                ...e,
+                maxBitrate: Math.round(base * (ratio[i] ?? 1)),
+                maxFramerate: fps,
                 degradationPreference: a.degradationPreference,
-              } as RTCRtpEncodingParameters,
-            ];
+              } as RTCRtpEncodingParameters));
+            }
             await sender.setParameters(params);
-            // L4: video o'chadi, lekin audio hech qachon tegilmaydi
             if (cameraTrack.current) cameraTrack.current.enabled = !a.audioOnly && !camOff;
           } else {
+            const enc = (params.encodings && params.encodings[0]) || ({} as RTCRtpEncodingParameters);
             params.encodings = [{ ...enc, maxBitrate: a.level === "L3" || a.level === "L4" ? 32_000 : 48_000, dtx: true } as RTCRtpEncodingParameters];
             await sender.setParameters(params);
             sender.track.enabled = !muted; // audio doim yuboriladi (mute — foydalanuvchi ixtiyorida)
           }
-        } catch { /* brauzer rad etdi — keyingi namunada urinamiz */ }
+        } catch {
+          // Safari/brauzer rad etdi (masalan scaleResolutionDownBy) — bitta qatlamga qaytib ko'ramiz
+          try {
+            const params = sender.getParameters();
+            if (isVideo) params.encodings = [{} as RTCRtpEncodingParameters];
+            await sender.setParameters(params);
+          } catch { /* keyingi namunada urinamiz */ }
+        }
       }
       setAudioOnlyMode(a.audioOnly);
     },
@@ -669,7 +732,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
         const useRelayOnly = Boolean(fresh.hasTurn);
         const local = localRef.current;
         const newPc = makePc(fresh.iceServers, useRelayOnly, fresh.relay?.name ?? relayLabel.current);
-        local?.getTracks().forEach((t) => newPc.addTrack(t, local));
+        if (local) await attachTracks(newPc, local, kind === "video");
         await negotiate(true);
       } catch {
         log("Relay rejimiga o'tish muvaffaqiyatsiz", "critical");
@@ -1064,21 +1127,24 @@ export function CallProvider({ children }: { children: ReactNode }) {
     }
   }, [attachLocal, cleanup, connectSignaling, kind, log, makePc, negotiate, resumable, toast, user?.id]);
 
+  // MUHIM: mute/kamera faqat track.enabled bilan — track.stop() qo'ng'iroqni
+  // butunlay yo'q qiladi va ikkinchi tomon uni qayta olmaydi (Cloudflare Realtime
+  // ~30s media oqmasa track'ni yig'shtirib yuboradi). stop() faqat final teardown'da.
   const toggleMute = useCallback(() => {
-    setMuted((m) => {
-      const next = !m;
-      localRef.current?.getAudioTracks().forEach((t) => (t.enabled = !next));
-      return next;
-    });
-  }, []);
+    const t = localRef.current?.getAudioTracks()[0];
+    if (!t) return;
+    t.enabled = !t.enabled;
+    setMuted(!t.enabled);
+    void send("state", { muted: !t.enabled });
+  }, [send]);
 
   const toggleCam = useCallback(() => {
-    setCamOff((c) => {
-      const next = !c;
-      localRef.current?.getVideoTracks().forEach((t) => (t.enabled = !next));
-      return next;
-    });
-  }, []);
+    const t = localRef.current?.getVideoTracks()[0];
+    if (!t) return;
+    t.enabled = !t.enabled;
+    setCamOff(!t.enabled);
+    void send("state", { cameraOff: !t.enabled });
+  }, [send]);
 
   const shareScreen = useCallback(async () => {
     const pc = pcRef.current;
