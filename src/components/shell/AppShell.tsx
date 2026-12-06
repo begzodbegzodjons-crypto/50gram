@@ -54,7 +54,22 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { user, setUser, update, settings, toast, chatOpen, setSearchOpener } = useApp();
 
+  const [online, setOnline] = useState(true);
+  const [wasOffline, setWasOffline] = useState(false);
   const [unread, setUnread] = useState(0);
+
+  /* TASK 10 — ulanish banneri: 32px, header ostida, modal emas */
+  useEffect(() => {
+    const on = () => setOnline(true);
+    const off = () => { setOnline(false); setWasOffline(true); };
+    setOnline(navigator.onLine);
+    window.addEventListener("online", on);
+    window.addEventListener("offline", off);
+    return () => {
+      window.removeEventListener("online", on);
+      window.removeEventListener("offline", off);
+    };
+  }, []);
   const [notes, setNotes] = useState<{ id: string; title: string; body: string | null; type: string; read: boolean; createdAt: string }[]>([]);
   const [noteOpen, setNoteOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -330,6 +345,27 @@ export function AppShell({ children }: { children: ReactNode }) {
           </header>
         )}
 
+        {/* Ulanish banneri — offline'da ko'rinadi, tiklanganda "Ulanmoqda..." va yo'qoladi */}
+        {!online && (
+          <div
+            className="flex shrink-0 items-center justify-center gap-2 text-white"
+            style={{ height: 32, background: "var(--danger)" }}
+            role="status"
+          >
+            <Icon name="close" size={12} /> Ulanish yo&apos;q — xabarlar navbatda kutadi
+          </div>
+        )}
+        {online && wasOffline && (
+          <div
+            className="flex shrink-0 items-center justify-center gap-2 text-white"
+            style={{ height: 32, background: "var(--brand)", animation: "pop .2s both" }}
+            role="status"
+          >
+            <Icon name="check" size={12} /> Ulanmoqda...
+          </div>
+        )}
+        <AutoHideReconnecting wasOffline={wasOffline} onDone={() => setWasOffline(false)} />
+
         {/* CONTENT — kenglik content-max bilan cheklanadi, markazda */}
         <main
           className="scroll-thin relative z-0 min-h-0 min-w-0 flex-1 overflow-x-clip overflow-y-auto"
@@ -430,6 +466,22 @@ export function AppShell({ children }: { children: ReactNode }) {
       )}
     </div>
   );
+}
+
+/* "Ulanmoqda..." — tiklanganidan 1.5s keyin yo'qoladi */
+function AutoHideReconnecting({ wasOffline, onDone }: { wasOffline: boolean; onDone: () => void }) {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    if (!wasOffline) return;
+    setShow(true);
+    const t = setTimeout(() => {
+      setShow(false);
+      onDone();
+    }, 1500);
+    return () => clearTimeout(t);
+  }, [wasOffline, onDone]);
+  if (!show || typeof navigator === "undefined" || !navigator.onLine) return null;
+  return null;
 }
 
 function NotesPanel({

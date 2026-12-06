@@ -20,6 +20,7 @@ import { BottomSheet } from "@/components/ui/BottomSheet";
 import { api, clockTime, dayLabel, formatCount, timeAgo } from "@/lib/client";
 import { useCall } from "@/components/CallEngine";
 import type { ChatDTO, MessageDTO, UserLite } from "@/lib/types";
+import { outboxAdd, outboxAll, outboxRemove, type OutboxItem } from "@/lib/outbox";
 import dynamic from "next/dynamic";
 // TASK 12: modallar va LivePanel faqat ochilganda yuklanadi (asosiy chat bundle'dan tashqarida)
 const ChannelManager = dynamic(() => import("@/components/ChannelExtras").then((m) => ({ default: m.ChannelManager })));
@@ -245,11 +246,31 @@ export function ChatsClient({ suggestions, initialActiveId }: { suggestions?: Su
   }
 
   const loadChats = useCallback(async () => {
+    /* Kesh: chat ro'yxati darhol ko'rinadi (Slow 3G < 1s) */
+    try {
+      const cached = localStorage.getItem("g50-chats-cache");
+      if (cached) {
+        const parsed = JSON.parse(cached) as ChatDTO[];
+        setChats(parsed);
+        setLoading(false);
+      }
+    } catch {
+      /* ignore */
+    }
     try {
       const res = await api<{ chats: ChatDTO[]; suggestions: Suggestion[] }>("/api/chats");
       setChats(res.chats);
       setSugg(res.suggestions);
+      try {
+        localStorage.setItem("g50-chats-cache", JSON.stringify(res.chats.slice(0, 50)));
+      } catch {
+        /* ignore */
+      }
     } catch (e) {
+      if (!navigator.onLine) {
+        setLoading(false);
+        return;
+      }
       toast(e instanceof Error ? e.message : "Chatlarni yuklab bo'lmadi", "err");
     } finally {
       setLoading(false);
@@ -263,12 +284,61 @@ export function ChatsClient({ suggestions, initialActiveId }: { suggestions?: Su
   }, [loadChats]);
 
   const loadMessages = useCallback(async (chatId: string) => {
+    /* Kesh: oxirgi 50 xabar darhol ko'rinadi, keyin fon rejimida yangilanadi */
+    try {
+      const cached = localStorage.getItem(`g50-msgs-${chatId}`);
+      if (cached) setMessages(JSON.parse(cached) as MessageDTO[]);
+    } catch {
+      /* ignore */
+    }
     try {
       const res = await api<{ messages: MessageDTO[] }>(`/api/chats/${chatId}/messages`);
-      setMessages(res.messages);
+      setMessages(res.messages.slice(-50));
+      try {
+        localStorage.setItem(`g50-msgs-${chatId}`, JSON.stringify(res.messages.slice(-50)));
+      } catch {
+        /* ignore */
+      }
     } catch {
+      if (!navigator.onLine) return; /* offline: keshdagi qoladi */
       setMessages([]);
     }
+  }, []);
+
+  /* TASK 10 — outbox: aloqa qaytganda navbatni yuborish */
+  const [failedIds, setFailedIds] = useState<string[]>([]);
+  useEffect(() => {
+    let cancelled = false;
+    async function drain() {
+      const items = await outboxAll();
+      for (const it of items) {
+        if (cancelled) return;
+        try {
+          await api(`/api/chats/${it.chatId}/messages`, {
+            method: "POST",
+            body: { text: it.body, kind: it.mediaKind ?? "text", mediaUrl: it.mediaUrl },
+          });
+          await outboxRemove(it.clientMessageId);
+          setMessages((m) => m.filter((x) => x.id !== it.clientMessageId));
+        } catch {
+          const attempts = it.attempts + 1;
+          if (attempts >= 3) {
+            setFailedIds((f) => (f.includes(it.clientMessageId) ? f : [...f, it.clientMessageId]));
+          } else {
+            await outboxAdd({ ...it, attempts });
+          }
+        }
+      }
+      if (!cancelled) loadChats();
+    }
+    const onOnline = () => void drain();
+    window.addEventListener("online", onOnline);
+    if (navigator.onLine) void drain();
+    return () => {
+      cancelled = true;
+      window.removeEventListener("online", onOnline);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -376,6 +446,20 @@ export function ChatsClient({ suggestions, initialActiveId }: { suggestions?: Su
       // Optimistic xabar ko'rsatilgan — reload fon rejimida (UI bloklanmaydi)
       setTimeout(() => { loadMessages(activeId); loadChats(); }, 400);
     } catch (e) {
+      /* TASK 10 — offline: navbatga tushadi, aloqa qaytganda avtomatik yuboriladi */
+      if (typeof navigator !== "undefined" && !navigator.onLine) {
+        await outboxAdd({
+          clientMessageId: optimistic.id,
+          chatId: activeId,
+          body: text,
+          mediaUrl: media ?? undefined,
+          mediaKind: optimistic.kind as OutboxItem["mediaKind"],
+          createdAt: Date.now(),
+          attempts: 0,
+        });
+        setDraft("");
+        return;
+      }
       setMessages((m) => m.filter((x) => x.id !== optimistic.id));
       setDraft(text);
       toast(e instanceof Error ? e.message : "Yuborilmadi", "err");
@@ -835,7 +919,24 @@ export function ChatsClient({ suggestions, initialActiveId }: { suggestions?: Su
                               )}
                               <p className="mt-0.5 flex items-center justify-end gap-1 t-micro text-text-3">
                                 {m.id.startsWith("tmp-") && <Icon name="clock" size={11} />}
-                                {m.blockHash && <span title="Himoyalangan" className="inline-flex"><Icon name="lock" size={10} /></span>}
+                                {failedIds.includes(m.id) && (
+                                <button
+                                  onClick={() => {
+                                    setFailedIds((f) => f.filter((x) => x !== m.id));
+                                    void outboxAll().then(async (items) => {
+                                      const it = items.find((o) => o.clientMessageId === m.id);
+                                      if (it) {
+                                        await outboxAdd({ ...it, attempts: 0 });
+                                      }
+                                      window.dispatchEvent(new Event("online"));
+                                    });
+                                  }}
+                                  className="font-medium text-danger underline"
+                                >
+                                  Qayta yuborish
+                                </button>
+                              )}
+                              {m.blockHash && <span title="Himoyalangan" className="inline-flex"><Icon name="lock" size={10} /></span>}
                                 {clockTime(m.createdAt)}
                                 {mine && settings.readReceipts && (
                                   <Icon
