@@ -7,6 +7,7 @@ import { appendBlock } from "@/lib/ledger";
 import { ensureChatExists } from "@/lib/legacy";
 import { suggestedUsers } from "@/lib/suggestions";
 import { createPerf, logRequestDone, timed } from "@/lib/observability";
+import { apiErrorByCode } from "@/lib/api-error";
 
 function perfRes(perf: ReturnType<typeof createPerf>, res: Response): Response {
   logRequestDone(perf, res.status);
@@ -75,7 +76,7 @@ export async function POST(req: Request) {
   };
 
   if ((body.type ?? "direct") === "direct") {
-    if (!body.peerId) return Response.json({ error: "peerId kerak" }, { status: 400 });
+    if (!body.peerId) return apiErrorByCode("peerId kerak", "VALIDATION_ERROR");
     const chatId = await ensureChatExists(user.id, body.peerId);
     const block = await appendBlock({ kind: "system", refId: chatId, payload: { event: "chat.direct.opened", peerId: body.peerId } });
     return Response.json({ id: chatId, block: { height: block.height, hash: block.hash } });
@@ -84,7 +85,7 @@ export async function POST(req: Request) {
   const members = Array.from(
     new Set([user.id, ...(body.memberIds ?? []).filter((x): x is string => typeof x === "string" && x.length >= 8)]),
   );
-  if (members.length < 1) return Response.json({ error: "A'zo tanlanmadi" }, { status: 400 });
+  if (members.length < 1) return apiErrorByCode("A'zo tanlanmadi", "VALIDATION_ERROR");
 
   const [chat] = await insertReturning(chats, {
       type: body.type ?? "group",

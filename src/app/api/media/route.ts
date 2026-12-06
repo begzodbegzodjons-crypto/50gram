@@ -3,6 +3,7 @@ import { mediaKey, mediaUrlFor, R2_LIMITS, r2Config, r2GetStream, r2Head, r2List
 import { enqueueJob } from "@/lib/jobs";
 import { createPerf, logRequestDone, timed } from "@/lib/observability";
 import { rateLimit, rateLimitedResponse } from "@/lib/ratelimit";
+import { apiErrorByCode } from "@/lib/api-error";
 
 function perfRes(perf: ReturnType<typeof createPerf>, res: Response): Response {
   logRequestDone(perf, res.status);
@@ -32,7 +33,7 @@ export async function GET(req: Request) {
 
   const key = url.searchParams.get("get");
   if (key) {
-    if (key.includes("..") || key.startsWith("/")) return Response.json({ error: "kalit noto'g'ri" }, { status: 400 });
+    if (key.includes("..") || key.startsWith("/")) return apiErrorByCode("kalit noto'g'ri", "VALIDATION_ERROR");
     // Binding orqali to'g'ridan-to'g'ri oqim (R2 S3 kalitlaridan mustaqil)
     const obj = await r2GetStream(key).catch(() => null);
     if (obj) {
@@ -76,7 +77,7 @@ export async function POST(req: Request) {
   if (contentType.includes("multipart/form-data")) {
     const form = await req.formData();
     const file = form.get("file");
-    if (!(file instanceof File)) return Response.json({ error: "file maydoni kerak" }, { status: 400 });
+    if (!(file instanceof File)) return apiErrorByCode("file maydoni kerak", "VALIDATION_ERROR");
     filename = file.name || filename;
     mime = file.type || mime;
     buffer = Buffer.from(await file.arrayBuffer());
@@ -87,11 +88,11 @@ export async function POST(req: Request) {
     buffer = Buffer.from(String(body.data ?? "").replace(/^data:[^,]*,/, ""), "base64");
   }
 
-  if (!buffer.length) return Response.json({ error: "Bo'sh fayl" }, { status: 400 });
+  if (!buffer.length) return apiErrorByCode("Bo'sh fayl", "VALIDATION_ERROR");
   if (buffer.length > R2_LIMITS.maxBytes) {
-    return Response.json({ error: `Fayl juda katta (maksimal ${Math.round(R2_LIMITS.maxBytes / 1024 / 1024)} MB)` }, { status: 413 });
+    return apiErrorByCode(`Fayl juda katta (maksimal ${Math.round(R2_LIMITS.maxBytes / 1024 / 1024)} MB)`, "VALIDATION_ERROR");
   }
-  if (!R2_LIMITS.allowed.test(mime)) return Response.json({ error: `Bu turdagi fayl qabul qilinmaydi: ${mime}` }, { status: 415 });
+  if (!R2_LIMITS.allowed.test(mime)) return apiErrorByCode(`Bu turdagi fayl qabul qilinmaydi: ${mime}`, "VALIDATION_ERROR");
 
   const key = mediaKey(me.id, filename);
   const res = await r2Put(key, buffer, mime);

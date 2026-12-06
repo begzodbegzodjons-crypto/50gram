@@ -9,6 +9,7 @@ import { isBlockedBetween } from "@/lib/blocks";
 import { invalidate, invalidateChatCache, serializeMessages } from "@/lib/dto";
 import { createPerf, logRequestDone, timed } from "@/lib/observability";
 import { rateLimit, rateLimitedResponse } from "@/lib/ratelimit";
+import { apiErrorByCode } from "@/lib/api-error";
 
 function perfRes(perf: ReturnType<typeof createPerf>, res: Response): Response {
   logRequestDone(perf, res.status);
@@ -31,7 +32,7 @@ export async function GET(req: Request, ctx: Ctx) {
     .from(chatMembers)
     .where(and(eq(chatMembers.chatId, chatId), eq(chatMembers.userId, user.id)))
     .limit(1);
-  if (!member.length) return Response.json({ error: "forbidden" }, { status: 403 });
+  if (!member.length) return apiErrorByCode("Bu chat sizga tegishli emas", "FORBIDDEN");
 
   const url = new URL(req.url);
   const since = url.searchParams.get("since") ?? undefined;
@@ -85,7 +86,7 @@ export async function POST(req: Request, ctx: Ctx) {
 
   const text = (body.text ?? "").trim();
   const kind = body.kind ?? "text";
-  if (!text && !body.mediaUrl) return Response.json({ error: "Bo'sh xabar yuborib bo'lmaydi" }, { status: 400 });
+  if (!text && !body.mediaUrl) return apiErrorByCode("Bo'sh xabar yuborib bo'lmaydi", "VALIDATION_ERROR");
 
   // TASK 9: flood nazorati — 30/min/user
   const rl = await rateLimit(`msg:${user.id}`, { limit: 30, windowSec: 60 });
@@ -106,7 +107,7 @@ export async function POST(req: Request, ctx: Ctx) {
       .where(and(eq(chatMembers.chatId, chatId), sql`${chatMembers.userId} <> ${user.id}`))
       .limit(1),
   ]));
-  if (!checkRows[0]) return Response.json({ error: "forbidden" }, { status: 403 });
+  if (!checkRows[0]) return apiErrorByCode("Bu chat sizga tegishli emas", "FORBIDDEN");
   const chatType = checkRows[0]!.chatType;
 
   // Bloklash + maxfiylik (direct chat)

@@ -3,6 +3,7 @@ import { db, insertReturning, updateReturning } from "@/db";
 import { messages, reactions } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { enqueueJob } from "@/lib/jobs";
+import { apiErrorByCode } from "@/lib/api-error";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +16,7 @@ export async function PATCH(req: Request, ctx: Ctx) {
 
   const rows = await db.select().from(messages).where(eq(messages.id, id)).limit(1);
   const msg = rows[0];
-  if (!msg) return Response.json({ error: "Xabar topilmadi" }, { status: 404 });
+  if (!msg) return apiErrorByCode("Xabar topilmadi", "NOT_FOUND");
 
   if (body.emoji) {
     const existing = await db
@@ -33,9 +34,9 @@ export async function PATCH(req: Request, ctx: Ctx) {
     return Response.json({ ok: true, added: body.emoji, block: queued ? { height: null } : null });
   }
 
-  if (msg.senderId !== user.id) return Response.json({ error: "Faqat o'z xabaringizni tahrirlay olasiz" }, { status: 403 });
+  if (msg.senderId !== user.id) return apiErrorByCode("Faqat o'z xabaringizni tahrirlay olasiz", "FORBIDDEN");
   const text = (body.text ?? "").trim();
-  if (!text) return Response.json({ error: "Matn bo'sh" }, { status: 400 });
+  if (!text) return apiErrorByCode("Matn bo'sh", "VALIDATION_ERROR");
   const [updated] = await updateReturning(messages, { body: text, edited: true }, eq(messages.id, id));
   return Response.json({ message: updated });
 }
@@ -45,8 +46,8 @@ export async function DELETE(_req: Request, ctx: Ctx) {
   const { id } = await ctx.params;
   const rows = await db.select().from(messages).where(eq(messages.id, id)).limit(1);
   const msg = rows[0];
-  if (!msg) return Response.json({ error: "Xabar topilmadi" }, { status: 404 });
-  if (msg.senderId !== user.id) return Response.json({ error: "Ruxsat yo'q" }, { status: 403 });
+  if (!msg) return apiErrorByCode("Xabar topilmadi", "NOT_FOUND");
+  if (msg.senderId !== user.id) return apiErrorByCode("Faqat o'z xabaringizni boshqara olasiz", "FORBIDDEN");
 
   // Zanjirdagi yozuv o'chmaydi — faqat belgilanadi (immutable ledger)
   await db.update(messages).set({ deleted: true, body: null }).where(eq(messages.id, id));
