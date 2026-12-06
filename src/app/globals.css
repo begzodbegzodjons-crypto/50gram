@@ -342,7 +342,7 @@ select.input {
   }
 }
 .rise {
-  animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: rise 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes pop {
@@ -359,7 +359,7 @@ select.input {
   }
 }
 .pop {
-  animation: pop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pop 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes pulsering {

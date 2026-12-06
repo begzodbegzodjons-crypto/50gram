@@ -5,6 +5,8 @@ import { useCallback, createContext, useContext, useEffect, useMemo, useRef, use
 import { api } from "@/lib/client";
 import { DEFAULT_SETTINGS, mergeSettings, WALLPAPERS, type Settings } from "@/lib/types";
 import { Icon, Logo } from "@/components/icons";
+import { ToastViewport, type ToastItem } from "@/components/ui/Toast";
+import { useDialog } from "@/components/ui/dialog";
 import { initials, hueFrom } from "@/lib/client";
 
 export type SessionUser = {
@@ -101,7 +103,7 @@ export function AppProvider({ user, children }: { user: SessionUser | null; chil
   const toast = useCallback((text: string, kind: Toast["kind"] = "info") => {
     const id = Date.now() + Math.random();
     setToasts((t) => [...t.slice(-3), { id, text, kind }]);
-    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 3200);
+    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 4000);
   }, []);
 
   const update = useCallback(
@@ -139,27 +141,7 @@ export function AppProvider({ user, children }: { user: SessionUser | null; chil
   return (
     <Ctx.Provider value={value}>
       {children}
-      <div className="pointer-events-none fixed bottom-5 left-1/2 z-[90] flex w-full max-w-sm -translate-x-1/2 flex-col items-center gap-2 px-4">
-        {toasts.map((t) => (
-          <button
-            key={t.id}
-            onClick={() => dismiss(t.id)}
-            className="card pop pointer-events-auto flex w-full items-center gap-3 px-4 py-3 text-left text-sm shadow-[var(--shadow)]"
-            style={{ borderColor: t.kind === "err" ? "color-mix(in srgb, var(--danger) 45%, transparent)" : "var(--border)" }}
-          >
-            <span
-              className="grid h-7 w-7 shrink-0 place-items-center rounded-full"
-              style={{
-                background: t.kind === "err" ? "color-mix(in srgb, var(--danger) 22%, transparent)" : "color-mix(in srgb, var(--accent) 20%, transparent)",
-                color: t.kind === "err" ? "var(--danger)" : "var(--accent)",
-              }}
-            >
-              <Icon name={t.kind === "err" ? "close" : "check"} size={15} />
-            </span>
-            <span className="font-medium">{t.text}</span>
-          </button>
-        ))}
-      </div>
+      <ToastViewport toasts={toasts as ToastItem[]} onDismiss={dismiss} />
     </Ctx.Provider>
   );
 }
@@ -343,30 +325,30 @@ export function Modal({
   footer?: ReactNode;
   wide?: boolean;
 }) {
-  useEffect(() => {
-    if (!open) return;
-    const h = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", h);
-    return () => window.removeEventListener("keydown", h);
-  }, [open, onClose]);
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialog(open, onClose, panelRef);
 
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/60 p-0 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm sm:items-center sm:p-6" onClick={onClose}>
       <div
-        className={`card rise max-h-[92vh] w-full ${wide ? "sm:max-w-3xl" : "sm:max-w-lg"} overflow-hidden shadow-[var(--shadow)]`}
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        tabIndex={-1}
+        className={`card rise max-h-[92vh] w-full ${wide ? "sm:max-w-3xl" : "sm:max-w-lg"} overflow-hidden shadow-[var(--shadow)] outline-none`}
         onClick={(e) => e.stopPropagation()}
       >
         {title && (
-          <div className="flex items-center justify-between gap-4 border-b px-5 py-4" style={{ borderColor: "var(--border)" }}>
-            <h3 className="text-base font-bold">{title}</h3>
+          <div className="flex items-center justify-between gap-4 border-b border-border px-5 py-4">
+            <h3 className="text-base font-semibold">{title}</h3>
             <button className="btn btn-ghost !px-2 !py-1.5" onClick={onClose} aria-label="Yopish">
               <Icon name="close" size={17} />
             </button>
           </div>
         )}
         <div className="scroll-thin max-h-[68vh] overflow-y-auto px-5 py-4">{children}</div>
-        {footer && <div className="flex justify-end gap-2 border-t px-5 py-3" style={{ borderColor: "var(--border)" }}>{footer}</div>}
+        {footer && <div className="flex justify-end gap-2 border-t border-border px-5 py-3">{footer}</div>}
       </div>
     </div>
   );
