@@ -54,10 +54,23 @@ function applyToDocument(s: Settings) {
   root.dataset.density = s.density;
   root.dataset.motion = s.motion ? "on" : "off";
   root.style.setProperty("--accent", s.accent);
+  root.style.setProperty("--accent-ink", inkFor(s.accent));
   root.style.setProperty("--font-scale", String(s.fontScale));
   const wp = WALLPAPERS.find((w) => w.id === s.wallpaper) ?? WALLPAPERS[0]!;
   root.style.setProperty("--wallpaper", wp.css);
   root.style.setProperty("--accent-2", mixAccent(s.accent));
+}
+
+/* Urg'u rangi yorqin bo'lsa — to'q matn, to'q bo'lsa — oq matn (kontrast AA) */
+function inkFor(hex: string) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!m) return "#FFFFFF";
+  const h = m[1]!;
+  const r = parseInt(h.slice(0, 2), 16) / 255;
+  const g = parseInt(h.slice(2, 4), 16) / 255;
+  const b = parseInt(h.slice(4, 6), 16) / 255;
+  const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return L > 0.55 ? "#04120e" : "#FFFFFF";
 }
 
 function mixAccent(hex: string) {

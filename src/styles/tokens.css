@@ -1,0 +1,219 @@
+/*
+ * 50gram — Design tokens (TASK 1)
+ * Barcha ranglar, spacing, radius, shadow, layout va motion shu fayldan olinadi.
+ * Komponentlarda xom HEX rang taqiqlanadi — faqat tokenlar ishlatiladi.
+ *
+ * Tema mexanizmi: <html data-theme="..."> orqali. Kanonik juftlik:
+ *   :root              — yorug' (light) theme
+ *   [data-theme="dark"]— tungi (dark) theme
+ * Mavjud temalar (midnight, carbon, daylight, aurora) ham shu token lug'atiga
+ * to'liq tarjima qilingan — eski tema tanlash funksiyasi to'liq ishlashda davom etadi.
+ */
+
+:root {
+  /* Colour — light (kanonik yorug' tema) */
+  --bg: #FFFFFF;
+  --bg-subtle: #F6F8FA;
+  --surface: #FFFFFF;
+  --surface-2: #F0F3F6;
+  --border: #E4E8ED;
+  --text: #0F1419;
+  --text-2: #5A6472;
+  --text-3: #8B95A3;
+  --brand: #1F9D5C;
+  --brand-hover: #1A8650;
+  --brand-soft: #E8F6EF;
+  --bubble-out: #DCF5E7;
+  --bubble-in: #FFFFFF;
+  --danger: #DC2626;
+  --danger-soft: #FEF2F2;
+  --warning: #D97706;
+  --online: #22C55E;
+
+  /* Spacing — faqat 4 ning karralari */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 20px;
+  --s6: 24px;
+  --s8: 32px;
+  --s10: 40px;
+  --s12: 48px;
+
+  /* Radius */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-bubble: 18px;
+  --r-full: 9999px;
+
+  /* Shadow */
+  --shadow-sm: 0 1px 2px rgba(15, 20, 25, 0.06);
+  --shadow-md: 0 4px 12px rgba(15, 20, 25, 0.08);
+  --shadow-lg: 0 12px 32px rgba(15, 20, 25, 0.12);
+
+  /* Layout */
+  --header-h: 56px;
+  --bottomnav-h: 56px;
+  --rail-w: 72px;
+  --list-w: 320px;
+  --content-max: 1440px;
+
+  /* Motion */
+  --fast: 120ms;
+  --normal: 200ms;
+  --ease: cubic-bezier(0.2, 0, 0.2, 1);
+
+  /* Shrift oilalari (Inter — asosiy UI shrift, kirill alifbosi bilan) */
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Space Grotesk", "Inter", ui-sans-serif, sans-serif;
+
+  /* --- Mavjud tizim bilan moslik (legacy aliaslar) ---
+   * accent — foydalanuvchi tanlaydigan urg'u rangi (mavjud funksiya).
+   * --brand oilasi accent orqali harakatlanadi: standart holatda quyidagi
+   * spec qiymatlari (yashil) ishlaydi, foydalanuvchi boshqa rang tanlasa — u.
+   */
+  --accent: #1F9D5C;
+  --accent-2: #22d3ee;
+  --accent-ink: #FFFFFF;
+  --brand: var(--accent);
+  --brand-hover: color-mix(in srgb, var(--accent) 82%, #000);
+  --brand-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+/* Kanonik tungi tema — data-theme="dark" */
+[data-theme="dark"] {
+  --bg: #0D1117;
+  --bg-subtle: #13181F;
+  --surface: #161B22;
+  --surface-2: #1E252E;
+  --border: #262D36;
+  --text: #E6EDF3;
+  --text-2: #9BA6B2;
+  --text-3: #6E7A88;
+  --brand: #2EBE74;
+  --brand-hover: #35D082;
+  --brand-soft: #12291F;
+  --bubble-out: #1C3A2B;
+  --bubble-in: #1E252E;
+  --danger: #F87171;
+  --danger-soft: #2A1515;
+  --shadow-sm: 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+/* ------------------------------------------------------------------ */
+/* Mavjud temalar — kanonik token lug'atiga o'tkazilgan holatda        */
+/* ------------------------------------------------------------------ */
+
+/* Midnight — standart tungi tema */
+[data-theme="midnight"] {
+  --bg: #080b0f;
+  --bg-subtle: #0c1117;
+  --surface: #101720;
+  --surface-2: #151d27;
+  --border: rgba(255, 255, 255, 0.08);
+  --text: #eaf2f4;
+  --text-2: #94a5b0;
+  --text-3: #64757f;
+  --brand: #2EBE74;
+  --brand-hover: #35D082;
+  --brand-soft: #12291F;
+  --bubble-out: #1C3A2B;
+  --bubble-in: #151d27;
+  --danger: #ff5d73;
+  --danger-soft: #2A1515;
+  --shadow-sm: 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.5);
+  --wallpaper: radial-gradient(120% 120% at 10% 0%, rgba(20, 200, 160, 0.14), transparent 55%),
+    radial-gradient(100% 100% at 90% 18%, rgba(61, 139, 255, 0.12), transparent 60%),
+    linear-gradient(180deg, #0b1015, #080b0f);
+}
+
+[data-theme="carbon"] {
+  --bg: #0d0f12;
+  --bg-subtle: #12151a;
+  --surface: #16191f;
+  --surface-2: #1c2027;
+  --border: rgba(255, 255, 255, 0.07);
+  --text: #f2ede4;
+  --text-2: #a49c8f;
+  --text-3: #7d7568;
+  --brand: #2EBE74;
+  --brand-hover: #35D082;
+  --brand-soft: #12291F;
+  --bubble-out: #26302A;
+  --bubble-in: #1c2027;
+  --danger: #ff5d73;
+  --danger-soft: #2A1515;
+  --shadow-sm: 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.5);
+  --wallpaper: none;
+}
+
+[data-theme="daylight"] {
+  --bg: #f4f6f8;
+  --bg-subtle: #eceff3;
+  --surface: #ffffff;
+  --surface-2: #f5f7fa;
+  --border: rgba(15, 23, 32, 0.1);
+  --text: #101720;
+  --text-2: #55636f;
+  --text-3: #7d8b96;
+  --brand: #1F9D5C;
+  --brand-hover: #1A8650;
+  --brand-soft: #E8F6EF;
+  --bubble-out: #DCF5E7;
+  --bubble-in: #FFFFFF;
+  --danger: #DC2626;
+  --danger-soft: #FEF2F2;
+  --shadow-sm: 0 1px 2px rgba(15, 20, 25, 0.06);
+  --shadow-md: 0 4px 12px rgba(15, 20, 25, 0.08);
+  --shadow-lg: 0 12px 32px rgba(15, 20, 25, 0.12);
+  --wallpaper: radial-gradient(90% 70% at 10% 0%, rgba(31, 157, 92, 0.14), transparent 55%),
+    radial-gradient(80% 60% at 95% 10%, rgba(61, 139, 255, 0.1), transparent 60%),
+    linear-gradient(180deg, #f6f8fa, #eef1f5);
+}
+
+[data-theme="aurora"] {
+  --bg: #070a16;
+  --bg-subtle: #0b1024;
+  --surface: #101736;
+  --surface-2: #161e42;
+  --border: rgba(160, 200, 255, 0.12);
+  --text: #e8ecff;
+  --text-2: #98a2d0;
+  --text-3: #6b76a8;
+  --brand: #2EBE74;
+  --brand-hover: #35D082;
+  --brand-soft: #12291F;
+  --bubble-out: #22306b;
+  --bubble-in: #161e42;
+  --danger: #ff5d73;
+  --danger-soft: #2A1515;
+  --shadow-sm: 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.5);
+  --wallpaper: radial-gradient(120% 90% at 20% 0%, rgba(120, 90, 255, 0.22), transparent 60%),
+    radial-gradient(100% 80% at 85% 10%, rgba(34, 211, 238, 0.16), transparent 60%),
+    linear-gradient(180deg, #0a0f22, #070a16);
+}
+
+/* Zichlik — mavjud funksiya saqlanadi */
+[data-density="compact"] {
+  --radius: var(--r-md);
+}
+
+/* Harakatni kamaytirish — foydalanuvchi tizim sozlamasiga hurmat */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
