@@ -52,6 +52,12 @@ jobs:
       - name: Build for Cloudflare
         run: npm run build:cf
 
+      # TASK 15: dry-run deploy — wrangler konfiguratsiyasini deploy'dan OLDIN tekshiradi
+      - name: Dry-run deploy
+        run: npx wrangler deploy --dry-run --outdir=/tmp/dryrun
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
       # wrangler-action ro'yxatdagi HAR BIR secret env'da bo'lishini talab qiladi:
       # yo'q secret'lar (masalan TIDB_DATABASE_URL hali kiritilmagan bo'lsa)
       # ro'yxatdan tashlab yuboriladi — aks holda action fail bo'ladi.
@@ -109,3 +115,7 @@ jobs:
             console.error('unhealthy:',bad.map((m)=>m.id).join(','));
             process.exit(1);
           "
+
+      # TASK 15: funksional gate — 50+ senariy staging'ga qarshi (asosiy yo'llar)
+      - name: Functional selftest (staging)
+        run: BASE_URL="${{ secrets.APP_URL }}" node scripts/selftest.mjs
