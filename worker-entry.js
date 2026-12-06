@@ -1,8 +1,17 @@
 /**
- * 50gram — Workers kirish nuqtasi: OpenNext serveri + ESKI Durable Object sinflari.
- * DO sinflari o'chirilmaydi → xotirasi (signal xonalari, blok-reestr) saqlanadi.
+ * 50gram — Workers kirish nuqtasi: OpenNext serveri + Durable Object sinflari.
+ *
+ * - Eski DO sinflari (RealtimeRoom, SignalRoom, ...) SAQLANADI: eski Worker'dagi
+ *   DO xotirasi (signal xonalari, blok-reestr) buzilmaydi.
+ * - YANGI: CallRoom — qo'ng'iroq signallash (hibernatable WebSocket).
+ *   /api/rtc/ws upgrade so'rovlari Next pipeline'iga yetib bormasdan oldin
+ *   shu yerda ushlanadi (OpenNext ostida WS upgrade ishonchsiz).
  */
-import worker from "./.open-next/worker.js";
+import nextWorker from "./.open-next/worker/index.js";
+
+export { CallRoom } from "./src/do/CallRoom.ts";
+
+/* ---------------- eski DO sinflari (o'chirilmaydi) ---------------- */
 
 class RoomDO {
   constructor(state) { this.state = state; this.clients = new Map(); }
@@ -39,4 +48,64 @@ export class SpiderwebSignalingDO extends RoomDO {}
 
 export class RelayRoom extends RoomDO {}
 
-export default worker;
+/* ---------------- signallash chiptasi (ticket) tekshiruvi ---------------- */
+
+/**
+ * ticket = "<exp>.<base64url hmac>" — /api/rtc/session'ta server tomondan chiqariladi.
+ * Doimiy vaqtli solishtirish: uzunlik farqi bo'lsa ham xato kechikishi bir xil.
+ */
+async function verifyTicket(ticket, callId, userId, secret) {
+  const [expRaw, sig] = String(ticket || "").split(".");
+  const exp = Number(expRaw);
+  if (!Number.isFinite(exp) || exp * 1000 < Date.now()) return false;
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${callId}:${userId}:${exp}`));
+  const expected = btoa(String.fromCharCode(...new Uint8Array(mac)))
+    .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  if (expected.length !== (sig || "").length) return false;
+  let diff = 0;
+  for (let i = 0; i < expected.length; i++) diff |= expected.charCodeAt(i) ^ sig.charCodeAt(i);
+  return diff === 0;
+}
+
+/* ---------------- default export: WS yo'nalishi + OpenNext ---------------- */
+
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    if (url.pathname === "/api/rtc/ws") {
+      const callId = url.searchParams.get("callId");
+      const userId = url.searchParams.get("u");
+      const ticket = url.searchParams.get("t");
+      if (!callId || !userId || !ticket) return new Response("bad request", { status: 400 });
+
+      const secret = env.RTC_TICKET_SECRET || env.TURN_STATIC_AUTH_SECRET;
+      if (!secret) return new Response("server not configured", { status: 500 });
+      if (!(await verifyTicket(ticket, callId, userId, secret))) {
+        return new Response("unauthorized", { status: 401 });
+      }
+
+      const id = env.CALL_ROOMS.idFromName(callId);
+      return env.CALL_ROOMS.get(id).fetch(request);
+    }
+    return nextWorker.fetch(request, env, ctx);
+  },
+
+  // Queue consumer (50gram-jobs): hozircha navbat xabarlari loglanadi va tasdiqlanadi.
+  async queue(batch, env, ctx) {
+    for (const msg of batch.messages) {
+      try {
+        console.log("[50gram][queue]", msg.body);
+        msg.ack();
+      } catch {
+        msg.retry();
+      }
+    }
+  },
+};

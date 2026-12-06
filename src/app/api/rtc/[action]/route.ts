@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import { and, desc, eq, gt, inArray, sql } from "drizzle-orm";
 import { db, insertReturning, updateReturning } from "@/db";
 import { rtcEvents, rtcSessions, rtcSignals, turnNodes, users } from "@/db/schema";
@@ -48,6 +49,21 @@ function relayPublic(r: RelayRow | null, owner: boolean) {
     ewmaRttMs: r.ewmaRttMs, ewmaLossPct: r.ewmaLossPct, failures: r.failures,
     activeSessions: r.activeSessions, softLimit: r.softLimit, hardLimit: r.hardLimit,
   };
+}
+
+/**
+ * Signallash chiptasi (ticket): /api/rtc/ws ga ulanish uchun qisqa umrli HMAC.
+ * Format: "<exp>.<base64url(HMAC-SHA256(secret, callId:userId:exp))>".
+ * Worker (worker-entry.js) aynan shu formatni tekshiradi. Siri faqat muitdan.
+ */
+export function signalingTicket(callId: string, userId: string, ttlSeconds = 600): string {
+  const secret = process.env.RTC_TICKET_SECRET ?? process.env.TURN_STATIC_AUTH_SECRET;
+  if (!secret) throw new Error("RTC_TICKET_SECRET is not set");
+  const exp = Math.floor(Date.now() / 1000) + ttlSeconds;
+  const sig = createHmac("sha256", secret)
+    .update(`${callId}:${userId}:${exp}`)
+    .digest("base64url");
+  return `${exp}.${sig}`;
 }
 
 /* ================================================================== */
@@ -246,6 +262,7 @@ export async function POST(req: Request, ctx: Ctx) {
         credential: owner ? credential : null,
         admission: picked.admission,
         policy: POLICY_LEVELS,
+        ticket: signalingTicket(row!.id, me.id),
         block: block ? { height: block.height } : null,
       });
       } catch (e) {
@@ -266,7 +283,7 @@ export async function POST(req: Request, ctx: Ctx) {
       await db.insert(rtcSignals).values({ callId, fromUserId: me.id, toUserId: session.callerId, kind: "accept", payload: {} });
       const relay = session.relayId ? (await db.select().from(turnNodes).where(eq(turnNodes.id, session.relayId)).limit(1))[0] ?? null : (await pickRelay()).relay;
       const { iceServers, credential, hasTurn } = await iceServersFor(relay as unknown as Relay | null, me.id);
-      return Response.json({ callId, status: "active", relay: relayPublic(relay, owner), iceServers, hasTurn, credential: owner ? credential : null, resyncToken: session.resyncToken });
+      return Response.json({ callId, status: "active", relay: relayPublic(relay, owner), iceServers, hasTurn, credential: owner ? credential : null, resyncToken: session.resyncToken, ticket: signalingTicket(callId, me.id) });
     }
 
     if (b.act === "reject") {
@@ -284,7 +301,7 @@ export async function POST(req: Request, ctx: Ctx) {
       await db.update(rtcSessions).set({ relayId: picked.relay?.id ?? session.relayId }).where(eq(rtcSessions.id, callId));
       await db.insert(rtcSignals).values({ callId, fromUserId: me.id, toUserId: session.callerId === me.id ? session.calleeId : session.callerId, kind: "restart", payload: { reason: "reconnect" } });
       const { iceServers, credential, hasTurn } = await iceServersFor(picked.relay as unknown as Relay | null, me.id, { relayOnly: true });
-      return Response.json({ callId, status: "active", relayOnly: true, hasTurn, relay: relayPublic(picked.relay, owner), iceServers, credential: owner ? credential : null });
+      return Response.json({ callId, status: "active", relayOnly: true, hasTurn, relay: relayPublic(picked.relay, owner), iceServers, credential: owner ? credential : null, ticket: signalingTicket(callId, me.id) });
     }
 
     if (b.act === "end") {
@@ -322,6 +339,16 @@ export async function POST(req: Request, ctx: Ctx) {
     if (!callId) return Response.json({ error: "callId kerak" }, { status: 400 });
     const row = (await insertReturning(rtcSignals, { callId, fromUserId: me.id, toUserId: (b.to as string) ?? null, kind: String(b.kind), payload: (b.payload ?? {}) as Record<string, unknown> }))[0];
     return Response.json({ ok: true, id: row!.id });
+  }
+
+  /* ---------------- WS chiptasini yangilash (uzoq qo'ng'iroqlar uchun) ---------------- */
+  if (action === "ticket") {
+    const callId = String(b.callId ?? "");
+    const rows = await db.select().from(rtcSessions).where(eq(rtcSessions.id, callId)).limit(1);
+    const s = rows[0];
+    if (!s || (s.callerId !== me.id && s.calleeId !== me.id)) return Response.json({ error: "forbidden" }, { status: 403 });
+    if (s.status !== "active" && s.status !== "ringing") return Response.json({ error: "Qo'ng'iroq faol emas" }, { status: 409 });
+    return Response.json({ callId, ticket: signalingTicket(callId, me.id) });
   }
 
   /* ---------------- telemetriya → policy ---------------- */
