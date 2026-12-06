@@ -1,13 +1,8 @@
-import { getCurrentUser } from "@/lib/auth";
-import { buildLenta } from "@/lib/lenta";
-import { isolate } from "@/modules/registry";
-import { LentaClient } from "@/components/LentaClient";
+import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
-export default async function LentaPage() {
-  const me = await getCurrentUser();
-  if (!me) return null;
-  const items = await isolate("feed", () => buildLenta(me.id, 30), [], 1500);
-  return <LentaClient initial={items} />;
+/** TASK 3: Lenta endi /app/feed manzilida — eski havolalar yo'naltiriladi. */
+export default function LentaPage() {
+  redirect("/app/feed");
 }

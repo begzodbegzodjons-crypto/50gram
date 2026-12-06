@@ -541,16 +541,15 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
       <section className={`min-w-0 flex-1 flex-col ${activeId ? "flex" : "hidden md:flex"}`}>
         {!active ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
-            <span className="spinslow grid h-24 w-24 place-items-center rounded-full" style={{ background: "color-mix(in srgb,var(--accent) 10%, transparent)", color: "var(--accent)" }}>
-              <Icon name="mesh" size={40} />
-            </span>
-            <p className="font-display text-lg font-medium">Chatni tanlang</p>
-            <p className="max-w-sm text-sm" style={{ color: "var(--text-dim)" }}>
-              Chapdan suhbatni oching yoki yangi guruh yarating. Yozishmalaringiz shifrlangan holda saqlanadi.
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo-50gram.png" alt="50gram" width={96} height={96} className="h-24 w-24 rounded-lg object-cover" />
+            <p className="t-title">50gram</p>
+            <p className="max-w-sm t-label text-text-2">
+              Chapdan suhbatni tanlang yoki yangi yozishma boshlang. Xabarlaringiz shifrlangan holda saqlanadi.
             </p>
-            <button onClick={() => setCreateOpen(true)} className="btn btn-primary mt-1">
-              <Icon name="plus" size={15} /> Guruh / kanal yaratish
-            </button>
+            <Button variant="primary" onClick={() => setCreateOpen(true)}>
+              <Icon name="plus" size={15} /> Yozishma boshlash
+            </Button>
           </div>
         ) : (
           <>

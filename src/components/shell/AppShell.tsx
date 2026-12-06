@@ -16,25 +16,22 @@ type NavItem = { href: string; label: string; icon: IconName; key: string; prima
 const OWNER_LABELS: Record<string, string> = { mesh: "To'r", media: "MediaGrid" };
 const OWNER_HREFS: Record<string, string> = { mesh: "/app/console/mesh", media: "/app/console/media" };
 
-const NAV: NavItem[] = [
+const ALL_DESTINATIONS: NavItem[] = [
   { href: "/app/chats", label: "Chatlar", icon: "chat", key: "chats", primary: true },
-  { href: "/app/lenta", label: "Lenta", icon: "feed", key: "feed", primary: true },
+  { href: "/app/feed", label: "Lenta", icon: "feed", key: "feed", primary: true },
   { href: "/app/shorts", label: "Shorts", icon: "shorts", key: "shorts", primary: true },
+  { href: "/app/profile", label: "Profil", icon: "people", key: "profile", primary: true },
   { href: "/app/media", label: "MediaGrid", icon: "video", key: "media" },
   { href: "/app/people", label: "Odamlar", icon: "people", key: "people" },
-  { href: "/app/contacts", label: "Kontaktlar", icon: "phone", key: "contacts", primary: true },
+  { href: "/app/contacts", label: "Kontaktlar", icon: "phone", key: "contacts" },
   { href: "/app/mesh", label: "To'r", icon: "mesh", key: "mesh" },
-  { href: "/app/settings", label: "Sozlamalar", icon: "settings", key: "settings", primary: true },
+  { href: "/app/settings", label: "Sozlamalar", icon: "settings", key: "settings" },
 ];
 
-/* TASK 3 — mobil pastki nav: Chatlar, Lenta, Shorts, Qidiruv, Profil */
-const BOTTOM_NAV: { key: string; href?: string; icon: IconName; action?: "search" }[] = [
-  { key: "chats", href: "/app/chats", icon: "chat" },
-  { key: "feed", href: "/app/lenta", icon: "feed" },
-  { key: "shorts", href: "/app/shorts", icon: "shorts" },
-  { key: "search", icon: "search", action: "search" },
-  { key: "profile", href: "/app/u/me", icon: "people" },
-];
+/* Rail: faqat 4 tab; qolgan manzillar avatar menyusi va Profil qatorlarida */
+const RAIL_NAV: NavItem[] = ALL_DESTINATIONS.slice(0, 4);
+
+const NAV = ALL_DESTINATIONS;
 
 type SearchRes = {
   users: UserLite[];
@@ -43,6 +40,14 @@ type SearchRes = {
   posts: (PostDTO & { author: UserLite | null })[];
   tags: string[];
 };
+
+/* TASK 3 — mobil pastki nav: aynan 4 tab (spec) */
+const BOTTOM_NAV: { key: string; href: string; icon: IconName }[] = [
+  { key: "chats", href: "/app/chats", icon: "chat" },
+  { key: "feed", href: "/app/feed", icon: "feed" },
+  { key: "shorts", href: "/app/shorts", icon: "shorts" },
+  { key: "profile", href: "/app/profile", icon: "people" },
+];
 
 export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -59,8 +64,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [searching, setSearching] = useState(false);
   const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const active = useMemo(() => NAV.find((n) => pathname.startsWith(n.href))?.key ?? "chats", [pathname]);
-  const profileHref = user?.username ? `/app/u/${user.username}` : "/app/chats";
+  const active = useMemo(() => NAV.find((n) => n.href !== "/app/profile" && pathname.startsWith(n.href))?.key ?? "chats", [pathname]);
+  const profileHref = "/app/profile";
+  const isSubRoute = useMemo(() => {
+    const seg = pathname.split("/").filter(Boolean);
+    return seg.length > 2 && seg[1] !== "chats" || pathname.startsWith("/app/u/") || pathname.startsWith("/app/settings/");
+  }, [pathname]);
 
   const loadBadges = useCallback(async () => {
     try {
@@ -148,7 +157,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo-50gram.png" alt="50gram" width={40} height={40} className="h-10 w-10 rounded-md object-cover" />
         </Link>
-        {NAV.map((n) => {
+        {RAIL_NAV.map((n) => {
           const on = active === n.key;
           return (
             <Link
@@ -210,10 +219,15 @@ export function AppShell({ children }: { children: ReactNode }) {
               backdropFilter: "blur(12px)",
             }}
           >
-            <div className="flex min-w-0 items-center gap-2 md:hidden">
+            <div className="flex min-w-0 items-center gap-1 md:hidden">
+              {isSubRoute && (
+                <button onClick={() => router.back()} className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-text-2 hover:bg-surface-2" aria-label="Orqaga">
+                  <Icon name="arrowLeft" size={22} />
+                </button>
+              )}
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logo-50gram.png" alt="50gram" width={32} height={32} className="h-8 w-8 rounded-sm object-cover" />
-              <span className="truncate text-lg font-medium">{translate(`nav.${active}` as DictKey, settings.language)}</span>
+              <img src="/logo-50gram.png" alt="50gram" width={32} height={32} className="h-8 w-8 shrink-0 rounded-sm object-cover" />
+              <span className="truncate t-title">{translate(`nav.${active}` as DictKey, settings.language)}</span>
             </div>
 
             <button
@@ -329,20 +343,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           aria-label="Asosiy navigatsiya"
         >
           {BOTTOM_NAV.map((n) => {
-            const on = n.action !== "search" && active === n.key;
-            const label = n.key === "profile" ? "Profil" : n.key === "search" ? "Qidiruv" : translate(`nav.${n.key}` as DictKey, settings.language);
-            const href = n.key === "profile" ? profileHref : n.href;
-            const cls = `relative flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-medium transition-colors`;
-            if (n.action === "search") {
-              return (
-                <button key={n.key} onClick={() => setPaletteOpen(true)} className={cls} style={{ color: "var(--text-3)" }} aria-label={label}>
-                  <Icon name={n.icon} size={22} />
-                  {label}
-                </button>
-              );
-            }
+            const on = active === n.key;
+            const label = n.key === "profile" ? "Profil" : translate(`nav.${n.key}` as DictKey, settings.language);
             return (
-              <Link key={n.key} href={href ?? "/app/chats"} className={cls} style={{ color: on ? "var(--brand)" : "var(--text-3)" }} aria-current={on ? "page" : undefined}>
+              <Link key={n.key} href={n.href} className="relative flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 t-micro font-medium transition-colors" style={{ color: on ? "var(--brand)" : "var(--text-3)", transitionDuration: "var(--fast)" }} aria-current={on ? "page" : undefined}>
                 <span className="relative">
                   <Icon name={n.icon} size={22} />
                   {n.key === "chats" && unread > 0 && <Badge count={unread} tone="danger" className="absolute -right-2 -top-1.5" />}
