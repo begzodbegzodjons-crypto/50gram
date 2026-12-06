@@ -35,6 +35,15 @@
   --on-media-dim: rgba(255, 255, 255, 0.72);
   --on-media-scrim: rgba(0, 0, 0, 0.55);
 
+  /* Uchinchi taraf brendlari va maxsus qiymatlar — FAQAT shu faylda hex saqlanadi */
+  --brand-cloudflare: #F6821F;
+  --brand-tidb: #E30031;
+  --brand-tidb-soft: #FF4D6D;
+  --brand-github: #A06BFF;
+  --gold: #D4AF37;
+  --overlay-bg: #05080B;
+  --overlay-bg-2: #0B1015;
+
   /* Spacing — faqat 4 ning karralari */
   --s1: 4px;
   --s2: 8px;

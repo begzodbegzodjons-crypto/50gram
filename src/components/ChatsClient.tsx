@@ -144,7 +144,7 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
     const H = 5 * 44 + 44;
     const left = Math.max(16, Math.min(ctx.x, window.innerWidth - W - 16));
     const top = Math.max(8, Math.min(ctx.y, window.innerHeight - H - 8));
-    return { top, left, minWidth: 208, maxWidth: "calc(100vw - 32px)" } as React.CSSProperties;
+    return { top, left, minWidth: 208, maxWidth: "100%" } as React.CSSProperties;
   }, [ctx]);
 
   async function chatAction(chat: ChatDTO, action: string) {
@@ -481,7 +481,7 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
                 subtitle={
                   <span className="flex min-w-0 flex-1 items-center gap-2">
                     <span className={`min-w-0 flex-1 truncate text-sm ${c.unread ? "text-text" : "text-text-2"}`}>
-                      {pv.icon && <Icon name={pv.icon} size={12} className="mr-1 inline-block align-[-1px]" style={{ color: "var(--text-3)" }} />}
+                      {pv.icon && <Icon name={pv.icon} size={12} className="mr-1 inline-block align-middle" style={{ color: "var(--text-3)" }} />}
                       {pv.text}
                     </span>
                     {c.muted && <Icon name="mute" size={14} className="shrink-0 text-text-3" />}
@@ -499,7 +499,7 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
               </p>
               <div className="no-bar flex gap-2 overflow-x-auto pb-2">
                 {sugg.slice(0, 8).map((s) => (
-                  <button key={s.id} onClick={() => openChatWith(s.id)} className="flex w-[74px] shrink-0 flex-col items-center gap-1.5 rounded-md p-2 transition-colors hover:bg-surface-2">
+                  <button key={s.id} onClick={() => openChatWith(s.id)} className="flex w--19 shrink-0 flex-col items-center gap-1.5 rounded-md p-2 transition-colors hover:bg-surface-2">
                     <Avatar name={s.name} src={s.avatarUrl} size={44} online={s.status === "online"} verified={s.verified} />
                     <span className="w-full truncate text-center text-xs text-text-2">{s.name.split(" ")[0]}</span>
                   </button>
@@ -513,14 +513,14 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
         {/* CONTEXT MENU — mobil long-press va desktop right-click uchun bir xil menyu */}
         {ctx && (
           <>
-            <div className="fixed inset-0 z-[80]" onClick={() => setCtx(null)} onContextMenu={(e) => { e.preventDefault(); setCtx(null); }} />
+            <div className="fixed inset-0 z-80" onClick={() => setCtx(null)} onContextMenu={(e) => { e.preventDefault(); setCtx(null); }} />
             <div
               role="menu"
               ref={ctxRef}
-              className="pop fixed z-[85] flex flex-col overflow-hidden rounded-md border border-border bg-surface py-1 shadow-[var(--shadow-md)]"
+              className="pop fixed z-85 flex flex-col overflow-hidden rounded-md border border-border bg-surface py-1 shadow-md"
               style={ctxPos}
             >
-              <p className="max-w-[220px] truncate border-b border-border px-4 py-2 text-xs font-semibold text-text-2">{ctx.chat.title}</p>
+              <p className="max-w--55 truncate border-b border-border px-4 py-2 text-xs font-semibold text-text-2">{ctx.chat.title}</p>
               {ctxItems(ctx.chat).map((m) => (
                 <button
                   key={m.label}
@@ -545,7 +545,7 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
               <Icon name="mesh" size={40} />
             </span>
             <p className="font-display text-lg font-bold">Chatni tanlang</p>
-            <p className="max-w-sm text-[13px]" style={{ color: "var(--text-dim)" }}>
+            <p className="max-w-sm text-sm" style={{ color: "var(--text-dim)" }}>
               Chapdan suhbatni oching yoki yangi guruh yarating. Yozishmalaringiz shifrlangan holda saqlanadi.
             </p>
             <button onClick={() => setCreateOpen(true)} className="btn btn-primary mt-1">
@@ -631,7 +631,7 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
                               {lastOfRun && m.sender && !groupedPrev && <Avatar name={m.sender.name} src={m.sender.avatarUrl} size={28} />}
                             </div>
                           )}
-                          <div className="relative max-w-[min(75%,560px)]">
+                          <div className="relative" style={{ maxWidth: "min(75%, 560px)" }}>
                             {m.replyPreview && (
                               <div className="mb-1 flex items-center gap-2 rounded-md bg-surface-2 px-2 py-1 text-xs" style={{ borderLeft: "3px solid var(--brand)" }}>
                                 <span className="shrink-0 font-semibold text-brand">{m.replyPreview.name}</span>
@@ -747,7 +747,7 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
                 <div className="relative shrink-0">
                   <IconButton icon="clip" label="Biriktirish" onClick={() => setAttachOpen((v) => !v)} />
                   {attachOpen && (
-                    <div className="card pop absolute bottom-12 left-0 z-20 w-64 p-3 shadow-[var(--shadow-lg)]">
+                    <div className="card pop absolute bottom-12 left-0 z-20 w-64 p-3 shadow-lg">
                       <p className="mb-2 text-xs font-semibold uppercase tracking-[0.08em] text-text-3">Media havolasi</p>
                       <input className="input mb-2" placeholder="https://…/rasm.jpg" value={mediaUrl} onChange={(e) => setMediaUrl(e.target.value)} />
                       <label className="btn mt-1 w-full !py-1.5 text-xs">
@@ -798,7 +798,7 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
                 <div className="relative shrink-0">
                   <IconButton icon="smile" label="Emojilar" onClick={() => setEmojiBar((v) => !v)} />
                   {emojiBar && (
-                    <div className="card pop absolute bottom-12 right-0 z-20 grid w-56 grid-cols-6 gap-1 p-2 shadow-[var(--shadow-lg)]">
+                    <div className="card pop absolute bottom-12 right-0 z-20 grid w-56 grid-cols-6 gap-1 p-2 shadow-lg">
                       {QUICK_EMOJI.concat(["😀", "😅", "🤝", "✨", "🇺🇿", "🤔"]).map((e) => (
                         <button key={e} onClick={() => { setDraft((d) => d + e); setEmojiBar(false); }} className="grid h-9 w-9 place-items-center rounded-md text-lg transition-transform hover:scale-110" aria-label={`Emoji ${e}`}>
                           {e}
@@ -841,11 +841,11 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
 
       {/* YANGI GURUH */}
       <Modal open={composer} onClose={() => setComposer(false)} title="Yangi guruh yaratish">
-        <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>
+        <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>
           Guruh nomi
         </label>
         <input className="input mb-4" value={groupTitle} onChange={(e) => setGroupTitle(e.target.value)} placeholder="Masalan: Oilaviy chat" />
-        <p className="mb-2 text-[11px] font-bold uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>
+        <p className="mb-2 text-xs font-bold uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>
           A'zolar ({picked.length} tanlandi)
         </p>
         <div className="scroll-thin max-h-64 space-y-1 overflow-y-auto pr-1">
@@ -855,13 +855,13 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
               <button
                 key={s.id}
                 onClick={() => setPicked((p) => (on ? p.filter((x) => x !== s.id) : [...p, s.id]))}
-                className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors hover:bg-[var(--surface-2)]"
+                className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors hover:bg-surface-2"
                 style={{ background: on ? "color-mix(in srgb,var(--accent) 12%, transparent)" : "transparent" }}
               >
                 <Avatar name={s.name} src={s.avatarUrl} size={36} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[13px] font-semibold">{s.name}</span>
-                  <span className="block truncate text-[11px]" style={{ color: "var(--text-mute)" }}>@{s.username} · {s.city}</span>
+                  <span className="block truncate text-sm font-semibold">{s.name}</span>
+                  <span className="block truncate text-xs" style={{ color: "var(--text-mute)" }}>@{s.username} · {s.city}</span>
                 </span>
                 <span className="grid h-5 w-5 place-items-center rounded-md border" style={{ borderColor: on ? "var(--accent)" : "var(--border-strong)", background: on ? "var(--accent)" : "transparent", color: "var(--accent-ink)" }}>
                   {on && <Icon name="check" size={12} />}
@@ -886,12 +886,12 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
               <Avatar name={active.title} src={active.avatarUrl} size={56} />
               <div>
                 <p className="font-display text-lg font-bold">{active.title}</p>
-                <p className="text-[12px]" style={{ color: "var(--text-dim)" }}>
+                <p className="text-xs" style={{ color: "var(--text-dim)" }}>
                   {active.type === "direct" ? "Shaxsiy chat" : active.type === "group" ? "Guruh" : "Kanal"} · {active.membersCount} a'zo
                 </p>
               </div>
             </div>
-            {active.about && <p className="text-[13px]" style={{ color: "var(--text-dim)" }}>{active.about}</p>}
+            {active.about && <p className="text-sm" style={{ color: "var(--text-dim)" }}>{active.about}</p>}
             <div className="grid gap-2 sm:grid-cols-2">
               <button
                 onClick={async () => {
@@ -911,7 +911,7 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
                     toast(e instanceof Error ? e.message : "Bajarilmadi", "err");
                   }
                 }}
-                className="btn !py-2 text-[12.5px]"
+                className="btn !py-2 text-xs"
               >
                 <Icon name={active.type === "direct" ? "lock" : "trash"} size={15} />
                 {active.type === "direct" ? "Bloklash" : "Tarixni tozalash"}
@@ -930,7 +930,7 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
                     toast(e instanceof Error ? e.message : "O'chirilmadi", "err");
                   }
                 }}
-                className="btn !py-2 text-[12.5px]"
+                className="btn !py-2 text-xs"
                 style={{ borderColor: "color-mix(in srgb,var(--danger) 40%, transparent)", color: "var(--danger)" }}
               >
                 <Icon name="trash" size={15} />
@@ -948,7 +948,7 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
                       toast(e instanceof Error ? e.message : "Tozalanmadi", "err");
                     }
                   }}
-                  className="btn !py-2 text-[12.5px] sm:col-span-2"
+                  className="btn !py-2 text-xs sm:col-span-2"
                 >
                   <Icon name="refresh" size={15} /> Yozishmalar tarixini tozalash
                 </button>
@@ -962,7 +962,7 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
               ].map(([k, v]) => (
                 <div key={k} className="rounded-xl px-2 py-3" style={{ background: "var(--surface-2)" }}>
                   <p className="font-display text-lg font-bold">{v}</p>
-                  <p className="text-[10px] uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>{k}</p>
+                  <p className="text-xs uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>{k}</p>
                 </div>
               ))}
             </div>
@@ -973,13 +973,13 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
             )}
             {active.type !== "direct" && <ChannelManager chat={{ id: active.id, type: active.type, title: active.title, about: active.about, avatarUrl: active.avatarUrl, membersCount: active.membersCount, isPublic: active.isPublic }} onChanged={loadChats} onClosed={() => setChatInfo(false)} />}
             <div>
-              <p className="mb-2 text-[11px] font-bold uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>A'zolar</p>
+              <p className="mb-2 text-xs font-bold uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>A'zolar</p>
               <div className="space-y-1">
                 {active.members.map((m) => (
                   <div key={m.id} className="flex items-center gap-3 rounded-xl px-2 py-1.5">
                     <Avatar name={m.name} src={m.avatarUrl} size={28} online={m.status === "online"} />
-                    <span className="text-[13px] font-semibold">{m.name}</span>
-                    <span className="ml-auto text-[11px]" style={{ color: "var(--text-mute)" }}>@{m.username}</span>
+                    <span className="text-sm font-semibold">{m.name}</span>
+                    <span className="ml-auto text-xs" style={{ color: "var(--text-mute)" }}>@{m.username}</span>
                   </div>
                 ))}
               </div>

@@ -23,7 +23,7 @@ export default async function RegisterPage() {
 
   return (
     <main className="grid min-h-screen lg:grid-cols-[auto_1fr]">
-      <section className="flex min-h-[100dvh] items-center justify-center overflow-y-auto p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:p-10">
+      <section className="flex min-h-dvh items-center justify-center overflow-y-auto p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:p-10">
         <div className="w-full max-w-md">
           <AuthCard mode="register" />
         </div>
@@ -32,13 +32,13 @@ export default async function RegisterPage() {
       <section className="relative hidden flex-col justify-center overflow-hidden p-12 lg:flex">
         <div className="absolute inset-0 -z-10 opacity-80" style={{ background: "radial-gradient(55% 45% at 75% 25%, color-mix(in srgb,var(--accent) 18%, transparent), transparent 70%), radial-gradient(45% 40% at 20% 75%, color-mix(in srgb,var(--accent-2) 12%, transparent), transparent 70%)" }} />
         <div className="grid-noise absolute inset-0 -z-10 opacity-30" />
-        <div className="spinslow absolute -left-32 bottom-10 h-[420px] w-[420px] rounded-full border opacity-40" style={{ borderColor: "color-mix(in srgb,var(--accent) 20%, transparent)" }} />
+        <div className="spinslow absolute -left-32 bottom-10 h--105 w--105 rounded-full border opacity-40" style={{ borderColor: "color-mix(in srgb,var(--accent) 20%, transparent)" }} />
 
         <div className="max-w-xl">
           <span className="chip" style={{ color: "var(--accent)" }}>
             <Icon name="sparkle" size={12} /> 30 soniyada tayyor
           </span>
-          <h1 className="mt-5 font-display text-[clamp(2rem,3.2vw,2.8rem)] font-bold leading-tight">
+          <h1 className="mt-5 font-display font-bold leading-tight" style={{ fontSize: "clamp(2rem, 3.2vw, 2.8rem)" }}>
             Ro'yxatdan o'ting va darhol yozishmani boshlang
           </h1>
 
@@ -50,7 +50,7 @@ export default async function RegisterPage() {
                 </span>
                 <div className="card flex-1 px-4 py-3">
                   <p className="text-sm font-bold">{s.t}</p>
-                  <p className="mt-0.5 text-[12px]" style={{ color: "var(--text-dim)" }}>{s.d}</p>
+                  <p className="mt-0.5 text-xs" style={{ color: "var(--text-dim)" }}>{s.d}</p>
                 </div>
               </li>
             ))}

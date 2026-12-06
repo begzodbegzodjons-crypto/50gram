@@ -16,9 +16,9 @@ export type WebNode = {
 };
 
 const PROVIDER_COLOR: Record<string, string> = {
-  cloudflare: "#f6821f",
-  tidb: "#e30031",
-  github: "#a06bff",
+  cloudflare: "var(--brand-cloudflare)",
+  tidb: "var(--brand-tidb)",
+  github: "var(--brand-github)",
 };
 
 function dist(a: WebNode, b: WebNode) {
@@ -165,20 +165,20 @@ export function MeshWeb({
 
       {active && (
         <div
-          className="card pointer-events-none absolute z-10 min-w-[178px] px-3 py-2 text-xs shadow-[var(--shadow)]"
+          className="card pointer-events-none absolute z-10 min-w--45 px-3 py-2 text-xs shadow-lg"
           style={{
             left: `calc(${active.x * 100}% + 12px)`,
             top: `calc(${active.y * 100}% - 22px)`,
           }}
         >
-          <p className="font-display text-[13px] font-bold">{active.city}</p>
+          <p className="font-display text-sm font-bold">{active.city}</p>
           <p style={{ color: "var(--text-mute)" }}>{active.name}</p>
           <div className="mt-1.5 flex flex-wrap gap-1">
-            <span className="chip !py-0.5 !text-[10px]" style={{ color: PROVIDER_COLOR[active.provider] }}>
+            <span className="chip !py-0.5 !text-xs" style={{ color: PROVIDER_COLOR[active.provider] }}>
               {active.provider}
             </span>
-            <span className="chip !py-0.5 !text-[10px]">{active.latencyMs}ms</span>
-            <span className="chip !py-0.5 !text-[10px]">
+            <span className="chip !py-0.5 !text-xs">{active.latencyMs}ms</span>
+            <span className="chip !py-0.5 !text-xs">
               yuk {Math.round(active.loadPct)}%
             </span>
           </div>

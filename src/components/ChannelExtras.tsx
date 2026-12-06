@@ -56,7 +56,7 @@ export function ChannelManager({ chat, onChanged, onClosed }: { chat: ChannelInf
     <div className="space-y-4">
       <div className="flex gap-2">
         {(["settings", "members"] as const).map((t) => (
-          <button key={t} onClick={() => setTab(t)} className="rounded-full px-4 py-1.5 text-[12.5px] font-semibold" style={tab === t ? { background: "var(--accent)", color: "var(--accent-ink)" } : { background: "var(--surface-2)", color: "var(--text-dim)" }}>
+          <button key={t} onClick={() => setTab(t)} className="rounded-full px-4 py-1.5 text-xs font-semibold" style={tab === t ? { background: "var(--accent)", color: "var(--accent-ink)" } : { background: "var(--surface-2)", color: "var(--text-dim)" }}>
             {t === "settings" ? "Sozlamalar" : `A'zolar (${members.length})`}
           </button>
         ))}
@@ -65,30 +65,30 @@ export function ChannelManager({ chat, onChanged, onClosed }: { chat: ChannelInf
       {tab === "settings" && (
         <div className="space-y-3">
           <label className="block">
-            <span className="mb-1 block text-[10.5px] font-bold uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>Nomi</span>
+            <span className="mb-1 block text-xs font-bold uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>Nomi</span>
             <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} disabled={!isAdmin} />
           </label>
           <label className="block">
-            <span className="mb-1 block text-[10.5px] font-bold uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>Tavsif</span>
-            <textarea className="input min-h-[64px] resize-none" value={about} onChange={(e) => setAbout(e.target.value)} disabled={!isAdmin} />
+            <span className="mb-1 block text-xs font-bold uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>Tavsif</span>
+            <textarea className="input min-h--16 resize-none" value={about} onChange={(e) => setAbout(e.target.value)} disabled={!isAdmin} />
           </label>
           <label className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5" style={{ background: "var(--surface-2)" }}>
-            <span className="text-[12.5px]">
+            <span className="text-xs">
               Ochiq {chat.type === "channel" ? "kanal" : "guruh"}
-              <span className="block text-[10.5px]" style={{ color: "var(--text-mute)" }}>Barcha foydalanuvchilar qidirib topib qo'shila oladi</span>
+              <span className="block text-xs" style={{ color: "var(--text-mute)" }}>Barcha foydalanuvchilar qidirib topib qo'shila oladi</span>
             </span>
             <input type="checkbox" checked={isPublic} disabled={!isAdmin} onChange={(e) => setIsPublic(e.target.checked)} className="h-5 w-5" style={{ accentColor: "var(--accent)" }} />
           </label>
           {isAdmin && (
             <div className="flex flex-wrap gap-2">
-              <button onClick={() => act("update", { title, about, isPublic }, "Saqlandi")} className="btn btn-primary !py-2 text-[12.5px]">
+              <button onClick={() => act("update", { title, about, isPublic }, "Saqlandi")} className="btn btn-primary !py-2 text-xs">
                 <Icon name="check" size={15} /> Saqlash
               </button>
-              <button onClick={() => act("clear", {}, "Tarix tozalandi")} className="btn !py-2 text-[12.5px]">
+              <button onClick={() => act("clear", {}, "Tarix tozalandi")} className="btn !py-2 text-xs">
                 <Icon name="refresh" size={15} /> Tarixni tozalash
               </button>
               {isOwner && (
-                <button onClick={() => act("destroy", {}, "O'chirildi")} className="btn !py-2 text-[12.5px]" style={{ borderColor: "color-mix(in srgb,var(--danger) 45%, transparent)", color: "var(--danger)" }}>
+                <button onClick={() => act("destroy", {}, "O'chirildi")} className="btn !py-2 text-xs" style={{ borderColor: "color-mix(in srgb,var(--danger) 45%, transparent)", color: "var(--danger)" }}>
                   <Icon name="trash" size={15} /> Butunlay o'chirish
                 </button>
               )}
@@ -106,7 +106,7 @@ export function ChannelManager({ chat, onChanged, onClosed }: { chat: ChannelInf
                   toast("Chiqib bo'lmadi", "err");
                 }
               }}
-              className="btn w-full !py-2 text-[12.5px]"
+              className="btn w-full !py-2 text-xs"
               style={{ borderColor: "color-mix(in srgb,var(--danger) 45%, transparent)", color: "var(--danger)" }}
             >
               <Icon name="logout" size={15} /> {chat.type === "channel" ? "Kanaldan chiqish" : "Guruhni tark etish"}
@@ -121,22 +121,22 @@ export function ChannelManager({ chat, onChanged, onClosed }: { chat: ChannelInf
             <div key={m.userId} className="flex items-center gap-2.5 rounded-xl px-2 py-1.5" style={{ background: "var(--surface-2)" }}>
               <Avatar name={m.name ?? "?"} src={m.avatarUrl} size={32} />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[12.5px] font-semibold">{m.name ?? "Foydalanuvchi"}</p>
-                <p className="truncate text-[10px]" style={{ color: "var(--text-mute)" }}>@{m.username ?? "—"} · {m.role === "owner" ? "ega" : m.role === "admin" ? "admin" : "a'zo"}</p>
+                <p className="truncate text-xs font-semibold">{m.name ?? "Foydalanuvchi"}</p>
+                <p className="truncate text-xs" style={{ color: "var(--text-mute)" }}>@{m.username ?? "—"} · {m.role === "owner" ? "ega" : m.role === "admin" ? "admin" : "a'zo"}</p>
               </div>
               {isOwner && m.userId !== user?.id && m.role !== "owner" && (
                 <div className="flex gap-1">
-                  <button onClick={() => act(m.role === "admin" ? "demote" : "promote", { userId: m.userId }, m.role === "admin" ? "Admin huquqi olindi" : "Admin tayinlandi")} className="btn !px-2 !py-1 text-[10.5px]" title="Admin">
+                  <button onClick={() => act(m.role === "admin" ? "demote" : "promote", { userId: m.userId }, m.role === "admin" ? "Admin huquqi olindi" : "Admin tayinlandi")} className="btn !px-2 !py-1 text-xs" title="Admin">
                     <Icon name="shield" size={12} />
                   </button>
-                  <button onClick={() => act("kick", { userId: m.userId }, "Chiqarildi")} className="btn !px-2 !py-1 text-[10.5px]" style={{ color: "var(--danger)" }} title="Chiqarish">
+                  <button onClick={() => act("kick", { userId: m.userId }, "Chiqarildi")} className="btn !px-2 !py-1 text-xs" style={{ color: "var(--danger)" }} title="Chiqarish">
                     <Icon name="trash" size={12} />
                   </button>
                 </div>
               )}
             </div>
           ))}
-          {!members.length && <p className="py-4 text-center text-[12px]" style={{ color: "var(--text-mute)" }}>A'zolar yo'q</p>}
+          {!members.length && <p className="py-4 text-center text-xs" style={{ color: "var(--text-mute)" }}>A'zolar yo'q</p>}
         </div>
       )}
     </div>
@@ -352,49 +352,49 @@ export function LivePanel({ chatId, onClosed }: { chatId: string; onClosed: () =
           <Icon name="video" size={17} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[13px] font-bold">Jonli efir</p>
-          <p className="text-[11px]" style={{ color: "var(--text-dim)" }}>
+          <p className="text-sm font-bold">Jonli efir</p>
+          <p className="text-xs" style={{ color: "var(--text-dim)" }}>
             {live ? `${viewers} tomoshabin · ${timeAgo(live.callId ? new Date().toISOString() : null)}` : "Hozircha efir yo'q"}
           </p>
         </div>
         {live && (
-          <span className="chip !text-[10px]" style={{ color: "var(--danger)" }}>
+          <span className="chip !text-xs" style={{ color: "var(--danger)" }}>
             <span className="blink h-1.5 w-1.5 rounded-full bg-current" /> LIVE
           </span>
         )}
       </div>
 
       {(streaming || viewing) && (
-        <div className="overflow-hidden rounded-2xl" style={{ background: "#000" }}>
+        <div className="overflow-hidden rounded-2xl" style={{ background: "var(--overlay-bg)" }}>
           <video ref={streaming ? localRef : remoteRef} playsInline autoPlay muted={streaming} className="max-h-64 w-full object-cover" />
         </div>
       )}
 
       <div className="flex flex-wrap gap-2">
         {isHostCapable && !live && (
-          <button onClick={startLive} className="btn btn-primary !py-2 text-[12.5px]">
+          <button onClick={startLive} className="btn btn-primary !py-2 text-xs">
             <Icon name="video" size={15} /> Jonli efir boshlash
           </button>
         )}
         {streaming && (
-          <button onClick={stopLive} className="btn !py-2 text-[12.5px]" style={{ background: "var(--danger)", color: "#fff", borderColor: "transparent" }}>
+          <button onClick={stopLive} className="btn !py-2 text-xs" style={{ background: "var(--danger)", color: "var(--on-media)", borderColor: "transparent" }}>
             <Icon name="close" size={15} /> Efirni tugatish
           </button>
         )}
         {live && !live.iAmHost && !viewing && (
-          <button onClick={joinLive} className="btn btn-primary !py-2 text-[12.5px]">
+          <button onClick={joinLive} className="btn btn-primary !py-2 text-xs">
             <Icon name="play" size={15} /> Efirni ko'rish
           </button>
         )}
         {viewing && (
-          <button onClick={leaveLive} className="btn !py-2 text-[12.5px]">
+          <button onClick={leaveLive} className="btn !py-2 text-xs">
             <Icon name="logout" size={15} /> Efirdan chiqish
           </button>
         )}
-        <button onClick={onClosed} className="btn !py-2 text-[12.5px]">Yopish</button>
+        <button onClick={onClosed} className="btn !py-2 text-xs">Yopish</button>
       </div>
       {!isHostCapable && !live && (
-        <p className="text-[11px]" style={{ color: "var(--text-mute)" }}>Jonli efirni faqat kanal egasi yoki admin boshlay oladi.</p>
+        <p className="text-xs" style={{ color: "var(--text-mute)" }}>Jonli efirni faqat kanal egasi yoki admin boshlay oladi.</p>
       )}
     </div>
   );
@@ -422,18 +422,18 @@ export function DiscoverChannels({ onJoined }: { onJoined: (id: string) => void 
 
   return (
     <div className="mt-4 px-3">
-      <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Kanallarni topish</p>
+      <p className="mb-2 text-xs font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Kanallarni topish</p>
       <div className="relative mb-2">
         <Icon name="search" size={14} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: "var(--text-mute)" }} />
-        <input className="input !py-2 !pl-9 text-[12.5px]" placeholder="Kanal nomi bo'yicha qidirish" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input className="input !py-2 !pl-9 text-xs" placeholder="Kanal nomi bo'yicha qidirish" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
       <div className="space-y-1.5">
         {rows.slice(0, 8).map((c) => (
           <div key={c.id} className="flex items-center gap-2.5 rounded-xl px-2 py-1.5" style={{ background: "var(--surface-2)" }}>
             <Avatar name={c.title} src={c.avatarUrl} size={32} />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[12.5px] font-semibold">{c.title}</p>
-              <p className="truncate text-[10px]" style={{ color: "var(--text-mute)" }}>
+              <p className="truncate text-xs font-semibold">{c.title}</p>
+              <p className="truncate text-xs" style={{ color: "var(--text-mute)" }}>
                 {c.type === "channel" ? "kanal" : "guruh"} · {formatCount(c.membersCount)} a'zo
               </p>
             </div>
@@ -448,14 +448,14 @@ export function DiscoverChannels({ onJoined }: { onJoined: (id: string) => void 
                   toast("Bajarilmadi", "err");
                 }
               }}
-              className="btn !px-2.5 !py-1 text-[11px]"
+              className="btn !px-2.5 !py-1 text-xs"
               style={c.joined ? {} : { background: "var(--accent)", color: "var(--accent-ink)", borderColor: "transparent" }}
             >
               {c.joined ? "Chiqish" : "Kirish"}
             </button>
           </div>
         ))}
-        {!rows.length && <p className="py-2 text-center text-[11px]" style={{ color: "var(--text-mute)" }}>Ochiq kanallar topilmadi</p>}
+        {!rows.length && <p className="py-2 text-center text-xs" style={{ color: "var(--text-mute)" }}>Ochiq kanallar topilmadi</p>}
       </div>
     </div>
   );
@@ -492,17 +492,17 @@ export function CreateChatModal({ open, onClose, onCreated, people }: { open: bo
       <div className="space-y-3">
         <div className="flex gap-2">
           {([["group", "Guruh", "users"], ["channel", "Kanal", "bolt"]] as const).map(([v, label, icon]) => (
-            <button key={v} onClick={() => setType(v)} className="flex flex-1 items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-[13px] font-semibold" style={type === v ? { background: "var(--accent)", color: "var(--accent-ink)" } : { background: "var(--surface-2)", color: "var(--text-dim)" }}>
+            <button key={v} onClick={() => setType(v)} className="flex flex-1 items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold" style={type === v ? { background: "var(--accent)", color: "var(--accent-ink)" } : { background: "var(--surface-2)", color: "var(--text-dim)" }}>
               <Icon name={icon} size={15} /> {label}
             </button>
           ))}
         </div>
         <input className="input" placeholder={type === "channel" ? "Kanal nomi (masalan: Yangiliklar)" : "Guruh nomi"} value={title} onChange={(e) => setTitle(e.target.value)} />
-        <textarea className="input min-h-[60px] resize-none" placeholder="Tavsif (ixtiyoriy)" value={about} onChange={(e) => setAbout(e.target.value)} />
+        <textarea className="input min-h--15 resize-none" placeholder="Tavsif (ixtiyoriy)" value={about} onChange={(e) => setAbout(e.target.value)} />
         <label className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5" style={{ background: "var(--surface-2)" }}>
-          <span className="text-[12.5px]">
+          <span className="text-xs">
             Ochiq
-            <span className="block text-[10.5px]" style={{ color: "var(--text-mute)" }}>Qidiruvdan topilib, hamma qo'shila oladi</span>
+            <span className="block text-xs" style={{ color: "var(--text-mute)" }}>Qidiruvdan topilib, hamma qo'shila oladi</span>
           </span>
           <input type="checkbox" checked={isPublic} onChange={(e) => setIsPublic(e.target.checked)} className="h-5 w-5" style={{ accentColor: "var(--accent)" }} />
         </label>
@@ -511,7 +511,7 @@ export function CreateChatModal({ open, onClose, onCreated, people }: { open: bo
             {people.slice(0, 12).map((p) => (
               <button key={p.id} onClick={() => setPicked((x) => (x.includes(p.id) ? x.filter((i) => i !== p.id) : [...x, p.id]))} className="flex w-full items-center gap-2.5 rounded-xl px-2 py-1.5" style={{ background: picked.includes(p.id) ? "color-mix(in srgb,var(--accent) 12%, transparent)" : "var(--surface-2)" }}>
                 <Avatar name={p.name} src={p.avatarUrl} size={28} />
-                <span className="text-[12.5px]">{p.name}</span>
+                <span className="text-xs">{p.name}</span>
               </button>
             ))}
           </div>

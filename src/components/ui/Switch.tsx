@@ -30,7 +30,7 @@ export function Switch({
         }}
       >
         <span
-          className="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-[var(--shadow-sm)] transition-all"
+          className="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-all"
           style={{ left: checked ? 22 : 2, transitionDuration: "var(--fast)", transitionTimingFunction: "var(--ease)" }}
         />
       </span>

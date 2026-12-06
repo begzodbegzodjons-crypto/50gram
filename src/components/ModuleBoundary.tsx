@@ -29,10 +29,10 @@ export class ModuleBoundary extends Component<Props, State> {
               <Icon name="shield" size={22} />
             </span>
             <h2 className="mt-3 font-display text-lg font-bold">«{this.props.title ?? this.props.module}» bo'limida xatolik</h2>
-            <p className="mt-1.5 text-[13px]" style={{ color: "var(--text-dim)" }}>
+            <p className="mt-1.5 text-sm" style={{ color: "var(--text-dim)" }}>
               Bu bo'lim izolyatsiya qilindi — ilovaning boshqa qismlari (chatlar, lenta, qo'ng'iroqlar) ishlayotgan holda qoladi.
             </p>
-            <p className="mt-2 rounded-lg px-3 py-2 font-mono text-[11px]" style={{ background: "var(--surface-2)", color: "var(--text-mute)" }}>
+            <p className="mt-2 rounded-lg px-3 py-2 font-mono text-xs" style={{ background: "var(--surface-2)", color: "var(--text-mute)" }}>
               {this.state.error.message.slice(0, 160)}
             </p>
             <button className="btn btn-primary mt-4" onClick={() => this.setState({ error: null })}>

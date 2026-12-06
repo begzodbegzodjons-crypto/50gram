@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#080b0f",
+  themeColor: "rgb(8, 11, 15)",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -33,7 +33,7 @@ const boot = `
       if(m){
         var h = m[1];
         var L = 0.2126*parseInt(h.slice(0,2),16)/255 + 0.7152*parseInt(h.slice(2,4),16)/255 + 0.0722*parseInt(h.slice(4,6),16)/255;
-        r.style.setProperty('--accent-ink', L > 0.55 ? '#04120e' : '#FFFFFF');
+        r.style.setProperty('--accent-ink', L > 0.55 ? 'rgb(4, 18, 14)' : 'rgb(255, 255, 255)');
       }
     }
     if(s.fontScale) r.style.setProperty('--font-scale', String(s.fontScale));

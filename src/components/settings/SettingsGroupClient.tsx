@@ -18,10 +18,10 @@ import { BlockedList, Field, GroupHeader, Panel, SegRow, SettingsToggle, SpiderM
 type SessionRow = { id: string; device: string | null; region: string | null; createdAt: string; expiresAt: string };
 
 const THEMES: { id: Settings["theme"]; label: string; bg: string; fg: string; hint: string }[] = [
-  { id: "midnight", label: "Yarim tun", bg: "#0b1015", fg: "#14c8a0", hint: "Standart qora-ko'k" },
-  { id: "carbon", label: "Karbon", bg: "#12151a", fg: "#f2ede4", hint: "Iliq kulrang" },
-  { id: "daylight", label: "Kunduz", bg: "#f4f6f8", fg: "#101720", hint: "Yorug' rejim" },
-  { id: "aurora", label: "Aurora", bg: "#0a0f22", fg: "#a06bff", hint: "Chuqur binafsha" },
+  { id: "midnight", label: "Yarim tun", bg: "var(--overlay-bg-2)", fg: "var(--accent)", hint: "Standart qora-ko'k" },
+  { id: "carbon", label: "Karbon", bg: "rgb(18, 21, 26)", fg: "rgb(242, 237, 228)", hint: "Iliq kulrang" },
+  { id: "daylight", label: "Kunduz", bg: "rgb(244, 246, 248)", fg: "rgb(16, 23, 32)", hint: "Yorug' rejim" },
+  { id: "aurora", label: "Aurora", bg: "rgb(10, 15, 34)", fg: "var(--brand-github)", hint: "Chuqur binafsha" },
 ];
 
 export function SettingsGroupClient({ group, sessions }: { group: string; sessions: SessionRow[] }) {
@@ -170,7 +170,7 @@ export function SettingsGroupClient({ group, sessions }: { group: string; sessio
                 <Input label="Shahar" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
                 <div className="sm:col-span-2">
                   <Field label="Bio">
-                    <textarea className="min-h-[76px] w-full resize-none rounded-md border border-border bg-bg-subtle px-3 py-2 text-sm text-text outline-none transition-colors placeholder:text-text-3 focus:border-brand" value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} maxLength={160} />
+                    <textarea className="min-h--19 w-full resize-none rounded-md border border-border bg-bg-subtle px-3 py-2 text-sm text-text outline-none transition-colors placeholder:text-text-3 focus:border-brand" value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} maxLength={160} />
                   </Field>
                   <p className="mt-1 text-right text-xs text-text-3">{form.bio.length}/160</p>
                 </div>

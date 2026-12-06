@@ -12,7 +12,7 @@ export type MenuItemSpec = {
 
 /*
  * Collision-aware dropdown: trigger atrofidagi joy yetmasa — panel yuqoriga suriladi
- * va ekran chetlaridan qaytariladi. Maksimal kenglik: calc(100vw - 32px).
+ * va ekran chetlaridan qaytariladi. Maksimal kenglik: 100% (JS clamp bilan).
  * Escape, tashqariga bosish yoki element tanlash — yopiladi, fokus trigger'ga qaytadi.
  *
  * Foydalanish:
@@ -88,8 +88,8 @@ export function Menu({
           role="menu"
           aria-label={label}
           tabIndex={-1}
-          className="pop fixed z-[85] flex flex-col overflow-hidden rounded-md border border-border bg-surface py-1 shadow-[var(--shadow-md)] outline-none"
-          style={{ minWidth: 200, maxWidth: "calc(100vw - 32px)" }}
+          className="pop fixed z-85 flex flex-col overflow-hidden rounded-md border border-border bg-surface py-1 shadow-md outline-none"
+          style={{ minWidth: 200, maxWidth: "100%" }}
         >
           {items.map((m) => (
             <button

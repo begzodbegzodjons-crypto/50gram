@@ -36,6 +36,9 @@
   --color-accent-2: var(--accent-2);
   --color-accent-ink: var(--accent-ink);
 
+  /* Konteyner (max-w-content-max klassi) */
+  --container-content-max: var(--content-max);
+
   /* Radius */
   --radius-sm: var(--r-sm);
   --radius-md: var(--r-md);

@@ -23,7 +23,7 @@ export function Modal({
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-80 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
@@ -32,7 +32,8 @@ export function Modal({
         aria-modal="true"
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className="rise flex max-h-[86dvh] w-full max-w-lg flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-[var(--shadow-lg)] outline-none"
+        style={{ maxHeight: "86dvh" }}
+        className="rise flex w-full max-w-lg flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-lg outline-none"
       >
         {title && (
           <div className="flex items-center justify-between gap-4 border-b border-border px-5 py-3">

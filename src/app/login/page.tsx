@@ -27,14 +27,14 @@ export default async function LoginPage() {
       <section className="relative hidden flex-col justify-between overflow-hidden p-12 lg:flex">
         <div className="absolute inset-0 -z-10 opacity-80" style={{ background: "radial-gradient(60% 50% at 25% 20%, color-mix(in srgb,var(--accent) 18%, transparent), transparent 70%), radial-gradient(50% 40% at 80% 70%, color-mix(in srgb,var(--accent-2) 14%, transparent), transparent 70%)" }} />
         <div className="grid-noise absolute inset-0 -z-10 opacity-30" />
-        <div className="spinslow absolute -right-40 top-1/3 h-[520px] w-[520px] rounded-full border opacity-40" style={{ borderColor: "color-mix(in srgb,var(--accent) 22%, transparent)" }} />
-        <div className="spinslow absolute -right-24 top-1/3 h-[360px] w-[360px] rounded-full border opacity-30" style={{ borderColor: "color-mix(in srgb,var(--text) 12%, transparent)", animationDuration: "38s" }} />
+        <div className="spinslow absolute -right-40 top-1/3 h--130 w--130 rounded-full border opacity-40" style={{ borderColor: "color-mix(in srgb,var(--accent) 22%, transparent)" }} />
+        <div className="spinslow absolute -right-24 top-1/3 h--90 w--90 rounded-full border opacity-30" style={{ borderColor: "color-mix(in srgb,var(--text) 12%, transparent)", animationDuration: "38s" }} />
 
         <div className="max-w-lg">
           <span className="chip" style={{ color: "var(--accent)" }}>
             <Icon name="bolt" size={12} /> {health.headline} · {health.responseMs} ms
           </span>
-          <h1 className="mt-5 font-display text-[clamp(2rem,3.4vw,3rem)] font-bold leading-tight">
+          <h1 className="mt-5 font-display font-bold leading-tight" style={{ fontSize: "clamp(2rem, 3.4vw, 3rem)" }}>
             Yozishmangiz, kadrlaringiz va qisqa videolaringiz — <span style={{ color: "var(--accent)" }}>bitta ilovada</span>.
           </h1>
           <p className="mt-4 text-sm leading-relaxed" style={{ color: "var(--text-dim)" }}>
@@ -50,8 +50,8 @@ export default async function LoginPage() {
                 <Icon name={f.icon} size={17} />
               </span>
               <div>
-                <p className="text-[13px] font-bold">{f.t}</p>
-                <p className="text-[11px]" style={{ color: "var(--text-dim)" }}>{f.d}</p>
+                <p className="text-sm font-bold">{f.t}</p>
+                <p className="text-xs" style={{ color: "var(--text-dim)" }}>{f.d}</p>
               </div>
             </div>
           ))}
@@ -65,10 +65,10 @@ export default async function LoginPage() {
         </div>
       </section>
 
-      <section className="flex min-h-[100dvh] items-center justify-center overflow-y-auto p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:p-10">
+      <section className="flex min-h-dvh items-center justify-center overflow-y-auto p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:p-10">
         <div className="w-full max-w-md">
           <AuthCard mode="login" />
-          <p className="mt-4 text-center text-[11px]" style={{ color: "var(--text-mute)" }}>
+          <p className="mt-4 text-center text-xs" style={{ color: "var(--text-mute)" }}>
             Davom etish orqali <span style={{ color: "var(--text-dim)" }}>Foydalanish shartlari</span> va{" "}
             <span style={{ color: "var(--text-dim)" }}>Maxfiylik siyosati</span>ni qabul qilasiz.
           </p>

@@ -19,6 +19,21 @@ export default defineConfig([
       "react-hooks/purity": "off",
     },
   },
+  {
+    // TASK 9 — komponentlarda xom HEX rang taqiqlanadi.
+    // Ranglar faqat src/styles/tokens.css orqali (token faylida hex ruxsat etilgan).
+    files: ["src/components/**/*.tsx", "src/app/**/*.tsx"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "Literal[value=/(^|[^\\w])#[0-9a-fA-F]{3,8}([^\\w]|$)/]",
+          message:
+            "Xom HEX rang .tsx faylda taqiqlanadi (TASK 9). Ranglarni src/styles/tokens.css tokenlariga ko'chiring (var(--brand), var(--danger), ...).",
+        },
+      ],
+    },
+  },
   globalIgnores([
     ".next/**",
     ".open-next/**",

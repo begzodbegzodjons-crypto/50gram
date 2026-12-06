@@ -105,9 +105,9 @@ type Diag = {
 };
 
 const PROVIDER: Record<string, { color: string; icon: IconName; label: string }> = {
-  cloudflare: { color: "#f6821f", icon: "cloud", label: "Cloudflare Workers/Pages" },
-  tidb: { color: "#ff4d6d", icon: "database", label: "TiDB Cloud" },
-  github: { color: "#a06bff", icon: "github", label: "GitHub Actions" },
+  cloudflare: { color: "var(--brand-cloudflare)", icon: "cloud", label: "Cloudflare Workers/Pages" },
+  tidb: { color: "var(--brand-tidb-soft)", icon: "database", label: "TiDB Cloud" },
+  github: { color: "var(--brand-github)", icon: "github", label: "GitHub Actions" },
 };
 
 export function MediaGridClient({ initial, people }: { initial: TurnSnapshot; people: { id: string; name: string; username: string; avatarUrl: string | null; status: string }[] }) {
@@ -245,22 +245,22 @@ export function MediaGridClient({ initial, people }: { initial: TurnSnapshot; pe
         <div>
           <h1 className="flex items-center gap-2 font-display text-2xl font-bold">
             MediaGrid
-            <span className="chip !text-[10px]" style={{ color: "var(--accent)" }}>TURN · WebRTC · audio-first</span>
-            <span className="chip !text-[10px]" style={{ color: snap.admission?.state === "open" ? "#22c55e" : "#ffb020" }}>
+            <span className="chip !text-xs" style={{ color: "var(--accent)" }}>TURN · WebRTC · audio-first</span>
+            <span className="chip !text-xs" style={{ color: snap.admission?.state === "open" ? "var(--online)" : "var(--warning)" }}>
               admission: {snap.admission?.state ?? "—"} · headroom {formatCount(snap.admission?.headroom ?? 0)}
             </span>
           </h1>
-          <p className="mt-1 max-w-3xl text-[13px]" style={{ color: "var(--text-dim)" }}>
+          <p className="mt-1 max-w-3xl text-sm" style={{ color: "var(--text-dim)" }}>
             50gram'ning ichki media uzatish dvigateli — Cloudflare TURN limitlariga bog'liq emas. {snap.rule}. Video muzlasa ham ovoz
             kanali ustuvor saqlanadi, ICE uzilsa dvigatel yangi mandat bilan o'zi qayta ulanadi.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button onClick={refresh} className="btn !py-2 text-[12px]"><Icon name="refresh" size={15} />Yangilash</button>
-          <button onClick={() => turnAction({ act: "rebalance" }, "Relaylar qayta muvozanatlandi")} disabled={busy} className="btn !py-2 text-[12px]">
+          <button onClick={refresh} className="btn !py-2 text-xs"><Icon name="refresh" size={15} />Yangilash</button>
+          <button onClick={() => turnAction({ act: "rebalance" }, "Relaylar qayta muvozanatlandi")} disabled={busy} className="btn !py-2 text-xs">
             <Icon name="layers" size={15} />Muvozanat
           </button>
-          <button onClick={() => turnAction({ act: "add" }, "Yangi TURN relay qo'shildi")} disabled={busy} className="btn btn-primary !py-2 text-[12px]">
+          <button onClick={() => turnAction({ act: "add" }, "Yangi TURN relay qo'shildi")} disabled={busy} className="btn btn-primary !py-2 text-xs">
             <Icon name="plus" size={15} />Relay qo'shish
           </button>
         </div>
@@ -276,11 +276,11 @@ export function MediaGridClient({ initial, people }: { initial: TurnSnapshot; pe
           { k: "Limit", v: "cheksiz", hint: " Workers/Pages + TiDB shard", icon: "sparkle" as IconName },
         ].map((k) => (
           <div key={k.k} className="card px-4 py-3">
-            <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.09em]" style={{ color: "var(--text-mute)" }}>
+            <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.09em]" style={{ color: "var(--text-mute)" }}>
               <Icon name={k.icon} size={12} style={{ color: "var(--accent)" }} /> {k.k}
             </p>
             <p className="mt-1 font-display text-xl font-bold tabular-nums">{k.v}</p>
-            <p className="text-[10.5px]" style={{ color: "var(--text-dim)" }}>{k.hint}</p>
+            <p className="text-xs" style={{ color: "var(--text-dim)" }}>{k.hint}</p>
           </div>
         ))}
       </div>
@@ -297,7 +297,7 @@ export function MediaGridClient({ initial, people }: { initial: TurnSnapshot; pe
           <button
             key={k}
             onClick={() => setTab(k)}
-            className="flex items-center gap-2 rounded-full px-4 py-2 text-[12.5px] font-semibold transition-colors"
+            className="flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-colors"
             style={tab === k ? { background: "var(--accent)", color: "var(--accent-ink)" } : { background: "var(--surface-2)", color: "var(--text-dim)" }}
           >
             <Icon name={icon} size={15} /> {label}
@@ -310,10 +310,10 @@ export function MediaGridClient({ initial, people }: { initial: TurnSnapshot; pe
           <div className="card p-2">
             <MeshWeb
               nodes={snap.relays.map((r) => ({ ...r, status: r.status, usersServed: r.activeSessions, capacityUsers: r.capacityConcurrent, latencyMs: r.rttMs }))}
-              className="h-[460px] w-full"
+              className="h--115 w-full"
               onSelect={(n) => setSel(snap.relays.find((r) => r.id === n.id) ?? null)}
             />
-            <p className="px-3 pb-2 text-[11px]" style={{ color: "var(--text-mute)" }}>
+            <p className="px-3 pb-2 text-xs" style={{ color: "var(--text-mute)" }}>
               Relay tugunlari xuddi o'rgimchak to'ri kabi bog'lanadi: qo'ng'iroq soni oshganda yangi relay avtomatik ochiladi va
               yuklama qayta taqsimlanadi.
             </p>
@@ -321,17 +321,17 @@ export function MediaGridClient({ initial, people }: { initial: TurnSnapshot; pe
 
           <div className="space-y-4">
             <div className="card p-4">
-              <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>O'sish simulyatori</p>
+              <p className="mb-3 text-xs font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>O'sish simulyatori</p>
               <div className="flex flex-wrap gap-2">
                 {[50, 250, 1000, 5000].map((n) => (
-                  <button key={n} onClick={() => turnAction({ act: "scale", addSessions: n }, `+${n} parallel qo'ng'iroq → to'r kengaydi`)} disabled={busy} className="btn !px-3 !py-1.5 text-[12px]">
+                  <button key={n} onClick={() => turnAction({ act: "scale", addSessions: n }, `+${n} parallel qo'ng'iroq → to'r kengaydi`)} disabled={busy} className="btn !px-3 !py-1.5 text-xs">
                     +{formatCount(n)}
                   </button>
                 ))}
               </div>
               <div className="mt-2 flex gap-2">
-                <input type="number" min={0} value={addSessions} onChange={(e) => setAddSessions(Number(e.target.value))} className="input !py-1.5 text-[12px]" />
-                <button onClick={() => turnAction({ act: "scale", addSessions }, `+${addSessions} qo'ng'iroq qo'shildi`)} disabled={busy} className="btn btn-primary !px-3 !py-1.5 text-[12px]">
+                <input type="number" min={0} value={addSessions} onChange={(e) => setAddSessions(Number(e.target.value))} className="input !py-1.5 text-xs" />
+                <button onClick={() => turnAction({ act: "scale", addSessions }, `+${addSessions} qo'ng'iroq qo'shildi`)} disabled={busy} className="btn btn-primary !px-3 !py-1.5 text-xs">
                   Qo'shish
                 </button>
               </div>
@@ -339,15 +339,15 @@ export function MediaGridClient({ initial, people }: { initial: TurnSnapshot; pe
 
             <div className="card overflow-hidden">
               <div className="flex items-center justify-between border-b px-3 py-2" style={{ borderColor: "var(--border)" }}>
-                <p className="text-[11px] font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Relay salomatligi (EWMA)</p>
+                <p className="text-xs font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Relay salomatligi (EWMA)</p>
                 <div className="flex gap-1.5">
-                  <button onClick={() => turnAction({ act: "ping" }, "Barcha relaylar ping qilindi")} disabled={busy} className="btn !px-2 !py-1 text-[11px]">Ping</button>
-                  <button onClick={() => turnAction({ act: "rebalance" }, "Qayta muvozanatlandi")} disabled={busy} className="btn !px-2 !py-1 text-[11px]">Balans</button>
+                  <button onClick={() => turnAction({ act: "ping" }, "Barcha relaylar ping qilindi")} disabled={busy} className="btn !px-2 !py-1 text-xs">Ping</button>
+                  <button onClick={() => turnAction({ act: "rebalance" }, "Qayta muvozanatlandi")} disabled={busy} className="btn !px-2 !py-1 text-xs">Balans</button>
                 </div>
               </div>
-              <table className="w-full text-left text-[11.5px]">
+              <table className="w-full text-left text-xs">
                 <thead style={{ background: "var(--surface-2)" }}>
-                  <tr className="text-[9.5px] uppercase tracking-[0.07em]" style={{ color: "var(--text-mute)" }}>
+                  <tr className="text-xs uppercase tracking-[0.07em]" style={{ color: "var(--text-mute)" }}>
                     <th className="px-3 py-2 font-bold">Relay</th>
                     <th className="px-3 py-2 font-bold">Score</th>
                     <th className="px-3 py-2 font-bold">EWMA</th>
@@ -360,17 +360,17 @@ export function MediaGridClient({ initial, people }: { initial: TurnSnapshot; pe
                     <tr key={r.id} className="border-t" style={{ borderColor: "var(--border)" }}>
                       <td className="px-3 py-2">
                         <p className="font-semibold">{r.city}</p>
-                        <p className="text-[9.5px]" style={{ color: "var(--text-mute)" }}>{r.zone} · {r.protocol}</p>
+                        <p className="text-xs" style={{ color: "var(--text-mute)" }}>{r.zone} · {r.protocol}</p>
                       </td>
-                      <td className="px-3 py-2 tabular-nums" style={{ color: r.score < 40 ? "#22c55e" : r.score < 80 ? "#ffb020" : "var(--danger)" }}>{Math.round(r.score)}</td>
+                      <td className="px-3 py-2 tabular-nums" style={{ color: r.score < 40 ? "var(--online)" : r.score < 80 ? "var(--warning)" : "var(--danger)" }}>{Math.round(r.score)}</td>
                       <td className="px-3 py-2 tabular-nums">{Math.round(r.ewmaRttMs || r.rttMs)}ms / {(r.ewmaLossPct || r.lossPct).toFixed(1)}%</td>
                       <td className="px-3 py-2 tabular-nums">{r.failures}</td>
                       <td className="px-3 py-2">
                         <div className="flex gap-1">
-                          <button onClick={() => turnAction({ act: "failover", id: r.id, reason: "qo'lda" }, `${r.city} → failover bajarildi`)} disabled={busy} className="btn !px-1.5 !py-0.5 text-[10px]" title="Failover">
+                          <button onClick={() => turnAction({ act: "failover", id: r.id, reason: "qo'lda" }, `${r.city} → failover bajarildi`)} disabled={busy} className="btn !px-1.5 !py-0.5 text-xs" title="Failover">
                             <Icon name="refresh" size={11} />
                           </button>
-                          <button onClick={() => turnAction({ act: r.status === "online" ? "drain" : "online", id: r.id }, r.status === "online" ? "Draining" : "Onlayn")} disabled={busy} className="btn !px-1.5 !py-0.5 text-[10px]" title="Drain/Online">
+                          <button onClick={() => turnAction({ act: r.status === "online" ? "drain" : "online", id: r.id }, r.status === "online" ? "Draining" : "Onlayn")} disabled={busy} className="btn !px-1.5 !py-0.5 text-xs" title="Drain/Online">
                             <Icon name={r.status === "online" ? "pause" : "play"} size={11} />
                           </button>
                         </div>
@@ -382,11 +382,11 @@ export function MediaGridClient({ initial, people }: { initial: TurnSnapshot; pe
             </div>
 
             <div className="card p-4">
-              <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Relay yuklamasi</p>
+              <p className="mb-3 text-xs font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Relay yuklamasi</p>
               <div className="space-y-2">
                 {snap.relays.slice(0, 9).map((r) => (
                   <div key={r.id}>
-                    <div className="mb-1 flex items-center justify-between text-[11.5px]">
+                    <div className="mb-1 flex items-center justify-between text-xs">
                       <span className="font-semibold">{r.city} <span style={{ color: "var(--text-mute)" }}>· {r.protocol}/{r.port}</span></span>
                       <span style={{ color: "var(--text-mute)" }}>{r.activeSessions}/{r.capacityConcurrent}</span>
                     </div>
@@ -404,18 +404,18 @@ export function MediaGridClient({ initial, people }: { initial: TurnSnapshot; pe
       {tab === "doctor" && (
         <div className="space-y-4">
           <div className="card flex flex-wrap items-center gap-4 p-5">
-            <button onClick={runDoctor} disabled={diagBusy} className="btn btn-primary !py-2.5 text-[13px]">
+            <button onClick={runDoctor} disabled={diagBusy} className="btn btn-primary !py-2.5 text-sm">
               <Icon name="shield" size={16} /> {diagBusy ? "Tekshirilmoqda…" : "MediaGrid Doktor — to'liq diagnostika"}
             </button>
             {diag && (
               <>
                 <div>
-                  <p className="font-display text-3xl font-bold" style={{ color: diag.score > 88 ? "#22c55e" : diag.score > 70 ? "#ffb020" : "var(--danger)" }}>{diag.score}</p>
-                  <p className="text-[10.5px] uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>yo'l baho</p>
+                  <p className="font-display text-3xl font-bold" style={{ color: diag.score > 88 ? "var(--online)" : diag.score > 70 ? "var(--warning)" : "var(--danger)" }}>{diag.score}</p>
+                  <p className="text-xs uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>yo'l baho</p>
                 </div>
                 <div>
-                  <p className="text-[13px] font-bold">{diag.verdict}</p>
-                  <p className="text-[11.5px]" style={{ color: "var(--text-dim)" }}>
+                  <p className="text-sm font-bold">{diag.verdict}</p>
+                  <p className="text-xs" style={{ color: "var(--text-dim)" }}>
                     {diag.engine} · o'rtacha sifat {diag.history.avgQuality}/100 · {diag.history.heals} tiklash · admission {diag.admission.state}
                   </p>
                 </div>
@@ -426,18 +426,18 @@ export function MediaGridClient({ initial, people }: { initial: TurnSnapshot; pe
           {diag && (
             <div className="grid gap-4 lg:grid-cols-2">
               <div className="card p-4">
-                <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Tanlangan relay va mandat</p>
-                <div className="space-y-1.5 text-[12px]">
+                <p className="mb-2 text-xs font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Tanlangan relay va mandat</p>
+                <div className="space-y-1.5 text-xs">
                   <p><b>{diag.selectedRelay?.name}</b> · {diag.selectedRelay?.city} ({diag.selectedRelay?.zone})</p>
                   <p style={{ color: "var(--text-dim)" }}>score {Math.round(diag.selectedRelay?.score ?? 0)} · EWMA {Math.round(diag.selectedRelay?.ewmaRttMs ?? 0)}ms / {(diag.selectedRelay?.ewmaLossPct ?? 0).toFixed(1)}%</p>
-                  <p className="font-mono text-[11px]" style={{ color: "var(--accent)" }}>{diag.credential?.algorithm} · TTL {diag.credential?.ttlSec}s · valid: {String(diag.credential?.valid)}</p>
-                  <p className="break-all font-mono text-[10.5px]" style={{ color: "var(--text-mute)" }}>{diag.credential?.username} → {diag.credential?.credential?.slice(0, 28)}…</p>
-                  <p className="break-all font-mono text-[10.5px]" style={{ color: "var(--text-mute)" }}>{diag.credential?.urls.join(" , ")}</p>
+                  <p className="font-mono text-xs" style={{ color: "var(--accent)" }}>{diag.credential?.algorithm} · TTL {diag.credential?.ttlSec}s · valid: {String(diag.credential?.valid)}</p>
+                  <p className="break-all font-mono text-xs" style={{ color: "var(--text-mute)" }}>{diag.credential?.username} → {diag.credential?.credential?.slice(0, 28)}…</p>
+                  <p className="break-all font-mono text-xs" style={{ color: "var(--text-mute)" }}>{diag.credential?.urls.join(" , ")}</p>
                 </div>
-                <p className="mb-2 mt-4 text-[11px] font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Tanlash matritsasi</p>
+                <p className="mb-2 mt-4 text-xs font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Tanlash matritsasi</p>
                 <div className="space-y-1">
                   {diag.matrix.map((m) => (
-                    <div key={m.id} className="flex items-center gap-2 text-[11.5px]">
+                    <div key={m.id} className="flex items-center gap-2 text-xs">
                       <span className="w-24 truncate">{m.city}</span>
                       <div className="h-1.5 flex-1 overflow-hidden rounded-full" style={{ background: "var(--surface-3)" }}>
                         <span className="block h-full rounded-full" style={{ width: `${Math.max(2, Math.min(100, 100 - m.score))}%`, background: m.eligible ? "var(--accent)" : "var(--danger)" }} />
@@ -449,27 +449,27 @@ export function MediaGridClient({ initial, people }: { initial: TurnSnapshot; pe
               </div>
 
               <div className="card p-4">
-                <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Muammolar va yechimlar</p>
-                {diag.issues.length === 0 && <p className="text-[12.5px]" style={{ color: "#22c55e" }}>Muammo topilmadi — yo'l to'liq sog'lom.</p>}
+                <p className="mb-2 text-xs font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Muammolar va yechimlar</p>
+                {diag.issues.length === 0 && <p className="text-xs" style={{ color: "var(--online)" }}>Muammo topilmadi — yo'l to'liq sog'lom.</p>}
                 <div className="space-y-2">
                   {diag.issues.map((iss, i) => (
                     <div key={iss} className="rounded-xl p-2.5" style={{ background: "var(--surface-2)" }}>
-                      <p className="text-[12px] font-semibold" style={{ color: "#ffb020" }}>! {iss}</p>
-                      {diag.fixes[i] && <p className="mt-0.5 text-[11.5px]" style={{ color: "var(--text-dim)" }}>→ {diag.fixes[i]}</p>}
+                      <p className="text-xs font-semibold" style={{ color: "var(--warning)" }}>! {iss}</p>
+                      {diag.fixes[i] && <p className="mt-0.5 text-xs" style={{ color: "var(--text-dim)" }}>→ {diag.fixes[i]}</p>}
                     </div>
                   ))}
                 </div>
-                <p className="mb-2 mt-4 text-[11px] font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Policy (L0→L4)</p>
-                <div className="space-y-1 text-[11.5px]" style={{ color: "var(--text-dim)" }}>
+                <p className="mb-2 mt-4 text-xs font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Policy (L0→L4)</p>
+                <div className="space-y-1 text-xs" style={{ color: "var(--text-dim)" }}>
                   {Object.entries(snap.policy ?? {}).map(([k, v]) => (
                     <p key={k}><b style={{ color: "var(--text)" }}>{k}</b> — {v.name}: {v.video} · {v.audio}</p>
                   ))}
                   <p className="mt-1">dwell {diag.policy.dwellMs}ms · eskalatsiya: {diag.policy.escalation} · de-eskalatsiya: {diag.policy.deescalation}</p>
                 </div>
-                <p className="mb-2 mt-4 text-[11px] font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Mijoz checklist</p>
-                <ul className="space-y-1 text-[11.5px]" style={{ color: "var(--text-dim)" }}>
+                <p className="mb-2 mt-4 text-xs font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Mijoz checklist</p>
+                <ul className="space-y-1 text-xs" style={{ color: "var(--text-dim)" }}>
                   {diag.clientChecklist.map((c) => (
-                    <li key={c} className="flex gap-2"><span className="mt-[6px] h-1 w-1 shrink-0 rounded-full" style={{ background: "var(--accent)" }} />{c}</li>
+                    <li key={c} className="flex gap-2"><span className="mt--2 h-1 w-1 shrink-0 rounded-full" style={{ background: "var(--accent)" }} />{c}</li>
                   ))}
                 </ul>
               </div>
@@ -479,7 +479,7 @@ export function MediaGridClient({ initial, people }: { initial: TurnSnapshot; pe
           {!diag && (
             <div className="card p-10 text-center">
               <p className="text-sm font-bold">Diagnostika boshlanmagan</p>
-              <p className="mt-1 text-[12px]" style={{ color: "var(--text-dim)" }}>
+              <p className="mt-1 text-xs" style={{ color: "var(--text-dim)" }}>
                 «MediaGrid Doktor» tugmasi mandat, relay tanlovi, admission, policy va tarixni bir yo'lda tekshiradi.
               </p>
             </div>
@@ -491,12 +491,12 @@ export function MediaGridClient({ initial, people }: { initial: TurnSnapshot; pe
         <div className="card overflow-hidden">
           <div className="flex items-center justify-between border-b px-4 py-3" style={{ borderColor: "var(--border)" }}>
             <p className="text-sm font-bold">Qo'ng'iroqlar tarixi va jonli seanslar</p>
-            <span className="chip !text-[10px]">{snap.sessions.length} yozuv</span>
+            <span className="chip !text-xs">{snap.sessions.length} yozuv</span>
           </div>
           <div className="scroll-thin overflow-x-auto">
-            <table className="w-full min-w-[880px] text-left text-[12.5px]">
+            <table className="w-full min-w--220 text-left text-xs">
               <thead style={{ background: "var(--surface-2)" }}>
-                <tr className="text-[10.5px] uppercase tracking-[0.08em]" style={{ color: "var(--text-mute)" }}>
+                <tr className="text-xs uppercase tracking-[0.08em]" style={{ color: "var(--text-mute)" }}>
                   <th className="px-4 py-3 font-bold">Seans</th>
                   <th className="px-4 py-3 font-bold">Turi</th>
                   <th className="px-4 py-3 font-bold">Relay</th>
@@ -512,32 +512,32 @@ export function MediaGridClient({ initial, people }: { initial: TurnSnapshot; pe
                 {snap.sessions.map((c) => (
                   <tr key={c.id} className="border-t" style={{ borderColor: "var(--border)" }}>
                     <td className="px-4 py-3">
-                      <p className="font-mono text-[11px]">{c.id.slice(0, 8)}…</p>
-                      <p className="text-[10.5px]" style={{ color: "var(--text-mute)" }}>{timeAgo(c.startedAt)}{c.endedAt ? ` · ${timeAgo(c.endedAt)}` : ""}</p>
+                      <p className="font-mono text-xs">{c.id.slice(0, 8)}…</p>
+                      <p className="text-xs" style={{ color: "var(--text-mute)" }}>{timeAgo(c.startedAt)}{c.endedAt ? ` · ${timeAgo(c.endedAt)}` : ""}</p>
                     </td>
                     <td className="px-4 py-3">{c.kind === "video" ? "video" : c.kind === "audio" ? "ovoz" : c.kind}</td>
-                    <td className="px-4 py-3 font-mono text-[11px]" style={{ color: "var(--text-dim)" }}>{c.relayId ?? "—"} <span className="opacity-60">{c.candidateType ? `(${c.candidateType})` : ""}</span></td>
+                    <td className="px-4 py-3 font-mono text-xs" style={{ color: "var(--text-dim)" }}>{c.relayId ?? "—"} <span className="opacity-60">{c.candidateType ? `(${c.candidateType})` : ""}</span></td>
                     <td className="px-4 py-3 tabular-nums">{c.avgRttMs} ms</td>
                     <td className="px-4 py-3 tabular-nums">{c.avgLossPct}%</td>
                     <td className="px-4 py-3 tabular-nums">{c.avgFps}</td>
                     <td className="px-4 py-3 tabular-nums">
                       <span style={{ color: c.heals > 0 ? "var(--accent)" : "var(--text-mute)" }}>{c.heals} heal</span>
-                      {c.restarts > 0 && <span className="ml-1 text-[10.5px]" style={{ color: "#ffb020" }}>{c.restarts} restart</span>}
+                      {c.restarts > 0 && <span className="ml-1 text-xs" style={{ color: "var(--warning)" }}>{c.restarts} restart</span>}
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
                         <div className="h-1.5 w-16 overflow-hidden rounded-full" style={{ background: "var(--surface-3)" }}>
-                          <span className="block h-full rounded-full" style={{ width: `${c.quality}%`, background: c.quality > 70 ? "var(--accent)" : c.quality > 40 ? "#ffb020" : "var(--danger)" }} />
+                          <span className="block h-full rounded-full" style={{ width: `${c.quality}%`, background: c.quality > 70 ? "var(--accent)" : c.quality > 40 ? "var(--warning)" : "var(--danger)" }} />
                         </div>
                         <span className="tabular-nums">{c.quality}</span>
                       </div>
                     </td>
                     <td className="px-4 py-3">
-                      <span className="flex items-center gap-1.5 text-[11.5px] font-semibold">
-                        <i className="h-1.5 w-1.5 rounded-full" style={{ background: c.status === "active" ? "#22c55e" : c.status === "ringing" ? "#ffb020" : "var(--text-mute)" }} />
+                      <span className="flex items-center gap-1.5 text-xs font-semibold">
+                        <i className="h-1.5 w-1.5 rounded-full" style={{ background: c.status === "active" ? "var(--online)" : c.status === "ringing" ? "var(--warning)" : "var(--text-mute)" }} />
                         {c.status === "active" ? "faol" : c.status === "ringing" ? "qo'ng'iroq" : c.status === "ended" ? "tugagan" : c.status}
                       </span>
-                      {c.endedReason && <span className="block text-[10px]" style={{ color: "var(--text-mute)" }}>{c.endedReason}</span>}
+                      {c.endedReason && <span className="block text-xs" style={{ color: "var(--text-mute)" }}>{c.endedReason}</span>}
                     </td>
                   </tr>
                 ))}
@@ -558,15 +558,15 @@ export function MediaGridClient({ initial, people }: { initial: TurnSnapshot; pe
         <div className="grid gap-4 lg:grid-cols-[1fr_360px]">
           <div className="card p-5">
             <h2 className="font-display text-lg font-bold">Ichki loopback diagnostika</h2>
-            <p className="mt-1 text-[12.5px]" style={{ color: "var(--text-dim)" }}>
+            <p className="mt-1 text-xs" style={{ color: "var(--text-dim)" }}>
               Bitta brauzerda ikkita haqiqiy RTCPeerConnection ulanadi va MediaGrid kuzatuvchisi (watchdog) real getStats() oqimini
               tahlil qiladi. Bu — «video muzlab qoldi, ovoz yo'q» holatlarini aniqlaydigan va davolaydigan mantiqning o'zi.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <button onClick={startLoopback} disabled={Boolean(loop)} className="btn btn-primary !py-2 text-[12.5px]">
+              <button onClick={startLoopback} disabled={Boolean(loop)} className="btn btn-primary !py-2 text-xs">
                 <Icon name="play" size={15} /> Sinovni boshlash
               </button>
-              <button onClick={stopLoopback} disabled={!loop} className="btn !py-2 text-[12.5px]">
+              <button onClick={stopLoopback} disabled={!loop} className="btn !py-2 text-xs">
                 <Icon name="close" size={15} /> To'xtatish
               </button>
             </div>
@@ -582,13 +582,13 @@ export function MediaGridClient({ initial, people }: { initial: TurnSnapshot; pe
                   ["Sifat", `${loop.q}/100`],
                 ].map(([k, v]) => (
                   <div key={k} className="rounded-xl px-3 py-2.5" style={{ background: "var(--surface-2)" }}>
-                    <p className="text-[10px] uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>{k}</p>
+                    <p className="text-xs uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>{k}</p>
                     <p className="font-display text-base font-bold">{v}</p>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="mt-4 rounded-xl px-3 py-6 text-center text-[12px]" style={{ background: "var(--surface-2)", color: "var(--text-mute)" }}>
+              <p className="mt-4 rounded-xl px-3 py-6 text-center text-xs" style={{ background: "var(--surface-2)", color: "var(--text-mute)" }}>
                 Sinov boshlanmagan. Kamera/mikrofonga ruxsat berganingizdan so'ng real o'lchovlar shu yerda chiqadi.
               </p>
             )}
@@ -601,8 +601,8 @@ export function MediaGridClient({ initial, people }: { initial: TurnSnapshot; pe
                 { t: "Adaptiv bitrate", d: "Har soniyada RTT/loss/jitter o'lchanadi, server maslahat (advice) qaytaradi: maxBitrate, maxFramerate, scaleResolutionDownBy, degradationPreference." },
               ].map((f) => (
                 <div key={f.t} className="rounded-xl p-3" style={{ background: "var(--surface-2)" }}>
-                  <p className="flex items-center gap-1.5 text-[13px] font-bold"><Icon name="shield" size={14} style={{ color: "var(--accent)" }} />{f.t}</p>
-                  <p className="mt-1 text-[11.5px] leading-relaxed" style={{ color: "var(--text-dim)" }}>{f.d}</p>
+                  <p className="flex items-center gap-1.5 text-sm font-bold"><Icon name="shield" size={14} style={{ color: "var(--accent)" }} />{f.t}</p>
+                  <p className="mt-1 text-xs leading-relaxed" style={{ color: "var(--text-dim)" }}>{f.d}</p>
                 </div>
               ))}
             </div>
@@ -610,14 +610,14 @@ export function MediaGridClient({ initial, people }: { initial: TurnSnapshot; pe
 
           <div className="space-y-4">
             <div className="card p-4">
-              <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Kim bilan sinash</p>
-              <div className="scroll-thin max-h-[320px] space-y-1.5 overflow-y-auto pr-1">
+              <p className="mb-3 text-xs font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Kim bilan sinash</p>
+              <div className="scroll-thin max-h--80 space-y-1.5 overflow-y-auto pr-1">
                 {people.map((p) => (
                   <div key={p.id} className="flex items-center gap-2.5 rounded-xl px-2 py-1.5" style={{ background: "var(--surface-2)" }}>
                     <Avatar name={p.name} src={p.avatarUrl} size={32} status={p.status} />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[12.5px] font-semibold">{p.name}</p>
-                      <p className="truncate text-[10px]" style={{ color: "var(--text-mute)" }}>@{p.username}</p>
+                      <p className="truncate text-xs font-semibold">{p.name}</p>
+                      <p className="truncate text-xs" style={{ color: "var(--text-mute)" }}>@{p.username}</p>
                     </div>
                     <button onClick={() => p.id !== user?.id && call.start(p, "audio")} disabled={p.id === user?.id} className="btn !px-2 !py-1.5" title="Ovozli qo'ng'iroq">
                       <Icon name="phone" size={14} />
@@ -628,17 +628,17 @@ export function MediaGridClient({ initial, people }: { initial: TurnSnapshot; pe
                   </div>
                 ))}
               </div>
-              <p className="mt-2 text-[10.5px]" style={{ color: "var(--text-mute)" }}>
+              <p className="mt-2 text-xs" style={{ color: "var(--text-mute)" }}>
                 Ikkinchi foydalanuvchi boshqa tab/qrilmada kirgan bo'lsa, qo'ng'iroq real ishlaydi — signal MediaGrid relaysi orqali o'tadi.
               </p>
             </div>
 
             {call.heals.length > 0 && (
               <div className="card p-4">
-                <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Tiklash jurnali</p>
+                <p className="mb-2 text-xs font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Tiklash jurnali</p>
                 <div className="scroll-thin max-h-52 space-y-1.5 overflow-y-auto">
                   {call.heals.map((h, i) => (
-                    <p key={i} className="text-[11px] leading-snug" style={{ color: h.severity === "critical" ? "var(--danger)" : h.severity === "warn" ? "#ffb020" : "var(--text-dim)" }}>
+                    <p key={i} className="text-xs leading-snug" style={{ color: h.severity === "critical" ? "var(--danger)" : h.severity === "warn" ? "var(--warning)" : "var(--text-dim)" }}>
                       · {h.text}
                     </p>
                   ))}
@@ -653,11 +653,11 @@ export function MediaGridClient({ initial, people }: { initial: TurnSnapshot; pe
         <div className="grid gap-4 lg:grid-cols-[1fr_360px]">
           <div className="card p-5">
             <h2 className="font-display text-lg font-bold">Ephemeral TURN mandati</h2>
-            <p className="mt-1 text-[12.5px]" style={{ color: "var(--text-dim)" }}>
+            <p className="mt-1 text-xs" style={{ color: "var(--text-dim)" }}>
               coturn <span className="font-mono">use-auth-secret</span> sxemasi bilan to'liq mos: HMAC-SHA1(sir, "expiry:userId") → base64.
               Sir faqat server tarafda (Cloudflare Workers Secret / GitHub Actions secret), mijozga hech qachon berilmaydi.
             </p>
-            <button onClick={issueCredentials} className="btn btn-primary mt-4 !py-2 text-[12.5px]">
+            <button onClick={issueCredentials} className="btn btn-primary mt-4 !py-2 text-xs">
               <Icon name="lock" size={15} /> Mandat chiqarish
             </button>
 
@@ -671,8 +671,8 @@ export function MediaGridClient({ initial, people }: { initial: TurnSnapshot; pe
                   ["amal qiladi", new Date(cred.expires * 1000).toLocaleString("uz-UZ")],
                 ].map(([k, v]) => (
                   <div key={k} className="rounded-xl px-3 py-2.5" style={{ background: "var(--surface-2)" }}>
-                    <p className="text-[10px] uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>{k}</p>
-                    <p className="break-all font-mono text-[12px]">{v}</p>
+                    <p className="text-xs uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>{k}</p>
+                    <p className="break-all font-mono text-xs">{v}</p>
                   </div>
                 ))}
               </div>
@@ -680,16 +680,16 @@ export function MediaGridClient({ initial, people }: { initial: TurnSnapshot; pe
           </div>
 
           <div className="card p-5">
-            <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Dvigatel konfiguratsiyasi</p>
-            <div className="space-y-2 text-[12px]">
+            <p className="mb-3 text-xs font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Dvigatel konfiguratsiyasi</p>
+            <div className="space-y-2 text-xs">
               {Object.entries(snap.config).map(([k, v]) => (
                 <div key={k} className="flex items-start justify-between gap-3 rounded-xl px-3 py-2" style={{ background: "var(--surface-2)" }}>
                   <span style={{ color: "var(--text-dim)" }}>{k}</span>
-                  <span className="text-right font-mono text-[11px]">{Array.isArray(v) ? v.join(" · ") : String(v)}</span>
+                  <span className="text-right font-mono text-xs">{Array.isArray(v) ? v.join(" · ") : String(v)}</span>
                 </div>
               ))}
             </div>
-            <p className="mt-3 text-[11px] leading-relaxed" style={{ color: "var(--text-mute)" }}>
+            <p className="mt-3 text-xs leading-relaxed" style={{ color: "var(--text-mute)" }}>
               TURN relaylari cheksiz masshtablanadi: har bir relay o'z navbatida Cloudflare edge konteynerida (UDP/TLS) ishlaydi, seans
               holati esa TiDB Cloud'da saqlanadi — shuning uchun bitta provayder limiti butun tizimni to'xtata olmaydi.
             </p>
@@ -709,10 +709,10 @@ export function MediaGridClient({ initial, people }: { initial: TurnSnapshot; pe
                 <Icon name={PROVIDER[c.p]?.icon ?? "cloud"} size={20} />
               </span>
               <h3 className="mt-3 text-base font-bold">{c.t}</h3>
-              <ul className="mt-3 space-y-2 text-[12.5px]" style={{ color: "var(--text-dim)" }}>
+              <ul className="mt-3 space-y-2 text-xs" style={{ color: "var(--text-dim)" }}>
                 {c.items.map((it) => (
                   <li key={it} className="flex gap-2">
-                    <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full" style={{ background: PROVIDER[c.p]?.color }} />
+                    <span className="mt--2 h-1 w-1 shrink-0 rounded-full" style={{ background: PROVIDER[c.p]?.color }} />
                     {it}
                   </li>
                 ))}
@@ -721,8 +721,8 @@ export function MediaGridClient({ initial, people }: { initial: TurnSnapshot; pe
           ))}
 
           <div className="card p-5 lg:col-span-3">
-            <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Qo'ng'iroq oqimi</p>
-            <div className="flex flex-wrap items-center gap-2 text-[12px]">
+            <p className="mb-3 text-xs font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Qo'ng'iroq oqimi</p>
+            <div className="flex flex-wrap items-center gap-2 text-xs">
               {["A: getUserMedia", "Worker: mandat", "TURN relay tanlash", "SDP offer → TiDB navbat", "B: signal poll", "ICE (host→srflx→relay)", "Media oqimi", "getStats → advice", "Self-heal / restart"].map((step, i, arr) => (
                 <span key={step} className="flex items-center gap-2">
                   <span className="rounded-xl px-3 py-2 font-semibold" style={{ background: "var(--surface-2)", border: "1px solid var(--border)" }}>{step}</span>
@@ -737,8 +737,8 @@ export function MediaGridClient({ initial, people }: { initial: TurnSnapshot; pe
                 ["Nima uchun limit yo'q", "Cloudflare TURN kvotasi o'rniga o'z relaylarimiz: yangi qo'ng'iroq yuklamasi oshganda relay to'ri avtomatik kengayadi."],
               ].map(([k, v]) => (
                 <div key={k} className="rounded-xl p-3" style={{ background: "var(--surface-2)" }}>
-                  <p className="text-[12.5px] font-bold">{k}</p>
-                  <p className="mt-1 text-[11.5px] leading-relaxed" style={{ color: "var(--text-dim)" }}>{v}</p>
+                  <p className="text-xs font-bold">{k}</p>
+                  <p className="mt-1 text-xs leading-relaxed" style={{ color: "var(--text-dim)" }}>{v}</p>
                 </div>
               ))}
             </div>
@@ -755,9 +755,9 @@ export function MediaGridClient({ initial, people }: { initial: TurnSnapshot; pe
               </span>
               <div>
                 <p className="font-display text-lg font-bold">{sel.city}</p>
-                <p className="font-mono text-[11px]" style={{ color: "var(--text-dim)" }}>{sel.transport}:{sel.host}:{sel.port}?transport={sel.protocol}</p>
+                <p className="font-mono text-xs" style={{ color: "var(--text-dim)" }}>{sel.transport}:{sel.host}:{sel.port}?transport={sel.protocol}</p>
               </div>
-              <span className="ml-auto chip" style={{ color: sel.status === "online" ? "#22c55e" : "#ffb020" }}>{sel.status}</span>
+              <span className="ml-auto chip" style={{ color: sel.status === "online" ? "var(--online)" : "var(--warning)" }}>{sel.status}</span>
             </div>
             <div className="grid grid-cols-2 gap-2">
               {[
@@ -772,17 +772,17 @@ export function MediaGridClient({ initial, people }: { initial: TurnSnapshot; pe
               ].map(([k, v]) => (
                 <div key={k} className="rounded-xl px-3 py-2" style={{ background: "var(--surface-2)" }}>
                   <p className="font-display text-base font-bold">{v}</p>
-                  <p className="text-[10px] uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>{k}</p>
+                  <p className="text-xs uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>{k}</p>
                 </div>
               ))}
             </div>
             <div className="flex gap-2">
-              <button onClick={() => { turnAction({ act: sel.status === "online" ? "drain" : "online", id: sel.id }, sel.status === "online" ? "Relay draining holatiga o'tkazildi" : "Relay yana onlayn"); setSel(null); }} className="btn flex-1 !py-2 text-[12.5px]">
+              <button onClick={() => { turnAction({ act: sel.status === "online" ? "drain" : "online", id: sel.id }, sel.status === "online" ? "Relay draining holatiga o'tkazildi" : "Relay yana onlayn"); setSel(null); }} className="btn flex-1 !py-2 text-xs">
                 <Icon name={sel.status === "online" ? "pause" : "play"} size={15} />
                 {sel.status === "online" ? "Draining" : "Onlayn qilish"}
               </button>
             </div>
-            <p className="rounded-xl px-3 py-2 font-mono text-[10.5px]" style={{ background: "var(--surface-2)", color: "var(--text-mute)" }}>
+            <p className="rounded-xl px-3 py-2 font-mono text-xs" style={{ background: "var(--surface-2)", color: "var(--text-mute)" }}>
               node.id={sel.id} · secret={String(snap.config.secretRef)} · hajm {formatBytes(sel.activeSessions * 1_200_000)}
             </p>
           </div>

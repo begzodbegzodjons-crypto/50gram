@@ -315,20 +315,20 @@ export function DiagnosticsClient() {
         <div>
           <h1 className="flex items-center gap-2 font-display text-2xl font-bold">
             Diagnostika
-            <span className="chip !text-[10px]" style={{ color: "var(--accent)" }}>{health?.version ?? "50gram"}</span>
+            <span className="chip !text-xs" style={{ color: "var(--accent)" }}>{health?.version ?? "50gram"}</span>
           </h1>
-          <p className="mt-1 max-w-2xl text-[13px]" style={{ color: "var(--text-dim)" }}>
+          <p className="mt-1 max-w-2xl text-sm" style={{ color: "var(--text-dim)" }}>
             Har bir modul alohida qutida tekshiriladi: xatolik yoki sekinlik boshqa modullarga ta'sir qilmaydi.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button onClick={() => setAuto((a) => !a)} className="btn !py-2 text-[12px]">
+          <button onClick={() => setAuto((a) => !a)} className="btn !py-2 text-xs">
             <Icon name={auto ? "pause" : "play"} size={14} /> {auto ? "Avto: yoqiq" : "Avto: o'chiq"}
           </button>
-          <button onClick={load} className="btn !py-2 text-[12px]">
+          <button onClick={load} className="btn !py-2 text-xs">
             <Icon name="refresh" size={14} /> Yangilash
           </button>
-          <button onClick={runSuite} disabled={running} className="btn btn-primary !py-2 text-[12px]">
+          <button onClick={runSuite} disabled={running} className="btn btn-primary !py-2 text-xs">
             <Icon name="bolt" size={14} /> {running ? "Tekshirilmoqda…" : "To'liq self-test (26)"}
           </button>
         </div>
@@ -339,8 +339,8 @@ export function DiagnosticsClient() {
           <span
             className="grid h-12 w-12 place-items-center rounded-2xl"
             style={{
-              background: health.status === "healthy" ? "color-mix(in srgb,#22c55e 16%, transparent)" : "color-mix(in srgb,#ffb020 18%, transparent)",
-              color: health.status === "healthy" ? "#22c55e" : "#ffb020",
+              background: health.status === "healthy" ? "color-mix(in srgb,var(--online) 16%, transparent)" : "color-mix(in srgb,var(--warning) 18%, transparent)",
+              color: health.status === "healthy" ? "var(--online)" : "var(--warning)",
             }}
           >
             <Icon name={health.status === "healthy" ? "shield" : "clock"} size={22} />
@@ -349,14 +349,14 @@ export function DiagnosticsClient() {
             <p className="font-display text-lg font-bold">
               {health.status === "healthy" ? "Barcha modullar sog'lom" : `${health.summary.failed.length} modulda muammo`}
             </p>
-            <p className="text-[12px]" style={{ color: "var(--text-dim)" }}>
+            <p className="text-xs" style={{ color: "var(--text-dim)" }}>
               {health.summary.healthy}/{health.summary.total} modul · izolyatsiya: {health.isolation} · uptime {health.uptimeSec}s
             </p>
           </div>
           {health.summary.failed.length > 0 && (
             <div className="ml-auto flex flex-wrap gap-1.5">
               {health.summary.failed.map((f) => (
-                <span key={f} className="chip !text-[10px]" style={{ color: "var(--danger)", borderColor: "color-mix(in srgb,var(--danger) 35%, transparent)" }}>{f}</span>
+                <span key={f} className="chip !text-xs" style={{ color: "var(--danger)", borderColor: "color-mix(in srgb,var(--danger) 35%, transparent)" }}>{f}</span>
               ))}
             </div>
           )}
@@ -367,7 +367,7 @@ export function DiagnosticsClient() {
         <div className="card mb-5 overflow-hidden">
           <div className="flex items-center justify-between border-b px-4 py-3" style={{ borderColor: "var(--border)" }}>
             <p className="text-sm font-bold">Self-test natijalari</p>
-            <span className="chip !text-[10px]" style={{ color: passed === results.length ? "#22c55e" : "var(--danger)" }}>
+            <span className="chip !text-xs" style={{ color: passed === results.length ? "var(--online)" : "var(--danger)" }}>
               {passed}/{results.length} muvaffaqiyatli
             </span>
           </div>
@@ -376,15 +376,15 @@ export function DiagnosticsClient() {
               <div key={r.name} className="flex items-center gap-2.5 px-4 py-2.5" style={{ background: "var(--surface)" }}>
                 <span
                   className="grid h-6 w-6 shrink-0 place-items-center rounded-full"
-                  style={{ background: r.ok ? "color-mix(in srgb,#22c55e 18%, transparent)" : "color-mix(in srgb,var(--danger) 18%, transparent)", color: r.ok ? "#22c55e" : "var(--danger)" }}
+                  style={{ background: r.ok ? "color-mix(in srgb,var(--online) 18%, transparent)" : "color-mix(in srgb,var(--danger) 18%, transparent)", color: r.ok ? "var(--online)" : "var(--danger)" }}
                 >
                   <Icon name={r.ok ? "check" : "close"} size={13} />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[12.5px] font-semibold">{r.name}</p>
-                  <p className="truncate text-[10.5px]" style={{ color: "var(--text-mute)" }}>{r.note}</p>
+                  <p className="truncate text-xs font-semibold">{r.name}</p>
+                  <p className="truncate text-xs" style={{ color: "var(--text-mute)" }}>{r.note}</p>
                 </div>
-                <span className="shrink-0 font-mono text-[10.5px]" style={{ color: "var(--text-dim)" }}>{r.ms}ms</span>
+                <span className="shrink-0 font-mono text-xs" style={{ color: "var(--text-dim)" }}>{r.ms}ms</span>
               </div>
             ))}
           </div>
@@ -396,27 +396,27 @@ export function DiagnosticsClient() {
         if (!list.length) return null;
         return (
           <section key={g} className="mb-5">
-            <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>
+            <p className="mb-2 text-xs font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>
               {g === "infrastructure" ? "Infratuzilma" : g === "account" ? "Hisob" : g === "messenger" ? "Messenger" : g === "social" ? "Ijtimoiy" : "Real vaqt"}
             </p>
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {list.map((m) => (
                 <div key={m.id} className="card p-4">
                   <div className="flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full" style={{ background: m.ok ? "#22c55e" : "var(--danger)" }} />
-                    <p className="text-[13px] font-bold">{m.name}</p>
-                    {m.critical && <span className="chip ml-auto !py-0 !text-[9px]">kritik</span>}
-                    <span className={`ml-auto font-mono text-[10.5px] ${m.critical ? "" : ""}`} style={{ color: "var(--text-mute)" }}>{m.ms}ms</span>
+                    <span className="h-2 w-2 rounded-full" style={{ background: m.ok ? "var(--online)" : "var(--danger)" }} />
+                    <p className="text-sm font-bold">{m.name}</p>
+                    {m.critical && <span className="chip ml-auto !py-0 !text-xs">kritik</span>}
+                    <span className={`ml-auto font-mono text-xs ${m.critical ? "" : ""}`} style={{ color: "var(--text-mute)" }}>{m.ms}ms</span>
                   </div>
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {Object.entries(m.detail ?? {}).map(([k, v]) => (
-                      <span key={k} className="chip !py-0.5 !text-[10px]">
+                      <span key={k} className="chip !py-0.5 !text-xs">
                         {k}: <b style={{ color: "var(--text)" }}>{String(v)}</b>
                       </span>
                     ))}
                   </div>
                   {m.error && (
-                    <p className="mt-2 rounded-lg px-2 py-1.5 font-mono text-[10.5px]" style={{ background: "color-mix(in srgb,var(--danger) 10%, transparent)", color: "var(--danger)" }}>
+                    <p className="mt-2 rounded-lg px-2 py-1.5 font-mono text-xs" style={{ background: "color-mix(in srgb,var(--danger) 10%, transparent)", color: "var(--danger)" }}>
                       {m.error.slice(0, 140)}
                     </p>
                   )}

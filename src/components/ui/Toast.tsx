@@ -23,7 +23,7 @@ export function Toast({ toast, onDismiss }: { toast: ToastItem; onDismiss?: (id:
       role="status"
       aria-live="polite"
       onClick={() => onDismiss?.(toast.id)}
-      className="pop pointer-events-auto flex w-full max-w-sm cursor-pointer items-center gap-3 rounded-md border bg-surface px-4 py-3 text-sm shadow-[var(--shadow-md)]"
+      className="pop pointer-events-auto flex w-full max-w-sm cursor-pointer items-center gap-3 rounded-md border bg-surface px-4 py-3 text-sm shadow-md"
       style={{ borderColor: err ? "color-mix(in srgb, var(--danger) 45%, transparent)" : "var(--border)" }}
     >
       <span
@@ -45,7 +45,7 @@ export function ToastViewport({ toasts, onDismiss }: { toasts: ToastItem[]; onDi
   if (toasts.length === 0) return null;
   return (
     <div
-      className="pointer-events-none fixed inset-x-0 bottom-4 z-[90] flex flex-col items-center gap-2 px-4 md:bottom-auto md:top-4"
+      className="pointer-events-none fixed inset-x-0 bottom-4 z-90 flex flex-col items-center gap-2 px-4 md:bottom-auto md:top-4"
       aria-live="polite"
     >
       {toasts.map((t) => (

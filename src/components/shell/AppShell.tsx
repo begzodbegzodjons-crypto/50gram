@@ -136,12 +136,12 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div
-      className="grid h-[100dvh] w-full overflow-hidden"
+      className="grid h-dvh w-full overflow-hidden"
       style={{ gridTemplateColumns: "auto minmax(0, 1fr)" }}
     >
       {/* RAIL — tablet 768–1023 va desktop 1024+ (72px) */}
       <aside
-        className="hidden md:flex w-[72px] shrink-0 flex-col items-center gap-1 border-r border-border py-4"
+        className="hidden md:flex w--18 shrink-0 flex-col items-center gap-1 border-r border-border py-4"
         style={{ background: "color-mix(in srgb, var(--bg-subtle) 70%, transparent)" }}
       >
         <Link href="/app/chats" className="mb-3 transition-transform hover:scale-105" title="50gram" aria-label="50gram — bosh sahifa">
@@ -167,7 +167,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Icon name={n.icon} size={21} />
               {n.key === "chats" && unread > 0 && <Badge count={unread} tone="danger" className="absolute right-1 top-1" />}
               <span
-                className="pointer-events-none absolute left-[56px] z-50 whitespace-nowrap rounded-sm border border-border bg-surface px-2 py-1 text-xs font-medium opacity-0 shadow-[var(--shadow-md)] transition-opacity group-hover:opacity-100"
+                className="pointer-events-none absolute left--14 z-50 whitespace-nowrap rounded-sm border border-border bg-surface px-2 py-1 text-xs font-medium opacity-0 shadow-md transition-opacity group-hover:opacity-100"
               >
                 {navLabel(n)}
               </span>
@@ -197,7 +197,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       {/* ASOSIY USTUN */}
-      <div className="flex h-[100dvh] min-w-0 flex-col">
+      <div className="flex h-dvh min-w-0 flex-col">
         {/* HEADER — mobil: 56px sticky, maksimal 2 ikonka; chat ochiq bo'lsa yashiriladi */}
         {!chatOpen && (
           <header
@@ -218,7 +218,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
             <button
               onClick={() => setPaletteOpen(true)}
-              className="btn btn-ghost hidden min-w-[240px] justify-start gap-2 !px-3 !py-2 text-sm font-normal md:flex"
+              className="btn btn-ghost hidden min-w--60 justify-start gap-2 !px-3 !py-2 text-sm font-normal md:flex"
               style={{ color: "var(--text-3)", border: "1px solid var(--border)" }}
               aria-label="Qidiruv: odam, chat, xabar, post"
             >
@@ -264,7 +264,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <Icon name="settings" size={20} />
                 </button>
                 {menuOpen && (
-                  <div className="card pop absolute right-0 top-12 z-[80] max-h-[70vh] w-60 overflow-y-auto scroll-thin shadow-[var(--shadow-lg)]">
+                  <div style={{ maxHeight: "70vh" }} className="card pop absolute right-0 top-12 z-80 w-60 overflow-y-auto scroll-thin shadow-lg">
                     {user && (
                       <div className="border-b border-border px-4 py-3">
                         <p className="flex items-center gap-1 text-sm font-semibold">
@@ -312,9 +312,10 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         {/* CONTENT — kenglik content-max bilan cheklanadi, markazda */}
         <main
-          className={`scroll-thin relative z-0 min-h-0 min-w-0 flex-1 overflow-x-clip overflow-y-auto ${chatOpen ? "" : "pb-[calc(var(--bottomnav-h)+env(safe-area-inset-bottom))] md:pb-0"}`}
+          className="scroll-thin relative z-0 min-h-0 min-w-0 flex-1 overflow-x-clip overflow-y-auto"
+          style={chatOpen ? undefined : { paddingBottom: "calc(var(--bottomnav-h) + env(safe-area-inset-bottom))" }}
         >
-          <div className="mx-auto flex h-full w-full max-w-full flex-col lg:max-w-[var(--content-max)]">
+          <div className="mx-auto flex h-full w-full max-w-full flex-col lg:max-w-content-max">
             {children}
           </div>
         </main>
@@ -331,7 +332,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             const on = n.action !== "search" && active === n.key;
             const label = n.key === "profile" ? "Profil" : n.key === "search" ? "Qidiruv" : translate(`nav.${n.key}` as DictKey, settings.language);
             const href = n.key === "profile" ? profileHref : n.href;
-            const cls = `relative flex min-h-[44px] flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors`;
+            const cls = `relative flex min-h--11 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-medium transition-colors`;
             if (n.action === "search") {
               return (
                 <button key={n.key} onClick={() => setPaletteOpen(true)} className={cls} style={{ color: "var(--text-3)" }} aria-label={label}>
@@ -355,8 +356,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* COMMAND PALETTE — ⌘K qidiruv */}
       {paletteOpen && (
-        <div className="fixed inset-0 z-[85] flex items-start justify-center bg-black/60 p-4 pt-[12vh] backdrop-blur-sm" onClick={() => setPaletteOpen(false)}>
-          <div className="card rise w-full max-w-xl overflow-hidden shadow-[var(--shadow-lg)]" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-85 flex items-start justify-center bg-black/60 p-4 backdrop-blur-sm" style={{ paddingTop: "12vh" }} onClick={() => setPaletteOpen(false)}>
+          <div className="card rise w-full max-w-xl overflow-hidden shadow-lg" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center gap-3 border-b border-border px-4 py-3">
               <Icon name="search" size={17} style={{ color: "var(--text-3)" }} />
               <input
@@ -370,7 +371,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               {searching && <span className="text-xs text-text-3">…</span>}
               <kbd className="rounded-sm border border-border px-1.5 py-0.5 text-xs text-text-3">ESC</kbd>
             </div>
-            <div className="scroll-thin max-h-[52vh] overflow-y-auto p-2">
+            <div className="scroll-thin overflow-y-auto p-2" style={{ maxHeight: "52vh" }}>
               {!results && !searching && (
                 <div className="px-3 py-8 text-center text-xs text-text-3">
                   Qidiruv natijalari shu yerda ko'rinadi. Masalan: <span className="font-semibold text-text-2">samarqand</span>,{" "}
@@ -433,7 +434,7 @@ function NotesPanel({
   onReadAll: () => void;
 }) {
   return (
-    <div className="card pop absolute right-0 top-12 z-[80] max-h-[70vh] w-[300px] overflow-y-auto scroll-thin shadow-[var(--shadow-lg)]">
+    <div style={{ maxHeight: "70vh" }} className="card pop absolute right-0 top-12 z-80 w-75 overflow-y-auto scroll-thin shadow-lg">
       <div className="flex items-center justify-between border-b border-border px-4 py-3">
         <p className="text-sm font-semibold">Bildirishnomalar</p>
         <div className="flex items-center gap-2">
@@ -448,7 +449,7 @@ function NotesPanel({
           </button>
         </div>
       </div>
-      <div className="scroll-thin max-h-[320px] overflow-y-auto">
+      <div className="scroll-thin max-h--80 overflow-y-auto">
         {notes.length === 0 && <p className="px-4 py-8 text-center text-xs text-text-3">Hozircha bo'sh</p>}
         {notes.map((n) => (
           <div key={n.id} className="flex gap-3 border-b border-border px-4 py-3 last:border-0">

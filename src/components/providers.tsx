@@ -68,13 +68,13 @@ function applyToDocument(s: Settings) {
 /* Urg'u rangi yorqin bo'lsa — to'q matn, to'q bo'lsa — oq matn (kontrast AA) */
 function inkFor(hex: string) {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
-  if (!m) return "#FFFFFF";
+  if (!m) return "rgb(255, 255, 255)";
   const h = m[1]!;
   const r = parseInt(h.slice(0, 2), 16) / 255;
   const g = parseInt(h.slice(2, 4), 16) / 255;
   const b = parseInt(h.slice(4, 6), 16) / 255;
   const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  return L > 0.55 ? "#04120e" : "#FFFFFF";
+  return L > 0.55 ? "rgb(4, 18, 14)" : "rgb(255, 255, 255)";
 }
 
 function mixAccent(hex: string) {
@@ -179,7 +179,7 @@ export function Avatar({
           padding: ring === "none" || !ring ? 0 : 2.5,
           background:
             ring === "story"
-              ? "conic-gradient(from 210deg, var(--accent), #ffb020, #ff5d73, #a06bff, var(--accent))"
+              ? "conic-gradient(from 210deg, var(--accent), var(--warning), var(--danger), var(--brand-github), var(--accent))"
               : ring === "accent"
                 ? "var(--accent)"
                 : "transparent",
@@ -190,11 +190,11 @@ export function Avatar({
           <img src={src} alt={name} className="h-full w-full rounded-full object-cover" loading="lazy" />
         ) : (
           <span
-            className="grid h-full w-full place-items-center rounded-full text-[0.42em] font-bold"
+            className="grid h-full w-full place-items-center rounded-full font-bold"
             style={{
               fontSize: size * 0.4,
               background: `linear-gradient(140deg, hsl(${hue} 70% 42%), hsl(${(hue + 48) % 360} 72% 30%))`,
-              color: "#fff",
+              color: "var(--on-media)",
             }}
           >
             {initials(name)}
@@ -208,7 +208,7 @@ export function Avatar({
             width: Math.max(9, size * 0.26),
             height: Math.max(9, size * 0.26),
             borderColor: "var(--surface)",
-            background: status === "online" ? "#22c55e" : status === "away" ? "#ffb020" : "var(--text-mute)",
+            background: status === "online" ? "var(--online)" : status === "away" ? "var(--warning)" : "var(--text-mute)",
           }}
         />
       )}
@@ -257,7 +257,7 @@ export function Segmented<T extends string>({
         <button
           key={o.value}
           onClick={() => onChange(o.value)}
-          className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg font-semibold transition-all ${size === "sm" ? "px-2.5 py-1 text-xs" : "px-3 py-1.5 text-[13px]"}`}
+          className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg font-semibold transition-all ${size === "sm" ? "px-2.5 py-1 text-xs" : "px-3 py-1.5 text-sm"}`}
           style={
             value === o.value
               ? { background: "var(--surface-3)", color: "var(--text)", boxShadow: "0 2px 10px rgba(0,0,0,.25)" }
@@ -330,13 +330,13 @@ export function Modal({
 
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/60 p-0 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm sm:items-center sm:p-6" onClick={onClose}>
+    <div style={{ paddingBottom: "env(safe-area-inset-bottom)" }} className="fixed inset-0 z-80 flex items-end justify-center bg-black/60 p-0 backdrop-blur-sm sm:items-center sm:p-6" onClick={onClose}>
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         tabIndex={-1}
-        className={`card rise max-h-[92vh] w-full ${wide ? "sm:max-w-3xl" : "sm:max-w-lg"} overflow-hidden shadow-[var(--shadow)] outline-none`}
+        style={{ maxHeight: "92vh" }} className={`card rise w-full ${wide ? "sm:max-w-3xl" : "sm:max-w-lg"} overflow-hidden shadow-lg outline-none`}
         onClick={(e) => e.stopPropagation()}
       >
         {title && (
@@ -347,7 +347,7 @@ export function Modal({
             </button>
           </div>
         )}
-        <div className="scroll-thin max-h-[68vh] overflow-y-auto px-5 py-4">{children}</div>
+        <div className="scroll-thin overflow-y-auto px-5 py-4" style={{ maxHeight: "68vh" }}>{children}</div>
         {footer && <div className="flex justify-end gap-2 border-t border-border px-5 py-3">{footer}</div>}
       </div>
     </div>
@@ -381,12 +381,12 @@ export function EmptyState({ icon = "sparkle", title, hint, action }: { icon?: P
 export function Stat({ label, value, hint, icon }: { label: string; value: ReactNode; hint?: string; icon?: Parameters<typeof Icon>[0]["name"] }) {
   return (
     <div className="card px-4 py-3">
-      <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: "var(--text-mute)" }}>
+      <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em]" style={{ color: "var(--text-mute)" }}>
         {icon && <Icon name={icon} size={13} />}
         {label}
       </div>
       <div className="mt-1 font-display text-2xl font-bold tabular-nums">{value}</div>
-      {hint && <div className="text-[11px]" style={{ color: "var(--text-dim)" }}>{hint}</div>}
+      {hint && <div className="text-xs" style={{ color: "var(--text-dim)" }}>{hint}</div>}
     </div>
   );
 }
@@ -394,7 +394,7 @@ export function Stat({ label, value, hint, icon }: { label: string; value: React
 export function Row({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b py-3 last:border-0" style={{ borderColor: "var(--border)" }}>
-      <div className="min-w-0 flex-1 basis-[180px]">
+      <div className="min-w-0 flex-1 basis--45">
         <p className="text-sm font-semibold">{title}</p>
         {hint && <p className="mt-0.5 text-xs" style={{ color: "var(--text-dim)" }}>{hint}</p>}
       </div>

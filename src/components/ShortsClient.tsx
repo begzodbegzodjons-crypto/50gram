@@ -126,7 +126,7 @@ export function ShortsClient({ initial }: { initial: PostDTO[] }) {
               <Icon name="shorts" size={26} />
             </span>
             <p className="mt-3 font-display text-lg font-bold">Hozircha short video yo'q</p>
-            <p className="mt-1 text-[12.5px]" style={{ color: "var(--text-dim)" }}>
+            <p className="mt-1 text-xs" style={{ color: "var(--text-dim)" }}>
               Birinchi short videoni siz joylang — barcha foydalanuvchilar lentasida va Shorts bo'limida ko'rinadi.
             </p>
             <button onClick={() => setCreateOpen(true)} className="btn btn-primary mt-4 w-full !py-2.5">
@@ -162,7 +162,7 @@ export function ShortsClient({ initial }: { initial: PostDTO[] }) {
               <span className="chip !bg-black/40 !text-white" style={{ borderColor: "rgba(255,255,255,.16)" }}>
                 <Icon name="shorts" size={12} /> Shorts
               </span>
-              <span className="text-[11px] text-white/70">{i + 1} / {items.length}</span>
+              <span className="text-xs text-white/70">{i + 1} / {items.length}</span>
               <button
                 onClick={() => setCreateOpen(true)}
                 className="ml-auto grid h-11 w-11 place-items-center rounded-full backdrop-blur"
@@ -226,7 +226,7 @@ export function ShortsClient({ initial }: { initial: PostDTO[] }) {
               </p>
               <p className="mt-1 line-clamp-2 text-sm" style={{ color: "var(--on-media)", maxWidth: "70%" }}>{p.caption}</p>
               {p.music && (
-                <p className="mt-2 flex items-center gap-1.5 text-[11px] text-white/70">
+                <p className="mt-2 flex items-center gap-1.5 text-xs text-white/70">
                   <Icon name="sparkle" size={11} /> {p.music} · {p.durationSec ?? 15}s
                 </p>
               )}
@@ -238,7 +238,7 @@ export function ShortsClient({ initial }: { initial: PostDTO[] }) {
             </div>
 
             {/* progress */}
-            <div className="absolute inset-x-0 bottom-0 h-[3px] bg-white/15">
+            <div className="absolute inset-x-0 bottom-0 h--1 bg-white/15">
               <span className="block h-full transition-all" style={{ width: i === activeIdx ? "100%" : "0%", background: "var(--accent)" }} />
             </div>
           </section>
@@ -247,7 +247,7 @@ export function ShortsClient({ initial }: { initial: PostDTO[] }) {
 
       <Modal open={createOpen} onClose={() => setCreateOpen(false)} title="Short video joylash">
         <div className="space-y-3">
-          <label className="btn w-full !py-2.5 text-[12.5px]">
+          <label className="btn w-full !py-2.5 text-xs">
             <Icon name="video" size={15} /> Video tanlash (telefoningizdan)
             <input
               type="file"
@@ -270,12 +270,12 @@ export function ShortsClient({ initial }: { initial: PostDTO[] }) {
               }}
             />
           </label>
-          {videoUrl && <video src={videoUrl} controls playsInline className="max-h-56 w-full rounded-xl" style={{ background: "#000" }} />}
-          <input className="input !py-2 text-[13px]" placeholder="Havola (https://….mp4) — ixtiyoriy" value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} />
-          <textarea className="input min-h-[64px] resize-none !py-2 text-[13px]" placeholder="Tavsif / hashtaglar (#trend)" value={cap} onChange={(e) => setCap(e.target.value)} />
-          <input className="input !py-2 text-[13px]" placeholder="Musiqa nomi (ixtiyoriy)" value={music} onChange={(e) => setMusic(e.target.value)} />
+          {videoUrl && <video src={videoUrl} controls playsInline className="max-h-56 w-full rounded-xl" style={{ background: "var(--overlay-bg)" }} />}
+          <input className="input !py-2 text-sm" placeholder="Havola (https://….mp4) — ixtiyoriy" value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} />
+          <textarea className="input min-h--16 resize-none !py-2 text-sm" placeholder="Tavsif / hashtaglar (#trend)" value={cap} onChange={(e) => setCap(e.target.value)} />
+          <input className="input !py-2 text-sm" placeholder="Musiqa nomi (ixtiyoriy)" value={music} onChange={(e) => setMusic(e.target.value)} />
           <div className="flex justify-end gap-2">
-            <button onClick={() => setCreateOpen(false)} className="btn !py-2 text-[12.5px]">Bekor qilish</button>
+            <button onClick={() => setCreateOpen(false)} className="btn !py-2 text-xs">Bekor qilish</button>
             <button
               onClick={async () => {
                 if (!videoUrl.trim()) return toast("Video tanlang", "err");
@@ -293,7 +293,7 @@ export function ShortsClient({ initial }: { initial: PostDTO[] }) {
                 }
               }}
               disabled={busy || !videoUrl.trim()}
-              className="btn btn-primary !py-2 text-[12.5px]"
+              className="btn btn-primary !py-2 text-xs"
             >
               <Icon name="send" size={15} /> Joylash
             </button>
@@ -310,9 +310,9 @@ export function ShortsClient({ initial }: { initial: PostDTO[] }) {
                 <div key={c.id} className="flex gap-2.5">
                   <Avatar name={c.user.name} src={c.user.avatarUrl} size={30} />
                   <div className="flex-1 rounded-2xl px-3 py-2" style={{ background: "var(--surface-2)" }}>
-                    <p className="text-[12px] font-bold">{c.user.name}</p>
-                    <p className="text-[12.5px]">{c.body}</p>
-                    <p className="mt-0.5 text-[10px]" style={{ color: "var(--text-mute)" }}>{timeAgo(c.createdAt)}</p>
+                    <p className="text-xs font-bold">{c.user.name}</p>
+                    <p className="text-xs">{c.body}</p>
+                    <p className="mt-0.5 text-xs" style={{ color: "var(--text-mute)" }}>{timeAgo(c.createdAt)}</p>
                   </div>
                 </div>
               ))}

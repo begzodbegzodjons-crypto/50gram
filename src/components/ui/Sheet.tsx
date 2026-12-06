@@ -25,7 +25,7 @@ export function Sheet({
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-[80] flex items-end justify-center bg-black/60 backdrop-blur-sm md:items-center md:p-6"
+      className="fixed inset-0 z-80 flex items-end justify-center bg-black/60 backdrop-blur-sm md:items-center md:p-6"
       style={{ transitionDuration: "var(--normal)" }}
       onClick={onClose}
     >
@@ -35,8 +35,8 @@ export function Sheet({
         aria-modal="true"
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className="rise flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-lg border border-border bg-surface shadow-[var(--shadow-lg)] outline-none md:rounded-lg"
-        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+        className="rise flex w-full max-w-lg flex-col overflow-hidden rounded-t-lg border border-border bg-surface shadow-lg outline-none md:rounded-lg"
+        style={{ maxHeight: "92dvh", paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         {title && (
           <div className="flex items-center justify-between gap-4 border-b border-border px-5 py-3">

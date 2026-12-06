@@ -118,10 +118,10 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
   const ss = String(left % 60).padStart(2, "0");
 
   return (
-    <div className="card w-full max-w-md p-5 shadow-[var(--shadow)] sm:p-7">
+    <div className="card w-full max-w-md p-5 shadow-lg sm:p-7">
       <Link href="/" className="mb-6 flex items-center gap-2.5">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo-50gram.png" alt="50gram" width={44} height={44} className="h-11 w-11 rounded-[12px] object-cover" />
+        <img src="/logo-50gram.png" alt="50gram" width={44} height={44} className="h-11 w-11 rounded-md object-cover" />
         <span className="font-display text-xl font-bold">
           gram<span style={{ color: "var(--accent)" }}>.</span>
         </span>
@@ -135,7 +135,7 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
           return (
             <div key={s} className="flex flex-1 items-center gap-2">
               <span
-                className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-bold"
+                className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-bold"
                 style={{ background: done ? "var(--accent)" : active ? "color-mix(in srgb,var(--accent) 22%, transparent)" : "var(--surface-2)", color: done ? "var(--accent-ink)" : active ? "var(--accent)" : "var(--text-mute)" }}
               >
                 {done ? <Icon name="check" size={12} /> : i + 1}
@@ -154,11 +154,11 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
           </p>
 
           <div className="mt-6">
-            <span className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em]" style={{ color: "var(--text-mute)" }}>
+            <span className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.08em]" style={{ color: "var(--text-mute)" }}>
               <Icon name="phone" size={12} /> Telefon raqam
             </span>
             <div className="flex gap-2">
-              <span className="grid h-[42px] shrink-0 place-items-center rounded-xl px-3 text-sm font-bold" style={{ background: "var(--surface-2)", border: "1px solid var(--border)" }}>
+              <span className="grid h--11 shrink-0 place-items-center rounded-xl px-3 text-sm font-bold" style={{ background: "var(--surface-2)", border: "1px solid var(--border)" }}>
                 🇺🇿 +998
               </span>
               <input
@@ -171,7 +171,7 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
                 onKeyDown={(e) => e.key === "Enter" && phone.replace(/\D/g, "").length >= 9 && sendCode()}
               />
             </div>
-            <p className="mt-1.5 text-[11px]" style={{ color: "var(--text-mute)" }}>
+            <p className="mt-1.5 text-xs" style={{ color: "var(--text-mute)" }}>
               Raqam faqat hisobingizni tiklash va kontaktlardan topish uchun ishlatiladi.
             </p>
           </div>
@@ -187,7 +187,7 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
 
       {step === "code" && (
         <>
-          <button onClick={() => setStep("phone")} className="btn btn-ghost mb-3 !px-2 !py-1 text-[12px]" style={{ color: "var(--text-dim)" }}>
+          <button onClick={() => setStep("phone")} className="btn btn-ghost mb-3 !px-2 !py-1 text-xs" style={{ color: "var(--text-dim)" }}>
             <Icon name="arrowLeft" size={14} /> Raqamni o'zgartirish
           </button>
           <h1 className="text-2xl font-bold">Kodni kiriting</h1>
@@ -200,36 +200,36 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
           {devCode && (
             <div
               className="pop mt-5 overflow-hidden rounded-2xl border-2"
-              style={{ borderColor: "#ff2d55", background: "linear-gradient(180deg, rgba(255,45,85,.12), rgba(255,45,85,.04))" }}
+              style={{ borderColor: "var(--danger)", background: "linear-gradient(180deg, rgba(255,45,85,.12), rgba(255,45,85,.04))" }}
             >
               <div className="flex items-center gap-2 border-b px-3 py-2" style={{ borderColor: "rgba(255,45,85,.3)" }}>
-                <span className="grid h-6 w-6 place-items-center rounded-md" style={{ background: "#ff2d55", color: "#fff" }}>
+                <span className="grid h-6 w-6 place-items-center rounded-md" style={{ background: "var(--danger)", color: "var(--on-media)" }}>
                   <Icon name="send" size={12} />
                 </span>
-                <span className="min-w-0 flex-1 truncate text-[10.5px] font-bold uppercase leading-tight tracking-[0.08em]" style={{ color: "#ff2d55" }}>
+                <span className="min-w-0 flex-1 truncate text-xs font-bold uppercase leading-tight tracking-[0.08em]" style={{ color: "var(--danger)" }}>
                   50gram · tasdiqlash kodi
                 </span>
-                <span className="hidden shrink-0 text-[10px] min-[400px]:block" style={{ color: "var(--text-mute)" }}>ilova ichida</span>
+                <span className="hidden shrink-0 text-xs min-[400px]:block" style={{ color: "var(--text-mute)" }}>ilova ichida</span>
               </div>
               <div className="px-3 py-4 text-center sm:px-4 sm:py-5">
-                <p className="text-[11px] font-semibold" style={{ color: "var(--text-dim)" }}>Tasdiqlash kodi</p>
+                <p className="text-xs font-semibold" style={{ color: "var(--text-dim)" }}>Tasdiqlash kodi</p>
                 <div
-                  className="mt-1 flex w-full select-all items-center justify-center gap-[0.06em] font-display font-bold leading-none"
-                  style={{ color: "#ff2d55", fontSize: "clamp(2rem, 12.5vw, 3.4rem)", textShadow: "0 0 34px rgba(255,45,85,.35)" }}
+                  className="mt-1 flex w-full select-all items-center justify-center font-display font-bold leading-none"
+                  style={{ color: "var(--danger)", fontSize: "clamp(2rem, 12.5vw, 3.4rem)", textShadow: "0 0 34px rgba(255,45,85,.35)", gap: "0.06em" }}
                   aria-label={`Tasdiqlash kodi ${devCode}`}
                 >
                   {devCode.split("").map((d, i) => (
                     <span key={i} className="tabular-nums">{d}</span>
                   ))}
                 </div>
-                <p className="mt-2 text-[10.5px] leading-snug" style={{ color: "var(--text-mute)" }}>
+                <p className="mt-2 text-xs leading-snug" style={{ color: "var(--text-mute)" }}>
                   SMS yuborilmaydi — kod shu yerda · {mm}:{ss} da bekor bo'ladi
                 </p>
               </div>
             </div>
           )}
 
-          <div className="mx-auto mt-5 flex w-full max-w-[320px] gap-1.5 px-0.5">
+          <div className="mx-auto mt-5 flex w-full max-w--80 gap-1.5 px-0.5">
             {digits.map((d, i) => (
               <input
                 key={i}
@@ -274,7 +274,7 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
             {!busy && <Icon name="check" size={16} />}
           </button>
 
-          <div className="mt-3 flex items-center justify-between text-[12px]">
+          <div className="mt-3 flex items-center justify-between text-xs">
             <span style={{ color: "var(--text-mute)" }}>Kod kelmadimi?</span>
             <button onClick={sendCode} disabled={busy || resendIn > 0} className="font-bold disabled:opacity-45" style={{ color: "var(--accent)" }}>
               {resendIn > 0 ? `${resendIn}s dan so'ng qayta` : "Qayta yuborish"}
@@ -292,14 +292,14 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
 
           <div className="mt-5 space-y-3.5">
             <label className="block">
-              <span className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em]" style={{ color: "var(--text-mute)" }}>
+              <span className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.08em]" style={{ color: "var(--text-mute)" }}>
                 <Icon name="users" size={12} /> Ism va familiya
               </span>
               <input className="input text-base" value={name} onChange={(e) => setName(e.target.value)} placeholder="Aziza Karimova" autoFocus />
             </label>
 
             <label className="block">
-              <span className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em]" style={{ color: "var(--text-mute)" }}>
+              <span className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.08em]" style={{ color: "var(--text-mute)" }}>
                 <Icon name="hash" size={12} /> Login (ixtiyoriy)
               </span>
               <div className="flex items-center gap-2">
@@ -314,7 +314,7 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
             </label>
 
             <div>
-              <span className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em]" style={{ color: "var(--text-mute)" }}>
+              <span className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.08em]" style={{ color: "var(--text-mute)" }}>
                 <Icon name="map" size={12} /> Shahar
               </span>
               <div className="no-bar flex gap-1.5 overflow-x-auto pb-1">
@@ -322,7 +322,7 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
                   <button
                     key={c}
                     onClick={() => setCity(c)}
-                    className="shrink-0 rounded-full px-3 py-1.5 text-[12px] font-semibold transition-colors"
+                    className="shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors"
                     style={city === c ? { background: "var(--accent)", color: "var(--accent-ink)" } : { background: "var(--surface-2)", color: "var(--text-dim)" }}
                   >
                     {c}
@@ -338,7 +338,7 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
             {busy ? "Yaratilmoqda…" : "Ro'yxatdan o'tish"}
             {!busy && <Icon name="sparkle" size={16} />}
           </button>
-          <p className="mt-3 text-center text-[11px]" style={{ color: "var(--text-mute)" }}>
+          <p className="mt-3 text-center text-xs" style={{ color: "var(--text-mute)" }}>
             {phonePretty} · tasdiqlangan raqam
           </p>
         </>
@@ -349,7 +349,7 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
 
 function ErrorNote({ text }: { text: string }) {
   return (
-    <p className="mt-4 flex items-center gap-2 rounded-xl px-3 py-2.5 text-[13px]" style={{ background: "color-mix(in srgb,var(--danger) 14%, transparent)", color: "var(--danger)" }}>
+    <p className="mt-4 flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm" style={{ background: "color-mix(in srgb,var(--danger) 14%, transparent)", color: "var(--danger)" }}>
       <Icon name="close" size={15} /> {text}
     </p>
   );

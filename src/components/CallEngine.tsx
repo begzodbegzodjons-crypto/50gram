@@ -1264,7 +1264,7 @@ function usePlayBlockedSetter() {
 }
 
 function Spark({ data, color, max }: { data: number[]; color: string; max: number }) {
-  if (data.length < 2) return <span className="text-[10px] opacity-50">—</span>;
+  if (data.length < 2) return <span className="text-xs opacity-50">—</span>;
   const w = 84;
   const h = 20;
   const pts = data
@@ -1281,9 +1281,9 @@ function QualityBars({ q }: { q: number }) {
   const bars = q > 80 ? 4 : q > 60 ? 3 : q > 35 ? 2 : 1;
   const color = q > 80 ? "var(--online)" : q > 55 ? "var(--accent)" : q > 30 ? "var(--warning)" : "var(--danger)";
   return (
-    <span className="flex items-end gap-[2px]" title={`Sifat ${q}/100`}>
+    <span className="flex items-end gap--1" title={`Sifat ${q}/100`}>
       {[6, 9, 12, 15].map((hh, i) => (
-        <span key={hh} className="w-[3px] rounded-sm" style={{ height: hh, background: i < bars ? color : "rgba(255,255,255,.22)" }} />
+        <span key={hh} className="w--1 rounded-sm" style={{ height: hh, background: i < bars ? color : "rgba(255,255,255,.22)" }} />
       ))}
     </span>
   );
@@ -1367,14 +1367,14 @@ function CallOverlay() {
   if (c.phase === "idle" || c.phase === "ended") {
     if (!c.resumable) return null;
     return (
-      <div className="fixed inset-x-0 top-3 z-[94] flex justify-center px-3">
-        <button onClick={c.resume} className="card pop flex items-center gap-3 px-4 py-2.5 shadow-[var(--shadow)]">
+      <div className="fixed inset-x-0 top-3 z-94 flex justify-center px-3">
+        <button onClick={c.resume} className="card pop flex items-center gap-3 px-4 py-2.5 shadow-lg">
           <span className="grid h-8 w-8 place-items-center rounded-full" style={{ background: "color-mix(in srgb,var(--accent) 20%, transparent)", color: "var(--accent)" }}>
             <Icon name="phone" size={15} />
           </span>
           <span className="text-left">
-            <span className="block text-[12.5px] font-bold">Qo'ng'iroq hali faol: {c.resumable.peer?.name ?? "suhbatdosh"}</span>
-            <span className="block text-[10.5px]" style={{ color: "var(--text-dim)" }}>Bosing — qayta ulanadi (resync)</span>
+            <span className="block text-xs font-bold">Qo'ng'iroq hali faol: {c.resumable.peer?.name ?? "suhbatdosh"}</span>
+            <span className="block text-xs" style={{ color: "var(--text-dim)" }}>Bosing — qayta ulanadi (resync)</span>
           </span>
           <Icon name="chevron" size={15} />
         </button>
@@ -1384,14 +1384,14 @@ function CallOverlay() {
 
   if (c.phase === "incoming") {
     return (
-      <div className="fixed inset-0 z-[96] grid place-items-center bg-black/75 p-5 backdrop-blur-md">
-        <div className="card rise w-full max-w-sm p-7 text-center shadow-[var(--shadow)]">
+      <div className="fixed inset-0 z-96 grid place-items-center bg-black/75 p-5 backdrop-blur-md">
+        <div className="card rise w-full max-w-sm p-7 text-center shadow-lg">
           <div className="relative mx-auto w-fit">
             <span className="pulsering absolute inset-0 rounded-full" />
             <Avatar name={c.peer?.name ?? ""} src={c.peer?.avatarUrl} size={92} ring="accent" />
           </div>
           <p className="mt-4 font-display text-xl font-bold">{c.peer?.name}</p>
-          <p className="text-[13px]" style={{ color: "var(--text-dim)" }}>Kiruvchi {c.kind === "video" ? "video" : "ovozli"} qo'ng'iroq</p>
+          <p className="text-sm" style={{ color: "var(--text-dim)" }}>Kiruvchi {c.kind === "video" ? "video" : "ovozli"} qo'ng'iroq</p>
           <div className="mt-6 flex justify-center gap-4">
             <button onClick={c.reject} className="grid h-14 w-14 place-items-center rounded-full text-white transition-transform hover:scale-105" style={{ background: "var(--danger)" }}>
               <Icon name="close" size={22} />
@@ -1400,7 +1400,7 @@ function CallOverlay() {
               <Icon name={c.kind === "video" ? "video" : "phone"} size={22} />
             </button>
           </div>
-          <p className="mt-4 text-[10.5px]" style={{ color: "var(--text-mute)" }}>Audio-first: tarmoq yomonlashsa ham ovoz uzilmaydi</p>
+          <p className="mt-4 text-xs" style={{ color: "var(--text-mute)" }}>Audio-first: tarmoq yomonlashsa ham ovoz uzilmaydi</p>
         </div>
       </div>
     );
@@ -1410,13 +1410,13 @@ function CallOverlay() {
 
   if (c.minimized) {
     return (
-      <button onClick={c.minimize} className="card fixed bottom-20 right-4 z-[95] flex items-center gap-2.5 px-3 py-2 shadow-[var(--shadow)] md:bottom-5">
+      <button onClick={c.minimize} className="card fixed bottom-20 right-4 z-95 flex items-center gap-2.5 px-3 py-2 shadow-lg md:bottom-5">
         <span className="grid h-8 w-8 place-items-center rounded-full" style={{ background: "color-mix(in srgb,var(--accent) 20%, transparent)", color: "var(--accent)" }}>
           <Icon name={c.kind === "video" ? "video" : "phone"} size={15} />
         </span>
         <span className="text-left">
-          <span className="block text-[12px] font-bold">{c.peer?.name}</span>
-          <span className="block text-[10px]" style={{ color: "var(--text-dim)" }}>
+          <span className="block text-xs font-bold">{c.peer?.name}</span>
+          <span className="block text-xs" style={{ color: "var(--text-dim)" }}>
             {c.phase === "live" ? fmtDuration(c.seconds) : "ulanmoqda…"} · {c.level}
           </span>
         </span>
@@ -1426,18 +1426,18 @@ function CallOverlay() {
   }
 
   return (
-    <div className="fixed inset-0 z-[95] overflow-hidden" style={{ background: "#05080b" }}>
+    <div className="fixed inset-0 z-95 overflow-hidden" style={{ background: "var(--overlay-bg)" }}>
       {videoVisible ? (
         <Video stream={c.remoteStream} className="absolute inset-0 h-full w-full object-cover" />
       ) : (
-        <div className="absolute inset-0 grid place-items-center" style={{ background: "radial-gradient(70% 60% at 50% 30%, color-mix(in srgb,var(--accent) 16%, #05080b), #05080b 75%)" }}>
+        <div className="absolute inset-0 grid place-items-center" style={{ background: "radial-gradient(70% 60% at 50% 30%, color-mix(in srgb,var(--accent) 16%, var(--overlay-bg)), var(--overlay-bg) 75%)" }}>
           <div className="relative grid place-items-center">
             {[0, 1, 2].map((i) => (
               <span key={i} className="spinslow absolute rounded-full border" style={{ width: 220 + i * 70, height: 220 + i * 70, borderColor: "color-mix(in srgb,var(--accent) 18%, transparent)", animationDuration: `${18 + i * 9}s` }} />
             ))}
             <Avatar name={c.peer?.name ?? ""} src={c.peer?.avatarUrl} size={132} />
             {c.advice?.audioOnly && (
-              <p className="absolute -bottom-9 whitespace-nowrap text-[11.5px] font-semibold text-white/85">Ovoz rejimi · video tiklanmoqda</p>
+              <p className="absolute -bottom-9 whitespace-nowrap text-xs font-semibold text-white/85">Ovoz rejimi · video tiklanmoqda</p>
             )}
           </div>
         </div>
@@ -1445,16 +1445,16 @@ function CallOverlay() {
 
       <div className="absolute inset-x-0 top-0 flex flex-wrap items-center gap-2 p-4" style={{ background: "linear-gradient(180deg, rgba(0,0,0,.62), transparent)" }}>
         <div className="min-w-0">
-          <p className="flex items-center gap-2 truncate text-[15px] font-bold text-white">
+          <p className="flex items-center gap-2 truncate text-base font-bold text-white">
             {c.peer?.name ?? "Qo'ng'iroq"}
-            <span className="rounded-full px-2 py-0.5 text-[10px] font-semibold" style={{ background: "rgba(255,255,255,.16)" }}>
+            <span className="rounded-full px-2 py-0.5 text-xs font-semibold" style={{ background: "rgba(255,255,255,.16)" }}>
               {c.kind === "video" ? "VIDEO" : "OVOZ"}
             </span>
-            <span className="rounded-full px-2 py-0.5 text-[10px] font-bold" style={{ background: `${LEVEL_COLOR[c.level]}22`, color: LEVEL_COLOR[c.level] }}>
+            <span className="rounded-full px-2 py-0.5 text-xs font-bold" style={{ background: `${LEVEL_COLOR[c.level]}22`, color: LEVEL_COLOR[c.level] }}>
               {c.level} · {LEVEL_TEXT[c.level]}
             </span>
           </p>
-          <p className="text-[11px] text-white/70">
+          <p className="text-xs text-white/70">
             {waiting ? "Ulanmoqda…" : fmtDuration(c.seconds)} · {c.stats.relay} · {c.stats.candidateType}
           </p>
         </div>
@@ -1485,8 +1485,8 @@ function CallOverlay() {
       {c.playBlocked && (
         <button
           onClick={c.unlockMedia}
-          className="absolute inset-x-0 top-1/2 z-20 mx-auto w-fit -translate-y-1/2 rounded-2xl px-5 py-3 text-[13px] font-bold text-white shadow-xl"
-          style={{ background: "color-mix(in srgb,var(--accent) 85%, #000)" , color: "var(--accent-ink)" }}
+          className="absolute inset-x-0 top-1/2 z-20 mx-auto w-fit -translate-y-1/2 rounded-2xl px-5 py-3 text-sm font-bold text-white shadow-xl"
+          style={{ background: "color-mix(in srgb, var(--accent) 85%, var(--overlay-bg))", color: "var(--accent-ink)" }}
         >
           ▶ Bosing — ovoz va video ochiladi
         </button>
@@ -1494,12 +1494,12 @@ function CallOverlay() {
 
       {c.localStream && (
         <div
-          className="absolute touch-none overflow-hidden rounded-md border shadow-[var(--shadow-lg)]"
+          className="absolute touch-none overflow-hidden rounded-md border shadow-lg"
           style={{
             width: LP_W,
             height: LP_H,
             borderColor: "var(--on-media-scrim)",
-            background: "#0b1015",
+            background: "var(--overlay-bg-2)",
             ...(lpPos ? { left: lpPos.left, top: lpPos.top } : { right: 16, top: 96 }),
           }}
           onPointerDown={onLpPointerDown}
@@ -1522,21 +1522,21 @@ function CallOverlay() {
       )}
 
       {showHud && (
-        <aside className="absolute left-4 top-24 hidden w-[286px] flex-col gap-2 rounded-2xl p-3 text-[11px] text-white lg:flex" style={{ background: "rgba(8,12,16,.8)", border: "1px solid rgba(255,255,255,.1)" }}>
-          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.09em]" style={{ color: "var(--accent)" }}>
+        <aside className="absolute left-4 top-24 hidden w--72 flex-col gap-2 rounded-2xl p-3 text-xs text-white lg:flex" style={{ background: "rgba(8,12,16,.8)", border: "1px solid rgba(255,255,255,.1)" }}>
+          <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.09em]" style={{ color: "var(--accent)" }}>
             <Icon name="bolt" size={12} /> MediaGrid diagnostika
           </p>
           <div className="flex items-center justify-between gap-2">
             <span className="text-white/60">RTT</span>
             <span className="flex items-center gap-2">
-              <Spark data={c.spark.rtt} color="#22d3ee" max={400} />
+              <Spark data={c.spark.rtt} color="var(--accent-2)" max={400} />
               <b className="font-mono">{c.stats.rtt}ms</b>
             </span>
           </div>
           <div className="flex items-center justify-between gap-2">
             <span className="text-white/60">Yo'qotish</span>
             <span className="flex items-center gap-2">
-              <Spark data={c.spark.loss} color="#ff5d73" max={15} />
+              <Spark data={c.spark.loss} color="var(--danger)" max={15} />
               <b className="font-mono">{c.stats.loss}%</b>
             </span>
           </div>
@@ -1557,17 +1557,17 @@ function CallOverlay() {
             </div>
           ))}
           <div className="mt-1 rounded-xl p-2" style={{ background: "rgba(255,255,255,.07)" }}>
-            <p className="font-semibold" style={{ color: c.advice?.severity === "critical" ? "#ff8a9b" : c.advice?.severity === "warn" ? "#ffcf7a" : "#8ef0d3" }}>
+            <p className="font-semibold" style={{ color: c.advice?.severity === "critical" ? "var(--danger)" : c.advice?.severity === "warn" ? "var(--warning)" : "var(--online)" }}>
               {c.advice?.reason ?? "Kuzatilmoqda…"}
             </p>
-            <p className="mt-1 text-[10px] text-white/55">
+            <p className="mt-1 text-xs text-white/55">
               Policy: {c.level} · audio {c.advice?.audioPriority ? "ustuvor" : "oddiy"} · video {c.advice?.maxVideoKbps ?? 1400} kbps
             </p>
           </div>
           {c.heals.length > 0 && (
             <div className="scroll-thin max-h-28 space-y-1 overflow-y-auto pr-1">
               {c.heals.map((h, i) => (
-                <p key={i} className="text-[10px] leading-snug" style={{ color: h.severity === "critical" ? "#ff8a9b" : h.severity === "warn" ? "#ffcf7a" : "rgba(255,255,255,.6)" }}>
+                <p key={i} className="text-xs leading-snug" style={{ color: h.severity === "critical" ? "var(--danger)" : h.severity === "warn" ? "var(--warning)" : "rgba(255,255,255,.6)" }}>
                   · {h.text}
                 </p>
               ))}
