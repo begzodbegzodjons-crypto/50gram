@@ -41,6 +41,8 @@ type AppCtx = {
   setQuery: (q: string) => void;
   chatOpen: boolean;
   setChatOpen: (v: boolean) => void;
+  openSearch: () => void;
+  setSearchOpener: (fn: () => void) => void;
 };
 
 const Ctx = createContext<AppCtx | null>(null);
@@ -83,7 +85,14 @@ export function AppProvider({ user, children }: { user: SessionUser | null; chil
   const [nav, setNav] = useState("chats");
   const [query, setQuery] = useState("");
   const [chatOpen, setChatOpen] = useState(false);
+  const searchListener = useRef<(() => void) | null>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const openSearch = useCallback(() => {
+    searchListener.current?.();
+  }, []);
+  const setSearchOpener = useCallback((fn: () => void) => {
+    searchListener.current = fn;
+  }, []);
 
   useEffect(() => {
     applyToDocument(settings);
@@ -128,8 +137,8 @@ export function AppProvider({ user, children }: { user: SessionUser | null; chil
   const dismiss = useCallback((id: number) => setToasts((t) => t.filter((x) => x.id !== id)), []);
 
   const value = useMemo<AppCtx>(
-    () => ({ user: me, setUser: setMe, settings, update, saveProfile, toast, toasts, dismiss, nav, setNav, query, setQuery, chatOpen, setChatOpen }),
-    [me, settings, update, saveProfile, toast, toasts, dismiss, nav, query, chatOpen],
+    () => ({ user: me, setUser: setMe, settings, update, saveProfile, toast, toasts, dismiss, nav, setNav, query, setQuery, chatOpen, setChatOpen, openSearch, setSearchOpener }),
+    [me, settings, update, saveProfile, toast, toasts, dismiss, nav, query, chatOpen, openSearch, setSearchOpener],
   );
 
   return (

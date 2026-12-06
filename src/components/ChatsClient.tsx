@@ -14,6 +14,9 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { IconButton } from "@/components/ui/IconButton";
 import { Menu } from "@/components/ui/Menu";
 import { Textarea } from "@/components/ui/Textarea";
+import { ChatRow } from "@/components/ui/ChatRow";
+import { ContextMenu } from "@/components/ui/ContextMenu";
+import { BottomSheet } from "@/components/ui/BottomSheet";
 import { api, clockTime, dayLabel, formatCount, timeAgo } from "@/lib/client";
 import { useCall } from "@/components/CallEngine";
 import type { ChatDTO, MessageDTO, UserLite } from "@/lib/types";
@@ -74,7 +77,7 @@ async function uploadMedia(f: File): Promise<string> {
 export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
   const params = useSearchParams();
   const router = useRouter();
-  const { user, toast, settings, setChatOpen } = useApp();
+  const { user, toast, settings, setChatOpen, openSearch } = useApp();
   const callEngine = useCall();
   const [chats, setChats] = useState<ChatDTO[]>([]);
   const [sugg, setSugg] = useState<Suggestion[]>(suggestions ?? []);
@@ -83,7 +86,7 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
   const [messages, setMessages] = useState<MessageDTO[]>([]);
   const [draft, setDraft] = useState("");
   const [reply, setReply] = useState<MessageDTO | null>(null);
-  const [filter, setFilter] = useState<"all" | "unread" | "groups" | "channels">("all");
+  const [filter, setFilter] = useState<"all" | "unread" | "direct" | "groups" | "channels">("all");
   const [search, setSearch] = useState("");
   const [composer, setComposer] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
@@ -104,7 +107,10 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
     return () => setChatOpen(false);
   }, [activeId, setChatOpen]);
 
-  /* TASK 4 — context menu: mobil long-press va desktop right-click bir xil menyu */
+  /* TASK 4 — yangi chat sheet + swipe + context menu */
+  const [newChatOpen, setNewChatOpen] = useState(false);
+  const [revealedId, setRevealedId] = useState<string | null>(null);
+  const swipeStart = useRef<{ x: number; chatId: string } | null>(null);
   const [ctx, setCtx] = useState<{ chat: ChatDTO; x: number; y: number } | null>(null);
   const ctxRef = useRef<HTMLDivElement | null>(null);
   const lpTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -180,13 +186,40 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
     }
   }
 
-  function ctxItems(chat: ChatDTO) {
-    return [
-      { icon: "pin" as IconName, label: chat.pinned ? "Qadamdan chiqarish" : "Qadash", onClick: () => chatAction(chat, chat.pinned ? "unpin" : "pin") },
-      { icon: "mute" as IconName, label: chat.muted ? "Ovozni yoqish" : "Ovozni o'chirish", onClick: () => chatAction(chat, chat.muted ? "unmute" : "mute") },
-      { icon: "refresh" as IconName, label: "Tarixni tozalash", onClick: () => clearHistory(chat) },
-      { icon: "trash" as IconName, label: chat.type === "direct" ? "Chatni o'chirish" : chat.type === "group" ? "Guruhni tark etish" : "Kanaldan chiqish", danger: true, onClick: () => removeChat(chat) },
-    ];
+  function inviteFriend() {
+    const link = user?.username ? `https://50gram.uz/u/${user.username}` : "https://50gram.uz";
+    const text = `Men 50gram'daman. Shu yerda yozing: ${link}`;
+    if (navigator.share) {
+      navigator.share({ title: "50gram", text, url: link }).catch(() => undefined);
+    } else {
+      navigator.clipboard?.writeText(text).then(
+        () => toast("Havola nusxalandi", "ok"),
+        () => toast("Havolani nusxalab bo'lmadi", "err"),
+      );
+    }
+  }
+
+  /* Swipe: chapga — amallar ochiladi; o'ngga — qadash */
+  function startSwipe(e: React.TouchEvent, chat: ChatDTO) {
+    const t = e.touches[0];
+    if (!t) return;
+    swipeStart.current = { x: t.clientX, chatId: chat.id };
+  }
+  function moveSwipe(e: React.TouchEvent, chat: ChatDTO) {
+    const st = swipeStart.current;
+    if (!st || st.chatId !== chat.id) return;
+    const t = e.touches[0];
+    if (!t) return;
+    const dx = t.clientX - st.x;
+    if (dx < -80) setRevealedId(chat.id);
+    if (dx > 80) {
+      setRevealedId(null);
+      swipeStart.current = null;
+      void chatAction(chat, chat.pinned ? "unpin" : "pin");
+    }
+  }
+  function endSwipe() {
+    swipeStart.current = null;
   }
 
   const loadChats = useCallback(async () => {
@@ -254,6 +287,7 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
   const visibleChats = useMemo(() => {
     let list = chats;
     if (filter === "unread") list = list.filter((c) => c.unread > 0);
+    if (filter === "direct") list = list.filter((c) => c.type === "direct");
     if (filter === "groups") list = list.filter((c) => c.type === "group");
     if (filter === "channels") list = list.filter((c) => c.type === "channel");
     if (search.trim()) {
@@ -376,35 +410,41 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
 
   return (
     <div className="flex h-full">
-      {/* CHAT LIST — TASK 4: ListItem, 72px qatorlar, context menu */}
-      <section className={`list-w flex shrink-0 flex-col border-r border-border ${activeId ? "hidden md:flex" : "flex"}`} style={{ background: "color-mix(in srgb, var(--bg-subtle) 45%, transparent)" }}>
-        <div className="flex min-h-14 items-center gap-2 px-4 pb-2 pt-3">
-          <h1 className="text-xl font-medium">Chatlar</h1>
-          <span className="chip">{visibleChats.length}</span>
-          <Button variant="primary" size="md" className="ml-auto !rounded-full !px-3" onClick={() => setCreateOpen(true)} aria-label="Guruh yoki kanal yaratish" title="Guruh yoki kanal yaratish">
-            <Icon name="plus" size={16} />
+      {/* CHAT LIST — TASK 4: WhatsApp uslubi */}
+      <section className={`list-w relative flex shrink-0 flex-col border-r border-border ${activeId ? "hidden md:flex" : "flex"}`} style={{ background: "var(--bg)" }}>
+        {/* 1. Header: "50gram" + qidiruv + yangi xabar */}
+        <div className="flex min-h-14 shrink-0 items-center gap-1 px-3" style={{ height: "var(--header-h)", background: "var(--bg-subtle)" }}>
+          <h1 className="min-w-0 flex-1 truncate t-title">50gram</h1>
+          <IconButton icon="search" label="Qidirish" onClick={openSearch} />
+          <IconButton icon="plus" label="Yangi xabar" className="md:hidden" onClick={() => setNewChatOpen(true)} />
+          <Button variant="secondary" size="md" className="hidden md:inline-flex" onClick={() => setNewChatOpen(true)}>
+            <Icon name="plus" size={15} /> Yangi chat
           </Button>
         </div>
 
-        <div className="px-4 pb-2">
-          <Input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Chat qidirish"
-            aria-label="Chat qidirish"
-            leading={<Icon name="search" size={15} />}
-          />
-        </div>
+        {/* 2. Qo'ng'iroqlar qatori */}
+        <button
+          onClick={() => router.push("/app/chats/calls")}
+          className="flex min-h-11 items-center gap-3 border-b border-border px-4 text-left transition-colors hover:bg-bg-subtle"
+          style={{ transitionDuration: "var(--fast)" }}
+        >
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface-2 text-text-2">
+            <Icon name="phone" size={19} />
+          </span>
+          <span className="min-w-0 flex-1 t-label text-text-2">Qo&apos;ng&apos;iroqlar</span>
+          <Icon name="chevron" size={14} className="shrink-0 text-text-3" />
+        </button>
 
-        <div className="no-bar flex gap-1.5 overflow-x-auto px-4 pb-2">
-          {([["all", "Barchasi"], ["unread", "O'qilmagan"], ["groups", "Guruhlar"], ["channels", "Kanallar"]] as const).map(([k, label]) => (
+        {/* 3. Filtr chips (36px, r-full; tegish maydoni 44px) */}
+        <div className="no-bar flex shrink-0 gap-1.5 overflow-x-auto px-3 py-2">
+          {([["all", "Hammasi"], ["unread", "O'qilmagan"], ["direct", "Shaxsiy"], ["groups", "Guruhlar"], ["channels", "Kanallar"]] as const).map(([k, label]) => (
             <button
               key={k}
               onClick={() => setFilter(k)}
-              className={`grid min-h-11 min-w-11 shrink-0 place-items-center rounded-full px-3 text-xs font-medium transition-colors`}
+              className={`grid h-11 min-w-11 shrink-0 place-items-center rounded-full px-3 py-1 t-label font-medium transition-colors`}
               style={{
                 background: filter === k ? "var(--brand-soft)" : "var(--surface-2)",
-                color: filter === k ? "var(--brand)" : "var(--text-2)",
+                color: filter === k ? "var(--brand-dark)" : "var(--text-2)",
                 transitionDuration: "var(--fast)",
               }}
               aria-pressed={filter === k}
@@ -414,12 +454,13 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
           ))}
         </div>
 
-        <div className="scroll-thin min-h-0 flex-1 overflow-y-auto px-1 pb-4">
+        {/* 5. Ro'yxat */}
+        <div className="scroll-thin relative min-h-0 flex-1 overflow-y-auto">
           {loading && (
             <div aria-hidden="true">
-              {Array.from({ length: 6 }).map((_, i) => (
+              {Array.from({ length: 7 }).map((_, i) => (
                 <div key={i} className="flex items-center gap-3 px-3 py-3">
-                  <Skeleton shape="avatar" className="h-12 w-12" />
+                  <Skeleton shape="circle" className="h-12 w-12" />
                   <span className="flex min-w-0 flex-1 flex-col gap-2">
                     <Skeleton className="w-1/3" />
                     <Skeleton className="w-2/3" />
@@ -434,74 +475,77 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
               icon="chat"
               title="Hali chat yo'q"
               hint="Biror odam bilan suhbatni boshlang."
-              action={<Button variant="primary" onClick={() => router.push("/app/people")}>Odam qidirish</Button>}
+              action={
+                <div className="flex flex-wrap justify-center gap-2">
+                  <Button variant="primary" onClick={() => router.push("/app/people")}>Odam qidirish</Button>
+                  <Button variant="secondary" onClick={inviteFriend}>Do&apos;stni taklif qilish</Button>
+                </div>
+              }
             />
           )}
           {!loading && visibleChats.length === 0 && chats.length > 0 && (
-            <div className="px-4 py-10 text-center text-sm text-text-3">Bu filtrda chat yo'q</div>
+            <div className="px-4 py-10 text-center t-label text-text-3">Bu filtrda chat yo&apos;q</div>
           )}
 
           {visibleChats.map((c) => {
             const on = c.id === activeId;
             const pv = previewOf(c, user?.id);
+            const revealed = revealedId === c.id;
             return (
-              <ListItem
-                key={c.id}
-                className={`py-3 ${c.pinned && !on ? "bg-surface-2" : ""}`}
-                active={on}
-                onClick={() => setActiveId(c.id)}
-                onContextMenu={(e) => openCtx(e, c)}
-                onTouchStart={(t) => startLongPress(t, c)}
-                onTouchEnd={cancelLongPress}
-                onTouchMove={cancelLongPress}
-                aria-label={`Chat: ${c.title}`}
-                avatar={
-                  <span className="relative shrink-0">
-                    <Avatar name={c.title} src={c.avatarUrl} size={48} online={c.type === "direct" ? c.peer?.status === "online" : undefined} />
-                    {c.type === "group" && (
-                      <span className="absolute -bottom-0.5 -right-0.5 grid h-4 w-4 place-items-center rounded-full bg-surface-2 text-brand">
-                        <Icon name="users" size={10} />
-                      </span>
-                    )}
-                    {c.type === "channel" && (
-                      <span className="absolute -bottom-0.5 -right-0.5 grid h-4 w-4 place-items-center rounded-full bg-surface-2 text-accent-2">
-                        <Icon name="bolt" size={10} />
-                      </span>
-                    )}
-                  </span>
-                }
-                title={
-                  <span className="flex min-w-0 flex-1 items-center gap-1">
-                    <span className="min-w-0 flex-1 truncate text-base font-medium">{c.title}</span>
-                    {c.peer?.verified && <Icon name="verified" size={12} style={{ color: "var(--accent-2)" }} />}
-                    {c.pinned && <Icon name="pin" size={11} className="shrink-0" style={{ color: "var(--text-3)" }} />}
-                    <span className="ml-auto shrink-0 text-xs text-text-3">{timeAgo(c.lastMessageAt)}</span>
-                  </span>
-                }
-                subtitle={
-                  <span className="flex min-w-0 flex-1 items-center gap-2">
-                    <span className={`min-w-0 flex-1 truncate text-sm ${c.unread ? "text-text" : "text-text-2"}`}>
-                      {pv.icon && <Icon name={pv.icon} size={12} className="mr-1 inline-block align-middle" style={{ color: "var(--text-3)" }} />}
-                      {pv.text}
-                    </span>
-                    {c.muted && <Icon name="mute" size={14} className="shrink-0 text-text-3" />}
-                    {!c.muted && c.unread > 0 && <Badge count={c.unread} tone={c.muted ? "muted" : "brand"} className="shrink-0" />}
-                  </span>
-                }
-              />
+              <div key={c.id} className="relative overflow-hidden">
+                {/* swipe-left ochiladigan amallar */}
+                {revealed && (
+                  <div className="absolute inset-y-0 right-0 z-0 flex">
+                    <button
+                      onClick={() => { setRevealedId(null); void chatAction(c, c.muted ? "unmute" : "mute"); }}
+                      className="grid w-20 place-items-center t-label font-medium text-white"
+                      style={{ background: "var(--warning)" }}
+                      aria-label={c.muted ? "Ovozni yoqish" : "Ovozsiz qilish"}
+                    >
+                      <Icon name="mute" size={18} />
+                    </button>
+                    <button
+                      onClick={() => { setRevealedId(null); void removeChat(c); }}
+                      className="grid w-20 place-items-center t-label font-medium text-white"
+                      style={{ background: "var(--danger)" }}
+                      aria-label="O'chirish"
+                    >
+                      <Icon name="trash" size={18} />
+                    </button>
+                  </div>
+                )}
+                <ChatRow
+                  className={revealed ? "-translate-x-40" : ""}
+                  name={c.title}
+                  src={c.avatarUrl}
+                  online={c.type === "direct" ? c.peer?.status === "online" : undefined}
+                  time={timeAgo(c.lastMessageAt)}
+                  preview={pv.text}
+                  previewIcon={pv.icon ?? undefined}
+                  unread={c.unread}
+                  muted={c.muted}
+                  pinned={c.pinned}
+                  selected={on}
+                  onClick={() => { setRevealedId(null); setActiveId(c.id); }}
+                  onContextMenu={(e) => openCtx(e, c)}
+                  onTouchStart={(t) => { startLongPress(t, c); startSwipe(t, c); }}
+                  onTouchEnd={() => { cancelLongPress(); endSwipe(); }}
+                  onTouchMove={(t) => moveSwipe(t, c)}
+                />
+              </div>
             );
           })}
 
           {!loading && sugg.length > 0 && (
-            <div className="mt-4 px-3">
-              <p className="mb-2 px-1 text-xs font-medium uppercase tracking-[0.08em] text-text-3">
+            <div className="mt-4 px-3 pb-4">
+              <p className="mb-2 px-1 t-label font-medium uppercase tracking-[0.08em] text-text-3">
                 Yangi suhbat boshlash
               </p>
               <div className="no-bar flex gap-2 overflow-x-auto pb-2">
-                {sugg.slice(0, 8).map((s) => (
-                  <button key={s.id} onClick={() => openChatWith(s.id)} className="flex w-19 shrink-0 flex-col items-center gap-1.5 rounded-md p-2 transition-colors hover:bg-surface-2">
-                    <Avatar name={s.name} src={s.avatarUrl} size={42} online={s.status === "online"} verified={s.verified} />
-                    <span className="w-full truncate text-center text-xs text-text-2">{s.name.split(" ")[0]}</span>
+                {sugg.slice(0, 8).map((sg) => (
+                  <button key={sg.id} onClick={() => openChatWith(sg.id)} className="flex w-[72px] shrink-0 flex-col items-center gap-1.5 rounded-md p-2 transition-colors hover:bg-bg-subtle">
+                    <Avatar name={sg.name} src={sg.avatarUrl} size={42} online={sg.status === "online"} verified={sg.verified} />
+                    <span className="w-full truncate text-center t-micro text-text-2">{sg.name.split(" ")[0]}</span>
                   </button>
                 ))}
               </div>
@@ -510,31 +554,57 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
           <DiscoverChannels onJoined={(id) => { loadChats(); setActiveId(id); }} />
         </div>
 
-        {/* CONTEXT MENU — mobil long-press va desktop right-click uchun bir xil menyu */}
-        {ctx && (
-          <>
-            <div className="fixed inset-0 z-80" onClick={() => setCtx(null)} onContextMenu={(e) => { e.preventDefault(); setCtx(null); }} />
-            <div
-              role="menu"
-              ref={ctxRef}
-              className="pop fixed z-85 flex flex-col overflow-hidden rounded-md border border-border bg-surface py-1 shadow-md"
-              style={ctxPos}
-            >
-              <p className="max-w-55 truncate border-b border-border px-4 py-2 text-xs font-medium text-text-2">{ctx.chat.title}</p>
-              {ctxItems(ctx.chat).map((m) => (
-                <button
-                  key={m.label}
-                  role="menuitem"
-                  onClick={() => { setCtx(null); void m.onClick(); }}
-                  className={`flex min-h-11 w-full items-center gap-2.5 px-4 text-left text-sm font-medium transition-colors hover:bg-surface-2 ${m.danger ? "text-danger" : "text-text"}`}
-                >
-                  {m.icon && <Icon name={m.icon} size={16} />}
-                  {m.label}
-                </button>
-              ))}
-            </div>
-          </>
-        )}
+        {/* FAB — 56px, brand, mobil xolos (desktopda header'dagi inline tugma) */}
+        <button
+          onClick={() => setNewChatOpen(true)}
+          className="absolute bottom-4 right-4 grid h-14 w-14 place-items-center rounded-full text-white shadow-[var(--shadow-md)] md:hidden"
+          style={{ background: "var(--brand)" }}
+          aria-label="Yangi xabar"
+        >
+          <Icon name="edit" size={22} />
+        </button>
+
+        {/* Yangi chat sheet */}
+        <BottomSheet open={newChatOpen} onClose={() => setNewChatOpen(false)} title="Yangi xabar">
+          <ListItem
+            leadingIcon="chat"
+            title="Yangi chat"
+            subtitle="Odamlar ro'yxatidan tanlang"
+            onClick={() => { setNewChatOpen(false); router.push("/app/people"); }}
+          />
+          <ListItem
+            leadingIcon="users"
+            title="Yangi guruh"
+            onClick={() => { setNewChatOpen(false); setCreateOpen(true); }}
+          />
+          <ListItem
+            leadingIcon="bolt"
+            title="Yangi kanal"
+            onClick={() => { setNewChatOpen(false); setCreateOpen(true); }}
+          />
+          <ListItem
+            leadingIcon="share"
+            title="Do'stni taklif qilish"
+            subtitle="Havolani ulashing"
+            onClick={() => { setNewChatOpen(false); inviteFriend(); }}
+          />
+        </BottomSheet>
+
+        {/* Long-press / right-click menyu */}
+        <ContextMenu
+          position={ctx ? { x: ctx.x, y: ctx.y } : null}
+          title={ctx?.chat.title}
+          onClose={() => setCtx(null)}
+          items={
+            ctx
+              ? [
+                  { icon: "mute" as IconName, label: ctx.chat.muted ? "Ovozni yoqish" : "Ovozsiz qilish", onClick: () => void chatAction(ctx.chat, ctx.chat.muted ? "unmute" : "mute") },
+                  { icon: "pin" as IconName, label: ctx.chat.pinned ? "Qadamdan chiqarish" : "Qadash", onClick: () => void chatAction(ctx.chat, ctx.chat.pinned ? "unpin" : "pin") },
+                  { icon: "trash" as IconName, label: ctx.chat.type === "direct" ? "Chatni o'chirish" : ctx.chat.type === "group" ? "Guruhni tark etish" : "Kanaldan chiqish", danger: true, onClick: () => void removeChat(ctx.chat) },
+                ]
+              : []
+          }
+        />
       </section>
 
       {/* THREAD */}

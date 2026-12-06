@@ -52,7 +52,7 @@ const BOTTOM_NAV: { key: string; href: string; icon: IconName }[] = [
 export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const { user, setUser, update, settings, toast, chatOpen } = useApp();
+  const { user, setUser, update, settings, toast, chatOpen, setSearchOpener } = useApp();
 
   const [unread, setUnread] = useState(0);
   const [notes, setNotes] = useState<{ id: string; title: string; body: string | null; type: string; read: boolean; createdAt: string }[]>([]);
@@ -89,6 +89,12 @@ export function AppShell({ children }: { children: ReactNode }) {
     const t = setInterval(() => { if (document.visibilityState === "visible") loadBadges(); }, 25000);
     return () => clearInterval(t);
   }, [loadBadges]);
+
+  /* TASK 4 — sahifa header'laridagi qidiruv ikonkasi palette'ni ochadi */
+  useEffect(() => {
+    setSearchOpener(() => setPaletteOpen(true));
+    return () => setSearchOpener(() => undefined);
+  }, [setSearchOpener]);
 
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
