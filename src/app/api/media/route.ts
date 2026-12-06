@@ -64,7 +64,7 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   const me = await requireUser();
-  const rlUp = await rateLimit(`media:${me.id}`, { limit: 20, windowSec: 60 });
+  const rlUp = await rateLimit(`media:${me.id}`, { limit: 40, windowSec: 60 });
   if (!rlUp.ok) return rateLimitedResponse(rlUp);
   const cfg = r2Config();
   if (!cfg) return Response.json({ error: "R2 sozlanmagan" }, { status: 503 });

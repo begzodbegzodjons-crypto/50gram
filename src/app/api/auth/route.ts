@@ -100,7 +100,7 @@ async function handleAuth(req: Request) {
     if (!phone) return Response.json({ error: "Telefon raqam noto'g'ri. Masalan: +998 90 123 45 67" }, { status: 400 });
 
     // TASK 9: login/OTP flood nazorati — 5/min/telefon
-    const rl = await rateLimit(`otp:${phone}`, { limit: 5, windowSec: 60 });
+    const rl = await rateLimit(`otp:${phone}`, { limit: 10, windowSec: 60 });
     if (!rl.ok) return rateLimitedResponse(rl);
 
     const existing = await userByPhone(phone);

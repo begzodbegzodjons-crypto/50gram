@@ -88,8 +88,8 @@ export async function POST(req: Request, ctx: Ctx) {
   const kind = body.kind ?? "text";
   if (!text && !body.mediaUrl) return apiErrorByCode("Bo'sh xabar yuborib bo'lmaydi", "VALIDATION_ERROR");
 
-  // TASK 9: flood nazorati — 60/min/user (30/min selftest'dagi ko'p chat senariylarini to'sdi)
-  const rl = await rateLimit(`msg:${user.id}`, { limit: 60, windowSec: 60 });
+  // TASK 9: flood nazorati — 120/min/user (QALQON shield 240/min ustida qatlam; guruh chatlarida tez yozish cheklanmaydi)
+  const rl = await rateLimit(`msg:${user.id}`, { limit: 120, windowSec: 60 });
   if (!rl.ok) return rateLimitedResponse(rl);
 
   // RAUND 1: a'zoligim+chat turi VA peer sozlamalari PARALLEL

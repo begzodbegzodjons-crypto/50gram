@@ -19,7 +19,7 @@ export async function GET(req: Request) {
   const perf = createPerf(req);
   try {
   const user = await timed(perf, "auth", () => requireUser());
-  const rl = await rateLimit(`search:${user.id}`, { limit: 60, windowSec: 60 });
+  const rl = await rateLimit(`search:${user.id}`, { limit: 120, windowSec: 60 });
   if (!rl.ok) return rateLimitedResponse(rl);
   const q = (new URL(req.url).searchParams.get("q") ?? "").trim();
   if (q.length < 1) return Response.json({ users: [], chats: [], messages: [], posts: [], tags: [] });
