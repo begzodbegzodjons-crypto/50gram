@@ -1281,9 +1281,9 @@ function QualityBars({ q }: { q: number }) {
   const bars = q > 80 ? 4 : q > 60 ? 3 : q > 35 ? 2 : 1;
   const color = q > 80 ? "var(--online)" : q > 55 ? "var(--accent)" : q > 30 ? "var(--warning)" : "var(--danger)";
   return (
-    <span className="flex items-end gap--1" title={`Sifat ${q}/100`}>
+    <span className="flex items-end gap-1" title={`Sifat ${q}/100`}>
       {[6, 9, 12, 15].map((hh, i) => (
-        <span key={hh} className="w--1 rounded-sm" style={{ height: hh, background: i < bars ? color : "rgba(255,255,255,.22)" }} />
+        <span key={hh} className="w-1 rounded-sm" style={{ height: hh, background: i < bars ? color : "rgba(255,255,255,.22)" }} />
       ))}
     </span>
   );
@@ -1522,7 +1522,7 @@ function CallOverlay() {
       )}
 
       {showHud && (
-        <aside className="absolute left-4 top-24 hidden w--72 flex-col gap-2 rounded-2xl p-3 text-xs text-white lg:flex" style={{ background: "rgba(8,12,16,.8)", border: "1px solid rgba(255,255,255,.1)" }}>
+        <aside className="absolute left-4 top-24 hidden w-72 flex-col gap-2 rounded-2xl p-3 text-xs text-white lg:flex" style={{ background: "rgba(8,12,16,.8)", border: "1px solid rgba(255,255,255,.1)" }}>
           <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.09em]" style={{ color: "var(--accent)" }}>
             <Icon name="bolt" size={12} /> MediaGrid diagnostika
           </p>

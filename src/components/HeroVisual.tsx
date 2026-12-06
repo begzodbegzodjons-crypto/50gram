@@ -41,7 +41,7 @@ export function HeroVisual() {
         className="absolute -inset-10 -z-10 rounded-bubble opacity-70 blur-2xl"
         style={{ background: "radial-gradient(60% 60% at 70% 20%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 70%)" }}
       />
-      <div className="card relative mx-auto w-full max-w--90 overflow-hidden p-0 shadow-lg">
+      <div className="card relative mx-auto w-full max-w-90 overflow-hidden p-0 shadow-lg">
         <div className="flex items-center gap-3 border-b px-4 py-3" style={{ borderColor: "var(--border)" }}>
           <Avatar name="Aziza Karimova" src="https://images.pexels.com/photos/15028891/pexels-photo-15028891.jpeg?auto=compress&cs=tinysrgb&dpr=1&h=120&w=120&fit=crop" size={38} status="online" verified />
           <div className="min-w-0 flex-1">
@@ -58,7 +58,7 @@ export function HeroVisual() {
         <div className="flex gap-2.5 px-4 pb-1 pt-3">
           {STORIES.map((s) => (
             <div key={s.name} className="flex flex-col items-center gap-1">
-              <span className="grid h-11 w-11 place-items-center rounded-full p--1" style={{ background: `conic-gradient(from 200deg, hsl(${s.hue} 80% 60%), var(--accent), hsl(${s.hue} 80% 60%))` }}>
+              <span className="grid h-11 w-11 place-items-center rounded-full p-1" style={{ background: `conic-gradient(from 200deg, hsl(${s.hue} 80% 60%), var(--accent), hsl(${s.hue} 80% 60%))` }}>
                 <span className="grid h-full w-full place-items-center rounded-full text-xs font-bold" style={{ background: "var(--surface)" }}>
                   {s.name.slice(0, 2).toUpperCase()}
                 </span>
@@ -74,7 +74,7 @@ export function HeroVisual() {
           </div>
         </div>
 
-        <div className="flex min-h--62 flex-col gap-2.5 px-4 py-3">
+        <div className="flex min-h-62 flex-col gap-2.5 px-4 py-3">
           {visible.map((m, i) => (
             <div key={i} className={`pop flex ${m.me ? "justify-end" : "justify-start"}`}>
               <div

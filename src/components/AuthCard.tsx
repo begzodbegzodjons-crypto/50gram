@@ -158,7 +158,7 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
               <Icon name="phone" size={12} /> Telefon raqam
             </span>
             <div className="flex gap-2">
-              <span className="grid h--11 shrink-0 place-items-center rounded-xl px-3 text-sm font-bold" style={{ background: "var(--surface-2)", border: "1px solid var(--border)" }}>
+              <span className="grid h-11 shrink-0 place-items-center rounded-xl px-3 text-sm font-bold" style={{ background: "var(--surface-2)", border: "1px solid var(--border)" }}>
                 🇺🇿 +998
               </span>
               <input
@@ -229,7 +229,7 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
             </div>
           )}
 
-          <div className="mx-auto mt-5 flex w-full max-w--80 gap-1.5 px-0.5">
+          <div className="mx-auto mt-5 flex w-full max-w-80 gap-1.5 px-0.5">
             {digits.map((d, i) => (
               <input
                 key={i}

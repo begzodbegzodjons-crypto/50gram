@@ -65,7 +65,7 @@ export function StoryViewer({ stories, index, onClose, onIndex }: { stories: Pos
         <img src={story.mediaUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-x-0 top-0 z-10 flex gap-1 p-3">
           {stories.map((_, i) => (
-            <span key={i} className="h--1 flex-1 overflow-hidden rounded-full bg-white/30">
+            <span key={i} className="h-1 flex-1 overflow-hidden rounded-full bg-white/30">
               <span className="block h-full bg-white transition-all" style={{ width: i < index ? "100%" : i === index ? `${progress}%` : "0%" }} />
             </span>
           ))}
@@ -189,14 +189,14 @@ export function FeedClient({ initialPosts, stories }: { initialPosts: PostDTO[];
         {/* STORIES RAIL */}
         <div className="card mb-5 p-3">
           <div className="no-bar flex gap-3 overflow-x-auto">
-            <button onClick={() => setComposer("story")} className="flex w--18 shrink-0 flex-col items-center gap-1.5">
-              <span className="grid h--16 w--16 place-items-center rounded-full border-2 border-dashed" style={{ borderColor: "var(--accent)", color: "var(--accent)" }}>
+            <button onClick={() => setComposer("story")} className="flex w-18 shrink-0 flex-col items-center gap-1.5">
+              <span className="grid h-16 w-16 place-items-center rounded-full border-2 border-dashed" style={{ borderColor: "var(--accent)", color: "var(--accent)" }}>
                 <Icon name="plus" size={22} />
               </span>
               <span className="text-xs" style={{ color: "var(--text-dim)" }}>Story</span>
             </button>
             {suggestions.map((s, i) => (
-              <button key={s.id} onClick={() => setViewer(i)} className="flex w--18 shrink-0 flex-col items-center gap-1.5">
+              <button key={s.id} onClick={() => setViewer(i)} className="flex w-18 shrink-0 flex-col items-center gap-1.5">
                 <Avatar name={s.author.name} src={s.author.avatarUrl} size={62} ring="story" />
                 <span className="w-full truncate text-center text-xs" style={{ color: "var(--text-dim)" }}>
                   {s.author.id === user?.id ? "Siz" : s.author.name.split(" ")[0]}
@@ -374,7 +374,7 @@ export function FeedClient({ initialPosts, stories }: { initialPosts: PostDTO[];
           )}
           <label className="block">
             <span className="mb-1.5 block text-xs font-bold uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>Sarlavha</span>
-            <textarea className="input min-h--20 resize-none" value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="Nima bo'ldi? #hashtag qo'shing" />
+            <textarea className="input min-h-20 resize-none" value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="Nima bo'ldi? #hashtag qo'shing" />
           </label>
           <label className="block">
             <span className="mb-1.5 block text-xs font-bold uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>Joylashuv</span>

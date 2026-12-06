@@ -394,7 +394,7 @@ export function Stat({ label, value, hint, icon }: { label: string; value: React
 export function Row({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b py-3 last:border-0" style={{ borderColor: "var(--border)" }}>
-      <div className="min-w-0 flex-1 basis--45">
+      <div className="min-w-0 flex-1 basis-45">
         <p className="text-sm font-semibold">{title}</p>
         {hint && <p className="mt-0.5 text-xs" style={{ color: "var(--text-dim)" }}>{hint}</p>}
       </div>

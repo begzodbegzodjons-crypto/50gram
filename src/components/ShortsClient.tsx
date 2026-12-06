@@ -238,7 +238,7 @@ export function ShortsClient({ initial }: { initial: PostDTO[] }) {
             </div>
 
             {/* progress */}
-            <div className="absolute inset-x-0 bottom-0 h--1 bg-white/15">
+            <div className="absolute inset-x-0 bottom-0 h-1 bg-white/15">
               <span className="block h-full transition-all" style={{ width: i === activeIdx ? "100%" : "0%", background: "var(--accent)" }} />
             </div>
           </section>
@@ -272,7 +272,7 @@ export function ShortsClient({ initial }: { initial: PostDTO[] }) {
           </label>
           {videoUrl && <video src={videoUrl} controls playsInline className="max-h-56 w-full rounded-xl" style={{ background: "var(--overlay-bg)" }} />}
           <input className="input !py-2 text-sm" placeholder="Havola (https://….mp4) — ixtiyoriy" value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} />
-          <textarea className="input min-h--16 resize-none !py-2 text-sm" placeholder="Tavsif / hashtaglar (#trend)" value={cap} onChange={(e) => setCap(e.target.value)} />
+          <textarea className="input min-h-16 resize-none !py-2 text-sm" placeholder="Tavsif / hashtaglar (#trend)" value={cap} onChange={(e) => setCap(e.target.value)} />
           <input className="input !py-2 text-sm" placeholder="Musiqa nomi (ixtiyoriy)" value={music} onChange={(e) => setMusic(e.target.value)} />
           <div className="flex justify-end gap-2">
             <button onClick={() => setCreateOpen(false)} className="btn !py-2 text-xs">Bekor qilish</button>

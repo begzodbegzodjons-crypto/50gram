@@ -27,8 +27,8 @@ export default async function LoginPage() {
       <section className="relative hidden flex-col justify-between overflow-hidden p-12 lg:flex">
         <div className="absolute inset-0 -z-10 opacity-80" style={{ background: "radial-gradient(60% 50% at 25% 20%, color-mix(in srgb,var(--accent) 18%, transparent), transparent 70%), radial-gradient(50% 40% at 80% 70%, color-mix(in srgb,var(--accent-2) 14%, transparent), transparent 70%)" }} />
         <div className="grid-noise absolute inset-0 -z-10 opacity-30" />
-        <div className="spinslow absolute -right-40 top-1/3 h--130 w--130 rounded-full border opacity-40" style={{ borderColor: "color-mix(in srgb,var(--accent) 22%, transparent)" }} />
-        <div className="spinslow absolute -right-24 top-1/3 h--90 w--90 rounded-full border opacity-30" style={{ borderColor: "color-mix(in srgb,var(--text) 12%, transparent)", animationDuration: "38s" }} />
+        <div className="spinslow absolute -right-40 top-1/3 h-130 w-130 rounded-full border opacity-40" style={{ borderColor: "color-mix(in srgb,var(--accent) 22%, transparent)" }} />
+        <div className="spinslow absolute -right-24 top-1/3 h-90 w-90 rounded-full border opacity-30" style={{ borderColor: "color-mix(in srgb,var(--text) 12%, transparent)", animationDuration: "38s" }} />
 
         <div className="max-w-lg">
           <span className="chip" style={{ color: "var(--accent)" }}>

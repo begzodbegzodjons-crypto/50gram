@@ -70,7 +70,7 @@ export function ChannelManager({ chat, onChanged, onClosed }: { chat: ChannelInf
           </label>
           <label className="block">
             <span className="mb-1 block text-xs font-bold uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>Tavsif</span>
-            <textarea className="input min-h--16 resize-none" value={about} onChange={(e) => setAbout(e.target.value)} disabled={!isAdmin} />
+            <textarea className="input min-h-16 resize-none" value={about} onChange={(e) => setAbout(e.target.value)} disabled={!isAdmin} />
           </label>
           <label className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5" style={{ background: "var(--surface-2)" }}>
             <span className="text-xs">
@@ -498,7 +498,7 @@ export function CreateChatModal({ open, onClose, onCreated, people }: { open: bo
           ))}
         </div>
         <input className="input" placeholder={type === "channel" ? "Kanal nomi (masalan: Yangiliklar)" : "Guruh nomi"} value={title} onChange={(e) => setTitle(e.target.value)} />
-        <textarea className="input min-h--15 resize-none" placeholder="Tavsif (ixtiyoriy)" value={about} onChange={(e) => setAbout(e.target.value)} />
+        <textarea className="input min-h-15 resize-none" placeholder="Tavsif (ixtiyoriy)" value={about} onChange={(e) => setAbout(e.target.value)} />
         <label className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5" style={{ background: "var(--surface-2)" }}>
           <span className="text-xs">
             Ochiq

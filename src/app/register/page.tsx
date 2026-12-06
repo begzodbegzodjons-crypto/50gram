@@ -32,7 +32,7 @@ export default async function RegisterPage() {
       <section className="relative hidden flex-col justify-center overflow-hidden p-12 lg:flex">
         <div className="absolute inset-0 -z-10 opacity-80" style={{ background: "radial-gradient(55% 45% at 75% 25%, color-mix(in srgb,var(--accent) 18%, transparent), transparent 70%), radial-gradient(45% 40% at 20% 75%, color-mix(in srgb,var(--accent-2) 12%, transparent), transparent 70%)" }} />
         <div className="grid-noise absolute inset-0 -z-10 opacity-30" />
-        <div className="spinslow absolute -left-32 bottom-10 h--105 w--105 rounded-full border opacity-40" style={{ borderColor: "color-mix(in srgb,var(--accent) 20%, transparent)" }} />
+        <div className="spinslow absolute -left-32 bottom-10 h-105 w-105 rounded-full border opacity-40" style={{ borderColor: "color-mix(in srgb,var(--accent) 20%, transparent)" }} />
 
         <div className="max-w-xl">
           <span className="chip" style={{ color: "var(--accent)" }}>

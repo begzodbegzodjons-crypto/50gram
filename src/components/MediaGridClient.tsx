@@ -310,7 +310,7 @@ export function MediaGridClient({ initial, people }: { initial: TurnSnapshot; pe
           <div className="card p-2">
             <MeshWeb
               nodes={snap.relays.map((r) => ({ ...r, status: r.status, usersServed: r.activeSessions, capacityUsers: r.capacityConcurrent, latencyMs: r.rttMs }))}
-              className="h--115 w-full"
+              className="h-115 w-full"
               onSelect={(n) => setSel(snap.relays.find((r) => r.id === n.id) ?? null)}
             />
             <p className="px-3 pb-2 text-xs" style={{ color: "var(--text-mute)" }}>
@@ -469,7 +469,7 @@ export function MediaGridClient({ initial, people }: { initial: TurnSnapshot; pe
                 <p className="mb-2 mt-4 text-xs font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Mijoz checklist</p>
                 <ul className="space-y-1 text-xs" style={{ color: "var(--text-dim)" }}>
                   {diag.clientChecklist.map((c) => (
-                    <li key={c} className="flex gap-2"><span className="mt--2 h-1 w-1 shrink-0 rounded-full" style={{ background: "var(--accent)" }} />{c}</li>
+                    <li key={c} className="flex gap-2"><span className="mt-2 h-1 w-1 shrink-0 rounded-full" style={{ background: "var(--accent)" }} />{c}</li>
                   ))}
                 </ul>
               </div>
@@ -494,7 +494,7 @@ export function MediaGridClient({ initial, people }: { initial: TurnSnapshot; pe
             <span className="chip !text-xs">{snap.sessions.length} yozuv</span>
           </div>
           <div className="scroll-thin overflow-x-auto">
-            <table className="w-full min-w--220 text-left text-xs">
+            <table className="w-full min-w-220 text-left text-xs">
               <thead style={{ background: "var(--surface-2)" }}>
                 <tr className="text-xs uppercase tracking-[0.08em]" style={{ color: "var(--text-mute)" }}>
                   <th className="px-4 py-3 font-bold">Seans</th>
@@ -611,7 +611,7 @@ export function MediaGridClient({ initial, people }: { initial: TurnSnapshot; pe
           <div className="space-y-4">
             <div className="card p-4">
               <p className="mb-3 text-xs font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Kim bilan sinash</p>
-              <div className="scroll-thin max-h--80 space-y-1.5 overflow-y-auto pr-1">
+              <div className="scroll-thin max-h-80 space-y-1.5 overflow-y-auto pr-1">
                 {people.map((p) => (
                   <div key={p.id} className="flex items-center gap-2.5 rounded-xl px-2 py-1.5" style={{ background: "var(--surface-2)" }}>
                     <Avatar name={p.name} src={p.avatarUrl} size={32} status={p.status} />
@@ -712,7 +712,7 @@ export function MediaGridClient({ initial, people }: { initial: TurnSnapshot; pe
               <ul className="mt-3 space-y-2 text-xs" style={{ color: "var(--text-dim)" }}>
                 {c.items.map((it) => (
                   <li key={it} className="flex gap-2">
-                    <span className="mt--2 h-1 w-1 shrink-0 rounded-full" style={{ background: PROVIDER[c.p]?.color }} />
+                    <span className="mt-2 h-1 w-1 shrink-0 rounded-full" style={{ background: PROVIDER[c.p]?.color }} />
                     {it}
                   </li>
                 ))}

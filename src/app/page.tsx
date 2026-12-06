@@ -168,7 +168,7 @@ export default async function LandingPage() {
               <div className="spinslow absolute inset-6 rounded-full border" style={{ borderColor: "color-mix(in srgb,var(--gold) 22%, transparent)" }} />
             </div>
             {/* Nur yaltirab o'tadigan hero rasm */}
-            <div className="shine-wrap relative mx-auto w-full max-w--110 overflow-hidden rounded-bubble border shadow-0_30px_80px_rgba(0,0,0,0.45)]" style={{ borderColor: "rgba(212,175,55,0.45)" }}>
+            <div className="shine-wrap relative mx-auto w-full max-w-110 overflow-hidden rounded-bubble border shadow-0_30px_80px_rgba(0,0,0,0.45)]" style={{ borderColor: "rgba(212,175,55,0.45)" }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/hero-50gram.jpg" alt="50gram — o'zbek super-messenteri" className="block w-full object-cover" />
               <span className="shine-sweep" aria-hidden="true" />
@@ -345,7 +345,7 @@ export default async function LandingPage() {
                 <ul className="mt-3 space-y-1.5 text-sm" style={{ color: "var(--text-dim)" }}>
                   {g.items.map((it) => (
                     <li key={it} className="flex items-start gap-2">
-                      <span className="mt--2 h-1 w-1 shrink-0 rounded-full" style={{ background: "var(--accent)" }} />
+                      <span className="mt-2 h-1 w-1 shrink-0 rounded-full" style={{ background: "var(--accent)" }} />
                       {it}
                     </li>
                   ))}
@@ -400,7 +400,7 @@ export default async function LandingPage() {
             </div>
           </div>
           <div className="relative grid place-items-center rounded-2xl p-6" style={{ background: "radial-gradient(70% 70% at 50% 30%, color-mix(in srgb,var(--accent) 16%, transparent), transparent 70%)", border: "1px solid var(--border)" }}>
-            <div className="relative h--75 w--40 overflow-hidden rounded-bubble border-2" style={{ borderColor: "var(--border-strong)", background: "var(--overlay-bg)" }}>
+            <div className="relative h-75 w-40 overflow-hidden rounded-bubble border-2" style={{ borderColor: "var(--border-strong)", background: "var(--overlay-bg)" }}>
               <span className="absolute left-1/2 top-1.5 h-1 w-10 -translate-x-1/2 rounded-full" style={{ background: "var(--surface-3)" }} />
               <div className="absolute inset-x-0 top-8 flex items-center gap-2 px-3">
                 <span className="grid h-7 w-7 place-items-center rounded-full font-display text-xs font-bold" style={{ background: "linear-gradient(135deg,var(--accent),var(--accent-2))", color: "var(--accent-ink)" }}>50</span>

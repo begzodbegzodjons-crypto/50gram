@@ -139,7 +139,7 @@ export function VaultClient() {
           <span className="grid h-10 w-10 place-items-center rounded-xl" style={{ background: "color-mix(in srgb,var(--accent) 14%, transparent)", color: "var(--accent)" }}>
             <Icon name="database" size={19} />
           </span>
-          <div className="min-w--50 flex-1">
+          <div className="min-w-50 flex-1">
             <p className="text-sm font-bold">Legacy migratsiya (avvalgi baza)</p>
             <p className="text-xs" style={{ color: "var(--text-dim)" }}>
               {data.legacy.migrated} foydalanuvchi ko'chirilgan · {data.legacy.messages} xabar · {data.legacy.chats} chat · {data.legacy.posts} post
@@ -172,7 +172,7 @@ export function VaultClient() {
               <ul className="mt-3 space-y-2 text-xs" style={{ color: "var(--text-dim)" }}>
                 {a.points.map((p) => (
                   <li key={p} className="flex gap-2">
-                    <span className="mt--2 h-1 w-1 shrink-0 rounded-full" style={{ background: "var(--accent)" }} />
+                    <span className="mt-2 h-1 w-1 shrink-0 rounded-full" style={{ background: "var(--accent)" }} />
                     <span className="leading-relaxed">{p}</span>
                   </li>
                 ))}

@@ -170,7 +170,7 @@ export function SettingsGroupClient({ group, sessions }: { group: string; sessio
                 <Input label="Shahar" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
                 <div className="sm:col-span-2">
                   <Field label="Bio">
-                    <textarea className="min-h--19 w-full resize-none rounded-md border border-border bg-bg-subtle px-3 py-2 text-sm text-text outline-none transition-colors placeholder:text-text-3 focus:border-brand" value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} maxLength={160} />
+                    <textarea className="min-h-19 w-full resize-none rounded-md border border-border bg-bg-subtle px-3 py-2 text-sm text-text outline-none transition-colors placeholder:text-text-3 focus:border-brand" value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} maxLength={160} />
                   </Field>
                   <p className="mt-1 text-right text-xs text-text-3">{form.bio.length}/160</p>
                 </div>

@@ -71,7 +71,7 @@ export function StatusClient({ health, ownerHref }: { health: Health; ownerHref?
         >
           <Icon name={ok ? "shield" : "clock"} size={26} />
         </span>
-        <div className="min-w--45 flex-1">
+        <div className="min-w-45 flex-1">
           <p className="font-display text-xl font-bold">{data.headline}</p>
           <p className="text-xs" style={{ color: "var(--text-dim)" }}>
             So'nggi tekshiruv: {new Date().toLocaleTimeString("uz-UZ", { hour: "2-digit", minute: "2-digit" })} · himoya: {data.protection}
@@ -120,7 +120,7 @@ export function StatusClient({ health, ownerHref }: { health: Health; ownerHref?
         <ul className="space-y-2 text-xs" style={{ color: "var(--text-dim)" }}>
           {data.assurance.map((a) => (
             <li key={a} className="flex gap-2">
-              <span className="mt--2 h-1 w-1 shrink-0 rounded-full" style={{ background: "var(--accent)" }} />
+              <span className="mt-2 h-1 w-1 shrink-0 rounded-full" style={{ background: "var(--accent)" }} />
               {a}
             </li>
           ))}
@@ -230,7 +230,7 @@ export function CallQualityClient({ quality, people, ownerHref }: { quality: Cal
             <ul className="space-y-2 text-xs" style={{ color: "var(--text-dim)" }}>
               {quality.guarantees.map((g) => (
                 <li key={g} className="flex gap-2">
-                  <span className="mt--2 h-1 w-1 shrink-0 rounded-full" style={{ background: "var(--accent)" }} />
+                  <span className="mt-2 h-1 w-1 shrink-0 rounded-full" style={{ background: "var(--accent)" }} />
                   {g}
                 </li>
               ))}

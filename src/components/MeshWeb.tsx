@@ -165,7 +165,7 @@ export function MeshWeb({
 
       {active && (
         <div
-          className="card pointer-events-none absolute z-10 min-w--45 px-3 py-2 text-xs shadow-lg"
+          className="card pointer-events-none absolute z-10 min-w-45 px-3 py-2 text-xs shadow-lg"
           style={{
             left: `calc(${active.x * 100}% + 12px)`,
             top: `calc(${active.y * 100}% - 22px)`,

@@ -166,7 +166,7 @@ export function LentaClient({ initial }: { initial: LentaItem[] }) {
     setOpenIds((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
   return (
-    <div className="mx-auto w-full max-w--165 px-3 py-4 sm:px-4">
+    <div className="mx-auto w-full max-w-165 px-3 py-4 sm:px-4">
       {/* Sarlavha + tez yozish */}
       <header className="mb-3 flex items-center gap-3">
         <div className="min-w-0 flex-1">
@@ -193,13 +193,13 @@ export function LentaClient({ initial }: { initial: LentaItem[] }) {
       {(stories.length > 0 || avatars.length > 0) && (
         <div className="no-bar -mx-1 mb-3 flex gap-2.5 overflow-x-auto px-1 pb-1">
           {stories.map((s, i) => (
-            <button key={s.id} onClick={() => setStoryIdx(i)} className="flex w--16 shrink-0 flex-col items-center gap-1">
+            <button key={s.id} onClick={() => setStoryIdx(i)} className="flex w-16 shrink-0 flex-col items-center gap-1">
               <Avatar name={s.author.name} src={s.author.avatarUrl} size={54} ring="story" />
               <span className="w-full truncate text-center text-xs leading-tight" style={{ color: "var(--text-dim)" }}>{s.author.name.split(" ")[0]}</span>
             </button>
           ))}
           {avatars.map((a) => (
-            <button key={a.id} onClick={() => router.push(`/app/u/${a.author.username}`)} className="flex w--16 shrink-0 flex-col items-center gap-1">
+            <button key={a.id} onClick={() => router.push(`/app/u/${a.author.username}`)} className="flex w-16 shrink-0 flex-col items-center gap-1">
               <Avatar name={a.author.name} src={a.avatarUrl} size={54} ring="accent" />
               <span className="w-full truncate text-center text-xs leading-tight" style={{ color: "var(--accent-2)" }}>yangi rasm</span>
             </button>
@@ -264,10 +264,10 @@ export function LentaClient({ initial }: { initial: LentaItem[] }) {
               {p.mediaUrl && (
                 <div className="mx-3 mb-1 overflow-hidden rounded-xl" style={{ background: "var(--surface-2)" }}>
                   {p.mediaType === "video" ? (
-                    <video src={p.mediaUrl} poster={p.thumbUrl ?? undefined} controls playsInline preload="metadata" className="max-h--85 w-full object-cover" />
+                    <video src={p.mediaUrl} poster={p.thumbUrl ?? undefined} controls playsInline preload="metadata" className="max-h-85 w-full object-cover" />
                   ) : (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={p.mediaUrl} alt={p.title ?? ""} loading="lazy" className="max-h--85 w-full object-cover" />
+                    <img src={p.mediaUrl} alt={p.title ?? ""} loading="lazy" className="max-h-85 w-full object-cover" />
                   )}
                 </div>
               )}
@@ -280,7 +280,7 @@ export function LentaClient({ initial }: { initial: LentaItem[] }) {
                 {p.reactions.length > 0 && (
                   <span className="ml-auto flex items-center gap-1">
                     {p.reactions.slice(0, 5).map((r) => (
-                      <button key={r.emoji} onClick={() => react(p, r.emoji)} className="rounded-full px-1.5 py--0 text-xs font-semibold transition-transform hover:scale-110" style={{ background: r.mine ? "color-mix(in srgb,var(--accent) 20%, transparent)" : "var(--surface-2)", color: r.mine ? "var(--accent)" : "var(--text-dim)" }}>
+                      <button key={r.emoji} onClick={() => react(p, r.emoji)} className="rounded-full px-1.5 py-0 text-xs font-semibold transition-transform hover:scale-110" style={{ background: r.mine ? "color-mix(in srgb,var(--accent) 20%, transparent)" : "var(--surface-2)", color: r.mine ? "var(--accent)" : "var(--text-dim)" }}>
                         {r.emoji} {r.count}
                       </button>
                     ))}
@@ -393,7 +393,7 @@ export function LentaClient({ initial }: { initial: LentaItem[] }) {
           {(kind === "announcement" || kind === "article") && (
             <input className="input !py-2 text-sm" placeholder={kind === "article" ? "Maqola sarlavhasi" : "E'lon sarlavhasi"} value={title} onChange={(e) => setTitle(e.target.value)} />
           )}
-          <textarea className={`input resize-none !py-2 text-sm ${kind === "article" ? "min-h--40" : "min-h--21"}`} placeholder={kind === "article" ? "Maqola matni…" : kind === "announcement" ? "E'lon matni…" : "Nima yangiliklar?"} value={text} onChange={(e) => setText(e.target.value)} />
+          <textarea className={`input resize-none !py-2 text-sm ${kind === "article" ? "min-h-40" : "min-h-21"}`} placeholder={kind === "article" ? "Maqola matni…" : kind === "announcement" ? "E'lon matni…" : "Nima yangiliklar?"} value={text} onChange={(e) => setText(e.target.value)} />
           {kind !== "announcement" && (
             <>
               <label className="btn w-full !py-2 text-xs">

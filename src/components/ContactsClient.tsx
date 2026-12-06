@@ -186,7 +186,7 @@ export function ContactsClient({ initial }: { initial: { contacts: ContactRow[];
           </label>
         </div>
         <textarea
-          className="input min-h--23 resize-y font-mono text-xs"
+          className="input min-h-23 resize-y font-mono text-xs"
           placeholder={"Har qatorda bitta kontakt:\nAziza Karimova, +998901234567\n+998 91 765 43 21\nBEGIN:VCARD\nFN:Jasur Yo'ldoshev\nTEL:+998931112233\nEND:VCARD"}
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -227,7 +227,7 @@ export function ContactsClient({ initial }: { initial: { contacts: ContactRow[];
             {c.user ? (
               <Avatar name={c.user.name} src={c.user.avatarUrl} size={46} status={c.user.status} verified={c.user.verified} onClick={() => router.push(`/app/u/${c.user!.username}`)} />
             ) : (
-              <span className="grid h--12 w--12 shrink-0 place-items-center rounded-full" style={{ background: "var(--surface-2)", color: "var(--text-mute)" }}>
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full" style={{ background: "var(--surface-2)", color: "var(--text-mute)" }}>
                 <Icon name="phone" size={18} />
               </span>
             )}
@@ -288,7 +288,7 @@ export function ContactsClient({ initial }: { initial: { contacts: ContactRow[];
             </p>
             <textarea
               readOnly
-              className="input min-h--28 resize-none text-xs"
+              className="input min-h-28 resize-none text-xs"
               defaultValue={`Salom! 50gram messenjerini o'rnat — chat, feed, shorts va barqaror video qo'ng'iroqlar bitta ilovada. Men seni ${inviteFor.phonePretty} raqami bilan qidirdim. ${typeof window !== "undefined" ? window.location.origin : ""}`}
             />
             <div className="flex justify-end gap-2">

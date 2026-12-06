@@ -151,7 +151,7 @@ export function MeshClient({ initial }: { initial: Snapshot }) {
 
       {/* Simulyator */}
       <div className="card mb-5 flex flex-wrap items-center gap-3 p-4">
-        <div className="min-w--55 flex-1">
+        <div className="min-w-55 flex-1">
           <p className="text-sm font-bold">O'sish simulyatori</p>
           <p className="text-xs" style={{ color: "var(--text-dim)" }}>
             Foydalanuvchi qo'shing — to'r avtomatik kengayadi va yangi tugunlar ochiladi.
@@ -196,7 +196,7 @@ export function MeshClient({ initial }: { initial: Snapshot }) {
       {tab === "map" && (
         <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
           <div className="card relative overflow-hidden p-2">
-            <MeshWeb nodes={snap.nodes} className="h--130 w-full" onSelect={(n) => setSelected(n as unknown as NodeDTO)} />
+            <MeshWeb nodes={snap.nodes} className="h-130 w-full" onSelect={(n) => setSelected(n as unknown as NodeDTO)} />
             <p className="px-3 pb-2 text-xs" style={{ color: "var(--text-mute)" }}>
               Tugun ustiga bosing — batafsil ma'lumot. Chiziqlar shard-replikatsiya kanallarini, harakatlanuvchi nuqtalar tranzaksiya paketlarini ko'rsatadi.
             </p>
@@ -252,7 +252,7 @@ export function MeshClient({ initial }: { initial: Snapshot }) {
       {tab === "nodes" && (
         <div className="card overflow-hidden">
           <div className="scroll-thin overflow-x-auto">
-            <table className="w-full min-w--205 text-left text-xs">
+            <table className="w-full min-w-205 text-left text-xs">
               <thead style={{ background: "var(--surface-2)" }}>
                 <tr className="text-xs uppercase tracking-[0.08em]" style={{ color: "var(--text-mute)" }}>
                   <th className="px-4 py-3 font-bold">Tugun</th>
@@ -418,7 +418,7 @@ export function MeshClient({ initial }: { initial: Snapshot }) {
               <ul className="mt-3 space-y-2 text-xs" style={{ color: "var(--text-dim)" }}>
                 {s.items.map((it) => (
                   <li key={it} className="flex gap-2">
-                    <span className="mt--2 h-1 w-1 shrink-0 rounded-full" style={{ background: PROVIDER_META[s.p]?.color }} />
+                    <span className="mt-2 h-1 w-1 shrink-0 rounded-full" style={{ background: PROVIDER_META[s.p]?.color }} />
                     {it}
                   </li>
                 ))}

@@ -499,7 +499,7 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
               </p>
               <div className="no-bar flex gap-2 overflow-x-auto pb-2">
                 {sugg.slice(0, 8).map((s) => (
-                  <button key={s.id} onClick={() => openChatWith(s.id)} className="flex w--19 shrink-0 flex-col items-center gap-1.5 rounded-md p-2 transition-colors hover:bg-surface-2">
+                  <button key={s.id} onClick={() => openChatWith(s.id)} className="flex w-19 shrink-0 flex-col items-center gap-1.5 rounded-md p-2 transition-colors hover:bg-surface-2">
                     <Avatar name={s.name} src={s.avatarUrl} size={44} online={s.status === "online"} verified={s.verified} />
                     <span className="w-full truncate text-center text-xs text-text-2">{s.name.split(" ")[0]}</span>
                   </button>
@@ -520,7 +520,7 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
               className="pop fixed z-85 flex flex-col overflow-hidden rounded-md border border-border bg-surface py-1 shadow-md"
               style={ctxPos}
             >
-              <p className="max-w--55 truncate border-b border-border px-4 py-2 text-xs font-semibold text-text-2">{ctx.chat.title}</p>
+              <p className="max-w-55 truncate border-b border-border px-4 py-2 text-xs font-semibold text-text-2">{ctx.chat.title}</p>
               {ctxItems(ctx.chat).map((m) => (
                 <button
                   key={m.label}

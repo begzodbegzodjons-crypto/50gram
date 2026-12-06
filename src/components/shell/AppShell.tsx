@@ -141,7 +141,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     >
       {/* RAIL — tablet 768–1023 va desktop 1024+ (72px) */}
       <aside
-        className="hidden md:flex w--18 shrink-0 flex-col items-center gap-1 border-r border-border py-4"
+        className="hidden md:flex w-18 shrink-0 flex-col items-center gap-1 border-r border-border py-4"
         style={{ background: "color-mix(in srgb, var(--bg-subtle) 70%, transparent)" }}
       >
         <Link href="/app/chats" className="mb-3 transition-transform hover:scale-105" title="50gram" aria-label="50gram — bosh sahifa">
@@ -167,7 +167,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Icon name={n.icon} size={21} />
               {n.key === "chats" && unread > 0 && <Badge count={unread} tone="danger" className="absolute right-1 top-1" />}
               <span
-                className="pointer-events-none absolute left--14 z-50 whitespace-nowrap rounded-sm border border-border bg-surface px-2 py-1 text-xs font-medium opacity-0 shadow-md transition-opacity group-hover:opacity-100"
+                className="pointer-events-none absolute left-14 z-50 whitespace-nowrap rounded-sm border border-border bg-surface px-2 py-1 text-xs font-medium opacity-0 shadow-md transition-opacity group-hover:opacity-100"
               >
                 {navLabel(n)}
               </span>
@@ -218,7 +218,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
             <button
               onClick={() => setPaletteOpen(true)}
-              className="btn btn-ghost hidden min-w--60 justify-start gap-2 !px-3 !py-2 text-sm font-normal md:flex"
+              className="btn btn-ghost hidden min-w-60 justify-start gap-2 !px-3 !py-2 text-sm font-normal md:flex"
               style={{ color: "var(--text-3)", border: "1px solid var(--border)" }}
               aria-label="Qidiruv: odam, chat, xabar, post"
             >
@@ -332,7 +332,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             const on = n.action !== "search" && active === n.key;
             const label = n.key === "profile" ? "Profil" : n.key === "search" ? "Qidiruv" : translate(`nav.${n.key}` as DictKey, settings.language);
             const href = n.key === "profile" ? profileHref : n.href;
-            const cls = `relative flex min-h--11 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-medium transition-colors`;
+            const cls = `relative flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-medium transition-colors`;
             if (n.action === "search") {
               return (
                 <button key={n.key} onClick={() => setPaletteOpen(true)} className={cls} style={{ color: "var(--text-3)" }} aria-label={label}>
@@ -449,7 +449,7 @@ function NotesPanel({
           </button>
         </div>
       </div>
-      <div className="scroll-thin max-h--80 overflow-y-auto">
+      <div className="scroll-thin max-h-80 overflow-y-auto">
         {notes.length === 0 && <p className="px-4 py-8 text-center text-xs text-text-3">Hozircha bo'sh</p>}
         {notes.map((n) => (
           <div key={n.id} className="flex gap-3 border-b border-border px-4 py-3 last:border-0">
