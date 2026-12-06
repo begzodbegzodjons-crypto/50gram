@@ -7,7 +7,7 @@
  *   /api/rtc/ws upgrade so'rovlari Next pipeline'iga yetib bormasdan oldin
  *   shu yerda ushlanadi (OpenNext ostida WS upgrade ishonchsiz).
  */
-import nextWorker from "./.open-next/worker/index.js";
+import nextWorker from "./.open-next/worker.js";
 
 export { CallRoom } from "./src/do/CallRoom.ts";
 
