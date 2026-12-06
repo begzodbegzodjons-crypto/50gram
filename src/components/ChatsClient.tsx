@@ -11,6 +11,9 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Input } from "@/components/ui/Input";
 import { ListItem } from "@/components/ui/ListItem";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { IconButton } from "@/components/ui/IconButton";
+import { Menu } from "@/components/ui/Menu";
+import { Textarea } from "@/components/ui/Textarea";
 import { api, clockTime, dayLabel, formatCount, timeAgo } from "@/lib/client";
 import { useCall } from "@/components/CallEngine";
 import type { ChatDTO, MessageDTO, UserLite } from "@/lib/types";
@@ -220,8 +223,32 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
     return () => clearInterval(t);
   }, [activeId, loadMessages]);
 
+  /* TASK 5 — foydalanuvchi tepada bo'lsa avtomatik scroll qilmaymiz */
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const stickToBottom = useRef(true);
+  const prevChat = useRef<string | null>(null);
+  const [isTouch, setIsTouch] = useState(false);
+  const [emojiBar, setEmojiBar] = useState(false);
+
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: settings.motion ? "smooth" : "auto", block: "end" });
+    setIsTouch(window.matchMedia?.("(pointer: coarse)").matches ?? false);
+  }, []);
+
+  function onListScroll() {
+    const el = listRef.current;
+    if (!el) return;
+    stickToBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 120;
+  }
+
+  useEffect(() => {
+    if (prevChat.current !== activeId) {
+      stickToBottom.current = true;
+      prevChat.current = activeId;
+    }
+    if (!stickToBottom.current) return;
+    const el = listRef.current;
+    if (!el) return;
+    el.scrollTo({ top: el.scrollHeight, behavior: settings.motion ? "smooth" : "auto" });
   }, [messages.length, activeId, settings.motion]);
 
   const visibleChats = useMemo(() => {
@@ -527,89 +554,107 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
           </div>
         ) : (
           <>
-            <header className="flex h-14 shrink-0 items-center gap-3 border-b px-3 sm:px-4" style={{ borderColor: "var(--border)" }}>
-              <button onClick={() => setActiveId(null)} className="btn btn-ghost shrink-0 !px-2 md:hidden" aria-label="Orqaga">
-                <Icon name="arrowLeft" size={18} />
+            <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border px-3 sm:px-4" style={{ height: "var(--header-h)" }}>
+              <button onClick={() => setActiveId(null)} className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-text-2 transition-colors hover:bg-surface-2 md:hidden" aria-label="Orqaga">
+                <Icon name="arrowLeft" size={20} />
               </button>
-              <Avatar name={active.title} src={active.avatarUrl} size={36} online={active.peer?.status === "online"} />
+              <Avatar name={active.title} src={active.avatarUrl} size={36} online={active.type === "direct" ? active.peer?.status === "online" : undefined} />
               <div className="min-w-0 flex-1">
-                <p className="flex items-center gap-1 truncate text-[14px] font-bold">
+                <p className="flex items-center gap-1 truncate text-base font-semibold">
                   {active.title}
                   {active.peer?.verified && <Icon name="verified" size={12} style={{ color: "var(--accent-2)" }} />}
                 </p>
-                <p className="truncate text-[11px]" style={{ color: "var(--text-mute)" }}>
-                  {active.type === "direct"
-                    ? active.peer?.status === "online"
-                      ? "onlayn"
-                      : `oxirgi faollik ${timeAgo(active.peer?.lastSeen ?? null)}`
-                    : `${active.membersCount} a'zo · ${active.about ?? "guruh"}`}
+                <p className="truncate text-xs text-text-2">
+                  {active.typing
+                    ? "yozmoqda…"
+                    : active.type === "direct"
+                      ? active.peer?.status === "online"
+                        ? "onlayn"
+                        : `oxirgi faollik ${timeAgo(active.peer?.lastSeen ?? null)}`
+                      : `${active.membersCount} a'zo · ${active.about ?? "guruh"}`}
                 </p>
               </div>
               {active.type === "direct" && active.peer && (
                 <>
-                  <button
+                  <IconButton
+                    icon="phone"
+                    label="Ovozli qo'ng'iroq"
                     onClick={() => void callEngine.start({ id: active.peer!.id, name: active.peer!.name, avatarUrl: active.peer!.avatarUrl, username: active.peer!.username }, "audio")}
-                    className="btn btn-ghost shrink-0 !px-2 !py-2 min-[380px]:!px-2.5"
-                    title="Ovozli qo'ng'iroq"
-                  >
-                    <Icon name="phone" size={18} />
-                  </button>
-                  <button
+                  />
+                  <IconButton
+                    icon="video"
+                    label="Video qo'ng'iroq"
                     onClick={() => void callEngine.start({ id: active.peer!.id, name: active.peer!.name, avatarUrl: active.peer!.avatarUrl, username: active.peer!.username }, "video")}
-                    className="btn btn-primary shrink-0 !px-2 !py-2 min-[380px]:!px-2.5"
-                    title="Video qo'ng'iroq"
-                  >
-                    <Icon name="video" size={18} />
-                  </button>
+                  />
                 </>
               )}
-              {active.type === "channel" && (
-                <button onClick={() => setChatInfo(true)} className="btn !px-2.5 !py-2" style={{ background: "color-mix(in srgb,var(--danger) 16%, transparent)", color: "var(--danger)" }} title="Jonli efir">
-                  <Icon name="video" size={17} />
-                </button>
-              )}
-              <button onClick={() => setChatInfo(true)} className="btn btn-ghost shrink-0 !px-2.5" title="Ma'lumot">
-                <Icon name="more" size={18} />
-              </button>
+              <Menu
+                label="Chat amallari"
+                items={[
+                  ...(active.type !== "direct"
+                    ? [{ icon: "video" as IconName, label: "Jonli efir", onClick: () => setChatInfo(true) }]
+                    : []),
+                  { icon: "more" as IconName, label: "Ma'lumot", onClick: () => setChatInfo(true) },
+                  { icon: "refresh" as IconName, label: "Tarixni tozalash", onClick: () => clearHistory(active) },
+                  {
+                    icon: "trash" as IconName,
+                    label: active.type === "direct" ? "Chatni o'chirish" : "Tark etish",
+                    danger: true,
+                    onClick: () => removeChat(active),
+                  },
+                ]}
+              >
+                {(open) => <IconButton icon="more" label="Chat amallari" onClick={open} />}
+              </Menu>
             </header>
-
-            <div className="scroll-thin relative min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-6" style={{ backgroundImage: "var(--wallpaper)" }}>
+            <div ref={listRef} onScroll={onListScroll} className="scroll-thin relative min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-6" style={{ backgroundImage: "var(--wallpaper)" }}>
               {grouped.map((g) => (
                 <div key={g.label}>
-                  <div className="my-3 flex justify-center">
-                    <span className="rounded-full px-3 py-1 text-[10px] font-bold" style={{ background: "color-mix(in srgb,var(--surface) 85%, transparent)", color: "var(--text-dim)" }}>
+                  <div className="sticky top-2 z-10 my-3 flex justify-center">
+                    <span className="rounded-full bg-surface-2 px-3 py-1 text-xs font-medium text-text-2">
                       {g.label}
                     </span>
                   </div>
-                  <div className="mx-auto flex max-w-3xl flex-col gap-1.5">
+                  <div className="mx-auto flex max-w-3xl flex-col">
                     {g.items.map((m, i) => {
                       const mine = m.senderId === user?.id;
                       const prev = g.items[i - 1];
-                      const grouped_ = prev && prev.senderId === m.senderId;
+                      const next = g.items[i + 1];
+                      const GAP = 120000;
+                      const groupedPrev = Boolean(prev && prev.senderId === m.senderId && Date.parse(m.createdAt) - Date.parse(prev.createdAt) < GAP);
+                      const lastOfRun = !next || next.senderId !== m.senderId || Date.parse(next.createdAt) - Date.parse(m.createdAt) >= GAP;
+                      const br = settings.bubbleStyle === "sharp" ? 6 : settings.bubbleStyle === "soft" ? 22 : 18;
                       return (
-                        <div key={m.id} className={`group flex items-end gap-2 ${mine ? "justify-end" : "justify-start"}`}>
-                          {!mine && <div className="w-8 shrink-0">{!grouped_ && m.sender && <Avatar name={m.sender.name} src={m.sender.avatarUrl} size={28} />}</div>}
-                          <div className="relative max-w-[78%] sm:max-w-[62%]">
+                        <div key={m.id} className={`group flex items-end gap-2 ${mine ? "justify-end" : "justify-start"} ${groupedPrev ? "mt-0.5" : "mt-2"} first:mt-0`}>
+                          {!mine && (
+                            <div className="w-7 shrink-0">
+                              {lastOfRun && m.sender && !groupedPrev && <Avatar name={m.sender.name} src={m.sender.avatarUrl} size={28} />}
+                            </div>
+                          )}
+                          <div className="relative max-w-[min(75%,560px)]">
                             {m.replyPreview && (
-                              <div className="mb-1 flex items-center gap-2 rounded-lg px-2 py-1 text-[11px]" style={{ background: "var(--surface-2)", borderLeft: "2px solid var(--accent)" }}>
-                                <span className="font-bold" style={{ color: "var(--accent)" }}>{m.replyPreview.name}</span>
-                                <span className="truncate" style={{ color: "var(--text-dim)" }}>{m.replyPreview.body}</span>
+                              <div className="mb-1 flex items-center gap-2 rounded-md bg-surface-2 px-2 py-1 text-xs" style={{ borderLeft: "3px solid var(--brand)" }}>
+                                <span className="shrink-0 font-semibold text-brand">{m.replyPreview.name}</span>
+                                <span className="line-clamp-2 min-w-0 flex-1 text-text-2">{m.replyPreview.body}</span>
                               </div>
                             )}
                             <div
                               onDoubleClick={() => react(m, "❤")}
-                              className="px-3.5 py-2 text-[13.5px] leading-relaxed shadow-sm"
+                              className="px-3 py-2 text-base"
                               style={{
-                                background: mine ? "linear-gradient(135deg, var(--accent), color-mix(in srgb,var(--accent) 62%, var(--accent-2)))" : "var(--surface-2)",
-                                color: mine ? "var(--accent-ink)" : "var(--text)",
-                                borderRadius: settings.bubbleStyle === "sharp" ? 6 : settings.bubbleStyle === "soft" ? 22 : 18,
-                                borderBottomRightRadius: mine ? 6 : undefined,
-                                borderBottomLeftRadius: mine ? undefined : 6,
+                                background: mine ? "var(--bubble-out)" : "var(--bubble-in)",
+                                color: "var(--text)",
+                                border: mine ? "none" : "1px solid var(--border)",
+                                borderRadius: br,
+                                borderBottomRightRadius: mine ? 6 : br,
+                                borderBottomLeftRadius: mine ? br : 6,
                                 opacity: m.id.startsWith("tmp-") ? 0.7 : 1,
+                                boxShadow: "var(--shadow-sm)",
+                                overflowWrap: "anywhere",
                               }}
                             >
-                              {!mine && !grouped_ && active.type !== "direct" && (
-                                <p className="mb-0.5 text-[11px] font-bold" style={{ color: mine ? "var(--accent-ink)" : "var(--accent)" }}>
+                              {!mine && !groupedPrev && active.type !== "direct" && (
+                                <p className="mb-0.5 text-xs font-semibold text-brand">
                                   {m.sender?.name}
                                 </p>
                               )}
@@ -618,19 +663,21 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
                               ) : (
                                 <>
                                   {m.mediaUrl && (
-                                    <div className="mb-1.5 overflow-hidden rounded-xl">
+                                    <div
+                                      className="mb-1.5 overflow-hidden rounded-md bg-surface-2"
+                                      style={{ maxWidth: 320, aspectRatio: m.kind === "video" ? "16 / 9" : "4 / 3" }}
+                                    >
                                       {m.kind === "video" ? (
-                                        <video src={m.mediaUrl} controls className="max-h-72 w-full object-cover" />
+                                        <video src={m.mediaUrl} controls className="h-full w-full object-cover" />
                                       ) : (
-                                        // eslint-disable-next-line @next/next/no-img-element
-                                        <img src={m.mediaUrl} alt="" className="max-h-72 w-full object-cover" loading="lazy" />
+                                        <img src={m.mediaUrl} alt="" className="h-full w-full object-cover" loading="lazy" />
                                       )}
                                     </div>
                                   )}
-                                  {m.body && <p className="whitespace-pre-wrap break-words">{m.body}</p>}
+                                  {m.body && <p className="whitespace-pre-wrap text-sm leading-5">{m.body}</p>}
                                 </>
                               )}
-                              <p className="mt-1 flex items-center justify-end gap-1 text-[10px] opacity-70">
+                              <p className="mt-1 flex items-center justify-end gap-1 text-xs opacity-70">
                                 {m.edited && <span>tahrirlangan</span>}
                                 {m.blockHash && <span title="Himoyalangan" className="inline-flex"><Icon name="lock" size={10} /></span>}
                                 {clockTime(m.createdAt)}
@@ -644,8 +691,8 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
                                   <button
                                     key={r.emoji}
                                     onClick={() => react(m, r.emoji)}
-                                    className="rounded-full px-2 py-0.5 text-[11px] font-semibold transition-transform hover:scale-105"
-                                    style={{ background: r.mine ? "color-mix(in srgb,var(--accent) 22%, transparent)" : "var(--surface-2)", color: r.mine ? "var(--accent)" : "var(--text-dim)" }}
+                                    className="rounded-full px-2 py-0.5 text-xs font-semibold transition-transform hover:scale-105"
+                                    style={{ background: r.mine ? "var(--brand-soft)" : "var(--surface-2)", color: r.mine ? "var(--brand)" : "var(--text-2)" }}
                                   >
                                     {r.emoji} {r.count}
                                   </button>
@@ -654,14 +701,14 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
                             )}
 
                             <div className={`absolute -top-3 ${mine ? "right-full mr-1" : "left-full ml-1"} hidden items-center gap-0.5 group-hover:flex`}>
-                              <button onClick={() => setEmojiFor(m.id)} className="btn btn-ghost !px-1.5 !py-1" title="Reaksiya">
+                              <button onClick={() => setEmojiFor(m.id)} className="grid h-8 w-8 place-items-center rounded-full text-text-2 hover:bg-surface-2" title="Reaksiya" aria-label="Reaksiya qo'shish">
                                 <Icon name="smile" size={14} />
                               </button>
-                              <button onClick={() => setReply(m)} className="btn btn-ghost !px-1.5 !py-1" title="Javob">
+                              <button onClick={() => setReply(m)} className="grid h-8 w-8 place-items-center rounded-full text-text-2 hover:bg-surface-2" title="Javob" aria-label="Javob berish">
                                 <Icon name="reply" size={14} />
                               </button>
                               {mine && (
-                                <button onClick={() => removeMessage(m)} className="btn btn-ghost !px-1.5 !py-1" title="O'chirish">
+                                <button onClick={() => removeMessage(m)} className="grid h-8 w-8 place-items-center rounded-full text-text-2 hover:bg-surface-2" title="O'chirish" aria-label="Xabarni o'chirish">
                                   <Icon name="trash" size={14} />
                                 </button>
                               )}
@@ -670,7 +717,7 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
                             {emojiFor === m.id && (
                               <div className="card pop absolute z-20 mt-1 flex gap-1 p-1.5" style={{ [mine ? "right" : "left"]: 0 }}>
                                 {QUICK_EMOJI.map((e) => (
-                                  <button key={e} onClick={() => react(m, e)} className="rounded-lg px-1.5 py-1 text-base transition-transform hover:scale-125">
+                                  <button key={e} onClick={() => react(m, e)} className="rounded-md px-1.5 py-1 text-base transition-transform hover:scale-125">
                                     {e}
                                   </button>
                                 ))}
@@ -685,26 +732,23 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
               ))}
               <div ref={endRef} />
             </div>
-
-            <footer className="shrink-0 border-t px-3 py-3 sm:px-4" style={{ borderColor: "var(--border)" }}>
+            <footer className="sticky bottom-0 shrink-0 border-t border-border bg-surface px-3 py-3 sm:px-4" style={{ paddingBottom: "calc(12px + env(safe-area-inset-bottom))" }}>
               {reply && (
-                <div className="mb-2 flex items-center gap-2 rounded-xl px-3 py-2 text-[12px]" style={{ background: "var(--surface-2)", borderLeft: "2px solid var(--accent)" }}>
-                  <Icon name="reply" size={14} style={{ color: "var(--accent)" }} />
-                  <span className="font-bold">{reply.sender?.name}</span>
-                  <span className="truncate" style={{ color: "var(--text-dim)" }}>{reply.body ?? "media"}</span>
-                  <button onClick={() => setReply(null)} className="ml-auto" style={{ color: "var(--text-mute)" }}>
+                <div className="mx-auto mb-2 flex max-w-3xl items-center gap-2 rounded-md bg-surface-2 px-3 py-2 text-xs" style={{ borderLeft: "3px solid var(--brand)" }}>
+                  <Icon name="reply" size={14} style={{ color: "var(--brand)" }} />
+                  <span className="shrink-0 font-semibold">{reply.sender?.name}</span>
+                  <span className="min-w-0 flex-1 truncate text-text-2">{reply.body ?? "media"}</span>
+                  <button onClick={() => setReply(null)} className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-text-3 hover:bg-surface-3" aria-label="Javobni bekor qilish">
                     <Icon name="close" size={14} />
                   </button>
                 </div>
               )}
-              <div className="mx-auto flex max-w-3xl items-end gap-2">
-                <div className="relative">
-                  <button onClick={() => setAttachOpen((v) => !v)} className="btn btn-ghost !px-2.5 !py-2.5" title="Biriktirish">
-                    <Icon name="clip" size={19} />
-                  </button>
+              <div className="mx-auto flex w-full max-w-3xl items-end gap-2">
+                <div className="relative shrink-0">
+                  <IconButton icon="clip" label="Biriktirish" onClick={() => setAttachOpen((v) => !v)} />
                   {attachOpen && (
-                    <div className="card pop absolute bottom-12 left-0 z-20 w-64 p-3 shadow-[var(--shadow)]">
-                      <p className="mb-2 text-[11px] font-bold uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>Media havolasi</p>
+                    <div className="card pop absolute bottom-12 left-0 z-20 w-64 p-3 shadow-[var(--shadow-lg)]">
+                      <p className="mb-2 text-xs font-semibold uppercase tracking-[0.08em] text-text-3">Media havolasi</p>
                       <input className="input mb-2" placeholder="https://…/rasm.jpg" value={mediaUrl} onChange={(e) => setMediaUrl(e.target.value)} />
                       <label className="btn mt-1 w-full !py-1.5 text-xs">
                         <Icon name="clip" size={14} /> Faylni yuklash (R2 xotira)
@@ -737,27 +781,50 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
                     </div>
                   )}
                 </div>
-                <textarea
-                  rows={1}
+                <Textarea
                   value={draft}
                   onChange={(e) => onDraftChange(e.target.value)}
                   onKeyDown={(e) => {
-                    if (e.key === "Enter" && (settings.enterToSend ? !e.shiftKey : e.metaKey || e.ctrlKey)) {
+                    if (e.key === "Enter" && !e.shiftKey && !isTouch && settings.enterToSend) {
                       e.preventDefault();
                       send();
                     }
                   }}
-                  className="input max-h-32 flex-1 resize-none !py-2.5"
+                  maxRows={6}
+                  className="min-w-0 flex-1"
                   placeholder="Xabar yozing…"
+                  aria-label="Xabar matni"
                 />
-                <button onClick={() => send()} disabled={!draft.trim()} className="btn btn-primary !px-3.5 !py-2.5" title="Yuborish">
+                <div className="relative shrink-0">
+                  <IconButton icon="smile" label="Emojilar" onClick={() => setEmojiBar((v) => !v)} />
+                  {emojiBar && (
+                    <div className="card pop absolute bottom-12 right-0 z-20 grid w-56 grid-cols-6 gap-1 p-2 shadow-[var(--shadow-lg)]">
+                      {QUICK_EMOJI.concat(["😀", "😅", "🤝", "✨", "🇺🇿", "🤔"]).map((e) => (
+                        <button key={e} onClick={() => { setDraft((d) => d + e); setEmojiBar(false); }} className="grid h-9 w-9 place-items-center rounded-md text-lg transition-transform hover:scale-110" aria-label={`Emoji ${e}`}>
+                          {e}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <button
+                  onClick={() => send()}
+                  disabled={!draft.trim()}
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-accent-ink transition-colors disabled:pointer-events-none disabled:opacity-50"
+                  style={{ background: "var(--brand)" }}
+                  title="Yuborish"
+                  aria-label="Yuborish"
+                >
                   <Icon name={draft.trim() ? "send" : "mic"} size={18} />
                 </button>
               </div>
-              <p className="mx-auto mt-2 max-w-3xl text-[10px]" style={{ color: "var(--text-mute)" }}>
-                Enter — yuborish · Shift+Enter — yangi qator · ikki marta bosish — ❤ reaksiya
-              </p>
+              {!isTouch && (
+                <p className="mx-auto mt-2 max-w-3xl text-xs text-text-3">
+                  Enter — yuborish · Shift+Enter — yangi qator · ikki marta bosish — ❤ reaksiya
+                </p>
+              )}
             </footer>
+
           </>
         )}
       </section>
