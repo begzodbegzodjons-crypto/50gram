@@ -2,7 +2,6 @@ import { and, eq } from "drizzle-orm";
 import { db, insertReturning, updateReturning } from "@/db";
 import { messages, reactions } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
-import { enqueueJob } from "@/lib/jobs";
 import { apiErrorByCode } from "@/lib/api-error";
 
 export const dynamic = "force-dynamic";
@@ -29,9 +28,8 @@ export async function PATCH(req: Request, ctx: Ctx) {
       return Response.json({ ok: true, removed: body.emoji });
     }
     await insertReturning(reactions, { messageId: id, userId: user.id, emoji: body.emoji });
-    // Muhr navbatdan keyin qo'yiladi (async) — height keyinchalik to'ladi
-    const queued = await enqueueJob({ kind: "ledger.append", payload: { kind: "reaction", refId: `${id}:${user.id}`, emoji: body.emoji } });
-    return Response.json({ ok: true, added: body.emoji, block: queued ? { height: null } : null });
+    // TASK 1 (Spider Mesh): reaksiya — ledger yozuvi YO'Q (DB tranzaksiya manba)
+    return Response.json({ ok: true, added: body.emoji, block: { height: null } });
   }
 
   if (msg.senderId !== user.id) return apiErrorByCode("Faqat o'z xabaringizni tahrirlay olasiz", "FORBIDDEN");
@@ -49,8 +47,7 @@ export async function DELETE(_req: Request, ctx: Ctx) {
   if (!msg) return apiErrorByCode("Xabar topilmadi", "NOT_FOUND");
   if (msg.senderId !== user.id) return apiErrorByCode("Faqat o'z xabaringizni boshqara olasiz", "FORBIDDEN");
 
-  // Zanjirdagi yozuv o'chmaydi — faqat belgilanadi (immutable ledger)
+  // TASK 1: o'chirish — ledger yozuvi YO'Q; DB soft-delete manba bo'ladi
   await db.update(messages).set({ deleted: true, body: null }).where(eq(messages.id, id));
-  const queued = await enqueueJob({ kind: "ledger.append", payload: { kind: "chat", refId: id, event: "message.deleted" } });
-  return Response.json({ ok: true, sealed: queued, height: null });
+  return Response.json({ ok: true, sealed: true, height: null });
 }

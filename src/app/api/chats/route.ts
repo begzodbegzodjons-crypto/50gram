@@ -3,7 +3,6 @@ import { db, insertReturning, updateReturning } from "@/db";
 import { chatMembers, chats, follows, users } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { fetchChats, invalidate, memo } from "@/lib/dto";
-import { appendBlock } from "@/lib/ledger";
 import { ensureChatExists } from "@/lib/legacy";
 import { suggestedUsers } from "@/lib/suggestions";
 import { createPerf, logRequestDone, timed } from "@/lib/observability";
@@ -78,8 +77,9 @@ export async function POST(req: Request) {
   if ((body.type ?? "direct") === "direct") {
     if (!body.peerId) return apiErrorByCode("peerId kerak", "VALIDATION_ERROR");
     const chatId = await ensureChatExists(user.id, body.peerId);
-    const block = await appendBlock({ kind: "system", refId: chatId, payload: { event: "chat.direct.opened", peerId: body.peerId } });
-    return Response.json({ id: chatId, block: { height: block.height, hash: block.hash } });
+    // TASK 1 (Spider Mesh): chat ochish — ledger MUHRSIZ (DB yozuvi manba bo'ladi)
+    console.info(JSON.stringify({ level: "info", domain: "chat", event: "chat.direct.opened", chatId, peerId: body.peerId }));
+    return Response.json({ id: chatId, block: null });
   }
 
   const members = Array.from(
@@ -106,11 +106,7 @@ export async function POST(req: Request) {
   }
 
   const names = await db.select({ name: users.name }).from(users).where(inArray(users.id, members));
-  const block = await appendBlock({
-    kind: "system",
-    refId: chat!.id,
-    payload: { event: "chat.created", type: body.type ?? "group", members: names.map((n) => n.name) },
-  });
+  console.info(JSON.stringify({ level: "info", domain: "chat", event: "chat.created", chatId: chat!.id, type: body.type ?? "group" }));
 
-  return Response.json({ id: chat!.id, block: { height: block.height, hash: block.hash, shardId: block.shardId } });
+  return Response.json({ id: chat!.id, block: null });
 }

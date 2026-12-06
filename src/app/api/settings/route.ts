@@ -63,7 +63,7 @@ export async function PATCH(req: Request) {
   }
 
   const [updated] = await updateReturning(users, patch, eq(users.id, user.id));
-  await enqueueJob({ kind: "ledger.append", payload: { kind: "profile", refId: user.id, event: "profile.updated", keys: Object.keys(body) } });
+  // TASK 1 (Spider Mesh): profil yangilanishi — oddiy DB yozuvi manba (ledger YO'Q)
 
   return Response.json({ user: { ...publicUser(updated!), settings: nextSettings }, settings: nextSettings });
 }
@@ -76,6 +76,7 @@ export async function DELETE(req: Request) {
     return Response.json({ ok: true, revoked: body.sessionId });
   }
 
+  // Yuqori riskli hodisa (HISOBDAN O'CHIRISH) — audit NAVBATDA QOLADI (async; navbat yo'q bo'lsa warn log, request yiqilmaydi)
   await enqueueJob({ kind: "ledger.append", payload: { kind: "system", refId: user.id, event: "account.deleted", username: user.username } });
   await db.delete(messages).where(eq(messages.senderId, user.id));
   await db.delete(posts).where(eq(posts.authorId, user.id));

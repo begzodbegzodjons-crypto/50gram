@@ -150,7 +150,7 @@ export async function POST(req: Request, ctx: Ctx) {
 
   const msgId = newId();
 
-  // RAUND 2: barcha yozuvlar PARALLEL (insert, chat update, ledger queue, bildirishnoma)
+  // RAUND 2: barcha yozuvlar PARALLEL (insert, chat update, bildirishnoma) — ledger YO'Q (TASK 1)
   await timed(perf, "db.write", () => Promise.all([
     db.insert(messages).values({
       id: msgId,
@@ -169,7 +169,6 @@ export async function POST(req: Request, ctx: Ctx) {
       lastMessageId: msgId,
       lastMessagePreview: (text.slice(0, 180) || (kind === "image" ? "📷 rasm" : kind === "video" ? "🎬 video" : "📎 fayl")).slice(0, 200),
     }).where(eq(chats.id, chatId)),
-    enqueueJob({ kind: "ledger.append", payload: { kind: "chat", refId: msgId, chatId, senderId: user.id, msgKind: kind, len: text.length, at: Date.now() } }),
     enqueueJob({ kind: "notification.push", payload: { chatId, senderId: user.id, senderName: user.name, text: text.slice(0, 90) || (kind === "image" ? "📷 rasm" : "🎬 video") } }),
   ]));
 

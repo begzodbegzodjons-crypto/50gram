@@ -1,6 +1,5 @@
 import { requireUser } from "@/lib/auth";
 import { mediaKey, mediaUrlFor, R2_LIMITS, r2Config, r2GetStream, r2Head, r2List, r2Put, r2SignedGet, r2SignedPut } from "@/lib/r2";
-import { enqueueJob } from "@/lib/jobs";
 import { createPerf, logRequestDone, timed } from "@/lib/observability";
 import { rateLimit, rateLimitedResponse } from "@/lib/ratelimit";
 import { apiErrorByCode } from "@/lib/api-error";
@@ -96,7 +95,7 @@ export async function POST(req: Request) {
 
   const key = mediaKey(me.id, filename);
   const res = await r2Put(key, buffer, mime);
-  await enqueueJob({ kind: "ledger.append", payload: { kind: "system", refId: key, event: "media.uploaded", size: res.size, mime } });
+  // TASK 1 (Spider Mesh): media yuklash — ledger yozuvi YO'Q (R2 PUT manba bo'ladi)
 
   return Response.json({ ok: true, key, size: res.size, contentType: mime, url: mediaUrlFor(key), bucket: cfg.bucket });
 }

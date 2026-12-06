@@ -56,8 +56,11 @@ export async function ensureGenesis() {
 }
 
 /**
- * Har bir yozishma / post / harakat zanjirga muhrlanadi.
- * prevHash → merkleRoot → hash: buzib bo'lmaydigan ketma-ketlik.
+ * Blok muhrlash — ENDI FAQAT FON rejimida ishlatiladi (TASK 1, Spider Mesh).
+ * Yuqori riskli audit hodisalari (ban, rol, hisob o'chirish) Queue orqali
+ * async muhrlanadi; xabar/media/feed/reaksiya/typing/presence hot path'lari
+ * hech qanday ledger yozuvini kutmaydi — qarang: docs/ledger-hot-path-audit.md.
+ * Oddiy DB tranzaksiya yozuvlari manba bo'lib qolaveradi.
  */
 export async function appendBlock(tx: Tx) {
   const start = Date.now();
