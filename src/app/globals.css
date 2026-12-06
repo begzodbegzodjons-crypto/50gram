@@ -39,6 +39,11 @@
   /* Konteyner (max-w-content-max klassi) */
   --container-content-max: var(--content-max);
 
+  /* Shadow tokenlari (shadow-sm/md/lg klassalari) */
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+
   /* Radius */
   --radius-sm: var(--r-sm);
   --radius-md: var(--r-md);

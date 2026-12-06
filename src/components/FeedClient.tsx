@@ -300,7 +300,7 @@ export function FeedClient({ initialPosts, stories }: { initialPosts: PostDTO[];
       {/* TASK 6 — yaratish FAB (mobil) */}
       <button
         onClick={() => setComposer("feed")}
-        className="absolute bottom-4 right-4 grid h-14 w-14 place-items-center rounded-full text-white shadow-[var(--shadow-md)] md:hidden"
+        className="absolute bottom-4 right-4 grid h-14 w-14 place-items-center rounded-full text-white shadow-md md:hidden"
         style={{ background: "var(--brand)" }}
         aria-label="Yangi post"
       >

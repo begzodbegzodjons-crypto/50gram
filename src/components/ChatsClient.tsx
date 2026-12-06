@@ -676,7 +676,7 @@ export function ChatsClient({ suggestions, initialActiveId }: { suggestions?: Su
               </p>
               <div className="no-bar flex gap-2 overflow-x-auto pb-2">
                 {sugg.slice(0, 8).map((sg) => (
-                  <button key={sg.id} onClick={() => openChatWith(sg.id)} className="flex w-[72px] shrink-0 flex-col items-center gap-1.5 rounded-md p-2 transition-colors hover:bg-bg-subtle">
+                  <button key={sg.id} onClick={() => openChatWith(sg.id)} className="flex w-18 shrink-0 flex-col items-center gap-1.5 rounded-md p-2 transition-colors hover:bg-bg-subtle">
                     <Avatar name={sg.name} src={sg.avatarUrl} size={42} online={sg.status === "online"} verified={sg.verified} />
                     <span className="w-full truncate text-center t-micro text-text-2">{sg.name.split(" ")[0]}</span>
                   </button>
@@ -690,7 +690,7 @@ export function ChatsClient({ suggestions, initialActiveId }: { suggestions?: Su
         {/* FAB — 56px, brand, mobil xolos (desktopda header'dagi inline tugma) */}
         <button
           onClick={() => setNewChatOpen(true)}
-          className="absolute bottom-4 right-4 grid h-14 w-14 place-items-center rounded-full text-white shadow-[var(--shadow-md)] md:hidden"
+          className="absolute bottom-4 right-4 grid h-14 w-14 place-items-center rounded-full text-white shadow-md md:hidden"
           style={{ background: "var(--brand)" }}
           aria-label={T("chats.newMessage")}
         >
@@ -849,7 +849,7 @@ export function ChatsClient({ suggestions, initialActiveId }: { suggestions?: Su
                     if (el) el.scrollTo({ top: el.scrollHeight, behavior: settings.motion ? "smooth" : "auto" });
                     setNewBelow(0);
                   }}
-                  className="pop sticky bottom-3 z-20 mx-auto flex items-center gap-2 rounded-full px-3 py-1.5 t-label font-medium text-white shadow-[var(--shadow-md)]"
+                  className="pop sticky bottom-3 z-20 mx-auto flex items-center gap-2 rounded-full px-3 py-1.5 t-label font-medium text-white shadow-md"
                   style={{ background: "var(--brand)" }}
                 >
                   {newBelow} {T("chat.newBelow")}

@@ -270,7 +270,7 @@ export function ShortsClient({ initial }: { initial: PostDTO[] }) {
       {/* TASK 7 — yaratish FAB */}
       <button
         onClick={() => setCreateOpen(true)}
-        className="absolute bottom-20 right-4 z-20 grid h-14 w-14 place-items-center rounded-full text-white shadow-[var(--shadow-md)]"
+        className="absolute bottom-20 right-4 z-20 grid h-14 w-14 place-items-center rounded-full text-white shadow-md"
         style={{ background: "var(--brand)" }}
         aria-label="Short video joylash"
       >

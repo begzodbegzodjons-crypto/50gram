@@ -26,7 +26,7 @@ export function SharePreview({
       className="flex min-h-dvh items-center justify-center px-4 py-10"
       style={{ background: "var(--bg-subtle)" }}
     >
-      <div className="w-full max-w-sm rounded-lg border border-border bg-surface p-6 text-center shadow-[var(--shadow-md)]">
+      <div className="w-full max-w-sm rounded-lg border border-border bg-surface p-6 text-center shadow-md">
         <div className="mb-4 flex justify-center">
           <Avatar name={name} src={avatarUrl} size={96} verified={verified} />
         </div>

@@ -37,7 +37,7 @@ export function BottomSheet({
         aria-modal="true"
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className="rise flex w-full flex-col overflow-hidden rounded-t-lg border border-border bg-surface shadow-[var(--shadow-md)] outline-none md:max-w-[480px] md:rounded-lg"
+        className="rise flex w-full flex-col overflow-hidden rounded-t-lg border border-border bg-surface shadow-md outline-none md:max-w-120 md:rounded-lg"
         style={{ maxHeight: "85dvh", paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         {title && (

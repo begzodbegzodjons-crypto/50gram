@@ -12,7 +12,7 @@ export type ContextMenuItem = {
 
 /*
  * TASK 2 — ContextMenu: mobil long-press, desktop right-click.
- * max-width calc(100vw - 32px) (JS clamp bilan) · item min 44px
+ * max-width 100% (JS clamp bilan) · item min 44px
  * danger elementlar OXIRIDA, --danger rang, oldida ajratgich
  */
 export function ContextMenu({
@@ -68,8 +68,8 @@ export function ContextMenu({
       <div
         ref={ref}
         role="menu"
-        className="pop fixed z-[85] flex flex-col overflow-hidden rounded-md border border-border bg-surface py-1 shadow-[var(--shadow-md)]"
-        style={{ top: placed.top, left: placed.left, minWidth: 220, maxWidth: "calc(100vw - 32px)" }}
+        className="pop fixed z-85 flex flex-col overflow-hidden rounded-md border border-border bg-surface py-1 shadow-md"
+        style={{ top: placed.top, left: placed.left, minWidth: 220, maxWidth: "100%" }}
       >
         {title && <p className="max-w-full truncate border-b border-border px-4 py-2 t-label font-medium text-text-2">{title}</p>}
         {renderItems(items)}

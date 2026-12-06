@@ -27,7 +27,7 @@ export function QrModal({ open, onClose, data, label }: { open: boolean; onClose
         const url = await QR.toDataURL(data, {
           width: 640,
           margin: 2,
-          color: { dark: "#111B21", light: "#FFFFFF" },
+          color: { dark: "rgb(17, 27, 33)", light: "rgb(255, 255, 255)" },
         });
         if (alive) setSrc(url);
       } catch {
@@ -56,25 +56,25 @@ export function QrModal({ open, onClose, data, label }: { open: boolean; onClose
         role="dialog"
         aria-modal="true"
         tabIndex={-1}
-        className="pop w-full max-w-sm rounded-lg bg-white p-6 text-center shadow-[var(--shadow-md)] outline-none"
+        className="pop w-full max-w-sm rounded-lg bg-white p-6 text-center shadow-md outline-none"
         onClick={(e) => e.stopPropagation()}
-        style={{ color: "#111B21" }}
+        style={{ color: "rgb(17, 27, 33)" }}
       >
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="t-title" style={{ color: "#111B21" }}>{T("share.qr")}</h3>
+          <h3 className="t-title" style={{ color: "rgb(17, 27, 33)" }}>{T("share.qr")}</h3>
           <IconButton icon="close" label="Yopish" onClick={onClose} className="!text-text-2" />
         </div>
-        <div className="mx-auto w-full max-w-[280px]">
+        <div className="mx-auto w-full max-w-70">
           {src ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={src} alt="QR kod" className="h-auto w-full" width={280} height={280} />
           ) : (
-            <div className="grid h-[280px] w-full place-items-center rounded-md bg-[#F0F2F5] t-label" style={{ color: "#667781" }}>
+            <div className="grid h-70 w-full place-items-center rounded-md t-label" style={{ color: "rgb(102, 119, 129)", background: "rgb(240, 242, 245)" }}>
               QR yuklanmoqda...
             </div>
           )}
         </div>
-        <p className="mt-3 t-label" style={{ color: "#667781" }}>{label ?? data}</p>
+        <p className="mt-3 t-label" style={{ color: "rgb(102, 119, 129)" }}>{label ?? data}</p>
         <Button variant="primary" className="mt-4 w-full" onClick={save} disabled={!src}>
           Saqlash
         </Button>

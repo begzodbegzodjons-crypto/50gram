@@ -149,7 +149,7 @@ export function ManageClient({ chatId }: { chatId: string }) {
           <label className="block">
             <span className="mb-1.5 block t-label font-medium text-text-2">Tavsif</span>
             <textarea
-              className="min-h-[64px] w-full resize-none rounded-md border border-border bg-bg-subtle px-3 py-2 text-sm text-text outline-none focus:border-brand"
+              className="min-h-16 w-full resize-none rounded-md border border-border bg-bg-subtle px-3 py-2 text-sm text-text outline-none focus:border-brand"
               value={form.about}
               onChange={(e) => { setForm({ ...form, about: e.target.value }); setDirty(true); }}
               maxLength={300}

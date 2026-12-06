@@ -56,7 +56,7 @@ export const ChatRow = memo(function ChatRow({
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
       onTouchMove={onTouchMove}
-      className={`relative flex h-[72px] w-full items-center gap-3 px-3 text-left transition-colors hover:bg-bg-subtle ${className}`}
+      className={`relative flex h-18 w-full items-center gap-3 px-3 text-left transition-colors hover:bg-bg-subtle ${className}`}
       style={{
         background: selected ? "var(--bg-subtle)" : undefined,
         transitionDuration: "var(--fast)",
@@ -64,7 +64,7 @@ export const ChatRow = memo(function ChatRow({
       }}
       aria-label={name}
     >
-      {selected && <span className="absolute inset-y-1 left-0 w-[3px] rounded-full bg-brand" aria-hidden="true" />}
+      {selected && <span className="absolute inset-y-1 left-0 w-1 rounded-full bg-brand" aria-hidden="true" />}
       {leading ?? <Avatar name={name} src={src} size={48} online={online} />}
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2">
