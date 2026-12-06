@@ -2,6 +2,7 @@ import { eq, sql } from "drizzle-orm";
 import { db, insertReturning, updateReturning } from "@/db";
 import { networkMeta, nodes, users } from "@/db/schema";
 import { sha256 } from "@/lib/crypto";
+import { relayRole } from "@/lib/rtc";
 
 const REGIONS = [
   { city: "Toshkent", region: "Central Asia", country: "UZ", provider: "cloudflare" },
@@ -141,7 +142,8 @@ export async function meshSnapshot() {
 
   return {
     meta: { ...meta, realUsers: real, load: meta.simulatedUsers + real },
-    nodes: list,
+    // role: display-only tugunlar faqat vizualizatsiya — real media quvvati emas (Vault'da yorliqlanadi)
+    nodes: list.map((n) => ({ ...n, mediaRole: relayRole(n.provider) })),
     summary: {
       nodeCount: list.length,
       totalCapacity,

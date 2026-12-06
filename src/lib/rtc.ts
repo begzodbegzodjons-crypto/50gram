@@ -1,4 +1,4 @@
-import { createHmac } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import { and, asc, desc, eq, inArray, lt, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { networkMeta, rtcSessions, rtcSignals, turnNodes, users } from "@/db/schema";
@@ -19,6 +19,17 @@ export const RING_TIMEOUT_MS = 45000;
 export const ICE_TIMEOUT_MS = 25000;
 
 export type IceServer = { urls: string[]; username?: string; credential?: string };
+
+export type RelayRole = "media" | "display-only";
+
+/**
+ * TURN_CITIES'dagi provayderlar orasida faqat Cloudflare haqiqiy TURN beradi.
+ * github/tidb yozuvlari — to'r vizualizatsiyasi uchun (display-only): agar ular
+ * ICE ro'yxatiga kirsa, gathering mavjud bo'lmagan hostda qotib qoladi.
+ */
+export function relayRole(provider: string): RelayRole {
+  return provider === "cloudflare" ? "media" : "display-only";
+}
 
 export type Relay = {
   id: string;
@@ -47,31 +58,41 @@ export type Relay = {
   ewmaRttMs: number;
   ewmaLossPct: number;
   priority: number;
+  role: RelayRole;
   x: number;
   y: number;
 };
 
-const TURN_CITIES = [
-  { city: "Toshkent", region: "Central Asia", country: "UZ", provider: "cloudflare", zone: "uz-east", rtt: 9 },
-  { city: "Samarqand", region: "Central Asia", country: "UZ", provider: "cloudflare", zone: "uz-central", rtt: 14 },
-  { city: "Nukus", region: "Karakalpakstan", country: "UZ", provider: "github", zone: "uz-west", rtt: 26 },
-  { city: "Farg'ona", region: "Fergana Valley", country: "UZ", provider: "tidb", zone: "uz-east", rtt: 21 },
-  { city: "Olmaota", region: "Kazakhstan", country: "KZ", provider: "cloudflare", zone: "kz-south", rtt: 33 },
-  { city: "Frankfurt", region: "EU-Central", country: "DE", provider: "cloudflare", zone: "eu-central", rtt: 58 },
-  { city: "Dubay", region: "MENA", country: "AE", provider: "github", zone: "mena", rtt: 71 },
-  { city: "Singapur", region: "APAC-Southeast", country: "SG", provider: "tidb", zone: "apac-se", rtt: 96 },
-  { city: "Istanbul", region: "TR-West", country: "TR", provider: "cloudflare", zone: "tr-west", rtt: 62 },
-  { city: "Seul", region: "APAC-North", country: "KR", provider: "tidb", zone: "apac-ne", rtt: 88 },
-  { city: "London", region: "EU-West", country: "GB", provider: "cloudflare", zone: "eu-west", rtt: 66 },
-  { city: "Nyu-York", region: "US-East", country: "US", provider: "github", zone: "us-east", rtt: 118 },
+const TURN_CITIES: { city: string; region: string; country: string; provider: string; zone: string; rtt: number; role: RelayRole }[] = [
+  { city: "Toshkent", region: "Central Asia", country: "UZ", provider: "cloudflare", zone: "uz-east", rtt: 9, role: "media" },
+  { city: "Samarqand", region: "Central Asia", country: "UZ", provider: "cloudflare", zone: "uz-central", rtt: 14, role: "media" },
+  { city: "Nukus", region: "Karakalpakstan", country: "UZ", provider: "github", zone: "uz-west", rtt: 26, role: "display-only" },
+  { city: "Farg'ona", region: "Fergana Valley", country: "UZ", provider: "tidb", zone: "uz-east", rtt: 21, role: "display-only" },
+  { city: "Olmaota", region: "Kazakhstan", country: "KZ", provider: "cloudflare", zone: "kz-south", rtt: 33, role: "media" },
+  { city: "Frankfurt", region: "EU-Central", country: "DE", provider: "cloudflare", zone: "eu-central", rtt: 58, role: "media" },
+  { city: "Dubay", region: "MENA", country: "AE", provider: "github", zone: "mena", rtt: 71, role: "display-only" },
+  { city: "Singapur", region: "APAC-Southeast", country: "SG", provider: "tidb", zone: "apac-se", rtt: 96, role: "display-only" },
+  { city: "Istanbul", region: "TR-West", country: "TR", provider: "cloudflare", zone: "tr-west", rtt: 62, role: "media" },
+  { city: "Seul", region: "APAC-North", country: "KR", provider: "tidb", zone: "apac-ne", rtt: 88, role: "display-only" },
+  { city: "London", region: "EU-West", country: "GB", provider: "cloudflare", zone: "eu-west", rtt: 66, role: "media" },
+  { city: "Nyu-York", region: "US-East", country: "US", provider: "github", zone: "us-east", rtt: 118, role: "display-only" },
 ];
 
 /* ------------------------------------------------------------------ */
 /*  1. MAXFIY MANDATLAR (coturn use-auth-secret mos, SHA1 + SHA256)    */
 /* ------------------------------------------------------------------ */
 
+/**
+ * TURN HMAC siri — faqat muitdan. Production'da 24+ belgi majburiy:
+ * dev-fallback kaliti bilan hamma ochiq tarmoqda TURN mandat chiqara olardi.
+ */
 export function turnSecret(nodeSecretRef = "MEDIAGRID_TURN_SECRET"): string {
-  return process.env.TURN_STATIC_AUTH_SECRET ?? process.env[nodeSecretRef] ?? "50gram-mediagrid-dev-secret";
+  const secret = process.env.TURN_STATIC_AUTH_SECRET ?? process.env[nodeSecretRef];
+  if (secret && secret.length >= 24) return secret;
+  if (process.env.APP_ENV === "production") {
+    throw new Error("TURN_STATIC_AUTH_SECRET is required in production (min 24 chars)");
+  }
+  return "dev-only-insecure-secret-do-not-ship";
 }
 
 export function secretConfigured(): boolean {
@@ -109,18 +130,25 @@ export function ephemeralCredentials(
   return { username, credential, credentialType: "password", algorithm, urls, expires, ttlSec, relayId: node.id };
 }
 
-/** Mandatni server tarafda tekshirish (relay'ga ulanishdan oldin). */
+/** Mandatni server tarafda tekshirish (relay'ga ulanishdan oldin).
+ *  Ikkala tomon ham SHA-256'ga hashlanadi — uzunlik solishtiruvi vaqt o'tkizuvchi
+ *  ma'lumot sizishini (timing leak) beradi, shuning uchun doimiy uzunlikda taqqoslanadi. */
 export function verifyCredential(username: string, credential: string, algorithm: "HMAC-SHA1" | "HMAC-SHA256" = "HMAC-SHA1") {
   const parts = username.split(":");
-  if (parts.length < 2) return { valid: false, reason: "format" as const };
   const expires = Number(parts[0]);
-  if (!Number.isFinite(expires)) return { valid: false, reason: "format" as const };
-  if (expires < Math.floor(Date.now() / 1000)) return { valid: false, reason: "expired" as const };
-  const expected = createHmac(algorithm === "HMAC-SHA256" ? "sha256" : "sha1", turnSecret()).update(username).digest("base64");
-  if (expected.length !== credential.length) return { valid: false, reason: "mismatch" as const };
+  if (!Number.isFinite(expires) || expires * 1000 < Date.now()) {
+    return { valid: false as const, reason: "expired" as const };
+  }
+  const expected = createHmac(algorithm === "HMAC-SHA256" ? "sha256" : "sha1", turnSecret())
+    .update(username)
+    .digest("base64");
+  const a = createHash("sha256").update(expected).digest();
+  const b = createHash("sha256").update(credential ?? "").digest();
   let diff = 0;
-  for (let i = 0; i < expected.length; i++) diff |= expected.charCodeAt(i) ^ credential.charCodeAt(i);
-  return diff === 0 ? { valid: true, reason: null, expires, relayId: parts[2] ?? null } : { valid: false, reason: "mismatch" as const };
+  for (let i = 0; i < 32; i++) diff |= (a[i] ?? 0) ^ (b[i] ?? 0);
+  return diff === 0
+    ? { valid: true as const, reason: null as null, expires, relayId: parts[2] ?? null }
+    : { valid: false as const, reason: "mismatch" as const };
 }
 
 /** Haqiqiy public STUN'lar (soxta hostlar ICE gathering'ni qotirib qo'yardi). */
@@ -161,16 +189,36 @@ export async function cloudflareTurnServers(ttlSec = 86400): Promise<IceServer[]
   }
 }
 
-export async function iceServersFor(node: Relay | null, userId: string, opts: { relayOnly?: boolean } = {}) {
+/**
+ * ICE ro'yxati — FAQAT haqiqiy, yetib boradigan hostlardan:
+ *  1. Cloudflare Realtime TURN (turn.cloudflare.com) — asosiy;
+ *  2. self-hosted coturn (TURN_HOST/TURN_PORT, deploy/turn konteyneri) — agar sozlangan;
+ *  3. public STUN.
+ * TURN_CITIES'dagi display-only yozuvlar (github/tidb) ICE'ga HECH QACHON kirmaydi —
+ * ular faqat mesh vizualizatsiyasi uchun. Production'da TURN umuman sozlanmaganda
+ * qo'ng'iroq jim qotib qolmasligi uchun qat'iy xato beriladi.
+ */
+export async function iceServersFor(userId: string, opts: { relayOnly?: boolean } = {}) {
   const turn = await cloudflareTurnServers();
-  if (turn) {
-    const servers = opts.relayOnly ? turn.filter((t) => t.urls.some((u) => u.startsWith("turn"))) : [PUBLIC_STUN, ...turn];
-    return { iceServers: servers, credential: { provider: "cloudflare-turn", username: turn[1]?.username ?? null }, relayOnly: Boolean(opts.relayOnly), hasTurn: true };
+  if (!turn || turn.length === 0) {
+    // Self-hosted coturn (deploy/turn) — haqiqiy media relay
+    const host = process.env.TURN_HOST;
+    if (host) {
+      const node = { id: "coturn-self", host, port: Number(process.env.TURN_PORT ?? 3478), transport: "turn", protocol: "udp" };
+      const c = ephemeralCredentials(node, userId);
+      const server: IceServer = { urls: c.urls, username: c.username, credential: c.credential };
+      const servers = opts.relayOnly ? [server] : [PUBLIC_STUN, server];
+      return { iceServers: servers, credential: { provider: "coturn-self", username: c.username }, relayOnly: Boolean(opts.relayOnly), hasTurn: true };
+    }
+    if (process.env.APP_ENV === "production") {
+      throw new Error("No TURN configured: set CF_TURN_KEY_ID and CF_TURN_KEY_TOKEN");
+    }
+    return { iceServers: [PUBLIC_STUN], credential: null, relayOnly: false, hasTurn: false };
   }
-  // TURN kaliti bo'lmasa — faqat haqiqiy STUN (soxta TURN hostlari gathering'ni qotiradi)
-  void node;
-  void userId;
-  return { iceServers: [PUBLIC_STUN], credential: null, relayOnly: false, hasTurn: false };
+  const iceServers = opts.relayOnly
+    ? turn.filter((s) => s.urls.some((u: string) => u.startsWith("turn")))
+    : [PUBLIC_STUN, ...turn];
+  return { iceServers, credential: { provider: "cloudflare-turn", username: turn[1]?.username ?? null }, relayOnly: Boolean(opts.relayOnly), hasTurn: true };
 }
 
 /* ------------------------------------------------------------------ */
@@ -767,7 +815,7 @@ export async function relaySnapshot() {
 
   const n = relays.length || 1;
   return {
-    relays: relays.map((r) => ({ ...r, lastPing: r.lastPing.toISOString(), createdAt: (r.createdAt ? new Date(r.createdAt).toISOString() : new Date().toISOString()), lastFailureAt: r.lastFailureAt?.toISOString() ?? null })) as unknown as Relay[],
+    relays: relays.map((r) => ({ ...r, role: relayRole(r.provider), lastPing: r.lastPing.toISOString(), createdAt: (r.createdAt ? new Date(r.createdAt).toISOString() : new Date().toISOString()), lastFailureAt: r.lastFailureAt?.toISOString() ?? null })) as unknown as Relay[],
     sessions: sessions.map((s) => ({
       ...s,
       startedAt: s.startedAt.toISOString(),

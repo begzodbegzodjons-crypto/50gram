@@ -5,7 +5,7 @@ import { publicUser, requireUser } from "@/lib/auth";
 import { ledgerStats, recentBlocks, verifyChain } from "@/lib/ledger";
 import { meshSnapshot } from "@/lib/mesh";
 import { relaySnapshot } from "@/lib/rtc";
-import { ARCHITECTURE, isOwner, ownerKey } from "@/lib/vault";
+import { ARCHITECTURE, isOwner, requireOwnerKey } from "@/lib/vault";
 import { ensureLegacyImport, legacyStats } from "@/lib/legacy";
 import { bootstrapAll, bootstrapStage, type Stage } from "@/lib/tidb-bootstrap";
 
@@ -51,7 +51,7 @@ export async function POST(req: Request) {
   const body = (await req.json().catch(() => ({}))) as { action?: string; key?: string; stage?: string };
 
   // BOOTSTRAP: jadvallar hali mavjud emasligi mumkin → sessiyasiz, faqat maxfiy kalit bilan
-  if (body.action === "bootstrap" && typeof body.key === "string" && body.key === ownerKey()) {
+  if (body.action === "bootstrap" && typeof body.key === "string" && body.key === requireOwnerKey()) {
     const st = ["ddl", "alter", "relax", "migrate", "verify", "inspect", "all"].includes(String(body.stage)) ? String(body.stage) : "all";
     const res = await bootstrapStage(st as Stage);
     return Response.json({ ok: true, stage: st, bootstrap: res });
@@ -75,7 +75,7 @@ export async function POST(req: Request) {
   }
 
   const key = String(body.key ?? "").trim();
-  if (key !== ownerKey()) {
+  if (key !== requireOwnerKey()) {
     return Response.json({ error: "Kalit noto'g'ri. Bu urinish qayd etildi.", owner: false }, { status: 403 });
   }
 

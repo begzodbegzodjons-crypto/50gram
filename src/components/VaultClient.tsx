@@ -12,8 +12,8 @@ type VaultData = {
   owner: boolean;
   hint?: string;
   architecture?: { id: string; icon: string; title: string; secret: boolean; points: string[] }[];
-  mesh?: { meta: Record<string, unknown>; summary: Record<string, number>; nodes: { id: string; city: string; provider: string; status: string; loadPct: number; shards: string[]; latencyMs: number }[] };
-  turn?: { summary: Record<string, number>; relays: { id: string; name: string; host: string; port: number; protocol: string; transport: string; city: string; provider: string; loadPct: number; activeSessions: number; capacityConcurrent: number; rttMs: number }[] };
+  mesh?: { meta: Record<string, unknown>; summary: Record<string, number>; nodes: { id: string; city: string; provider: string; status: string; loadPct: number; shards: string[]; latencyMs: number; mediaRole?: "media" | "display-only" }[] };
+  turn?: { summary: Record<string, number>; relays: { id: string; name: string; host: string; port: number; protocol: string; transport: string; city: string; provider: string; loadPct: number; activeSessions: number; capacityConcurrent: number; rttMs: number; role?: "media" | "display-only" }[] };
   ledger?: { total: number; size: number; avgLatency: number; shards: number };
   legacy?: { users: number; migrated: number; chats: number; messages: number; posts: number; follows: number };
   integrity?: { checked: number; total: number; integrity: number; brokenAt: number | null };
@@ -212,7 +212,12 @@ export function VaultClient() {
                 {data.mesh?.nodes.map((n) => (
                   <tr key={n.id} className="border-t" style={{ borderColor: "var(--border)" }}>
                     <td className="px-4 py-2.5 font-mono text-[11.5px]">{n.id} · {n.city}</td>
-                    <td className="px-4 py-2.5">{n.provider}</td>
+                    <td className="px-4 py-2.5">
+                      {n.provider}{" "}
+                      {n.mediaRole === "display-only" && (
+                        <span className="ml-1 rounded px-1.5 py-0.5 text-[9.5px] font-bold" style={{ background: "rgba(255,176,32,.16)", color: "#ffb020" }} title="Bu tugun faqat vizualizatsiya — real media quvvati emas">VIZUAL</span>
+                      )}
+                    </td>
                     <td className="px-4 py-2.5 font-mono text-[11px]" style={{ color: "var(--text-dim)" }}>{n.shards.join(", ")}</td>
                     <td className="px-4 py-2.5 tabular-nums">{Math.round(n.loadPct)}%</td>
                     <td className="px-4 py-2.5">{n.status}</td>
@@ -242,7 +247,12 @@ export function VaultClient() {
               <tbody>
                 {data.turn?.relays.map((r) => (
                   <tr key={r.id} className="border-t" style={{ borderColor: "var(--border)" }}>
-                    <td className="px-4 py-2.5">{r.name}</td>
+                    <td className="px-4 py-2.5">
+                      {r.name}{" "}
+                      {r.role === "display-only" && (
+                        <span className="ml-1 rounded px-1.5 py-0.5 text-[9.5px] font-bold" style={{ background: "rgba(255,176,32,.16)", color: "#ffb020" }} title="Display-only: bu relay haqiqiy TURN host emas — ICE ro'yxatiga kirmaydi">VIZUAL</span>
+                      )}
+                    </td>
                     <td className="px-4 py-2.5 font-mono text-[11px]" style={{ color: "var(--text-dim)" }}>{r.host}:{r.port}</td>
                     <td className="px-4 py-2.5 font-mono text-[11px]">{r.transport}/{r.protocol}</td>
                     <td className="px-4 py-2.5 tabular-nums">{r.activeSessions}/{r.capacityConcurrent}</td>

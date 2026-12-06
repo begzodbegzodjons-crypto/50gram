@@ -7,8 +7,16 @@ import { messages, networkMeta, nodes, posts, rtcSessions, turnNodes, users } fr
  * Bu fayl faqat server tarafda ishlatiladi va /api/vault orqali EGA (owner)
  * hisobiga beriladi. Oddiy foydalanuvchilarga hech qanday qismi chiqmaydi.
  */
-export function ownerKey(): string {
-  return process.env.OWNER_KEY || "50gram-egasi-2026";
+/**
+ * MAXFIY: owner kaliti faqat muhitdan o'qiladi — repoda hech qachon saqlanmaydi.
+ * Production'da kalit bo'lmasa yoki 32 belgidan qisqasa Vault route ishga tushmaydi.
+ */
+export function requireOwnerKey(): string {
+  const key = process.env.OWNER_KEY ?? "";
+  if (process.env.APP_ENV === "production" && key.length < 32) {
+    throw new Error("OWNER_KEY missing or too short in production");
+  }
+  return key;
 }
 
 export function ownerUsernames(): string[] {

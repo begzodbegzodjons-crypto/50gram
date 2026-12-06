@@ -79,7 +79,7 @@ export async function POST(req: Request) {
     const id = (await db.select().from(rtcSessions).where(and(eq(rtcSessions.chatId, chatId), eq(rtcSessions.kind, "live"), eq(rtcSessions.status, "active"))).orderBy(desc(rtcSessions.startedAt)).limit(1))[0]!;
     // barcha a'zolarga signal
     await db.insert(rtcSignals).values({ callId: id.id, fromUserId: me.id, toUserId: null, kind: "live-start", payload: { chatId, title: String(b.title ?? "Jonli efir") } });
-    const { iceServers, credential } = await iceServersFor(relay, me.id);
+    const { iceServers, credential } = await iceServersFor(me.id);
     return Response.json({ ok: true, callId: id.id, iceServers, credential: null, relay: relay ? { id: relay.id, name: relay.name } : null });
   }
 
@@ -93,7 +93,7 @@ export async function POST(req: Request) {
     await db.insert(rtcEvents).values({ id: newId(), callId, userId: me.id, type: "viewer", payload: { event: "viewer.joined" } });
     await db.insert(rtcSignals).values({ callId, fromUserId: me.id, toUserId: live.callerId, kind: "viewer-join", payload: { viewerId: me.id, name: me.name } });
     const relay = live.relayId ? (await db.select().from(turnNodes).where(eq(turnNodes.id, live.relayId)).limit(1))[0] ?? null : (await pickRelay()).relay;
-    const { iceServers } = await iceServersFor(relay as Relay | null, me.id);
+    const { iceServers } = await iceServersFor(me.id);
     return Response.json({ ok: true, callId, hostId: live.callerId, iceServers });
   }
 
