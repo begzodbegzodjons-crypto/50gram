@@ -4,7 +4,6 @@ import { db, insertReturning, updateReturning } from "@/db";
 import { rtcEvents, rtcSessions, rtcSignals, turnNodes, users } from "@/db/schema";
 import { publicUser, requireUser } from "@/lib/auth";
 import { randomToken } from "@/lib/crypto";
-import { appendBlock } from "@/lib/ledger";
 import {
   addSimulatedCalls,
   cleanupSignals,
@@ -248,8 +247,9 @@ export async function POST(req: Request, ctx: Ctx) {
         }))[0];
 
       await insertReturning(rtcSignals, { callId: row!.id, fromUserId: me.id, toUserId: peer[0]?.id ?? me.id, kind: "ring", payload: { callerName: me.name, kind } });
-      const block = await appendBlock({ kind: "system", refId: row!.id, payload: { event: "rtc.session.started", kind, relay: relay?.id ?? null, admission: picked.admission.state } }).catch(() => null);
-      if (block) await db.update(rtcSessions).set({ blockHash: block.hash }).where(eq(rtcSessions.id, row!.id));
+      // TASK 1 (Spider Mesh): qo'ng'iroq boshlanishida sinxron ledger MUHR YO'Q.
+      // Manba: rtc_sessions tranzaksiya yozuvi. Strukturali log yetarli.
+      console.info(JSON.stringify({ level: "info", domain: "rtc", event: "session.started", callId: row!.id, kind, relay: relay?.id ?? null }));
 
       const { iceServers, credential, hasTurn } = await iceServersFor(me.id);
       return Response.json({
@@ -263,7 +263,6 @@ export async function POST(req: Request, ctx: Ctx) {
         admission: picked.admission,
         policy: POLICY_LEVELS,
         ticket: signalingTicket(row!.id, me.id),
-        block: block ? { height: block.height } : null,
       });
       } catch (e) {
         const err = e as Error & { cause?: { sqlMessage?: string; message?: string } };
@@ -326,7 +325,7 @@ export async function POST(req: Request, ctx: Ctx) {
       if (session.relayId) await recordRelayTelemetry(session.relayId, { rttMs: m.rttMs, lossPct: m.lossPct });
       const other = session.callerId === me.id ? session.calleeId : session.callerId;
       if (other) await db.insert(rtcSignals).values({ callId, fromUserId: me.id, toUserId: other, kind: "hangup", payload: { reason: String(b.reason ?? "tugatildi") } });
-      await appendBlock({ kind: "system", refId: callId, payload: { event: "rtc.session.ended", level: session.policyLevel } }).catch(() => null);
+      console.info(JSON.stringify({ level: "info", domain: "rtc", event: "session.ended", callId, policy: session.policyLevel }));
       return Response.json({ callId, status: "ended" });
     }
 

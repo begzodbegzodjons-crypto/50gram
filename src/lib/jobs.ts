@@ -6,6 +6,10 @@
  */
 
 export type Job =
+  // TASK 1 (Spider Mesh): "ledger.append" endi FAQAT yuqori riskli audit hodisalari
+  // uchun (hisobdan o'chirish, ban/unban, rol o'zgarishi, kalit bekor qilish).
+  // Xabar/media/feed/reaksiya/qo'ng'iroq hot path'larida TAQIQLANADI —
+  // qarang: docs/ledger-hot-path-audit.md
   | { kind: "ledger.append"; payload: Record<string, unknown> }
   | { kind: "notification.push"; userIds?: string[]; payload: Record<string, unknown> }
   | { kind: "media.cleanup"; keys: string[] }
@@ -19,7 +23,6 @@ type QueueLike = { send(body: unknown): Promise<void> };
 /** Worker env (binding'lar) — OpenNext kontekstidan. */
 function workerEnv(): { JOBS?: QueueLike } | null {
   try {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const env = (getCloudflareContext() as unknown as { env?: Record<string, unknown> } | null)?.env;
     return (env as { JOBS?: QueueLike }) ?? null;
   } catch {

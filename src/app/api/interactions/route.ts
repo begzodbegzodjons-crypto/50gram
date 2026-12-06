@@ -3,7 +3,6 @@ import { db, insertReturning, updateReturning } from "@/db";
 import { comments, follows, likes, notifications, postReactions, posts, users } from "@/db/schema";
 import { isBlockedBetween } from "@/lib/blocks";
 import { requireUser } from "@/lib/auth";
-import { queueBlock } from "@/lib/ledger";
 import { invalidate } from "@/lib/dto";
 import { addStoryView } from "@/lib/legacy";
 
@@ -107,7 +106,8 @@ async function handle(req: Request) {
     if (!text) return Response.json({ error: "Izoh bo'sh" }, { status: 400 });
     const [row] = await insertReturning(comments, { postId: targetId, userId: user.id, body: text });
     await db.update(posts).set({ commentsCount: sql`${posts.commentsCount} + 1` }).where(eq(posts.id, targetId));
-    await queueBlock({ kind: "post", refId: row!.id, payload: { event: "comment", postId: targetId, len: text.length } }).catch(() => undefined);
+    // TASK 1 (Spider Mesh): izoh — ledger yozuvi YO'Q
+    console.info(JSON.stringify({ level: "info", domain: "social", event: "comment.created", commentId: row!.id, postId: targetId }));
     invalidate("posts:");
     return Response.json({
       ok: true,
@@ -138,7 +138,7 @@ async function handle(req: Request) {
         body: user.bio ?? "",
         refId: user.id,
       });
-      await queueBlock({ kind: "profile", refId: `${user.id}:${targetId}`, payload: { event: "follow" } }).catch(() => undefined);
+      console.info(JSON.stringify({ level: "info", domain: "social", event: "follow.created", followerId: user.id, targetId }));
       return Response.json({ ok: true, following: true });
     }
     await db.delete(follows).where(and(eq(follows.followerId, user.id), eq(follows.followingId, targetId)));

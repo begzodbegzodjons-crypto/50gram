@@ -3,7 +3,7 @@ import { db, insertReturning, updateReturning } from "@/db";
 import { users } from "@/db/schema";
 import { createSession, destroySession, getCurrentUser, publicUser } from "@/lib/auth";
 import { hashPassword, randomToken } from "@/lib/crypto";
-import { appendBlock } from "@/lib/ledger";
+import { enqueueJob } from "@/lib/jobs";
 import { ensureMeshCapacity } from "@/lib/mesh";
 import { ensureLegacyImport } from "@/lib/legacy";
 import { mergeSettings } from "@/lib/types";
@@ -135,7 +135,8 @@ async function handleAuth(req: Request) {
     if (existing) {
       await createSession(existing.id, req.headers.get("user-agent") ?? "web");
       await db.update(users).set({ status: "online", lastSeen: new Date(), phoneVerified: true }).where(eq(users.id, existing.id));
-      await appendBlock({ kind: "profile", refId: existing.id, payload: { event: "user.login.phone" } }).catch(() => null);
+      // TASK 1 (Spider Mesh): login — xavfsizlik hodisasi, audit faqat NAVBATDA (async, muhrsiz)
+      void enqueueJob({ kind: "ledger.append", payload: { kind: "profile", refId: existing.id, event: "user.login.phone" } });
       return Response.json({
         status: "logged_in",
         user: { ...publicUser(existing), settings: mergeSettings(existing.settings) },
@@ -177,13 +178,13 @@ async function handleAuth(req: Request) {
 
     await createSession(row!.id, req.headers.get("user-agent") ?? "web");
     const mesh = await ensureMeshCapacity().catch(() => null);
-    const block = await appendBlock({ kind: "profile", refId: String(row!.id), payload: { event: "user.registered.phone", username } }).catch(() => null);
+    void enqueueJob({ kind: "ledger.append", payload: { kind: "profile", refId: String(row!.id), event: "user.registered.phone", username } });
 
     return Response.json({
       status: "registered",
       user: { ...publicUser(row!), settings: mergeSettings(row!.settings) },
       stats: await statsFor(row!.id),
-      block: block ? { height: block.height, hash: block.hash } : null,
+      block: null,
       mesh: mesh ? { nodes: mesh.totalNodes } : null,
     });
   }

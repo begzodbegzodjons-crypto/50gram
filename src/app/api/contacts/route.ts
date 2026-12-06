@@ -5,7 +5,6 @@ import { requireUser } from "@/lib/auth";
 import { userLite } from "@/lib/dto";
 import { normalizePhone, prettyPhone } from "@/lib/authflow";
 import { ensureChatExists } from "@/lib/legacy";
-import { appendBlock } from "@/lib/ledger";
 
 export const dynamic = "force-dynamic";
 
@@ -99,11 +98,7 @@ export async function POST(req: Request) {
 
   const phones = rows.map((r) => r.phone);
   const matchedUsers = phones.length ? await db.select().from(users).where(inArray(users.phone, phones)) : [];
-  await appendBlock({
-    kind: "profile",
-    refId: `${me.id}:contacts`,
-    payload: { event: "contacts.synced", added, matched: matchedUsers.length, source },
-  }).catch(() => null);
+  console.info(JSON.stringify({ level: "info", domain: "contacts", event: "contacts.synced", userId: me.id, added, matched: matchedUsers.length, source }));
 
   return Response.json({ ok: true, submitted: rows.length, added, matched: matchedUsers.length });
 }

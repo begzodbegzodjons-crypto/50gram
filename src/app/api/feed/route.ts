@@ -4,7 +4,6 @@ import { posts, users } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { fetchPosts, fetchPostsCursor, invalidate, memo } from "@/lib/dto";
 import { buildLenta } from "@/lib/lenta";
-import { queueBlock } from "@/lib/ledger";
 import { createPerf, logRequestDone, timed } from "@/lib/observability";
 
 function perfRes(perf: ReturnType<typeof createPerf>, res: Response): Response {
@@ -92,7 +91,8 @@ export async function POST(req: Request) {
       expiresAt: kind === "story" ? new Date(Date.now() + 24 * 3600_000) : null,
     });
 
-  await queueBlock({ kind: "post", refId: row!.id, payload: { authorId: user.id, kind, hashtags } }).catch(() => undefined);
+  // TASK 1 (Spider Mesh): post yaratish — ledger navbati YO'Q (DB yozuvi manba)
+  console.info(JSON.stringify({ level: "info", domain: "feed", event: "post.created", postId: row!.id, authorId: user.id, kind }));
   invalidate("feed:");
   invalidate("stories:");
   invalidate("lenta:");
