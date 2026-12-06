@@ -1279,7 +1279,7 @@ function Spark({ data, color, max }: { data: number[]; color: string; max: numbe
 
 function QualityBars({ q }: { q: number }) {
   const bars = q > 80 ? 4 : q > 60 ? 3 : q > 35 ? 2 : 1;
-  const color = q > 80 ? "#22c55e" : q > 55 ? "var(--accent)" : q > 30 ? "#ffb020" : "var(--danger)";
+  const color = q > 80 ? "var(--online)" : q > 55 ? "var(--accent)" : q > 30 ? "var(--warning)" : "var(--danger)";
   return (
     <span className="flex items-end gap-[2px]" title={`Sifat ${q}/100`}>
       {[6, 9, 12, 15].map((hh, i) => (
@@ -1289,7 +1289,13 @@ function QualityBars({ q }: { q: number }) {
   );
 }
 
-const LEVEL_COLOR: Record<PolicyLevel, string> = { L0: "#22c55e", L1: "#8ef0d3", L2: "#ffb020", L3: "#ff9f43", L4: "#ff5d73" };
+const LEVEL_COLOR: Record<PolicyLevel, string> = {
+  L0: "var(--online)",
+  L1: "color-mix(in srgb, var(--online) 70%, var(--on-media))",
+  L2: "var(--warning)",
+  L3: "color-mix(in srgb, var(--warning) 60%, var(--danger))",
+  L4: "var(--danger)",
+};
 const LEVEL_TEXT: Record<PolicyLevel, string> = {
   L0: "Barqaror",
   L1: "Yumshoq pasaytirish",
@@ -1306,6 +1312,57 @@ function fmtDuration(s: number) {
 function CallOverlay() {
   const c = useCall();
   const [showHud, setShowHud] = useState(true);
+
+  /* TASK 7 — lokal preview: 96x128, tortib o'tkaziladi, burchaklarga yopishadi */
+  const [lpPos, setLpPos] = useState<{ left: number; top: number } | null>(null);
+  const lpDrag = useRef<{ dx: number; dy: number } | null>(null);
+  const LP_W = 96;
+  const LP_H = 128;
+  const BAR_SAFE = 120; /* boshqaruv paneli balandligi + hoshiya */
+
+  function lpClamp(left: number, top: number) {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    return {
+      left: Math.max(8, Math.min(left, w - LP_W - 8)),
+      top: Math.max(72, Math.min(top, h - LP_H - BAR_SAFE)),
+    };
+  }
+
+  function lpSnap() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const lefts = [8, w - LP_W - 8];
+    const tops = [72, h - LP_H - BAR_SAFE];
+    const cur = lpPos ?? { left: w - LP_W - 16, top: 96 };
+    const left = lefts.reduce((a, b) => (Math.abs(b - cur.left) < Math.abs(a - cur.left) ? b : a));
+    const top = tops.reduce((a, b) => (Math.abs(b - cur.top) < Math.abs(a - cur.top) ? b : a));
+    setLpPos({ left, top });
+  }
+
+  function onLpPointerDown(e: React.PointerEvent<HTMLDivElement>) {
+    (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
+    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    lpDrag.current = { dx: e.clientX - rect.left, dy: e.clientY - rect.top };
+  }
+  function onLpPointerMove(e: React.PointerEvent<HTMLDivElement>) {
+    if (!lpDrag.current) return;
+    setLpPos(lpClamp(e.clientX - lpDrag.current.dx, e.clientY - lpDrag.current.dy));
+  }
+  function onLpPointerUp() {
+    if (!lpDrag.current) return;
+    lpDrag.current = null;
+    lpSnap();
+  }
+
+  const waiting = c.phase === "outgoing" || c.phase === "connecting";
+  const callStatePill = waiting
+    ? "Ulanmoqda"
+    : c.stats.iceState === "disconnected" || c.stats.connState === "disconnected"
+      ? "Qayta ulanmoqda"
+      : c.stats.quality < 35
+        ? "Sifat past"
+        : null;
 
   if (c.phase === "idle" || c.phase === "ended") {
     if (!c.resumable) return null;
@@ -1339,7 +1396,7 @@ function CallOverlay() {
             <button onClick={c.reject} className="grid h-14 w-14 place-items-center rounded-full text-white transition-transform hover:scale-105" style={{ background: "var(--danger)" }}>
               <Icon name="close" size={22} />
             </button>
-            <button onClick={c.accept} className="grid h-14 w-14 place-items-center rounded-full transition-transform hover:scale-105" style={{ background: "#22c55e", color: "#04140a" }}>
+            <button onClick={c.accept} className="grid h-14 w-14 place-items-center rounded-full transition-transform hover:scale-105" style={{ background: "var(--online)", color: "var(--accent-ink)" }}>
               <Icon name={c.kind === "video" ? "video" : "phone"} size={22} />
             </button>
           </div>
@@ -1349,7 +1406,6 @@ function CallOverlay() {
     );
   }
 
-  const waiting = c.phase === "outgoing" || c.phase === "connecting";
   const videoVisible = c.kind === "video" && c.remoteStream && !c.advice?.audioOnly;
 
   if (c.minimized) {
@@ -1415,6 +1471,17 @@ function CallOverlay() {
         </div>
       </div>
 
+      {/* Ulanish holati — kichkina pill tepada */}
+      {callStatePill && (
+        <div className="absolute left-1/2 top-3 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full px-3 py-1 text-xs font-medium" style={{ background: "var(--on-media-scrim)", color: "var(--on-media)", backdropFilter: "blur(8px)" }} role="status">
+          <span
+            className="h-1.5 w-1.5 rounded-full"
+            style={{ background: waiting ? "var(--warning)" : callStatePill === "Qayta ulanmoqda" ? "var(--danger)" : "var(--warning)", animation: waiting || callStatePill === "Qayta ulanmoqda" ? "blink 1.2s ease-in-out infinite" : undefined }}
+          />
+          {callStatePill}
+        </div>
+      )}
+
       {c.playBlocked && (
         <button
           onClick={c.unlockMedia}
@@ -1426,15 +1493,29 @@ function CallOverlay() {
       )}
 
       {c.localStream && (
-        <div className="absolute right-4 top-24 h-40 w-28 overflow-hidden rounded-2xl border-2 shadow-xl sm:h-48 sm:w-36" style={{ borderColor: "rgba(255,255,255,.22)", background: "#0b1015" }}>
+        <div
+          className="absolute touch-none overflow-hidden rounded-md border shadow-[var(--shadow-lg)]"
+          style={{
+            width: LP_W,
+            height: LP_H,
+            borderColor: "var(--on-media-scrim)",
+            background: "#0b1015",
+            ...(lpPos ? { left: lpPos.left, top: lpPos.top } : { right: 16, top: 96 }),
+          }}
+          onPointerDown={onLpPointerDown}
+          onPointerMove={onLpPointerMove}
+          onPointerUp={onLpPointerUp}
+          role="img"
+          aria-label="O'z kamerangiz"
+        >
           {c.kind === "video" && !c.camOff ? (
             <Video stream={c.localStream} muted mirror local className="h-full w-full object-cover" />
           ) : (
-            <div className="grid h-full w-full place-items-center text-white/70">
+            <div className="grid h-full w-full place-items-center" style={{ color: "var(--on-media-dim)" }}>
               <Icon name={c.camOff ? "mute" : "camera"} size={22} />
             </div>
           )}
-          <span className="absolute bottom-1 left-1 rounded px-1.5 py-0.5 text-[9px] font-bold text-white" style={{ background: "rgba(0,0,0,.55)" }}>
+          <span className="absolute bottom-1 left-1 rounded px-1.5 py-0.5 text-xs font-semibold" style={{ background: "var(--on-media-scrim)", color: "var(--on-media)" }}>
             {c.sharing ? "EKRAN" : "SIZ"}
           </span>
         </div>
@@ -1495,11 +1576,13 @@ function CallOverlay() {
         </aside>
       )}
 
-      <div className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-2.5 p-5" style={{ background: "linear-gradient(0deg, rgba(0,0,0,.7), transparent)" }}>
-        <Control on={c.muted} onClick={c.toggleMute} icon={c.muted ? "mute" : "mic"} danger={c.muted} label="Mikrofon" />
-        {c.kind === "video" && <Control on={c.camOff} onClick={c.toggleCam} icon="camera" danger={c.camOff} label="Kamera" />}
-        {c.kind === "video" && <Control on={c.sharing} onClick={c.shareScreen} icon="layers" label="Ekran" />}
-        <Control on={false} onClick={() => void c.hangup("foydalanuvchi tugatdi")} icon="close" danger label="Tugatish" wide />
+      <div className="absolute inset-x-0 bottom-0 flex justify-center" style={{ background: "linear-gradient(0deg, rgba(0,0,0,.7), transparent)", padding: "20px 16px calc(20px + env(safe-area-inset-bottom))" }}>
+        <div className="flex items-center gap-3 rounded-full px-5 py-3" style={{ background: "var(--on-media-scrim)", backdropFilter: "blur(8px)" }}>
+          <Control on={c.muted} onClick={c.toggleMute} icon={c.muted ? "mute" : "mic"} danger={c.muted} label="Mikrofon" />
+          {c.kind === "video" && <Control on={c.camOff} onClick={c.toggleCam} icon="camera" danger={c.camOff} label="Kamera" />}
+          {c.kind === "video" && <Control on={c.sharing} onClick={c.shareScreen} icon="layers" label="Ekran" />}
+          <Control on={false} onClick={() => void c.hangup("foydalanuvchi tugatdi")} icon="close" danger label="Tugatish" wide />
+        </div>
       </div>
     </div>
   );
@@ -1510,10 +1593,11 @@ function Control({ icon, onClick, on, danger, label, wide }: { icon: Parameters<
     <button
       onClick={onClick}
       title={label}
-      className={`grid place-items-center rounded-full text-white transition-transform hover:scale-105 ${wide ? "h-14 w-20" : "h-12 w-12"}`}
-      style={{ background: danger ? "var(--danger)" : on ? "rgba(255,255,255,.24)" : "rgba(255,255,255,.13)", backdropFilter: "blur(6px)" }}
+      aria-label={label}
+      className={`grid place-items-center rounded-full transition-transform hover:scale-105 ${wide ? "h-14 w-20" : "h-14 w-14"}`}
+      style={{ background: danger ? "var(--danger)" : on ? "rgba(255,255,255,.24)" : "rgba(255,255,255,.13)", color: "var(--on-media)", backdropFilter: "blur(6px)" }}
     >
-      <Icon name={icon} size={wide ? 20 : 18} />
+      <Icon name={icon} size={wide ? 20 : 22} />
     </button>
   );
 }

@@ -30,6 +30,11 @@
   --warning: #D97706;
   --online: #22C55E;
 
+  /* Media ustidagi qatlam uchun (video/foto qoplama) — temadan mustaqil oq */
+  --on-media: #FFFFFF;
+  --on-media-dim: rgba(255, 255, 255, 0.72);
+  --on-media-scrim: rgba(0, 0, 0, 0.55);
+
   /* Spacing — faqat 4 ning karralari */
   --s1: 4px;
   --s2: 8px;

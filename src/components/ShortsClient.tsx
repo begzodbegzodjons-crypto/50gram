@@ -122,7 +122,7 @@ export function ShortsClient({ initial }: { initial: PostDTO[] }) {
       {items.length === 0 && (
         <div className="grid h-full place-items-center px-6">
           <div className="card max-w-sm p-8 text-center">
-            <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl" style={{ background: "color-mix(in srgb,var(--accent) 14%, transparent)", color: "var(--accent)" }}>
+            <span className="mx-auto grid h-14 w-14 place-items-center rounded-lg bg-brand-soft text-brand">
               <Icon name="shorts" size={26} />
             </span>
             <p className="mt-3 font-display text-lg font-bold">Hozircha short video yo'q</p>
@@ -157,22 +157,23 @@ export function ShortsClient({ initial }: { initial: PostDTO[] }) {
             />
             <div className="pointer-events-none absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(0,0,0,.45) 0%, transparent 22%, transparent 55%, rgba(0,0,0,.72) 100%)" }} />
 
-            {/* yuqori panel */}
-            <div className="absolute inset-x-0 top-0 flex items-center gap-3 p-4">
+            {/* yuqori panel — safe-area bilan */}
+            <div className="absolute inset-x-0 top-0 flex items-center gap-3 p-4" style={{ paddingLeft: "calc(16px + env(safe-area-inset-left))", paddingRight: "calc(16px + env(safe-area-inset-right))", paddingTop: "calc(16px + env(safe-area-inset-top))" }}>
               <span className="chip !bg-black/40 !text-white" style={{ borderColor: "rgba(255,255,255,.16)" }}>
                 <Icon name="shorts" size={12} /> Shorts
               </span>
               <span className="text-[11px] text-white/70">{i + 1} / {items.length}</span>
               <button
                 onClick={() => setCreateOpen(true)}
-                className="ml-auto grid h-9 w-9 place-items-center rounded-full text-white backdrop-blur"
+                className="ml-auto grid h-11 w-11 place-items-center rounded-full backdrop-blur"
                 style={{ background: "var(--accent)", color: "var(--accent-ink)" }}
                 title="Short video joylash"
+                aria-label="Short video joylash"
               >
                 <Icon name="plus" size={18} />
               </button>
-              <button onClick={() => setMuted((m) => !m)} className="grid h-9 w-9 place-items-center rounded-full bg-black/40 text-white backdrop-blur">
-                <Icon name={muted ? "volume" : "mute"} size={17} />
+              <button onClick={() => setMuted((m) => !m)} className="grid h-11 w-11 place-items-center rounded-full bg-black/40 backdrop-blur" style={{ color: "var(--on-media)" }} aria-label={muted ? "Ovozni yoqish" : "Ovozni o'chirish"}>
+                <Icon name={muted ? "volume" : "mute"} size={18} />
               </button>
             </div>
 
@@ -187,8 +188,8 @@ export function ShortsClient({ initial }: { initial: PostDTO[] }) {
                 )}
               </div>
               {[
-                { icon: "heart" as const, n: p.likesCount, on: p.liked, act: () => like(p), color: p.liked ? "#ff5d73" : "#fff" },
-                { icon: "comment" as const, n: p.commentsCount, on: false, act: () => setCommentsFor(p), color: "#fff" },
+                { icon: "heart" as const, n: p.likesCount, on: p.liked, act: () => like(p), color: p.liked ? "var(--danger)" : "var(--on-media)" },
+                { icon: "comment" as const, n: p.commentsCount, on: false, act: () => setCommentsFor(p), color: "var(--on-media)" },
                 {
                   icon: "share" as const,
                   n: p.sharesCount,
@@ -198,41 +199,41 @@ export function ShortsClient({ initial }: { initial: PostDTO[] }) {
                     setItems((l) => l.map((x) => (x.id === p.id ? { ...x, sharesCount: x.sharesCount + 1 } : x)));
                     toast("Havola nusxalandi", "ok");
                   },
-                  color: "#fff",
+                  color: "var(--on-media)",
                 },
-                { icon: "bookmark" as const, n: 0, on: p.saved, act: () => toast("Saqlandi", "ok"), color: p.saved ? "#ffb020" : "#fff" },
+                { icon: "bookmark" as const, n: 0, on: p.saved, act: () => toast("Saqlandi", "ok"), color: p.saved ? "var(--warning)" : "var(--on-media)" },
               ].map((b, k) => (
                 <button key={k} onClick={b.act} className="flex flex-col items-center gap-1">
-                  <span className="grid h-11 w-11 place-items-center rounded-full bg-black/35 backdrop-blur transition-transform active:scale-90" style={{ color: b.color }}>
+                  <span className="grid h-11 w-11 place-items-center rounded-full bg-black/35 backdrop-blur transition-transform active:scale-90" style={{ color: b.color }} aria-hidden="true">
                     <Icon name={b.icon} size={22} className={b.on ? "pop" : undefined} />
                   </span>
-                  {b.n > 0 && <span className="text-[11px] font-bold text-white drop-shadow">{formatCount(b.n)}</span>}
+                  {b.n > 0 && <span className="text-xs font-semibold drop-shadow" style={{ color: "var(--on-media)" }}>{formatCount(b.n)}</span>}
                 </button>
               ))}
               {p.music && (
-                <span className="spinslow grid h-10 w-10 place-items-center rounded-full" style={{ background: "linear-gradient(135deg,#1b1b1b,#3a3a3a)", color: "#fff" }}>
+                <span className="spinslow grid h-11 w-11 place-items-center rounded-full" style={{ background: "var(--on-media-scrim)", color: "var(--on-media)" }}>
                   <Icon name="sparkle" size={14} />
                 </span>
               )}
             </div>
 
-            {/* pastki ma'lumot */}
-            <div className="absolute inset-x-0 bottom-0 p-4 pr-20">
-              <p className="flex items-center gap-1.5 text-[13.5px] font-bold text-white">
+            {/* pastki ma'lumot — caption max-width 70%, safe-area */}
+            <div className="absolute inset-x-0 bottom-0 p-4 pr-20" style={{ paddingLeft: "calc(16px + env(safe-area-inset-left))", paddingBottom: "calc(16px + env(safe-area-inset-bottom))", paddingRight: "calc(80px + env(safe-area-inset-right))" }}>
+              <p className="flex items-center gap-1.5 text-sm font-semibold" style={{ color: "var(--on-media)" }}>
                 <button onClick={() => router.push(`/app/u/${p.author.username}`)} className="hover:underline">@{p.author.username}</button>
                 {p.author.verified && <Icon name="verified" size={13} style={{ color: "var(--accent)" }} />}
-                <span className="text-[10px] font-normal text-white/60">· {timeAgo(p.createdAt)}</span>
+                <span className="text-xs font-normal" style={{ color: "var(--on-media-dim)" }}>· {timeAgo(p.createdAt)}</span>
               </p>
-              <p className="mt-1 line-clamp-2 text-[13px] text-white/90">{p.caption}</p>
+              <p className="mt-1 line-clamp-2 text-sm" style={{ color: "var(--on-media)", maxWidth: "70%" }}>{p.caption}</p>
               {p.music && (
                 <p className="mt-2 flex items-center gap-1.5 text-[11px] text-white/70">
                   <Icon name="sparkle" size={11} /> {p.music} · {p.durationSec ?? 15}s
                 </p>
               )}
-              <div className="mt-2 flex items-center gap-3 text-[10px] text-white/60">
+              <div className="mt-2 flex items-center gap-3 text-xs" style={{ color: "var(--on-media-dim)" }}>
                 <span className="flex items-center gap-1"><Icon name="eye" size={11} />{formatCount(p.views)}</span>
                 <span className="flex items-center gap-1"><Icon name="lock" size={11} />himoyalangan</span>
-                {i === activeIdx && <span className="flex items-center gap-1 text-[var(--accent)]"><span className="blink h-1.5 w-1.5 rounded-full bg-current" />ijro etilmoqda</span>}
+                {i === activeIdx && <span className="flex items-center gap-1 text-accent"><span className="blink h-1.5 w-1.5 rounded-full bg-current" />ijro etilmoqda</span>}
               </div>
             </div>
 

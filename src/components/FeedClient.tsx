@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Avatar, Modal, useApp } from "@/components/providers";
-import { Icon } from "@/components/icons";
+import { Icon, type IconName } from "@/components/icons";
+import { IconButton } from "@/components/ui/IconButton";
+import { Menu } from "@/components/ui/Menu";
 import { api, formatCount, timeAgo } from "@/lib/client";
 import type { PostDTO } from "@/lib/types";
 
@@ -220,106 +222,33 @@ export function FeedClient({ initialPosts, stories }: { initialPosts: PostDTO[];
 
         {posts.length === 0 && <div className="card p-10 text-center text-sm" style={{ color: "var(--text-dim)" }}>Hozircha post yo'q — birinchi bo'ling!</div>}
 
-        <div className="space-y-5">
+        <div className="mx-auto w-full space-y-5" style={{ maxWidth: 560 }}>
           {posts.map((p, i) => (
-            <article key={p.id} className="card overflow-hidden" style={{ animation: settings.motion ? `rise .45s ${Math.min(i, 6) * 0.05}s both` : undefined }}>
-              <header className="flex items-center gap-3 px-4 py-3">
-                <Avatar name={p.author.name} src={p.author.avatarUrl} size={40} verified={p.author.verified} onClick={() => router.push(`/app/u/${p.author.username}`)} />
-                <div className="min-w-0 flex-1">
-                  <p className="flex items-center gap-1.5 text-[13.5px] font-bold">
-                    <button onClick={() => router.push(`/app/u/${p.author.username}`)} className="hover:underline">{p.author.name}</button>
-                    {p.author.premium && <span className="chip !py-0 !text-[9px]" style={{ color: "#ffb020", borderColor: "rgba(255,176,32,.3)" }}>PREMIUM</span>}
-                  </p>
-                  <p className="flex items-center gap-1.5 text-[11px]" style={{ color: "var(--text-mute)" }}>
-                    {timeAgo(p.createdAt)}
-                    {p.location && <><span>·</span><Icon name="map" size={10} />{p.location}</>}
-                  </p>
-                </div>
-                {p.author.id === user?.id && (
-                  <button
-                    onClick={async () => {
-                      try {
-                        await api("/api/interactions", { method: "POST", body: { action: "delete_post", targetId: p.id } });
-                        setPosts((l) => l.filter((x) => x.id !== p.id));
-                        toast("Post o'chirildi", "ok");
-                      } catch (e) {
-                        toast(e instanceof Error ? e.message : "O'chirilmadi", "err");
-                      }
-                    }}
-                    className="btn btn-ghost !px-2"
-                    title="Postni o'chirish"
-                  >
-                    <Icon name="trash" size={17} style={{ color: "var(--danger)" }} />
-                  </button>
-                )}
-                <button onClick={() => toast("Post havolasi nusxalandi", "ok")} className="btn btn-ghost !px-2">
-                  <Icon name="more" size={17} />
-                </button>
-              </header>
-
-              {p.caption && (
-                <p className="px-4 pb-3 text-[13.5px] leading-relaxed">
-                  {p.caption}{" "}
-                  {p.hashtags.map((h) => (
-                    <span key={h} className="font-semibold" style={{ color: "var(--accent)" }}>
-                      {" "}#{h}
-                    </span>
-                  ))}
-                </p>
-              )}
-
-              <div className="relative bg-black/40">
-                {p.mediaType === "video" ? (
-                  <video src={p.mediaUrl} poster={p.thumbUrl ?? undefined} controls={settings.autoplayVideo} autoPlay={settings.autoplayVideo} muted loop playsInline className="max-h-[560px] w-full object-cover" />
-                ) : (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={p.mediaUrl} alt={p.caption ?? ""} onDoubleClick={() => !p.liked && toggleLike(p)} className="max-h-[560px] w-full cursor-pointer object-cover" loading="lazy" />
-                )}
-              </div>
-
-              <div className="flex items-center gap-1 px-3 py-2">
-                <button onClick={() => toggleLike(p)} className="btn btn-ghost !px-2.5" style={{ color: p.liked ? "#ff5d73" : "var(--text-dim)" }}>
-                  <Icon name="heart" size={21} className={p.liked ? "pop" : undefined} />
-                </button>
-                <button onClick={() => setCommentFor(p)} className="btn btn-ghost !px-2.5" style={{ color: "var(--text-dim)" }}>
-                  <Icon name="comment" size={21} />
-                </button>
-                <button
-                  onClick={async () => {
-                    await api("/api/interactions", { method: "POST", body: { action: "share", targetId: p.id } }).catch(() => undefined);
-                    setPosts((l) => l.map((x) => (x.id === p.id ? { ...x, sharesCount: x.sharesCount + 1 } : x)));
-                    toast("Ulashildi · havola nusxalandi", "ok");
-                  }}
-                  className="btn btn-ghost !px-2.5"
-                  style={{ color: "var(--text-dim)" }}
-                >
-                  <Icon name="share" size={20} />
-                </button>
-                <button onClick={() => toast("Saqlangan postlarga qo'shildi", "ok")} className="btn btn-ghost ml-auto !px-2.5" style={{ color: "var(--text-dim)" }}>
-                  <Icon name="bookmark" size={20} />
-                </button>
-              </div>
-
-              <div className="px-4 pb-3">
-                <p className="text-[13px] font-bold">
-                  {formatCount(p.likesCount)} ta yoqtirish · <span style={{ color: "var(--text-dim)" }}>{formatCount(p.views)} ko'rish</span>
-                </p>
-                {p.comments.slice(0, 2).map((c) => (
-                  <p key={c.id} className="mt-1 truncate text-[12.5px]">
-                    <button onClick={() => router.push(`/app/u/${c.user.username}`)} className="font-bold hover:underline">{c.user.name}</button>{" "}
-                    <span style={{ color: "var(--text-dim)" }}>{c.body}</span>
-                  </p>
-                ))}
-                {p.commentsCount > 2 && (
-                  <button onClick={() => setCommentFor(p)} className="mt-1 text-[12px] font-semibold" style={{ color: "var(--text-mute)" }}>
-                    Barcha {p.commentsCount} izohni ko'rish
-                  </button>
-                )}
-                <p className="mt-2 flex items-center gap-1.5 text-[10px]" style={{ color: "var(--text-mute)" }}>
-                  <Icon name="lock" size={11} /> himoyalangan
-                </p>
-              </div>
-            </article>
+            <PostCard
+              key={p.id}
+              p={p}
+              index={i}
+              motion={settings.motion}
+              mine={p.author.id === user?.id}
+              onLike={() => toggleLike(p)}
+              onComment={() => setCommentFor(p)}
+              onShare={async () => {
+                await api("/api/interactions", { method: "POST", body: { action: "share", targetId: p.id } }).catch(() => undefined);
+                setPosts((l) => l.map((x) => (x.id === p.id ? { ...x, sharesCount: x.sharesCount + 1 } : x)));
+                toast("Ulashildi · havola nusxalandi", "ok");
+              }}
+              onSave={() => toast("Saqlangan postlarga qo'shildi", "ok")}
+              onDelete={async () => {
+                try {
+                  await api("/api/interactions", { method: "POST", body: { action: "delete_post", targetId: p.id } });
+                  setPosts((l) => l.filter((x) => x.id !== p.id));
+                  toast("Post o'chirildi", "ok");
+                } catch (e) {
+                  toast(e instanceof Error ? e.message : "O'chirilmadi", "err");
+                }
+              }}
+              onCopy={() => toast("Post havolasi nusxalandi", "ok")}
+            />
           ))}
         </div>
       </div>
@@ -489,5 +418,126 @@ export function FeedClient({ initialPosts, stories }: { initialPosts: PostDTO[];
         </div>
       </Modal>
     </div>
+  );
+}
+
+/* ================================================================== */
+/*  TASK 7 — barcha postlar uchun YAGONA karta komponenti              */
+/* ================================================================== */
+function PostCard({
+  p,
+  index,
+  motion,
+  mine,
+  onLike,
+  onComment,
+  onShare,
+  onSave,
+  onDelete,
+  onCopy,
+}: {
+  p: PostDTO;
+  index: number;
+  motion: boolean;
+  mine: boolean;
+  onLike: () => void;
+  onComment: () => void;
+  onShare: () => void;
+  onSave: () => void;
+  onDelete: () => void;
+  onCopy: () => void;
+}) {
+  const router = useRouter();
+  const { user, settings } = useApp();
+  const [expanded, setExpanded] = useState(false);
+  const caption = p.caption ?? "";
+  const long = caption.length > 180;
+  const shown = long && !expanded ? caption.slice(0, 180) : caption;
+
+  return (
+    <article className="card overflow-hidden" style={{ animation: motion ? `rise .45s ${Math.min(index, 6) * 0.05}s both` : undefined }}>
+      {/* Header: 44px, avatar 36, nom, vaqt, overflow menyu */}
+      <header className="flex min-h-11 items-center gap-3 px-4 py-2">
+        <Avatar name={p.author.name} src={p.author.avatarUrl} size={36} verified={p.author.verified} onClick={() => router.push(`/app/u/${p.author.username}`)} />
+        <div className="min-w-0 flex-1">
+          <p className="flex items-center gap-1.5 text-sm font-semibold">
+            <button onClick={() => router.push(`/app/u/${p.author.username}`)} className="hover:underline">{p.author.name}</button>
+            {p.author.premium && <span className="chip !py-0 !text-xs">PREMIUM</span>}
+          </p>
+          <p className="flex items-center gap-1.5 text-xs text-text-3">
+            {timeAgo(p.createdAt)}
+            {p.location && <><span>·</span><Icon name="map" size={10} />{p.location}</>}
+          </p>
+        </div>
+        <Menu
+          label="Post amallari"
+          items={[
+            { icon: "share" as IconName, label: "Havolani nusxalash", onClick: onCopy },
+            ...(mine ? [{ icon: "trash" as IconName, label: "Postni o'chirish", danger: true, onClick: onDelete }] : []),
+          ]}
+        >
+          {(open) => <IconButton icon="more" label="Post amallari" onClick={open} />}
+        </Menu>
+      </header>
+
+      {/* Caption: 3 qatordan keyin "yana" */}
+      {caption && (
+        <p className="px-4 pb-3 pt-1 text-sm leading-relaxed">
+          {shown}
+          {long && !expanded && (
+            <button onClick={() => setExpanded(true)} className="ml-1 font-semibold text-brand">yana</button>
+          )}
+          {expanded && " "}
+          {p.hashtags.map((h) => (
+            <span key={h} className="font-semibold text-brand">
+              {" "}#{h}
+            </span>
+          ))}
+        </p>
+      )}
+
+      {/* Media: aspect-ratio zaxiralanadi — ro'yxat sakramaydi */}
+      <div className="relative bg-surface-2" style={{ aspectRatio: p.mediaType === "video" ? "16 / 9" : "4 / 5" }}>
+        {p.mediaType === "video" ? (
+          <video src={p.mediaUrl} poster={p.thumbUrl ?? undefined} controls={settings.autoplayVideo} autoPlay={settings.autoplayVideo} muted loop playsInline className="h-full w-full object-cover" />
+        ) : (
+          <img src={p.mediaUrl} alt={p.caption ?? ""} onDoubleClick={() => !p.liked && onLike()} className="h-full w-full cursor-pointer object-cover" loading="lazy" />
+        )}
+      </div>
+
+      {/* Amallar: 4 ta 44px ikonka tugma */}
+      <div className="flex items-center px-2 py-1">
+        <button onClick={onLike} className="grid h-11 w-11 place-items-center rounded-full transition-colors hover:bg-surface-2" style={{ color: p.liked ? "var(--danger)" : "var(--text-2)" }} aria-label="Yoqtirish" aria-pressed={p.liked}>
+          <Icon name="heart" size={21} className={p.liked ? "pop" : undefined} />
+        </button>
+        <button onClick={onComment} className="grid h-11 w-11 place-items-center rounded-full text-text-2 transition-colors hover:bg-surface-2" aria-label="Izohlar">
+          <Icon name="comment" size={21} />
+        </button>
+        <button onClick={onShare} className="grid h-11 w-11 place-items-center rounded-full text-text-2 transition-colors hover:bg-surface-2" aria-label="Ulashish">
+          <Icon name="share" size={20} />
+        </button>
+        <button onClick={onSave} className="ml-auto grid h-11 w-11 place-items-center rounded-full text-text-2 transition-colors hover:bg-surface-2" aria-label="Saqlash">
+          <Icon name="bookmark" size={20} />
+        </button>
+      </div>
+
+      <div className="px-4 pb-3">
+        <p className="text-sm font-semibold">
+          {formatCount(p.likesCount)} ta yoqtirish · <span className="text-text-2">{formatCount(p.views)} ko'rish</span>
+        </p>
+        {p.comments.slice(0, 2).map((c) => (
+          <p key={c.id} className="mt-1 truncate text-sm">
+            <button onClick={() => router.push(`/app/u/${c.user.username}`)} className="font-semibold hover:underline">{c.user.name}</button>{" "}
+            <span className="text-text-2">{c.body}</span>
+          </p>
+        ))}
+        {p.commentsCount > 2 && (
+          <button onClick={onComment} className="mt-1 text-xs font-semibold text-text-3">Barcha {p.commentsCount} izohni ko'rish</button>
+        )}
+        <p className="mt-2 flex items-center gap-1.5 text-xs text-text-3">
+          <Icon name="lock" size={11} /> himoyalangan
+        </p>
+      </div>
+    </article>
   );
 }
