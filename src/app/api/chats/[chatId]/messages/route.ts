@@ -6,7 +6,7 @@ import { newId } from "@/lib/crypto";
 import { fetchChatMessages } from "@/lib/dto";
 import { queueBlock } from "@/lib/ledger";
 import { isBlockedBetween } from "@/lib/blocks";
-import { invalidate } from "@/lib/dto";
+import { invalidate, invalidateChatCache } from "@/lib/dto";
 import { createPerf, logRequestDone, timed } from "@/lib/observability";
 
 function perfRes(perf: ReturnType<typeof createPerf>, res: Response): Response {
@@ -157,6 +157,7 @@ export async function POST(req: Request, ctx: Ctx) {
       .catch(() => undefined),
   ]));
 
+  invalidateChatCache([user.id], chatId);
   invalidate("chats:");
   // Javobda qayta o'qish YO'Q (mijozda optimistic message bor, polling yangilaydi) — 2-3 so'rov tejaldi
   return perfRes(perf, Response.json({

@@ -29,7 +29,7 @@ export async function GET(req: Request) {
   const list = await timed(perf, "db.chats", () => memo(`chats:${user.id}:${before ?? ""}:${pageLimit}`, 2_000, () => fetchChats(user.id, { before, limit: pageLimit })));
 
   const suggestions = await timed(perf, "db.suggestions", () =>
-    suggestedUsers({ userId: user.id, limit: 12 }));
+    memo(`suggestions:${user.id}`, 60_000, () => suggestedUsers({ userId: user.id, limit: 12 })));
 
   const followRows = await timed(perf, "db.social", () => db.select().from(follows).where(eq(follows.followerId, user.id)));
   const following = new Set(followRows.map((f) => f.followingId));
