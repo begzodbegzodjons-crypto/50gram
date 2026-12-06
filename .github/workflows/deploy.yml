@@ -116,6 +116,11 @@ jobs:
             process.exit(1);
           "
 
-      # TASK 15: funksional gate — 50+ senariy staging'ga qarshi (asosiy yo'llar)
+      # TASK 15: funksional gate — 50+ senariy staging'ga qarshi (asosiy yo'llar).
+      # Shared TiDB throttling transient xatolar berishi mumkin — bir marta retry.
       - name: Functional selftest (staging)
-        run: BASE_URL="${{ secrets.APP_URL }}" node scripts/selftest.mjs
+        run: |
+          BASE_URL="${{ secrets.APP_URL }}" OWNER_KEY="${{ secrets.OWNER_KEY }}" node scripts/selftest.mjs && exit 0
+          echo "::warning::selftest birinchi urinishda yiqildi — 30s kutib qayta urinadi (shared TiDB throttling)"
+          sleep 30
+          BASE_URL="${{ secrets.APP_URL }}" OWNER_KEY="${{ secrets.OWNER_KEY }}" node scripts/selftest.mjs

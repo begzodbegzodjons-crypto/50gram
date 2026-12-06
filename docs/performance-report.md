@@ -24,7 +24,7 @@ Sana: 2026-12-06 · Branch: `perf/stability-and-speed` · 16 task, har biri aloh
 | 6 | N+1 | `chats.last_message_id/preview` denormalizatsiya — 300-xabar fetch o'chirildi; senderlar bitta `inArray` |
 | 7 | Kesh | chats 2s, feed 10s, suggestions 60s; `invalidateChatCache()`; muhim endpointlar keshlanmaydi |
 | 8 | Queue | ledger.append + notification.push navbatga; `/api/internal/jobs` (secret-guarded); prod KV+queue binding |
-| 9 | Rate limit | KV fixed-window: msg 30/min, media 20/min, search 60/min, OTP 5/min/phone — 429 + Uzbek xabar |
+| 9 | Rate limit | KV fixed-window: msg 60/min, media 20/min, search 60/min, OTP 5/min/phone — 429 + Uzbek xabar |
 | 10 | Health | `deps`: db/r2/cache/queues/realtime — har biri 800ms timeout bilan haqiqiy tekshiruv |
 | 11 | Load test | k6 scenario + node fallback runner (p50/p95/p99 + xato darajasi) |
 | 12 | Bundle | vault/media-grid/chat modallari alohida lazy chunk'lar |
