@@ -52,22 +52,36 @@ jobs:
       - name: Build for Cloudflare
         run: npm run build:cf
 
+      # wrangler-action ro'yxatdagi HAR BIR secret env'da bo'lishini talab qiladi:
+      # yo'q secret'lar (masalan TIDB_DATABASE_URL hali kiritilmagan bo'lsa)
+      # ro'yxatdan tashlab yuboriladi — aks holda action fail bo'ladi.
+      - name: Build secrets list
+        id: seclist
+        env:
+          TIDB_DSN: ${{ secrets.TIDB_DATABASE_URL }}
+          OWNER_UNAMES: ${{ secrets.OWNER_USERNAMES }}
+        run: |
+          {
+            echo "list<<GHEOF"
+            test -n "$TIDB_DSN" && echo TIDB_DATABASE_URL || true
+            test -n "$OWNER_UNAMES" && echo OWNER_USERNAMES || true
+            echo OWNER_KEY
+            echo TURN_STATIC_AUTH_SECRET
+            echo RTC_TICKET_SECRET
+            echo CF_TURN_KEY_ID
+            echo CF_TURN_KEY_TOKEN
+            echo R2_ACCESS_KEY_ID
+            echo R2_SECRET_ACCESS_KEY
+            echo GHEOF
+          } >> "$GITHUB_OUTPUT"
+
       - name: Deploy Worker (staging — gram50-new)
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy
-          secrets: |
-            TIDB_DATABASE_URL
-            OWNER_KEY
-            TURN_STATIC_AUTH_SECRET
-            RTC_TICKET_SECRET
-            CF_TURN_KEY_ID
-            CF_TURN_KEY_TOKEN
-            R2_ACCESS_KEY_ID
-            R2_SECRET_ACCESS_KEY
-            OWNER_USERNAMES
+          secrets: ${{ steps.seclist.outputs.list }}
         env:
           TIDB_DATABASE_URL: ${{ secrets.TIDB_DATABASE_URL }}
           OWNER_KEY: ${{ secrets.OWNER_KEY }}
