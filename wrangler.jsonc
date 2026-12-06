@@ -32,9 +32,15 @@
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "50gram-files" }],
   "kv_namespaces": [{ "binding": "CACHE", "id": "c8b94d1797984258821af6e192319e87" }],
   "durable_objects": {
-    "bindings": [{ "name": "CALL_ROOMS", "class_name": "CallRoom" }]
+    "bindings": [
+      { "name": "CALL_ROOMS", "class_name": "CallRoom" },
+      { "name": "MESH_COORDINATORS", "class_name": "MeshCoordinator" }
+    ]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["CallRoom"] }],
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["CallRoom"] },
+    { "tag": "spider-v1", "new_sqlite_classes": ["MeshCoordinator"] }
+  ],
   "queues": {
     "producers": [{ "binding": "JOBS", "queue": "50gram-jobs" }],
     "consumers": [{ "queue": "50gram-jobs", "max_batch_size": 25, "max_retries": 3 }]

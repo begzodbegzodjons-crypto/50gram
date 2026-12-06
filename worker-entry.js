@@ -10,6 +10,7 @@
 import nextWorker from "./.open-next/worker.js";
 
 export { CallRoom } from "./src/do/CallRoom.ts";
+export { MeshCoordinator } from "./src/do/MeshCoordinator.ts";
 
 /* ---------------- eski DO sinflari (o'chirilmaydi) ---------------- */
 

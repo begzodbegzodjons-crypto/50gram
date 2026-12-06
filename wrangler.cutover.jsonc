@@ -29,6 +29,10 @@
       {
         "name": "CALL_ROOMS",
         "class_name": "CallRoom"
+      },
+      {
+        "name": "MESH_COORDINATORS",
+        "class_name": "MeshCoordinator"
       }
     ]
   },
@@ -36,6 +40,10 @@
     {
       "tag": "v1-callroom",
       "new_sqlite_classes": ["CallRoom"]
+    },
+    {
+      "tag": "spider-v1",
+      "new_sqlite_classes": ["MeshCoordinator"]
     }
   ],
   "kv_namespaces": [
