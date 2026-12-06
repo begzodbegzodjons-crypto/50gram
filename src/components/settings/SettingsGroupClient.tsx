@@ -247,27 +247,6 @@ export function SettingsGroupClient({ group, sessions }: { group: string; sessio
               </div>
             </Panel>
 
-            <Panel title={t2("s.language")} hint="Interfeys tili — navigatsiya va sozlamalar bo'limlari darhol tarjima qilinadi.">
-              <div className="grid min-w-0 gap-3 sm:grid-cols-3">
-                {LANGS.map((l) => (
-                  <button
-                    key={l.id}
-                    onClick={() => apply({ language: l.id })}
-                    className="min-h-11 rounded-md border px-4 py-4 text-left transition-transform hover:-translate-y-0.5"
-                    style={{
-                      borderColor: settings.language === l.id ? "var(--brand)" : "var(--border)",
-                      background: settings.language === l.id ? "var(--brand-soft)" : "var(--surface-2)",
-                    }}
-                  >
-                    <span className="text-xl">{l.flag}</span>
-                    <p className="mt-1.5 text-base font-medium">{l.label}</p>
-                    <p className="text-xs text-text-3">
-                      {l.id === "uz" ? "Lotin yozuvi" : l.id === "ru" ? "Кириллица/латиница" : "Latin script"}
-                    </p>
-                  </button>
-                ))}
-              </div>
-            </Panel>
           </div>
         </>
       )}
@@ -396,6 +375,28 @@ export function SettingsGroupClient({ group, sessions }: { group: string; sessio
               <SettingsToggle title={t("c.receipts")} hint="✓✓ belgilarini yuborish va qabul qilish" checked={settings.readReceipts} onChange={(v) => apply({ readReceipts: v })} />
               <SettingsToggle title={t("c.typing")} hint="Siz yozayotganda boshqalarga ko'rinadi" checked={settings.typingIndicator} onChange={(v) => apply({ typingIndicator: v })} />
             </Panel>
+            <Panel title={t2("s.language")} hint="Interfeys tili — navigatsiya va sozlamalar bo'limlari darhol tarjima qilinadi.">
+              <div className="grid min-w-0 gap-3 sm:grid-cols-3">
+                {LANGS.map((l) => (
+                  <button
+                    key={l.id}
+                    onClick={() => apply({ language: l.id })}
+                    className="min-h-11 rounded-md border px-4 py-4 text-left transition-transform hover:-translate-y-0.5"
+                    style={{
+                      borderColor: settings.language === l.id ? "var(--brand)" : "var(--border)",
+                      background: settings.language === l.id ? "var(--brand-soft)" : "var(--surface-2)",
+                    }}
+                  >
+                    <span className="text-xl">{l.flag}</span>
+                    <p className="mt-1.5 text-base font-medium">{l.label}</p>
+                    <p className="text-xs text-text-3">
+                      {l.id === "uz" ? "Lotin yozuvi" : l.id === "ru" ? "Кириллица/латиница" : "Latin script"}
+                    </p>
+                  </button>
+                ))}
+              </div>
+            </Panel>
+
           </div>
         </>
       )}
