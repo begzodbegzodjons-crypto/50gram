@@ -7,7 +7,12 @@ import { Icon } from "@/components/icons";
 import { api, clockTime, dayLabel, formatCount, timeAgo } from "@/lib/client";
 import { useCall } from "@/components/CallEngine";
 import type { ChatDTO, MessageDTO, UserLite } from "@/lib/types";
-import { ChannelManager, CreateChatModal, DiscoverChannels, LivePanel } from "@/components/ChannelExtras";
+import dynamic from "next/dynamic";
+// TASK 12: modallar va LivePanel faqat ochilganda yuklanadi (asosiy chat bundle'dan tashqarida)
+const ChannelManager = dynamic(() => import("@/components/ChannelExtras").then((m) => ({ default: m.ChannelManager })));
+const CreateChatModal = dynamic(() => import("@/components/ChannelExtras").then((m) => ({ default: m.CreateChatModal })));
+const DiscoverChannels = dynamic(() => import("@/components/ChannelExtras").then((m) => ({ default: m.DiscoverChannels })));
+const LivePanel = dynamic(() => import("@/components/ChannelExtras").then((m) => ({ default: m.LivePanel })));
 
 function inCall() {
   return typeof window !== "undefined" && !["idle", "ended", undefined].includes((window as unknown as { __g50call?: string }).__g50call);

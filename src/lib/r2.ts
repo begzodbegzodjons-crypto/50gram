@@ -1,6 +1,7 @@
 import { newId } from "@/lib/crypto";
 import { createHash, createHmac, randomUUID } from "node:crypto";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { retry, withTimeout } from "@/lib/timeout";
 
 /**
  * Cloudflare R2 (S3-mos) media ombori — SigV4 imzo bilan.
@@ -162,7 +163,7 @@ export async function r2Put(key: string, body: Buffer, contentType: string) {
     "content-type": contentType,
     "content-length": String(body.length),
   });
-  const res = await fetch(url, { method: "PUT", headers, body: new Uint8Array(body) });
+  const res = await withTimeout(retry(() => fetch(url, { method: "PUT", headers, body: new Uint8Array(body) }), { attempts: 2, label: "r2.put" }), 8000, "r2.put");
   if (!res.ok) throw new Error(`R2 PUT ${res.status}: ${(await res.text()).slice(0, 200)}`);
   return { key, etag: res.headers.get("etag"), size: body.length, contentType };
 }
@@ -183,7 +184,7 @@ export async function r2List(prefix = "", maxKeys = 100) {
   const query: Record<string, string> = { "list-type": "2", "max-keys": String(maxKeys) };
   if (prefix) query.prefix = prefix;
   const { url, headers } = signRequest(cfg, "GET", `/${cfg.bucket}`, query, "");
-  const res = await fetch(url, { headers });
+  const res = await withTimeout(retry(() => fetch(url, { headers }), { attempts: 2, label: "r2.list" }), 5000, "r2.list");
   const text = await res.text();
   if (!res.ok) throw new Error(`R2 LIST ${res.status}: ${text.slice(0, 200)}`);
   const keys = Array.from(text.matchAll(/<Key>([^<]+)<\/Key>/g)).map((m) => m[1]!);
@@ -200,7 +201,7 @@ export async function r2Head(key: string) {
   const cfg = r2Config();
   if (!cfg) throw new Error("R2 sozlanmagan");
   const { url, headers } = signRequest(cfg, "HEAD", `/${cfg.bucket}/${key}`, {}, "");
-  const res = await fetch(url, { method: "HEAD", headers });
+  const res = await withTimeout(retry(() => fetch(url, { method: "HEAD", headers }), { attempts: 2, label: "r2.head" }), 4000, "r2.head");
   return { exists: res.ok, size: Number(res.headers.get("content-length") ?? 0), contentType: res.headers.get("content-type") };
 }
 

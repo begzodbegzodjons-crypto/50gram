@@ -92,22 +92,66 @@ const handler = {
       }
 
       const id = env.CALL_ROOMS.idFromName(callId);
-      return env.CALL_ROOMS.get(id).fetch(request);
+      // DO fanout — osilib qolmasin (TASK 2): 5s timeout, qisqa retry
+      return withTimeout(
+        retry(() => env.CALL_ROOMS.get(id).fetch(request), { attempts: 2, baseMs: 80, label: "do-fanout" }),
+        5000,
+        "do-fanout",
+      );
     }
     return nextWorker.fetch(request, env, ctx);
   },
 
-  // Queue consumer (50gram-jobs): hozircha navbat xabarlari loglanadi va tasdiqlanadi.
+  // Queue consumer (TASK 8): job'larni Next serverning /api/internal/jobs
+  // route'iga forward qiladi (lib'ga to'liq kirish). Xato bo'lsa msg.retry().
   async queue(batch, env, ctx) {
+    const secret = env.INTERNAL_JOB_SECRET || env.RTC_TICKET_SECRET || "";
     for (const msg of batch.messages) {
       try {
-        console.log("[50gram][queue]", msg.body);
-        msg.ack();
-      } catch {
+        const res = await withTimeout(
+          nextWorker.fetch(
+            new Request("https://internal/api/internal/jobs", {
+              method: "POST",
+              headers: { "content-type": "application/json", "x-internal-secret": secret },
+              body: JSON.stringify(msg.body),
+            }),
+            env,
+            ctx,
+          ),
+          15000,
+          "job-handle",
+        );
+        if (res.ok) {
+          msg.ack();
+        } else {
+          console.error(JSON.stringify({ level: "error", kind: "job_failed", job: msg.body, status: res.status }));
+          msg.retry();
+        }
+      } catch (e) {
+        console.error(JSON.stringify({ level: "error", kind: "job_failed", job: msg.body, error: String(e).slice(0, 120) }));
         msg.retry();
       }
     }
   },
 };
+
+
+/* --- timeout/retry yordamchilari (TASK 2, modul doirasida) --- */
+function withTimeout(promise, ms, label = "operation") {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(label + " timed out after " + ms + "ms")), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+async function retry(fn, opts = {}) {
+  const attempts = opts.attempts ?? 2;
+  const baseMs = opts.baseMs ?? 100;
+  let last;
+  for (let i = 0; i < attempts; i++) {
+    try { return await fn(); } catch (e) { last = e; if (i === attempts - 1) break; await new Promise((r) => setTimeout(r, baseMs * 2 ** i)); }
+  }
+  throw last;
+}
 
 export default handler;

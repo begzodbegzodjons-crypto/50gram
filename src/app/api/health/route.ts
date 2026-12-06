@@ -2,6 +2,8 @@ import { sql } from "drizzle-orm";
 import { db } from "@/db";
 import { APP_VERSION, isolateDetailed, MODULES } from "@/modules/registry";
 import { flushBlockQueue, verifyChain } from "@/lib/ledger";
+import { withTimeout } from "@/lib/timeout";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 export const dynamic = "force-dynamic";
 
@@ -67,12 +69,79 @@ async function countWhere(table: string, where: string): Promise<number> {
   return Number(first?.c ?? 0);
 }
 
+/**
+ * TASK 10: haqiqiy infratuzilma tekshiruvlari — har biri 800ms timeout bilan.
+ * db: select 1 · r2: MEDIA binding head · cache: KV put/get/delete
+ * queues: JOBS binding mavjudligi · realtime: CALL_ROOMS DO binding mavjudligi
+ */
+type DepResult = { ok: boolean; ms: number; detail: Detail };
+async function dep(name: string, fn: () => Promise<Detail>): Promise<[string, DepResult]> {
+  const t0 = Date.now();
+  try {
+    const detail = await withTimeout(fn(), 800, `health.${name}`);
+    return [name, { ok: true, ms: Date.now() - t0, detail }];
+  } catch (e) {
+    return [name, { ok: false, ms: Date.now() - t0, detail: { error: String(e).slice(0, 120) } }];
+  }
+}
+
+function workerBindings(): { MEDIA?: { head(k: string): Promise<unknown> }; CACHE?: { get(k: string): Promise<string | null>; put(k: string, v: string, o?: { expirationTtl?: number }): Promise<void>; delete(k: string): Promise<void> }; JOBS?: unknown; CALL_ROOMS?: unknown } | null {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const env = (getCloudflareContext() as unknown as { env?: Record<string, unknown> } | null)?.env;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return (env as any) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+async function infraChecks(): Promise<Record<string, DepResult>> {
+  const env = workerBindings();
+  const checks: Promise<[string, DepResult]>[] = [];
+
+  checks.push(dep("db", async (): Promise<Detail> => {
+    await db.execute(sql`select 1`);
+    return { ping: "ok" };
+  }));
+
+  checks.push(dep("r2", async (): Promise<Detail> => {
+    const b = env?.MEDIA;
+    if (!b) return { binding: "missing" };
+    const o = (await b.head(process.env.APK_R2_KEY ?? "apk/50gram.apk")) as { size?: number } | null;
+    return { binding: "ok", apkSize: Number(o?.size ?? 0) };
+  }));
+
+  checks.push(dep("cache", async (): Promise<Detail> => {
+    const kv = env?.CACHE;
+    if (!kv) return { binding: "missing" };
+    const k = `health:${Date.now()}`;
+    await kv.put(k, "1", { expirationTtl: 30 });
+    const v = await kv.get(k);
+    await kv.delete(k);
+    return { putGetDelete: v === "1" ? "ok" : "mismatch" };
+  }));
+
+  checks.push(dep("queues", async (): Promise<Detail> => {
+    return { binding: env?.JOBS ? "ok" : "missing" };
+  }));
+
+  checks.push(dep("realtime", async (): Promise<Detail> => {
+    return { binding: env?.CALL_ROOMS ? "ok" : "missing" };
+  }));
+
+  const out: Record<string, DepResult> = {};
+  for (const [k, v] of await Promise.all(checks)) out[k] = v;
+  return out;
+}
+
 export async function GET() {
   // Ledger navbatini fon rejimida muhrlash (xabar tezligiga ta'sir qilmaydi)
   void flushBlockQueue(120).catch(() => undefined);
-  const results = await Promise.all(
-    MODULES.map((m) => isolateDetailed(m.id, () => check(m.id), {} as Detail, 3000)),
-  );
+  const [results, deps] = await Promise.all([
+    Promise.all(MODULES.map((m) => isolateDetailed(m.id, () => check(m.id), {} as Detail, 3000))),
+    infraChecks(),
+  ]);
 
   const modules = results.map((r, i) => ({
     id: r.module,
@@ -97,6 +166,7 @@ export async function GET() {
     uptimeSec: Math.round((Date.now() - BOOT) / 1000),
     checkedAt: new Date().toISOString(),
     summary: { total: modules.length, healthy: modules.length - failed.length, failed: failed.map((f) => f.id) },
+    deps,
     modules,
   });
 }

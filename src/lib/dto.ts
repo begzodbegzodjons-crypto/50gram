@@ -35,6 +35,17 @@ export function invalidate(prefix: string) {
   for (const k of [...memCache.keys()]) if (k.startsWith(prefix)) memCache.delete(k);
 }
 
+/**
+ * TASK 7: chat keshini aniq foydalanuvchilar bo'yicha tozalash.
+ * Xabar yuborish / o'chirish / a'zo o'zgarishida chaqiriladi.
+ * Kesh kaliti shakli: `chats:<userId>:...`
+ */
+export function invalidateChatCache(userIds: string[], _chatId: string) {
+  for (const uid of userIds) {
+    invalidate(`chats:${uid}:`);
+  }
+}
+
 export function userLite(u: UserRow, extra?: Partial<UserLite>): UserLite {
   return {
     id: u.id,
@@ -123,7 +134,9 @@ export async function reactionsFor(messageId: string, currentUserId: string) {
   return Array.from(grouped.values()).sort((a, b) => b.count - a.count);
 }
 
+/** Cursor paginated xabarlar (TASK 5): {messages, nextCursor}; limit default 50, max 100. */
 export async function fetchChatMessages(chatId: string, userId: string, opts: { since?: string; before?: string; limit?: number }) {
+  const limit = Math.min(Math.max(opts.limit ?? 50, 1), 100);
   const conds = [eq(messages.chatId, chatId)];
   if (opts.since) conds.push(gt(messages.createdAt, new Date(opts.since)));
   if (opts.before) conds.push(sql`${messages.createdAt} < ${new Date(opts.before)}`);
@@ -132,24 +145,33 @@ export async function fetchChatMessages(chatId: string, userId: string, opts: { 
     .from(messages)
     .where(and(...conds))
     .orderBy(desc(messages.createdAt))
-    .limit(opts.limit ?? 60);
-  rows.reverse();
-  return serializeMessages(rows, userId);
+    .limit(limit + 1);
+  const hasMore = rows.length > limit;
+  const page = hasMore ? rows.slice(0, limit) : rows;
+  page.reverse();
+  const messages_out = await serializeMessages(page, userId);
+  const nextCursor = hasMore && page.length ? page[0]!.createdAt.toISOString() : null;
+  return { messages: messages_out, nextCursor };
 }
 
-export async function fetchChats(userId: string): Promise<ChatDTO[]> {
-  return memo(`chats:${userId}`, 8_000, () => fetchChatsRaw(userId));
+export async function fetchChats(userId: string, opts: { before?: string; limit?: number } = {}): Promise<ChatDTO[]> {
+  const ttl = 2_000; // TASK 7: real-time faol — 2s fallback kesh
+  return memo(`chats:${userId}:${opts.before ?? ""}:${opts.limit ?? 100}`, ttl, () => fetchChatsRaw(userId, opts));
 }
 
-async function fetchChatsRaw(userId: string): Promise<ChatDTO[]> {
+async function fetchChatsRaw(userId: string, opts: { before?: string; limit?: number } = {}): Promise<ChatDTO[]> {
+  const limit = Math.min(Math.max(opts.limit ?? 100, 1), 200);
   const memberships = await db.select().from(chatMembers).where(eq(chatMembers.userId, userId));
   if (!memberships.length) return [];
   const chatIds = memberships.map((m) => m.chatId);
+  const chatConds = [inArray(chats.id, chatIds)];
+  if (opts.before) chatConds.push(sql`${chats.lastMessageAt} < ${new Date(opts.before)}`);
   const chatRows = await db
     .select()
     .from(chats)
-    .where(inArray(chats.id, chatIds))
-    .orderBy(desc(chats.lastMessageAt));
+    .where(and(...chatConds))
+    .orderBy(desc(chats.lastMessageAt))
+    .limit(limit);
 
   const memberRows = await db
     .select({ m: chatMembers, u: users })
@@ -157,18 +179,27 @@ async function fetchChatsRaw(userId: string): Promise<ChatDTO[]> {
     .innerJoin(users, eq(users.id, chatMembers.userId))
     .where(inArray(chatMembers.chatId, chatIds));
 
-  const recent = await db
-    .select()
-    .from(messages)
-    .where(inArray(messages.chatId, chatIds))
-    .orderBy(desc(messages.createdAt))
-    .limit(300);
-
-  const lastByChat = new Map<string, (typeof messages.$inferSelect)[]>();
-  for (const m of recent) {
-    const arr = lastByChat.get(m.chatId) ?? [];
-    if (arr.length < 6) arr.push(m);
-    lastByChat.set(m.chatId, arr);
+  // TASK 6: oxirgi xabar chats.last_message_id/preview da denormalizatsiya qilingan —
+  // 300 xabar olish o'rniga senderlar bitta inArray so'rovi bilan olinadi.
+  const lastMsgIds = chatRows.map((c) => c.lastMessageId).filter(Boolean) as string[];
+  const lastSenderByChat = new Map<string, UserLite>();
+  if (lastMsgIds.length) {
+    const rows = await db
+      .select({ msgId: messages.id, senderId: messages.senderId, username: users.username, name: users.name, avatarUrl: users.avatarUrl, verified: users.verified, premium: users.premium, status: users.status })
+      .from(messages)
+      .innerJoin(users, eq(users.id, messages.senderId))
+      .where(inArray(messages.id, lastMsgIds));
+    for (const r of rows) {
+      lastSenderByChat.set(r.msgId, {
+        id: r.senderId,
+        username: r.username,
+        name: r.name,
+        avatarUrl: r.avatarUrl,
+        verified: r.verified,
+        premium: r.premium,
+        status: r.status,
+      });
+    }
   }
 
   const unreadRows = await db
@@ -185,11 +216,30 @@ async function fetchChatsRaw(userId: string): Promise<ChatDTO[]> {
     .groupBy(messages.chatId);
   const unreadMap = new Map(unreadRows.map((r) => [r.chatId, r.c]));
 
-  const lastSerialized = await serializeMessages(
-    chatRows.map((c) => lastByChat.get(c.id)?.[0]).filter(Boolean) as (typeof messages.$inferSelect)[],
-    userId,
-  );
-  const lastMap = new Map(lastSerialized.map((m) => [m.chatId, m]));
+  // Yengil lastMessage DTO — to'liq serializeMessages o'rniga (reaksiya so'rovlari yo'q)
+  const lastMap = new Map<string, MessageDTO>();
+  for (const c of chatRows) {
+    if (!c.lastMessageId) continue;
+    lastMap.set(c.id, {
+      id: c.lastMessageId,
+      chatId: c.id,
+      senderId: lastSenderByChat.get(c.id)?.id ?? null,
+      sender: lastSenderByChat.get(c.id) ?? null,
+      kind: "text",
+      body: c.lastMessagePreview,
+      mediaUrl: null,
+      replyToId: null,
+      replyPreview: null,
+      forwardedFrom: null,
+      views: 0,
+      edited: false,
+      deleted: false,
+      blockHeight: null,
+      blockHash: null,
+      reactions: [],
+      createdAt: c.lastMessageAt?.toISOString() ?? new Date().toISOString(),
+    } as MessageDTO);
+  }
 
   return chatRows.map((chat) => {
     const members = memberRows.filter((r) => r.m.chatId === chat.id).map((r) => userLite(r.u));
@@ -216,9 +266,94 @@ async function fetchChatsRaw(userId: string): Promise<ChatDTO[]> {
   });
 }
 
+/** Feed cursor paginatsiyasi (TASK 5): offset o'rniga createdAt cursor. */
+export async function fetchPostsCursor(
+  userId: string,
+  kind: "feed" | "short" | "story",
+  opts: { before?: string; limit?: number; authorId?: string } = {},
+): Promise<{ posts: PostDTO[]; nextCursor: string | null }> {
+  const limit = Math.min(Math.max(opts.limit ?? 20, 1), 50);
+  const key = `postcur:${kind}:${userId}:${opts.before ?? ""}:${opts.authorId ?? ""}:${limit}`;
+  return memo(key, 10_000, async () => {
+    const conds = [eq(posts.kind, kind), eq(posts.deleted, false)];
+    if (opts.authorId) conds.push(eq(posts.authorId, opts.authorId));
+    if (opts.before) conds.push(sql`${posts.createdAt} < ${new Date(opts.before)}`);
+    const rows = await db
+      .select()
+      .from(posts)
+      .where(and(...conds))
+      .orderBy(desc(posts.createdAt))
+      .limit(limit + 1);
+    const hasMore = rows.length > limit;
+    const page = hasMore ? rows.slice(0, limit) : rows;
+    const serialized = await serializePostsPage(userId, page);
+    return {
+      posts: serialized,
+      nextCursor: hasMore && page.length ? page[page.length - 1]!.createdAt.toISOString() : null,
+    };
+  });
+}
+
+async function serializePostsPage(userId: string, rows: (typeof posts.$inferSelect)[]): Promise<PostDTO[]> {
+  if (!rows.length) return [];
+  const authorMap = await loadUsers(rows.map((r) => r.authorId));
+  const postIds = rows.map((r) => r.id);
+  const [likeRows, followRows, commentRows] = await Promise.all([
+    db.select().from(likes).where(and(inArray(likes.targetId, postIds), eq(likes.userId, userId), eq(likes.targetType, "post"))),
+    db.select().from(follows).where(eq(follows.followerId, userId)),
+    db.select().from(comments).where(inArray(comments.postId, postIds)).orderBy(desc(comments.createdAt)).limit(60),
+  ]);
+  const likedSet = new Set(likeRows.map((l) => l.targetId));
+  const followingSet = new Set(followRows.map((f) => f.followingId));
+  const commentUsers = await loadUsers(commentRows.map((c) => c.userId));
+  const commentMap = new Map<string, CommentDTO[]>();
+  for (const c of commentRows) {
+    const u = commentUsers.get(c.userId);
+    const dto: CommentDTO = {
+      id: c.id,
+      postId: c.postId,
+      body: c.body,
+      likesCount: c.likesCount,
+      liked: false,
+      createdAt: c.createdAt.toISOString(),
+      user: u ? userLite(u) : { id: c.userId, username: "user", name: "Foydalanuvchi", avatarUrl: null, verified: false, premium: false, status: "offline" },
+    };
+    const arr = commentMap.get(c.postId) ?? [];
+    arr.unshift(dto);
+    commentMap.set(c.postId, arr);
+  }
+  return rows.map<PostDTO>((p) => {
+    const author = authorMap.get(p.authorId);
+    return {
+      id: p.id,
+      kind: p.kind,
+      caption: p.caption,
+      mediaUrl: p.mediaUrl,
+      thumbUrl: p.thumbUrl,
+      mediaType: p.mediaType,
+      location: p.location,
+      music: p.music,
+      hashtags: p.hashtags ?? [],
+      durationSec: p.durationSec,
+      views: p.views,
+      likesCount: p.likesCount,
+      commentsCount: p.commentsCount,
+      sharesCount: p.sharesCount,
+      liked: likedSet.has(p.id),
+      saved: false,
+      author: author
+        ? userLite(author, { isFollowing: followingSet.has(author.id) })
+        : { id: p.authorId, username: "user", name: "Foydalanuvchi", avatarUrl: null, verified: false, premium: false, status: "offline" },
+      comments: commentMap.get(p.id) ?? [],
+      blockHash: p.blockHash,
+      createdAt: p.createdAt.toISOString(),
+    };
+  });
+}
+
 export async function fetchPosts(userId: string, kind: "feed" | "short" | "story", opts: { limit?: number; offset?: number; authorId?: string } = {}) {
   const key = `posts:${kind}:${userId}:${opts.limit ?? 24}:${opts.offset ?? 0}:${opts.authorId ?? ""}`;
-  return memo(key, kind === "story" ? 25_000 : 15_000, () => fetchPostsRaw(userId, kind, opts));
+  return memo(key, kind === "story" ? 25_000 : 10_000, () => fetchPostsRaw(userId, kind, opts));
 }
 
 async function fetchPostsRaw(userId: string, kind: "feed" | "short" | "story", opts: { limit?: number; offset?: number; authorId?: string } = {}) {

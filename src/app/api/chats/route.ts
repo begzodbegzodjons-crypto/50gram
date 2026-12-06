@@ -5,24 +5,34 @@ import { requireUser } from "@/lib/auth";
 import { fetchChats, invalidate, memo } from "@/lib/dto";
 import { appendBlock } from "@/lib/ledger";
 import { ensureChatExists } from "@/lib/legacy";
+import { suggestedUsers } from "@/lib/suggestions";
+import { createPerf, logRequestDone, timed } from "@/lib/observability";
+import { apiErrorByCode } from "@/lib/api-error";
+
+function perfRes(perf: ReturnType<typeof createPerf>, res: Response): Response {
+  logRequestDone(perf, res.status);
+  const h = new Headers(res.headers);
+  h.set("x-request-id", perf.requestId);
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
+}
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: Request) {
-  const user = await requireUser();
-  const list = await memo(`chats:${user.id}`, 8_000, () => fetchChats(user.id));
+  const perf = createPerf(req);
+  try {
+  const user = await timed(perf, "auth", () => requireUser());
 
   const { searchParams } = new URL(req.url);
   const q = searchParams.get("q")?.trim();
+  const before = searchParams.get("before") ?? undefined;
+  const pageLimit = Math.min(Math.max(Number(searchParams.get("limit") ?? 100), 1), 200);
+  const list = await timed(perf, "db.chats", () => memo(`chats:${user.id}:${before ?? ""}:${pageLimit}`, 2_000, () => fetchChats(user.id, { before, limit: pageLimit })));
 
-  const suggestions = await db
-    .select({ u: users })
-    .from(users)
-    .where(sql`${users.id} <> ${user.id}`)
-    .orderBy(sql`RAND()`)
-    .limit(12);
+  const suggestions = await timed(perf, "db.suggestions", () =>
+    memo(`suggestions:${user.id}`, 60_000, () => suggestedUsers({ userId: user.id, limit: 12 })));
 
-  const followRows = await db.select().from(follows).where(eq(follows.followerId, user.id));
+  const followRows = await timed(perf, "db.social", () => db.select().from(follows).where(eq(follows.followerId, user.id)));
   const following = new Set(followRows.map((f) => f.followingId));
   const memberRows = await db.select().from(chatMembers).where(eq(chatMembers.userId, user.id));
   const myChatIds = memberRows.map((m) => m.chatId);
@@ -32,23 +42,25 @@ export async function GET(req: Request) {
   const talked = new Set(peerRows.filter((p) => p.userId !== user.id).map((p) => p.userId));
 
   const filtered = suggestions
-    .filter((s) => (q ? s.u.username.includes(q.toLowerCase()) || s.u.name.toLowerCase().includes(q.toLowerCase()) : true))
+    .filter((s) => (q ? s.username.includes(q.toLowerCase()) || s.name.toLowerCase().includes(q.toLowerCase()) : true))
     .map((s) => ({
-      id: s.u.id,
-      username: s.u.username,
-      name: s.u.name,
-      avatarUrl: s.u.avatarUrl,
-      verified: s.u.verified,
-      premium: s.u.premium,
-      status: s.u.status,
-      bio: s.u.bio,
-      city: s.u.city,
-      isFollowing: following.has(s.u.id),
-      hasChat: talked.has(s.u.id),
+      id: s.id,
+      username: s.username,
+      name: s.name,
+      avatarUrl: s.avatarUrl,
+      verified: s.verified,
+      premium: s.premium,
+      status: s.status,
+      bio: s.bio,
+      city: s.city,
+      isFollowing: following.has(s.id),
+      hasChat: talked.has(s.id),
     }));
 
   const unreadTotal = list.reduce((a, c) => a + c.unread, 0);
-  return Response.json({ chats: list, suggestions: filtered, unreadTotal });
+  const nextCursor = list.length === pageLimit ? (list[list.length - 1]?.lastMessageAt ?? null) : null;
+  return perfRes(perf, Response.json({ chats: list, suggestions: filtered, unreadTotal, nextCursor }));
+  } catch (e) { logRequestDone(perf, 500); throw e; }
 }
 
 export async function POST(req: Request) {
@@ -64,7 +76,7 @@ export async function POST(req: Request) {
   };
 
   if ((body.type ?? "direct") === "direct") {
-    if (!body.peerId) return Response.json({ error: "peerId kerak" }, { status: 400 });
+    if (!body.peerId) return apiErrorByCode("peerId kerak", "VALIDATION_ERROR");
     const chatId = await ensureChatExists(user.id, body.peerId);
     const block = await appendBlock({ kind: "system", refId: chatId, payload: { event: "chat.direct.opened", peerId: body.peerId } });
     return Response.json({ id: chatId, block: { height: block.height, hash: block.hash } });
@@ -73,7 +85,7 @@ export async function POST(req: Request) {
   const members = Array.from(
     new Set([user.id, ...(body.memberIds ?? []).filter((x): x is string => typeof x === "string" && x.length >= 8)]),
   );
-  if (members.length < 1) return Response.json({ error: "A'zo tanlanmadi" }, { status: 400 });
+  if (members.length < 1) return apiErrorByCode("A'zo tanlanmadi", "VALIDATION_ERROR");
 
   const [chat] = await insertReturning(chats, {
       type: body.type ?? "group",

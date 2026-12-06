@@ -5,7 +5,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { ensureTurnCapacity, relaySnapshot, SESSIONS_PER_RELAY } from "@/lib/rtc";
 import { isOwner } from "@/lib/vault";
 import { isolate } from "@/modules/registry";
-import { MediaGridClient } from "@/components/MediaGridClient";
+import MediaGridClient from "@/components/MediaGridLazy";
 
 export const dynamic = "force-dynamic";
 

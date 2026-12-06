@@ -4,29 +4,42 @@ import { chatMembers, chats, follows, messages, notifications, users } from "@/d
 import { requireUser } from "@/lib/auth";
 import { newId } from "@/lib/crypto";
 import { fetchChatMessages } from "@/lib/dto";
-import { queueBlock } from "@/lib/ledger";
+import { enqueueJob } from "@/lib/jobs";
 import { isBlockedBetween } from "@/lib/blocks";
-import { invalidate } from "@/lib/dto";
+import { invalidate, invalidateChatCache, serializeMessages } from "@/lib/dto";
+import { createPerf, logRequestDone, timed } from "@/lib/observability";
+import { rateLimit, rateLimitedResponse } from "@/lib/ratelimit";
+import { apiErrorByCode } from "@/lib/api-error";
+
+function perfRes(perf: ReturnType<typeof createPerf>, res: Response): Response {
+  logRequestDone(perf, res.status);
+  const h = new Headers(res.headers);
+  h.set("x-request-id", perf.requestId);
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
+}
 
 export const dynamic = "force-dynamic";
 
 type Ctx = { params: Promise<{ chatId: string }> };
 
 export async function GET(req: Request, ctx: Ctx) {
-  const user = await requireUser();
+  const perf = createPerf(req);
+  try {
+  const user = await timed(perf, "auth", () => requireUser());
   const { chatId } = await ctx.params;
   const member = await db
     .select()
     .from(chatMembers)
     .where(and(eq(chatMembers.chatId, chatId), eq(chatMembers.userId, user.id)))
     .limit(1);
-  if (!member.length) return Response.json({ error: "forbidden" }, { status: 403 });
+  if (!member.length) return apiErrorByCode("Bu chat sizga tegishli emas", "FORBIDDEN");
 
   const url = new URL(req.url);
   const since = url.searchParams.get("since") ?? undefined;
   const before = url.searchParams.get("before") ?? undefined;
+  const limit = Math.min(Math.max(Number(url.searchParams.get("limit") ?? 50), 1), 100);
 
-  const list = await fetchChatMessages(chatId, user.id, { since, before, limit: 80 });
+  const { messages: list, nextCursor } = await timed(perf, "db.messages", () => fetchChatMessages(chatId, user.id, { since, before, limit }));
 
   if (list.length) {
     await db.update(chatMembers).set({ lastReadAt: new Date() }).where(and(eq(chatMembers.chatId, chatId), eq(chatMembers.userId, user.id)));
@@ -38,16 +51,20 @@ export async function GET(req: Request, ctx: Ctx) {
     .from(chatMembers)
     .where(eq(chatMembers.chatId, chatId));
 
-  return Response.json({
+  return perfRes(perf, Response.json({
     messages: list,
     chat: chat ? { id: chat.id, type: chat.type, title: chat.title, about: chat.about, membersCount: chat.membersCount } : null,
     typing: typing.some((t) => t.userId !== user.id && t.typingUntil && t.typingUntil.getTime() > Date.now()),
     sealed: list.filter((m) => m.blockHash).length,
-  });
+    nextCursor,
+  }));
+  } catch (e) { logRequestDone(perf, 500); throw e; }
 }
 
 export async function POST(req: Request, ctx: Ctx) {
-  const user = await requireUser();
+  const perf = createPerf(req);
+  try {
+  const user = await timed(perf, "auth", () => requireUser());
   const { chatId } = await ctx.params;
   const body = (await req.json().catch(() => ({}))) as {
     text?: string;
@@ -56,6 +73,7 @@ export async function POST(req: Request, ctx: Ctx) {
     replyToId?: string;
     forwardedFrom?: string;
     typing?: boolean;
+    clientMessageId?: string;
   };
 
   if (body.typing) {
@@ -68,10 +86,14 @@ export async function POST(req: Request, ctx: Ctx) {
 
   const text = (body.text ?? "").trim();
   const kind = body.kind ?? "text";
-  if (!text && !body.mediaUrl) return Response.json({ error: "Bo'sh xabar yuborib bo'lmaydi" }, { status: 400 });
+  if (!text && !body.mediaUrl) return apiErrorByCode("Bo'sh xabar yuborib bo'lmaydi", "VALIDATION_ERROR");
+
+  // TASK 9: flood nazorati — 30/min/user
+  const rl = await rateLimit(`msg:${user.id}`, { limit: 30, windowSec: 60 });
+  if (!rl.ok) return rateLimitedResponse(rl);
 
   // RAUND 1: a'zoligim+chat turi VA peer sozlamalari PARALLEL
-  const [checkRows, peerRows] = await Promise.all([
+  const [checkRows, peerRows] = await timed(perf, "db.check", () => Promise.all([
     db
       .select({ myRole: chatMembers.role, chatType: chats.type })
       .from(chatMembers)
@@ -84,8 +106,8 @@ export async function POST(req: Request, ctx: Ctx) {
       .innerJoin(users, eq(users.id, chatMembers.userId))
       .where(and(eq(chatMembers.chatId, chatId), sql`${chatMembers.userId} <> ${user.id}`))
       .limit(1),
-  ]);
-  if (!checkRows[0]) return Response.json({ error: "forbidden" }, { status: 403 });
+  ]));
+  if (!checkRows[0]) return apiErrorByCode("Bu chat sizga tegishli emas", "FORBIDDEN");
   const chatType = checkRows[0]!.chatType;
 
   // Bloklash + maxfiylik (direct chat)
@@ -112,10 +134,24 @@ export async function POST(req: Request, ctx: Ctx) {
     }
   }
 
+  // TASK 13: idempotency — mobil tarmoqlar retry qiladi; clientMessageId bilan dedupe
+  const clientMessageId = typeof body.clientMessageId === "string" && body.clientMessageId.length <= 80 ? body.clientMessageId : null;
+  if (clientMessageId) {
+    const existing = await db
+      .select()
+      .from(messages)
+      .where(and(eq(messages.chatId, chatId), eq(messages.senderId, user.id), eq(messages.clientMessageId, clientMessageId)))
+      .limit(1);
+    if (existing[0]) {
+      const [dto] = await serializeMessages(existing, user.id);
+      return perfRes(perf, Response.json({ message: dto, deduplicated: true, sealed: "queued" }));
+    }
+  }
+
   const msgId = newId();
 
   // RAUND 2: barcha yozuvlar PARALLEL (insert, chat update, ledger queue, bildirishnoma)
-  await Promise.all([
+  await timed(perf, "db.write", () => Promise.all([
     db.insert(messages).values({
       id: msgId,
       chatId,
@@ -125,22 +161,22 @@ export async function POST(req: Request, ctx: Ctx) {
       mediaUrl: body.mediaUrl ?? null,
       replyToId: body.replyToId ?? null,
       forwardedFrom: body.forwardedFrom ?? null,
+      clientMessageId,
       createdAt: new Date(),
     }),
-    db.update(chats).set({ lastMessageAt: new Date() }).where(eq(chats.id, chatId)),
-    queueBlock({ kind: "chat", refId: msgId, payload: { chatId, senderId: user.id, kind, len: text.length, at: Date.now() } }).catch(() => undefined),
-    db
-      .execute(
-        sql`INSERT INTO ng_notifications (id, user_id, type, title, body, ref_id, created_at)
-            SELECT ${newId()}, cm.user_id, 'message', ${user.name}, ${text.slice(0, 90) || (kind === "image" ? "📷 rasm" : "🎬 video")}, ${chatId}, NOW(3)
-            FROM ng_chat_members cm WHERE cm.chat_id = ${chatId} AND cm.user_id <> ${user.id}`,
-      )
-      .catch(() => undefined),
-  ]);
+    db.update(chats).set({
+      lastMessageAt: new Date(),
+      lastMessageId: msgId,
+      lastMessagePreview: (text.slice(0, 180) || (kind === "image" ? "📷 rasm" : kind === "video" ? "🎬 video" : "📎 fayl")).slice(0, 200),
+    }).where(eq(chats.id, chatId)),
+    enqueueJob({ kind: "ledger.append", payload: { kind: "chat", refId: msgId, chatId, senderId: user.id, msgKind: kind, len: text.length, at: Date.now() } }),
+    enqueueJob({ kind: "notification.push", payload: { chatId, senderId: user.id, senderName: user.name, text: text.slice(0, 90) || (kind === "image" ? "📷 rasm" : "🎬 video") } }),
+  ]));
 
+  invalidateChatCache([user.id], chatId);
   invalidate("chats:");
   // Javobda qayta o'qish YO'Q (mijozda optimistic message bor, polling yangilaydi) — 2-3 so'rov tejaldi
-  return Response.json({
+  return perfRes(perf, Response.json({
     message: {
       id: msgId,
       chatId,
@@ -161,5 +197,6 @@ export async function POST(req: Request, ctx: Ctx) {
       createdAt: new Date().toISOString(),
     },
     sealed: "queued",
-  });
+  }));
+  } catch (e) { logRequestDone(perf, 500); throw e; }
 }

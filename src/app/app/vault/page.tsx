@@ -1,5 +1,5 @@
 import { getCurrentUser } from "@/lib/auth";
-import { VaultClient } from "@/components/VaultClient";
+import VaultClient from "@/components/VaultClientLazy";
 
 export const dynamic = "force-dynamic";
 

@@ -1,12 +1,24 @@
 import { requireUser } from "@/lib/auth";
 import { mediaKey, mediaUrlFor, R2_LIMITS, r2Config, r2GetStream, r2Head, r2List, r2Put, r2SignedGet, r2SignedPut } from "@/lib/r2";
-import { appendBlock } from "@/lib/ledger";
+import { enqueueJob } from "@/lib/jobs";
+import { createPerf, logRequestDone, timed } from "@/lib/observability";
+import { rateLimit, rateLimitedResponse } from "@/lib/ratelimit";
+import { apiErrorByCode } from "@/lib/api-error";
+
+function perfRes(perf: ReturnType<typeof createPerf>, res: Response): Response {
+  logRequestDone(perf, res.status);
+  const h = new Headers(res.headers);
+  h.set("x-request-id", perf.requestId);
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
+}
 
 export const dynamic = "force-dynamic";
 
 /** Media yuklash / olish — Cloudflare R2 (mavjud bucketlarga, eski fayllar saqlanadi). */
 export async function GET(req: Request) {
-  const me = await requireUser();
+  const perf = createPerf(req);
+  try {
+  const me = await timed(perf, "auth", () => requireUser());
   const url = new URL(req.url);
   const cfg = r2Config();
   if (!cfg) return Response.json({ error: "R2 sozlanmagan (server muhitida R2_* o'zgaruvchilari yo'q)" }, { status: 503 });
@@ -21,7 +33,7 @@ export async function GET(req: Request) {
 
   const key = url.searchParams.get("get");
   if (key) {
-    if (key.includes("..") || key.startsWith("/")) return Response.json({ error: "kalit noto'g'ri" }, { status: 400 });
+    if (key.includes("..") || key.startsWith("/")) return apiErrorByCode("kalit noto'g'ri", "VALIDATION_ERROR");
     // Binding orqali to'g'ridan-to'g'ri oqim (R2 S3 kalitlaridan mustaqil)
     const obj = await r2GetStream(key).catch(() => null);
     if (obj) {
@@ -40,17 +52,20 @@ export async function GET(req: Request) {
   }
 
   const prefix = url.searchParams.get("prefix") ?? `media/${me.id}/`;
-  const list = await r2List(prefix, 100);
-  return Response.json({
+  const list = await timed(perf, "r2.list", () => r2List(prefix, 100));
+  return perfRes(perf, Response.json({
     bucket: cfg.bucket,
     prefix,
     count: list.count,
     items: list.keys.map((k, i) => ({ key: k, size: list.sizes[i] ?? 0, url: mediaUrlFor(k) })),
-  });
+  }));
+  } catch (e) { logRequestDone(perf, 500); throw e; }
 }
 
 export async function POST(req: Request) {
   const me = await requireUser();
+  const rlUp = await rateLimit(`media:${me.id}`, { limit: 20, windowSec: 60 });
+  if (!rlUp.ok) return rateLimitedResponse(rlUp);
   const cfg = r2Config();
   if (!cfg) return Response.json({ error: "R2 sozlanmagan" }, { status: 503 });
 
@@ -62,7 +77,7 @@ export async function POST(req: Request) {
   if (contentType.includes("multipart/form-data")) {
     const form = await req.formData();
     const file = form.get("file");
-    if (!(file instanceof File)) return Response.json({ error: "file maydoni kerak" }, { status: 400 });
+    if (!(file instanceof File)) return apiErrorByCode("file maydoni kerak", "VALIDATION_ERROR");
     filename = file.name || filename;
     mime = file.type || mime;
     buffer = Buffer.from(await file.arrayBuffer());
@@ -73,15 +88,15 @@ export async function POST(req: Request) {
     buffer = Buffer.from(String(body.data ?? "").replace(/^data:[^,]*,/, ""), "base64");
   }
 
-  if (!buffer.length) return Response.json({ error: "Bo'sh fayl" }, { status: 400 });
+  if (!buffer.length) return apiErrorByCode("Bo'sh fayl", "VALIDATION_ERROR");
   if (buffer.length > R2_LIMITS.maxBytes) {
-    return Response.json({ error: `Fayl juda katta (maksimal ${Math.round(R2_LIMITS.maxBytes / 1024 / 1024)} MB)` }, { status: 413 });
+    return apiErrorByCode(`Fayl juda katta (maksimal ${Math.round(R2_LIMITS.maxBytes / 1024 / 1024)} MB)`, "VALIDATION_ERROR");
   }
-  if (!R2_LIMITS.allowed.test(mime)) return Response.json({ error: `Bu turdagi fayl qabul qilinmaydi: ${mime}` }, { status: 415 });
+  if (!R2_LIMITS.allowed.test(mime)) return apiErrorByCode(`Bu turdagi fayl qabul qilinmaydi: ${mime}`, "VALIDATION_ERROR");
 
   const key = mediaKey(me.id, filename);
   const res = await r2Put(key, buffer, mime);
-  await appendBlock({ kind: "system", refId: key, payload: { event: "media.uploaded", size: res.size, mime } }).catch(() => null);
+  await enqueueJob({ kind: "ledger.append", payload: { kind: "system", refId: key, event: "media.uploaded", size: res.size, mime } });
 
   return Response.json({ ok: true, key, size: res.size, contentType: mime, url: mediaUrlFor(key), bucket: cfg.bucket });
 }
