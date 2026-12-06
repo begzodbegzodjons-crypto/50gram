@@ -21,10 +21,12 @@ export async function GET(req: Request) {
   const perf = createPerf(req);
   try {
   const user = await timed(perf, "auth", () => requireUser());
-  const list = await timed(perf, "db.chats", () => memo(`chats:${user.id}`, 8_000, () => fetchChats(user.id)));
 
   const { searchParams } = new URL(req.url);
   const q = searchParams.get("q")?.trim();
+  const before = searchParams.get("before") ?? undefined;
+  const pageLimit = Math.min(Math.max(Number(searchParams.get("limit") ?? 100), 1), 200);
+  const list = await timed(perf, "db.chats", () => memo(`chats:${user.id}:${before ?? ""}:${pageLimit}`, 2_000, () => fetchChats(user.id, { before, limit: pageLimit })));
 
   const suggestions = await timed(perf, "db.suggestions", () =>
     suggestedUsers({ userId: user.id, limit: 12 }));
@@ -55,7 +57,8 @@ export async function GET(req: Request) {
     }));
 
   const unreadTotal = list.reduce((a, c) => a + c.unread, 0);
-  return perfRes(perf, Response.json({ chats: list, suggestions: filtered, unreadTotal }));
+  const nextCursor = list.length === pageLimit ? (list[list.length - 1]?.lastMessageAt ?? null) : null;
+  return perfRes(perf, Response.json({ chats: list, suggestions: filtered, unreadTotal, nextCursor }));
   } catch (e) { logRequestDone(perf, 500); throw e; }
 }
 

@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { db, insertReturning, updateReturning } from "@/db";
 import { posts, users } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
-import { fetchPosts, invalidate, memo } from "@/lib/dto";
+import { fetchPosts, fetchPostsCursor, invalidate, memo } from "@/lib/dto";
 import { buildLenta } from "@/lib/lenta";
 import { queueBlock } from "@/lib/ledger";
 import { createPerf, logRequestDone, timed } from "@/lib/observability";
@@ -31,8 +31,7 @@ export async function GET(req: Request) {
 
   const kind = kindParam as "feed" | "short" | "story";
   const authorId = url.searchParams.get("authorId") ?? undefined;
-  const limit = Number(url.searchParams.get("limit") ?? 24);
-  const offset = Number(url.searchParams.get("offset") ?? 0);
+  const limit = Number(url.searchParams.get("limit") ?? 20);
 
   if (kind === "story") {
     const all = await fetchPosts(user.id, "story", { limit: 40 });
@@ -44,8 +43,10 @@ export async function GET(req: Request) {
     return Response.json({ stories: stories.map((s) => ({ ...s, storyCount: counts.get(s.author.id) ?? 1 })), all });
   }
 
-  const list = await timed(perf, "db.feed", () => memo(`${kind}:${user.id}:${offset}:${authorId ?? ""}`, 15_000, () => fetchPosts(user.id, kind, { limit, offset, authorId })));
-  return perfRes(perf, Response.json({ posts: list, kind }));
+  // TASK 5: cursor paginatsiya (before=) — offset param qo'llab-quvvatlanadi (moslik)
+  const before = url.searchParams.get("before") ?? undefined;
+  const list = await timed(perf, "db.feed", () => fetchPostsCursor(user.id, kind, { before, limit, authorId }));
+  return perfRes(perf, Response.json({ posts: list.posts, kind, nextCursor: list.nextCursor }));
   } catch (e) { logRequestDone(perf, 500); throw e; }
 }
 

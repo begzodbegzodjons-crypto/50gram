@@ -35,8 +35,9 @@ export async function GET(req: Request, ctx: Ctx) {
   const url = new URL(req.url);
   const since = url.searchParams.get("since") ?? undefined;
   const before = url.searchParams.get("before") ?? undefined;
+  const limit = Math.min(Math.max(Number(url.searchParams.get("limit") ?? 50), 1), 100);
 
-  const list = await timed(perf, "db.messages", () => fetchChatMessages(chatId, user.id, { since, before, limit: 80 }));
+  const { messages: list, nextCursor } = await timed(perf, "db.messages", () => fetchChatMessages(chatId, user.id, { since, before, limit }));
 
   if (list.length) {
     await db.update(chatMembers).set({ lastReadAt: new Date() }).where(and(eq(chatMembers.chatId, chatId), eq(chatMembers.userId, user.id)));
@@ -53,6 +54,7 @@ export async function GET(req: Request, ctx: Ctx) {
     chat: chat ? { id: chat.id, type: chat.type, title: chat.title, about: chat.about, membersCount: chat.membersCount } : null,
     typing: typing.some((t) => t.userId !== user.id && t.typingUntil && t.typingUntil.getTime() > Date.now()),
     sealed: list.filter((m) => m.blockHash).length,
+    nextCursor,
   }));
   } catch (e) { logRequestDone(perf, 500); throw e; }
 }
