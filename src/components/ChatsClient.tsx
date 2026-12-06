@@ -74,7 +74,7 @@ async function uploadMedia(f: File): Promise<string> {
   return r2.url;
 }
 
-export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
+export function ChatsClient({ suggestions, initialActiveId }: { suggestions?: Suggestion[]; initialActiveId?: string }) {
   const params = useSearchParams();
   const router = useRouter();
   const { user, toast, settings, setChatOpen, openSearch } = useApp();
@@ -82,7 +82,7 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
   const [chats, setChats] = useState<ChatDTO[]>([]);
   const [sugg, setSugg] = useState<Suggestion[]>(suggestions ?? []);
   const [loading, setLoading] = useState(true);
-  const [activeId, setActiveId] = useState<string | null>(params.get("c"));
+  const [activeId, setActiveId] = useState<string | null>(initialActiveId ?? params.get("c"));
   const [messages, setMessages] = useState<MessageDTO[]>([]);
   const [draft, setDraft] = useState("");
   const [reply, setReply] = useState<MessageDTO | null>(null);
@@ -186,6 +186,20 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
     }
   }
 
+  async function sendPicked(e: React.ChangeEvent<HTMLInputElement>, kind?: "image") {
+    const f = e.target.files?.[0];
+    e.target.value = "";
+    if (!f) return;
+    try {
+      const url = await uploadMedia(f);
+      await send(kind ?? (f.type.startsWith("video") ? "video" : "image"), url);
+      toast(`Yuklandi (${Math.round(f.size / 1024)} KB) va yuborildi`, "ok");
+      setAttachOpen(false);
+    } catch (err) {
+      toast(err instanceof Error ? err.message : "Yuklanmadi", "err");
+    }
+  }
+
   function inviteFriend() {
     const link = user?.username ? `https://50gram.uz/u/${user.username}` : "https://50gram.uz";
     const text = `Men 50gram'daman. Shu yerda yozing: ${link}`;
@@ -270,19 +284,30 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
   function onListScroll() {
     const el = listRef.current;
     if (!el) return;
-    stickToBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 120;
+    stickToBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
   }
+
+  const [newBelow, setNewBelow] = useState(0);
+  const [inChatSearch, setInChatSearch] = useState(false);
+  const [chatQuery, setChatQuery] = useState("");
 
   useEffect(() => {
     if (prevChat.current !== activeId) {
       stickToBottom.current = true;
       prevChat.current = activeId;
+      setNewBelow(0);
+      setInChatSearch(false);
+      setChatQuery("");
     }
-    if (!stickToBottom.current) return;
-    const el = listRef.current;
-    if (!el) return;
-    el.scrollTo({ top: el.scrollHeight, behavior: settings.motion ? "smooth" : "auto" });
-  }, [messages.length, activeId, settings.motion]);
+    if (stickToBottom.current) {
+      const el = listRef.current;
+      if (el) el.scrollTo({ top: el.scrollHeight, behavior: settings.motion ? "smooth" : "auto" });
+      setNewBelow(0);
+    } else {
+      setNewBelow((n) => n + 1);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [messages.length, activeId]);
 
   const visibleChats = useMemo(() => {
     let list = chats;
@@ -628,21 +653,21 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
                 <Icon name="arrowLeft" size={20} />
               </button>
               <Avatar name={active.title} src={active.avatarUrl} size={36} online={active.type === "direct" ? active.peer?.status === "online" : undefined} />
-              <div className="min-w-0 flex-1">
-                <p className="flex items-center gap-1 truncate text-base font-medium">
+              <button onClick={() => setChatInfo(true)} className="min-w-0 flex-1 text-left" aria-label="Chat ma'lumotlari">
+                <p className="flex items-center gap-1 truncate t-name">
                   {active.title}
                   {active.peer?.verified && <Icon name="verified" size={12} style={{ color: "var(--accent-2)" }} />}
                 </p>
-                <p className="truncate text-xs text-text-2">
+                <p className="truncate t-label text-text-2">
                   {active.typing
-                    ? "yozmoqda…"
+                    ? "yozmoqda..."
                     : active.type === "direct"
                       ? active.peer?.status === "online"
-                        ? "onlayn"
-                        : `oxirgi faollik ${timeAgo(active.peer?.lastSeen ?? null)}`
-                      : `${active.membersCount} a'zo · ${active.about ?? "guruh"}`}
+                        ? "online"
+                        : `oxirgi faollik: ${timeAgo(active.peer?.lastSeen ?? null)}`
+                      : `${active.membersCount} a'zo`}
                 </p>
-              </div>
+              </button>
               {active.type === "direct" && active.peer && (
                 <>
                   <IconButton
@@ -660,27 +685,70 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
               <Menu
                 label="Chat amallari"
                 items={[
-                  ...(active.type !== "direct"
-                    ? [{ icon: "video" as IconName, label: "Jonli efir", onClick: () => setChatInfo(true) }]
+                  { icon: "search" as IconName, label: "Chatda qidirish", onClick: () => { setInChatSearch(true); setChatInfo(false); } },
+                  { icon: "image" as IconName, label: "Media va fayllar", onClick: () => setChatInfo(true) },
+                  { icon: "mute" as IconName, label: active.muted ? "Ovozni yoqish" : "Ovozsiz qilish", onClick: () => void chatAction(active, active.muted ? "unmute" : "mute") },
+                  { icon: "pin" as IconName, label: active.pinned ? "Qadamdan chiqarish" : "Qadash", onClick: () => void chatAction(active, active.pinned ? "unpin" : "pin") },
+                  ...(active.type === "direct" && active.peer
+                    ? [
+                        {
+                          icon: "lock" as IconName,
+                          label: "Bloklash",
+                          danger: true,
+                          onClick: () => {
+                            void api("/api/blocks", { method: "POST", body: { userId: active.peer!.id } })
+                              .then(() => toast(`${active.peer!.name} bloklandi`, "ok"))
+                              .catch((e: unknown) => toast(e instanceof Error ? e.message : "Bloklandi", "err"));
+                          },
+                        },
+                      ]
                     : []),
-                  { icon: "more" as IconName, label: "Ma'lumot", onClick: () => setChatInfo(true) },
-                  { icon: "refresh" as IconName, label: "Tarixni tozalash", onClick: () => clearHistory(active) },
-                  {
-                    icon: "trash" as IconName,
-                    label: active.type === "direct" ? "Chatni o'chirish" : "Tark etish",
-                    danger: true,
-                    onClick: () => removeChat(active),
-                  },
+                  { icon: "refresh" as IconName, label: "Tarixni tozalash", danger: true, onClick: () => clearHistory(active) },
+                  { icon: "trash" as IconName, label: active.type === "direct" ? "Chatni o'chirish" : "Tark etish", danger: true, onClick: () => removeChat(active) },
                 ]}
               >
                 {(open) => <IconButton icon="more" label="Chat amallari" onClick={open} />}
               </Menu>
             </header>
-            <div ref={listRef} onScroll={onListScroll} className="scroll-thin relative min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-6" style={{ backgroundImage: "var(--wallpaper)" }}>
-              {grouped.map((g) => (
+            {inChatSearch && (
+              <div className="flex shrink-0 items-center gap-2 border-b border-border bg-surface px-3 py-2">
+                <Input
+                  autoFocus
+                  value={chatQuery}
+                  onChange={(e) => setChatQuery(e.target.value)}
+                  placeholder="Chatda qidirish"
+                  aria-label="Chatda qidirish"
+                  leading={<Icon name="search" size={15} />}
+                  className="h-9"
+                />
+                <IconButton icon="close" label="Yopish" onClick={() => { setInChatSearch(false); setChatQuery(""); }} />
+              </div>
+            )}
+            <div ref={listRef} onScroll={onListScroll} className="scroll-thin relative min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-6" style={{ background: "var(--bg-chat)" }}>
+              {newBelow > 0 && (
+                <button
+                  onClick={() => {
+                    stickToBottom.current = true;
+                    const el = listRef.current;
+                    if (el) el.scrollTo({ top: el.scrollHeight, behavior: settings.motion ? "smooth" : "auto" });
+                    setNewBelow(0);
+                  }}
+                  className="pop sticky bottom-3 z-20 mx-auto flex items-center gap-2 rounded-full px-3 py-1.5 t-label font-medium text-white shadow-[var(--shadow-md)]"
+                  style={{ background: "var(--brand)" }}
+                >
+                  {newBelow} yangi xabar
+                  <Icon name="chevron" size={13} className="rotate-90" />
+                </button>
+              )}
+              {(chatQuery.trim()
+                ? grouped
+                    .map((g) => ({ ...g, items: g.items.filter((m) => (m.body ?? "").toLowerCase().includes(chatQuery.trim().toLowerCase())) }))
+                    .filter((g) => g.items.length > 0)
+                : grouped
+              ).map((g) => (
                 <div key={g.label}>
                   <div className="sticky top-2 z-10 my-3 flex justify-center">
-                    <span className="rounded-full bg-surface-2 px-3 py-1 text-xs font-medium text-text-2">
+                    <span className="rounded-full bg-surface-2 px-3 py-1 t-micro text-text-3">
                       {g.label}
                     </span>
                   </div>
@@ -714,9 +782,9 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
                                 background: mine ? "var(--bubble-out)" : "var(--bubble-in)",
                                 color: "var(--text)",
                                 border: mine ? "none" : "1px solid var(--border)",
-                                borderRadius: br,
-                                borderBottomRightRadius: mine ? 6 : br,
-                                borderBottomLeftRadius: mine ? br : 6,
+                                borderRadius: "var(--r-bubble)",
+                                borderBottomRightRadius: mine ? 2 : undefined,
+                                borderBottomLeftRadius: mine ? undefined : 2,
                                 opacity: m.id.startsWith("tmp-") ? 0.7 : 1,
                                 boxShadow: "var(--shadow-sm)",
                                 overflowWrap: "anywhere",
@@ -734,7 +802,7 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
                                   {m.mediaUrl && (
                                     <div
                                       className="mb-1.5 overflow-hidden rounded-md bg-surface-2"
-                                      style={{ maxWidth: 320, aspectRatio: m.kind === "video" ? "16 / 9" : "4 / 3" }}
+                                      style={{ maxWidth: 300, aspectRatio: m.kind === "video" ? "16 / 9" : "4 / 3" }}
                                     >
                                       {m.kind === "video" ? (
                                         <video src={m.mediaUrl} controls className="h-full w-full object-cover" />
@@ -746,11 +814,17 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
                                   {m.body && <p className="whitespace-pre-wrap text-sm leading-5">{m.body}</p>}
                                 </>
                               )}
-                              <p className="mt-1 flex items-center justify-end gap-1 text-xs opacity-70">
-                                {m.edited && <span>tahrirlangan</span>}
+                              <p className="mt-0.5 flex items-center justify-end gap-1 t-micro text-text-3">
+                                {m.id.startsWith("tmp-") && <Icon name="clock" size={11} />}
                                 {m.blockHash && <span title="Himoyalangan" className="inline-flex"><Icon name="lock" size={10} /></span>}
                                 {clockTime(m.createdAt)}
-                                {mine && <Icon name={settings.readReceipts ? "doubleCheck" : "check"} size={12} />}
+                                {mine && settings.readReceipts && (
+                                  <Icon
+                                    name={m.id.startsWith("tmp-") ? "check" : "doubleCheck"}
+                                    size={12}
+                                    style={{ color: "var(--brand)" }}
+                                  />
+                                )}
                               </p>
                             </div>
 
@@ -815,40 +889,30 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
               <div className="mx-auto flex w-full max-w-3xl items-end gap-2">
                 <div className="relative shrink-0">
                   <IconButton icon="clip" label="Biriktirish" onClick={() => setAttachOpen((v) => !v)} />
-                  {attachOpen && (
-                    <div className="card pop absolute bottom-12 left-0 z-20 w-64 p-3 shadow-lg">
-                      <p className="mb-2 text-xs font-medium uppercase tracking-[0.08em] text-text-3">Media havolasi</p>
-                      <input className="input mb-2" placeholder="https://…/rasm.jpg" value={mediaUrl} onChange={(e) => setMediaUrl(e.target.value)} />
-                      <label className="btn mt-1 w-full !py-1.5 text-xs">
-                        <Icon name="clip" size={14} /> Faylni yuklash (R2 xotira)
-                        <input
-                          type="file"
-                          accept="image/*,video/*"
-                          className="hidden"
-                          onChange={async (e) => {
-                            const f = e.target.files?.[0];
-                            e.target.value = "";
-                            if (!f) return;
-                            try {
-                              const res = { url: await uploadMedia(f), size: f.size };
-                              await send(f.type.startsWith("video") ? "video" : "image", res.url);
-                              toast(`Yuklandi (${Math.round(res.size / 1024)} KB) va yuborildi`, "ok");
-                            } catch (err) {
-                              toast(err instanceof Error ? err.message : "Yuklanmadi", "err");
-                            }
-                          }}
-                        />
-                      </label>
+                  <BottomSheet open={attachOpen} onClose={() => setAttachOpen(false)} title="Biriktirish">
+                    <label className="flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-left transition-colors hover:bg-bg-subtle">
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface-2 text-text-2"><Icon name="image" size={18} /></span>
+                      <span className="min-w-0 flex-1 t-label">Galereya</span>
+                      <input type="file" accept="image/*" className="hidden" onChange={(e) => void sendPicked(e, "image")} />
+                    </label>
+                    <label className="flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-left transition-colors hover:bg-bg-subtle">
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface-2 text-text-2"><Icon name="camera" size={18} /></span>
+                      <span className="min-w-0 flex-1 t-label">Kamera</span>
+                      <input type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => void sendPicked(e, "image")} />
+                    </label>
+                    <label className="flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-left transition-colors hover:bg-bg-subtle">
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface-2 text-text-2"><Icon name="clip" size={18} /></span>
+                      <span className="min-w-0 flex-1 t-label">Fayl</span>
+                      <input type="file" accept="image/*,video/*,application/*" className="hidden" onChange={(e) => void sendPicked(e, undefined)} />
+                    </label>
+                    <div className="mt-2 border-t border-border px-3 pt-3">
+                      <p className="mb-2 t-micro uppercase tracking-[0.08em] text-text-3">Media havolasi</p>
                       <div className="flex gap-2">
-                        <button onClick={() => send("image", mediaUrl)} className="btn flex-1 !py-1.5 text-xs" disabled={!mediaUrl}>
-                          <Icon name="image" size={14} /> Rasm
-                        </button>
-                        <button onClick={() => send("video", mediaUrl)} className="btn flex-1 !py-1.5 text-xs" disabled={!mediaUrl}>
-                          <Icon name="video" size={14} /> Video
-                        </button>
+                        <input className="input flex-1" placeholder="https://…/rasm.jpg" value={mediaUrl} onChange={(e) => setMediaUrl(e.target.value)} />
+                        <Button variant="secondary" size="sm" onClick={() => { void send("image", mediaUrl); setAttachOpen(false); }} disabled={!mediaUrl}>Yuborish</Button>
                       </div>
                     </div>
-                  )}
+                  </BottomSheet>
                 </div>
                 <Textarea
                   value={draft}
@@ -861,7 +925,7 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
                   }}
                   maxRows={6}
                   className="min-w-0 flex-1"
-                  placeholder="Xabar yozing…"
+                  placeholder="Xabar..."
                   aria-label="Xabar matni"
                 />
                 <div className="relative shrink-0">
