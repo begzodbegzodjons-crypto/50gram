@@ -10,6 +10,7 @@
     "build:cf": "opennextjs-cloudflare build",
     "deploy": "opennextjs-cloudflare build && wrangler deploy",
     "selftest": "node scripts/selftest.mjs",
+    "test:spider": "node --test scripts/spider/chunks.test.mjs",
     "loadtest:smoke": "k6 run loadtest/chat-flow.js",
     "loadtest:node": "node loadtest/run.mjs"
   },
