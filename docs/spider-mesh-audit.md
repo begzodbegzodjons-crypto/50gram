@@ -81,10 +81,10 @@ Har bir PR oldingisi merge qilingan yangi `main`dan ochiladi; 1,500 qatordan ort
 
 ## 7. Status
 
-- [x] PR 1 — `perf/remove-ledger-hot-path` (TASK 1) — bu branch
-- [ ] PR 2 — schema
-- [ ] PR 3 — chunks
-- [ ] PR 4 — device opt-in
-- [ ] PR 5 — peer transfer
+- [x] PR 1 — `perf/remove-ledger-hot-path` (TASK 1) — PR #3, MERGE
+- [x] PR 2 — schema — PR #4, MERGE
+- [x] PR 3 — chunks — PR #5, MERGE
+- [x] PR 4 — device opt-in — PR #6
+- [x] PR 5 — peer transfer (koordinator + breaker + tanlov; mijoz DataChannel keyingi bosqich)
 - [ ] PR 6 — retention/budget
 - [ ] PR 7 — testlar/hujjatlar
