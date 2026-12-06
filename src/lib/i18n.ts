@@ -1,4 +1,4 @@
-export type Lang = "uz" | "ru" | "en";
+export type Lang = "uz" | "uzc" | "ru" | "en";
 
 const DICT = {
   "nav.chats": { uz: "Chatlar", ru: "Чаты", en: "Chats" },
@@ -50,11 +50,15 @@ const DICT = {
 export type DictKey = keyof typeof DICT;
 
 export function translate(key: DictKey, lang: Lang): string {
-  return DICT[key]?.[lang] ?? DICT[key]?.uz ?? String(key);
+  const entry = DICT[key];
+  if (!entry) return String(key);
+  if (lang === "uzc") return entry.uz;
+  return entry[lang] ?? entry.uz ?? String(key);
 }
 
 export const LANGS: { id: Lang; label: string; flag: string }[] = [
   { id: "uz", label: "O'zbekcha", flag: "🇺🇿" },
+  { id: "uzc", label: "Ўзбекча (кирилл)", flag: "🇺🇿" },
   { id: "ru", label: "Русский", flag: "🇷🇺" },
   { id: "en", label: "English", flag: "🇬🇧" },
 ];

@@ -13,6 +13,7 @@ import { Icon } from "@/components/icons";
 import { api } from "@/lib/client";
 import { ACCENTS, WALLPAPERS, type Settings } from "@/lib/types";
 import { LANGS, translate, type DictKey } from "@/lib/i18n";
+import { makeT } from "@/i18n";
 import { BlockedList, Field, GroupHeader, Panel, SegRow, SettingsToggle, SpiderMeshPanel, useApply } from "@/components/settings/parts";
 
 type SessionRow = { id: string; device: string | null; region: string | null; createdAt: string; expiresAt: string };
@@ -29,6 +30,7 @@ export function SettingsGroupClient({ group, sessions }: { group: string; sessio
   const { user, settings, saveProfile, toast } = useApp();
   const apply = useApply();
   const t = useMemo(() => (k: DictKey) => translate(k, settings.language), [settings.language]);
+  const T = useMemo(() => makeT(settings.language), [settings.language]);
 
   const [form, setForm] = useState({
     name: user?.name ?? "",
@@ -152,7 +154,7 @@ export function SettingsGroupClient({ group, sessions }: { group: string; sessio
     <div className="mx-auto w-full max-w-2xl overflow-x-clip px-3 py-4 sm:px-4 sm:py-6">
       {group === "hisob" && (
         <>
-          <GroupHeader title="Hisob" hint="Profil, username, telefon, parol, sessiyalar" />
+          <GroupHeader title={T("settings.account")} hint="Profil, username, telefon, parol, sessiyalar" />
           <div className="flex flex-col gap-4">
             <Panel title={t("s.profile")} hint="Bu ma'lumotlar boshqa foydalanuvchilarga ko'rinadi.">
               <div className="mb-5 flex flex-wrap items-center gap-4">
@@ -253,7 +255,7 @@ export function SettingsGroupClient({ group, sessions }: { group: string; sessio
 
       {group === "maxfiylik" && (
         <>
-          <GroupHeader title="Maxfiylik" hint="Kim ko'radi, kim yozadi, bloklanganlar, oxirgi faollik" />
+          <GroupHeader title={T("settings.privacy")} hint="Kim ko'radi, kim yozadi, bloklanganlar, oxirgi faollik" />
           <div className="flex flex-col gap-4">
             <Panel title={t("s.privacy")} hint="Kim sizni ko'rishi va yozishi mumkinligini boshqaring.">
               <SettingsToggle title={t("c.private")} hint="Faqat kuzatuvchilaringiz postlaringizni ko'radi" checked={settings.privateAccount} onChange={(v) => apply({ privateAccount: v })} />
@@ -274,7 +276,7 @@ export function SettingsGroupClient({ group, sessions }: { group: string; sessio
 
       {group === "bildirishnomalar" && (
         <>
-          <GroupHeader title="Bildirishnomalar" hint="Ovoz, oldindan ko'rish, guruh, kanal" />
+          <GroupHeader title={T("settings.notifications")} hint="Ovoz, oldindan ko'rish, guruh, kanal" />
           <Panel title={t("s.notifications")}>
             <SettingsToggle title={t("c.notify")} hint="Xabar, layk, izoh va kuzatuv" checked={settings.notifications} onChange={(v) => apply({ notifications: v })} />
             <SettingsToggle title={t("c.sound")} hint="Qisqa sinyal ovozi" checked={settings.sound} onChange={(v) => apply({ sound: v })} />
@@ -294,7 +296,7 @@ export function SettingsGroupClient({ group, sessions }: { group: string; sessio
 
       {group === "chatlar" && (
         <>
-          <GroupHeader title="Chatlar" hint="Mavzu, shrift o'lchami, media avtoyuklash, fon" />
+          <GroupHeader title={T("settings.chats")} hint="Mavzu, shrift o'lchami, media avtoyuklash, fon, til" />
           <div className="flex flex-col gap-4">
             <Panel title={t("c.theme")} hint="To'rt xil palitra — barcha komponentlar bir zumda o'zgaradi.">
               <div className="grid min-w-0 grid-cols-2 gap-2.5 xl:grid-cols-4">
@@ -390,7 +392,7 @@ export function SettingsGroupClient({ group, sessions }: { group: string; sessio
                     <span className="text-xl">{l.flag}</span>
                     <p className="mt-1.5 text-base font-medium">{l.label}</p>
                     <p className="text-xs text-text-3">
-                      {l.id === "uz" ? "Lotin yozuvi" : l.id === "ru" ? "Кириллица/латиница" : "Latin script"}
+                      {l.id === "uz" ? "Lotin yozuvi" : l.id === "uzc" ? "Кирилл ёзуви" : l.id === "ru" ? "Кириллица/латиница" : "Latin script"}
                     </p>
                   </button>
                 ))}
@@ -403,7 +405,7 @@ export function SettingsGroupClient({ group, sessions }: { group: string; sessio
 
       {group === "xotira" && (
         <>
-          <GroupHeader title="Xotira va trafik" hint="Kesh hajmi, keshni tozalash, avtoyuklash chegaralari" />
+          <GroupHeader title={T("settings.storage")} hint="Kesh hajmi, keshni tozalash, avtoyuklash chegaralari" />
           <div className="flex flex-col gap-4">
             <Panel title="Kesh" hint="Brauzer xotirasida saqlanadigan vaqtincha fayllar.">
               <div className="flex flex-wrap items-center gap-3">
@@ -446,7 +448,7 @@ export function SettingsGroupClient({ group, sessions }: { group: string; sessio
 
       {group === "yordam" && (
         <>
-          <GroupHeader title="Yordam" hint="Versiya, shartlar, qo'llab-quvvatlash, chiqish" />
+          <GroupHeader title={T("settings.help")} hint="Versiya, shartlar, qo'llab-quvvatlash, chiqish" />
           <div className="flex flex-col gap-4">
             <Panel title={t("s.about")}>
               <div className="grid min-w-0 gap-3 sm:grid-cols-2">

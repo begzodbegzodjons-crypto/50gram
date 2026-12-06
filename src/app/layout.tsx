@@ -21,7 +21,12 @@ const boot = `
   try{
     var raw = localStorage.getItem('g50-settings');
     var s = raw ? JSON.parse(raw) : null;
-    if(!s) return;
+    if(!s) {
+      var n = (navigator.language || '').toLowerCase();
+      var lang = n.indexOf('uz') === 0 ? (n.indexOf('cyrl') >= 0 ? 'uzc' : 'uz') : (n.indexOf('ru') === 0 ? 'ru' : (n.indexOf('en') === 0 ? 'en' : 'uz'));
+      try { localStorage.setItem('g50-settings', JSON.stringify({ language: lang })); } catch(e) {}
+      return;
+    }
     var r = document.documentElement;
     r.dataset.theme = s.theme || 'midnight';
     r.dataset.glass = s.glass === false ? 'off' : 'on';

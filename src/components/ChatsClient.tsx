@@ -21,6 +21,7 @@ import { api, clockTime, dayLabel, formatCount, timeAgo } from "@/lib/client";
 import { useCall } from "@/components/CallEngine";
 import type { ChatDTO, MessageDTO, UserLite } from "@/lib/types";
 import { outboxAdd, outboxAll, outboxRemove, type OutboxItem } from "@/lib/outbox";
+import { makeT, intlLocale } from "@/i18n";
 import dynamic from "next/dynamic";
 // TASK 12: modallar va LivePanel faqat ochilganda yuklanadi (asosiy chat bundle'dan tashqarida)
 const ChannelManager = dynamic(() => import("@/components/ChannelExtras").then((m) => ({ default: m.ChannelManager })));
@@ -101,6 +102,7 @@ export function ChatsClient({ suggestions, initialActiveId }: { suggestions?: Su
   const typingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const active = useMemo(() => chats.find((c) => c.id === activeId) ?? null, [chats, activeId]);
+  const T = useMemo(() => makeT(settings.language), [settings.language]);
 
   /* AppShell'ga chat ochiq/yopiq holatini xabar qilamiz — pastki nav yashiriladi */
   useEffect(() => {
@@ -211,12 +213,12 @@ export function ChatsClient({ suggestions, initialActiveId }: { suggestions?: Su
 
   function inviteFriend() {
     const link = user?.username ? `https://50gram.uz/u/${user.username}` : "https://50gram.uz";
-    const text = `Men 50gram'daman. Shu yerda yozing: ${link}`;
+    const text = `${T("share.inviteText")}: ${link}`;
     if (navigator.share) {
       navigator.share({ title: "50gram", text, url: link }).catch(() => undefined);
     } else {
       navigator.clipboard?.writeText(text).then(
-        () => toast("Havola nusxalandi", "ok"),
+        () => toast(T("share.copied"), "ok"),
         () => toast("Havolani nusxalab bo'lmadi", "err"),
       );
     }
@@ -531,7 +533,7 @@ export function ChatsClient({ suggestions, initialActiveId }: { suggestions?: Su
       <section className={`list-w relative flex shrink-0 flex-col border-r border-border ${activeId ? "hidden md:flex" : "flex"}`} style={{ background: "var(--bg)" }}>
         {/* 1. Header: "50gram" + qidiruv + yangi xabar */}
         <div className="flex min-h-14 shrink-0 items-center gap-1 px-3" style={{ height: "var(--header-h)", background: "var(--bg-subtle)" }}>
-          <h1 className="min-w-0 flex-1 truncate t-title">50gram</h1>
+          <h1 className="min-w-0 flex-1 truncate t-title">{T("chats.title")}</h1>
           <IconButton icon="search" label="Qidirish" onClick={openSearch} />
           <IconButton icon="plus" label="Yangi xabar" className="md:hidden" onClick={() => setNewChatOpen(true)} />
           <Button variant="secondary" size="md" className="hidden md:inline-flex" onClick={() => setNewChatOpen(true)}>
@@ -548,13 +550,13 @@ export function ChatsClient({ suggestions, initialActiveId }: { suggestions?: Su
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface-2 text-text-2">
             <Icon name="phone" size={19} />
           </span>
-          <span className="min-w-0 flex-1 t-label text-text-2">Qo&apos;ng&apos;iroqlar</span>
+          <span className="min-w-0 flex-1 t-label text-text-2">{T("chats.calls")}</span>
           <Icon name="chevron" size={14} className="shrink-0 text-text-3" />
         </button>
 
         {/* 3. Filtr chips (36px, r-full; tegish maydoni 44px) */}
         <div className="no-bar flex shrink-0 gap-1.5 overflow-x-auto px-3 py-2">
-          {([["all", "Hammasi"], ["unread", "O'qilmagan"], ["direct", "Shaxsiy"], ["groups", "Guruhlar"], ["channels", "Kanallar"]] as const).map(([k, label]) => (
+          {([["all", "chats.filter.all"], ["unread", "chats.filter.unread"], ["direct", "chats.filter.direct"], ["groups", "chats.filter.groups"], ["channels", "chats.filter.channels"]] as const).map(([k, label]) => (
             <button
               key={k}
               onClick={() => setFilter(k)}
@@ -566,7 +568,7 @@ export function ChatsClient({ suggestions, initialActiveId }: { suggestions?: Su
               }}
               aria-pressed={filter === k}
             >
-              {label}
+              {T(label)}
             </button>
           ))}
         </div>
@@ -594,19 +596,19 @@ export function ChatsClient({ suggestions, initialActiveId }: { suggestions?: Su
               style={{ borderRadius: "var(--r-md)" }}
             >
               <Icon name="bolt" size={16} className="mt-0.5 shrink-0 text-brand-dark" />
-              <span className="min-w-0 flex-1 t-label text-text">Yangi chat boshlash uchun pastdagi tugmani bosing.</span>
+              <span className="min-w-0 flex-1 t-label text-text">{T("chats.hint")}</span>
               <Icon name="close" size={13} className="shrink-0 text-text-3" />
             </button>
           )}
           {!loading && visibleChats.length === 0 && chats.length === 0 && hintDismissed === false && (
             <EmptyState
               icon="chat"
-              title="Hali chat yo'q"
-              hint="Biror odam bilan suhbatni boshlang."
+              title={T("chats.empty.title")}
+              hint={T("chats.empty.hint")}
               action={
                 <div className="flex flex-wrap justify-center gap-2">
-                  <Button variant="primary" onClick={() => router.push("/app/people")}>Odam qidirish</Button>
-                  <Button variant="secondary" onClick={inviteFriend}>Do&apos;stni taklif qilish</Button>
+                  <Button variant="primary" onClick={() => router.push("/app/people")}>{T("chats.empty.find")}</Button>
+                  <Button variant="secondary" onClick={inviteFriend}>{T("chats.empty.invite")}</Button>
                 </div>
               }
             />
@@ -628,7 +630,7 @@ export function ChatsClient({ suggestions, initialActiveId }: { suggestions?: Su
                       onClick={() => { setRevealedId(null); void chatAction(c, c.muted ? "unmute" : "mute"); }}
                       className="grid w-20 place-items-center t-label font-medium text-white"
                       style={{ background: "var(--warning)" }}
-                      aria-label={c.muted ? "Ovozni yoqish" : "Ovozsiz qilish"}
+                      aria-label={c.muted ? T("ctx.unmute") : T("ctx.mute")}
                     >
                       <Icon name="mute" size={18} />
                     </button>
@@ -636,7 +638,7 @@ export function ChatsClient({ suggestions, initialActiveId }: { suggestions?: Su
                       onClick={() => { setRevealedId(null); void removeChat(c); }}
                       className="grid w-20 place-items-center t-label font-medium text-white"
                       style={{ background: "var(--danger)" }}
-                      aria-label="O'chirish"
+                      aria-label={T("ctx.delete")}
                     >
                       <Icon name="trash" size={18} />
                     </button>
@@ -687,27 +689,27 @@ export function ChatsClient({ suggestions, initialActiveId }: { suggestions?: Su
           onClick={() => setNewChatOpen(true)}
           className="absolute bottom-4 right-4 grid h-14 w-14 place-items-center rounded-full text-white shadow-[var(--shadow-md)] md:hidden"
           style={{ background: "var(--brand)" }}
-          aria-label="Yangi xabar"
+          aria-label={T("chats.newMessage")}
         >
           <Icon name="edit" size={22} />
         </button>
 
         {/* Yangi chat sheet */}
-        <BottomSheet open={newChatOpen} onClose={() => setNewChatOpen(false)} title="Yangi xabar">
+        <BottomSheet open={newChatOpen} onClose={() => setNewChatOpen(false)} title={T("chats.newMessage")}>
           <ListItem
             leadingIcon="chat"
-            title="Yangi chat"
+            title={T("chats.newChat")}
             subtitle="Odamlar ro'yxatidan tanlang"
             onClick={() => { setNewChatOpen(false); router.push("/app/people"); }}
           />
           <ListItem
             leadingIcon="users"
-            title="Yangi guruh"
+            title={T("chats.newGroup")}
             onClick={() => { setNewChatOpen(false); setCreateOpen(true); }}
           />
           <ListItem
             leadingIcon="bolt"
-            title="Yangi kanal"
+            title={T("chats.newChannel")}
             onClick={() => { setNewChatOpen(false); setCreateOpen(true); }}
           />
           <ListItem
@@ -726,9 +728,9 @@ export function ChatsClient({ suggestions, initialActiveId }: { suggestions?: Su
           items={
             ctx
               ? [
-                  { icon: "mute" as IconName, label: ctx.chat.muted ? "Ovozni yoqish" : "Ovozsiz qilish", onClick: () => void chatAction(ctx.chat, ctx.chat.muted ? "unmute" : "mute") },
-                  { icon: "pin" as IconName, label: ctx.chat.pinned ? "Qadamdan chiqarish" : "Qadash", onClick: () => void chatAction(ctx.chat, ctx.chat.pinned ? "unpin" : "pin") },
-                  { icon: "trash" as IconName, label: ctx.chat.type === "direct" ? "Chatni o'chirish" : ctx.chat.type === "group" ? "Guruhni tark etish" : "Kanaldan chiqish", danger: true, onClick: () => void removeChat(ctx.chat) },
+                  { icon: "mute" as IconName, label: ctx.chat.muted ? T("ctx.unmute") : T("ctx.mute"), onClick: () => void chatAction(ctx.chat, ctx.chat.muted ? "unmute" : "mute") },
+                  { icon: "pin" as IconName, label: ctx.chat.pinned ? T("ctx.unpin") : T("ctx.pin"), onClick: () => void chatAction(ctx.chat, ctx.chat.pinned ? "unpin" : "pin") },
+                  { icon: "trash" as IconName, label: ctx.chat.type === "direct" ? T("ctx.deleteChat") : ctx.chat.type === "group" ? T("ctx.leaveGroup") : T("ctx.leaveChannel"), danger: true, onClick: () => void removeChat(ctx.chat) },
                 ]
               : []
           }
@@ -763,24 +765,24 @@ export function ChatsClient({ suggestions, initialActiveId }: { suggestions?: Su
                 </p>
                 <p className="truncate t-label text-text-2">
                   {active.typing
-                    ? "yozmoqda..."
+                    ? T("chat.typing")
                     : active.type === "direct"
                       ? active.peer?.status === "online"
-                        ? "online"
-                        : `oxirgi faollik: ${timeAgo(active.peer?.lastSeen ?? null)}`
-                      : `${active.membersCount} a'zo`}
+                        ? T("chat.online")
+                        : `${T("chat.lastSeen")}: ${timeAgo(active.peer?.lastSeen ?? null)}`
+                      : `${active.membersCount} ${T("chat.members")}`}
                 </p>
               </button>
               {active.type === "direct" && active.peer && (
                 <>
                   <IconButton
                     icon="phone"
-                    label="Ovozli qo'ng'iroq"
+                    label={T("chat.call")}
                     onClick={() => void callEngine.start({ id: active.peer!.id, name: active.peer!.name, avatarUrl: active.peer!.avatarUrl, username: active.peer!.username }, "audio")}
                   />
                   <IconButton
                     icon="video"
-                    label="Video qo'ng'iroq"
+                    label={T("chat.video")}
                     onClick={() => void callEngine.start({ id: active.peer!.id, name: active.peer!.name, avatarUrl: active.peer!.avatarUrl, username: active.peer!.username }, "video")}
                   />
                 </>
@@ -790,8 +792,8 @@ export function ChatsClient({ suggestions, initialActiveId }: { suggestions?: Su
                 items={[
                   { icon: "search" as IconName, label: "Chatda qidirish", onClick: () => { setInChatSearch(true); setChatInfo(false); } },
                   { icon: "image" as IconName, label: "Media va fayllar", onClick: () => setChatInfo(true) },
-                  { icon: "mute" as IconName, label: active.muted ? "Ovozni yoqish" : "Ovozsiz qilish", onClick: () => void chatAction(active, active.muted ? "unmute" : "mute") },
-                  { icon: "pin" as IconName, label: active.pinned ? "Qadamdan chiqarish" : "Qadash", onClick: () => void chatAction(active, active.pinned ? "unpin" : "pin") },
+                  { icon: "mute" as IconName, label: active.muted ? T("ctx.unmute") : T("ctx.mute"), onClick: () => void chatAction(active, active.muted ? "unmute" : "mute") },
+                  { icon: "pin" as IconName, label: active.pinned ? T("ctx.unpin") : T("ctx.pin"), onClick: () => void chatAction(active, active.pinned ? "unpin" : "pin") },
                   ...(active.type === "direct" && active.peer
                     ? [
                         {
@@ -819,8 +821,8 @@ export function ChatsClient({ suggestions, initialActiveId }: { suggestions?: Su
                   autoFocus
                   value={chatQuery}
                   onChange={(e) => setChatQuery(e.target.value)}
-                  placeholder="Chatda qidirish"
-                  aria-label="Chatda qidirish"
+                  placeholder={T("chat.search")}
+                  aria-label={T("chat.search")}
                   leading={<Icon name="search" size={15} />}
                   className="h-9"
                 />
@@ -839,7 +841,7 @@ export function ChatsClient({ suggestions, initialActiveId }: { suggestions?: Su
                   className="pop sticky bottom-3 z-20 mx-auto flex items-center gap-2 rounded-full px-3 py-1.5 t-label font-medium text-white shadow-[var(--shadow-md)]"
                   style={{ background: "var(--brand)" }}
                 >
-                  {newBelow} yangi xabar
+                  {newBelow} {T("chat.newBelow")}
                   <Icon name="chevron" size={13} className="rotate-90" />
                 </button>
               )}
@@ -937,7 +939,7 @@ export function ChatsClient({ suggestions, initialActiveId }: { suggestions?: Su
                                 </button>
                               )}
                               {m.blockHash && <span title="Himoyalangan" className="inline-flex"><Icon name="lock" size={10} /></span>}
-                                {clockTime(m.createdAt)}
+                                {clockTime(m.createdAt, intlLocale(settings.language))}
                                 {mine && settings.readReceipts && (
                                   <Icon
                                     name={m.id.startsWith("tmp-") ? "check" : "doubleCheck"}
@@ -967,11 +969,11 @@ export function ChatsClient({ suggestions, initialActiveId }: { suggestions?: Su
                               <button onClick={() => setEmojiFor(m.id)} className="grid h-8 w-8 place-items-center rounded-full text-text-2 hover:bg-surface-2" title="Reaksiya" aria-label="Reaksiya qo'shish">
                                 <Icon name="smile" size={14} />
                               </button>
-                              <button onClick={() => setReply(m)} className="grid h-8 w-8 place-items-center rounded-full text-text-2 hover:bg-surface-2" title="Javob" aria-label="Javob berish">
+                              <button onClick={() => setReply(m)} className="grid h-8 w-8 place-items-center rounded-full text-text-2 hover:bg-surface-2" title="Javob" aria-label={T("chat.reply")}>
                                 <Icon name="reply" size={14} />
                               </button>
                               {mine && (
-                                <button onClick={() => removeMessage(m)} className="grid h-8 w-8 place-items-center rounded-full text-text-2 hover:bg-surface-2" title="O'chirish" aria-label="Xabarni o'chirish">
+                                <button onClick={() => removeMessage(m)} className="grid h-8 w-8 place-items-center rounded-full text-text-2 hover:bg-surface-2" title={T("ctx.delete")} aria-label="Xabarni o'chirish">
                                   <Icon name="trash" size={14} />
                                 </button>
                               )}
@@ -1009,27 +1011,27 @@ export function ChatsClient({ suggestions, initialActiveId }: { suggestions?: Su
               <div className="mx-auto flex w-full max-w-3xl items-end gap-2">
                 <div className="relative shrink-0">
                   <IconButton icon="clip" label="Biriktirish" onClick={() => setAttachOpen((v) => !v)} />
-                  <BottomSheet open={attachOpen} onClose={() => setAttachOpen(false)} title="Biriktirish">
+                  <BottomSheet open={attachOpen} onClose={() => setAttachOpen(false)} title={T("chat.attach")}>
                     <label className="flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-left transition-colors hover:bg-bg-subtle">
                       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface-2 text-text-2"><Icon name="image" size={18} /></span>
-                      <span className="min-w-0 flex-1 t-label">Galereya</span>
+                      <span className="min-w-0 flex-1 t-label">{T("chat.attach.gallery")}</span>
                       <input type="file" accept="image/*" className="hidden" onChange={(e) => void sendPicked(e, "image")} />
                     </label>
                     <label className="flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-left transition-colors hover:bg-bg-subtle">
                       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface-2 text-text-2"><Icon name="camera" size={18} /></span>
-                      <span className="min-w-0 flex-1 t-label">Kamera</span>
+                      <span className="min-w-0 flex-1 t-label">{T("chat.attach.camera")}</span>
                       <input type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => void sendPicked(e, "image")} />
                     </label>
                     <label className="flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-left transition-colors hover:bg-bg-subtle">
                       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface-2 text-text-2"><Icon name="clip" size={18} /></span>
-                      <span className="min-w-0 flex-1 t-label">Fayl</span>
+                      <span className="min-w-0 flex-1 t-label">{T("chat.attach.file")}</span>
                       <input type="file" accept="image/*,video/*,application/*" className="hidden" onChange={(e) => void sendPicked(e, undefined)} />
                     </label>
                     <div className="mt-2 border-t border-border px-3 pt-3">
-                      <p className="mb-2 t-micro uppercase tracking-[0.08em] text-text-3">Media havolasi</p>
+                      <p className="mb-2 t-micro uppercase tracking-[0.08em] text-text-3">{T("chat.attach.link")}</p>
                       <div className="flex gap-2">
                         <input className="input flex-1" placeholder="https://…/rasm.jpg" value={mediaUrl} onChange={(e) => setMediaUrl(e.target.value)} />
-                        <Button variant="secondary" size="sm" onClick={() => { void send("image", mediaUrl); setAttachOpen(false); }} disabled={!mediaUrl}>Yuborish</Button>
+                        <Button variant="secondary" size="sm" onClick={() => { void send("image", mediaUrl); setAttachOpen(false); }} disabled={!mediaUrl}>{T("chat.send")}</Button>
                       </div>
                     </div>
                   </BottomSheet>
@@ -1045,7 +1047,7 @@ export function ChatsClient({ suggestions, initialActiveId }: { suggestions?: Su
                   }}
                   maxRows={6}
                   className="min-w-0 flex-1"
-                  placeholder="Xabar..."
+                  placeholder={T("chat.placeholder")}
                   aria-label="Xabar matni"
                 />
                 <div className="relative shrink-0">

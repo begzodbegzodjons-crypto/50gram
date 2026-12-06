@@ -143,7 +143,7 @@ export type Settings = {
   motion: boolean;
   wallpaper: string;
   bubbleStyle: "rounded" | "sharp" | "soft";
-  language: "uz" | "ru" | "en";
+  language: "uz" | "uzc" | "ru" | "en";
   enterToSend: boolean;
   readReceipts: boolean;
   typingIndicator: boolean;

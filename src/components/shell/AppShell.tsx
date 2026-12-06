@@ -10,6 +10,7 @@ import { api, timeAgo } from "@/lib/client";
 import { useApp } from "@/components/providers";
 import type { MessageDTO, PostDTO, UserLite } from "@/lib/types";
 import { translate, type DictKey } from "@/lib/i18n";
+import { makeT } from "@/i18n";
 
 type NavItem = { href: string; label: string; icon: IconName; key: string; primary?: boolean };
 
@@ -81,6 +82,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const active = useMemo(() => NAV.find((n) => n.href !== "/app/profile" && pathname.startsWith(n.href))?.key ?? "chats", [pathname]);
   const profileHref = "/app/profile";
+  const T = useMemo(() => makeT(settings.language), [settings.language]);
   const isSubRoute = useMemo(() => {
     const seg = pathname.split("/").filter(Boolean);
     return seg.length > 2 && seg[1] !== "chats" || pathname.startsWith("/app/u/") || pathname.startsWith("/app/settings/");
@@ -361,7 +363,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             style={{ height: 32, background: "var(--brand)", animation: "pop .2s both" }}
             role="status"
           >
-            <Icon name="check" size={12} /> Ulanmoqda...
+            <Icon name="check" size={12} /> {T("net.reconnecting")}
           </div>
         )}
         <AutoHideReconnecting wasOffline={wasOffline} onDone={() => setWasOffline(false)} />
@@ -386,7 +388,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         >
           {BOTTOM_NAV.map((n) => {
             const on = active === n.key;
-            const label = n.key === "profile" ? "Profil" : translate(`nav.${n.key}` as DictKey, settings.language);
+            const label = n.key === "profile" ? T("nav.profile") : translate(`nav.${n.key}` as DictKey, settings.language);
             return (
               <Link key={n.key} href={n.href} className="relative flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 t-micro font-medium transition-colors" style={{ color: on ? "var(--brand)" : "var(--text-3)", transitionDuration: "var(--fast)" }} aria-current={on ? "page" : undefined}>
                 <span className="relative">
