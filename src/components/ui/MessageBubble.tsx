@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { memo, type ReactNode } from "react";
 import { Icon } from "@/components/icons";
 
 /*
@@ -12,7 +12,7 @@ import { Icon } from "@/components/icons";
  */
 export type BubbleTick = "clock" | "sent" | "delivered" | "read" | "none";
 
-export function MessageBubble({
+export const MessageBubble = memo(function MessageBubble({
   mine,
   children,
   media,
@@ -69,4 +69,4 @@ export function MessageBubble({
       )}
     </div>
   );
-}
+});

@@ -365,9 +365,12 @@ export function ChatsClient({ suggestions, initialActiveId }: { suggestions?: Su
     const el = listRef.current;
     if (!el) return;
     stickToBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+    /* Tepaga yaqinlashganda oynani kengaytirish (10 000 xabar ham 60 dona mount qiladi) */
+    if (el.scrollTop < 200) setWindowSize((w) => Math.min(w + 60, 2000));
   }
 
   const [newBelow, setNewBelow] = useState(0);
+  const [windowSize, setWindowSize] = useState(60); /* TASK 14 — faqat ko'rinadigan oyna + buffer */
   const [inChatSearch, setInChatSearch] = useState(false);
   const [chatQuery, setChatQuery] = useState("");
 
@@ -830,6 +833,14 @@ export function ChatsClient({ suggestions, initialActiveId }: { suggestions?: Su
               </div>
             )}
             <div ref={listRef} onScroll={onListScroll} className="scroll-thin relative min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-6" style={{ background: "var(--bg-chat)" }}>
+              {(() => {
+                const total = messages.length;
+                return total > windowSize ? (
+                  <p className="mb-2 text-center t-micro text-text-3">
+                    Yuqoriga scroll qiling — eski xabarlar yuklanadi ({total - windowSize} yashirin)
+                  </p>
+                ) : null;
+              })()}
               {newBelow > 0 && (
                 <button
                   onClick={() => {
@@ -849,7 +860,23 @@ export function ChatsClient({ suggestions, initialActiveId }: { suggestions?: Su
                 ? grouped
                     .map((g) => ({ ...g, items: g.items.filter((m) => (m.body ?? "").toLowerCase().includes(chatQuery.trim().toLowerCase())) }))
                     .filter((g) => g.items.length > 0)
-                : grouped
+                : (() => {
+                    /* windowing: jami itemlar sonini hisoblab, faqat oxirgi windowSize tasvirlanadi */
+                    const flat = grouped.flatMap((g) => g.items);
+                    const total = flat.length;
+                    const cut = Math.max(0, total - windowSize);
+                    let used = 0;
+                    return grouped
+                      .map((g) => {
+                        const from = used;
+                        used += g.items.length;
+                        if (used <= cut) return { ...g, items: [] as typeof g.items, hidden: true };
+                        const take = used - cut;
+                        const items = g.items.slice(Math.max(0, g.items.length - take));
+                        return { ...g, items, hidden: from < cut };
+                      })
+                      .filter((g) => g.items.length > 0 || g.hidden === undefined);
+                  })()
               ).map((g) => (
                 <div key={g.label}>
                   <div className="sticky top-2 z-10 my-3 flex justify-center">

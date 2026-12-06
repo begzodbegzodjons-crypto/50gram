@@ -1,7 +1,10 @@
 import { getCurrentUser } from "@/lib/auth";
 import { fetchPosts, memo } from "@/lib/dto";
 import { isolate } from "@/modules/registry";
-import { ShortsClient } from "@/components/ShortsClient";
+import dynamicImports from "next/dynamic";
+
+/* TASK 14 — Shorts birinchi paint'dan tashqarida */
+const ShortsClient = dynamicImports(() => import("@/components/ShortsClient").then((m) => m.ShortsClient));
 
 export const dynamic = "force-dynamic";
 

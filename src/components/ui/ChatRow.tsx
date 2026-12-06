@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { Icon, type IconName } from "@/components/icons";
@@ -10,7 +11,7 @@ import { Icon, type IconName } from "@/components/icons";
  *                                  2-qator = oldindan ko'rinish .t-label --text-2 + Badge/mute
  * hover: --bg-subtle · desktopda tanlangan: --bg-subtle + 3px --brand chap chiziq
  */
-export function ChatRow({
+export const ChatRow = memo(function ChatRow({
   name,
   src,
   online,
@@ -82,4 +83,4 @@ export function ChatRow({
       </span>
     </button>
   );
-}
+});
