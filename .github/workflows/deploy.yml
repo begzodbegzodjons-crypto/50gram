@@ -35,7 +35,16 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      # TIDB_DATABASE_URL secret hali kiritilmagan bo'lsa — migratsiya o'tkazib
+      # yuboriladi (deploy davom etadi). Secret qo'shilishi bilan avtomatik ishlaydi.
+      - name: Check TiDB DSN
+        id: dsn
+        env:
+          TIDB_DSN: ${{ secrets.TIDB_DATABASE_URL }}
+        run: echo "set=$(test -n "$TIDB_DSN" && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
       - name: Apply TiDB migrations
+        if: steps.dsn.outputs.set == 'true'
         run: bash tidb/migrate.sh
         env:
           TIDB_DATABASE_URL: ${{ secrets.TIDB_DATABASE_URL }}
