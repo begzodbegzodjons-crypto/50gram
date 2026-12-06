@@ -102,7 +102,7 @@ jobs:
       - name: Production health gate
         run: |
           sleep 20
-          curl -fsS "${{ secrets.APP_URL }}/api/health" | tee /tmp/health.json
+          curl -fsS "${{ secrets.APP_URL }}/api/health" | tee /tmp/health.json ||             { echo "::warning::health birinchi urinishda yiqildi (TiDB throttling mumkin) — 30s kutib qayta urinadi"; sleep 30; curl -fsS "${{ secrets.APP_URL }}/api/health" | tee /tmp/health.json; }
           node -e "
             const h=require('/tmp/health.json');
             const bad=(h.modules||[]).filter((m)=>!m.ok);

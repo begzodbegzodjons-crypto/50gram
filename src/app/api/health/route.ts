@@ -135,7 +135,18 @@ async function infraChecks(): Promise<Record<string, DepResult>> {
   return out;
 }
 
+let healthCache: { at: number; body: Response } | null = null;
+
 export async function GET() {
+  // TiDB throttling davrida health o'zini-oshi-qmasligi uchun 10s isolate kesh.
+  // Uptime monitorlar tez-tez poll qilsa ham DB yuklamasi oshmaydi.
+  if (healthCache && Date.now() - healthCache.at < 10_000) {
+    return new Response(healthCache.body.body, {
+      status: healthCache.body.status,
+      headers: healthCache.body.headers,
+    });
+  }
+
   // Ledger navbatini fon rejimida muhrlash (xabar tezligiga ta'sir qilmaydi)
   void flushBlockQueue(120).catch(() => undefined);
   const [results, deps] = await Promise.all([
@@ -158,7 +169,7 @@ export async function GET() {
   const criticalFailed = failed.filter((m) => m.critical);
   const core = modules.find((m) => m.id === "core");
 
-  return Response.json({
+  const body = {
     ok: Boolean(core?.ok) && criticalFailed.length === 0,
     status: criticalFailed.length ? "critical" : failed.length ? "degraded" : "healthy",
     version: APP_VERSION,
@@ -168,5 +179,8 @@ export async function GET() {
     summary: { total: modules.length, healthy: modules.length - failed.length, failed: failed.map((f) => f.id) },
     deps,
     modules,
-  });
+  };
+  const res = Response.json(body);
+  healthCache = { at: Date.now(), body: res.clone() };
+  return res;
 }
