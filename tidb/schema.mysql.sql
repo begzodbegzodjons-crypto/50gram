@@ -390,3 +390,84 @@ CREATE INDEX IF NOT EXISTS ngx_sessions_user_expires ON ng_sessions (user_id, ex
 
 -- TASK 13: client message dedupe (NULL client_message_id qatorlar toqnashmaydi)
 CREATE UNIQUE INDEX IF NOT EXISTS ngx_messages_client_dedupe ON ng_messages (chat_id, sender_id, client_message_id);
+
+-- ============================================================================
+--  Spider Mesh — storage control plane (TASK 2, 2026-12-06)
+--  Faqat metadata: TiDB ichida binary media YO'Q (master-prompt 8-bq).
+--  Bosh nusxalar R2'da; bu jadvallar manifest, tugun va replika holati.
+-- ============================================================================
+
+-- ------------------------------------------------------------- storage objects
+CREATE TABLE IF NOT EXISTS ng_storage_objects (
+  id                 CHAR(36)     NOT NULL PRIMARY KEY,
+  owner_id           CHAR(36)     NOT NULL,
+  object_type        VARCHAR(24)  NOT NULL,
+  mime_type          VARCHAR(120) NOT NULL,
+  byte_size          BIGINT       NOT NULL,
+  content_hash       CHAR(64)     NOT NULL,
+  encryption         VARCHAR(24)  NOT NULL DEFAULT 'aes-256-gcm',
+  key_envelope       TEXT         NULL,
+  r2_key             VARCHAR(512) NULL,
+  r2_state           VARCHAR(24)  NOT NULL DEFAULT 'present',
+  retention_class    VARCHAR(24)  NOT NULL DEFAULT 'standard',
+  replication_target INT          NOT NULL DEFAULT 0,
+  verified_replicas  INT          NOT NULL DEFAULT 0,
+  status             VARCHAR(24)  NOT NULL DEFAULT 'uploading',
+  last_accessed_at   DATETIME(3)  NULL,
+  delete_after       DATETIME(3)  NULL,
+  created_at         DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_at         DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  UNIQUE KEY ngx_storage_hash_owner (owner_id, content_hash),
+  KEY ngx_storage_state_access (r2_state, last_accessed_at),
+  KEY ngx_storage_retention_delete (retention_class, delete_after)
+);
+
+-- ------------------------------------------------------------- chunk manifests
+CREATE TABLE IF NOT EXISTS ng_storage_chunks (
+  id           CHAR(36)     NOT NULL PRIMARY KEY,
+  object_id    CHAR(36)     NOT NULL,
+  chunk_index  INT          NOT NULL,
+  byte_start   BIGINT       NOT NULL,
+  byte_end     BIGINT       NOT NULL,
+  byte_size    INT          NOT NULL,
+  cipher_hash  CHAR(64)     NOT NULL,
+  nonce        VARCHAR(64)  NOT NULL,
+  created_at   DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  UNIQUE KEY ngx_chunks_object_index (object_id, chunk_index),
+  KEY ngx_chunks_hash (cipher_hash)
+);
+
+-- ------------------------------------------------------------- device nodes
+CREATE TABLE IF NOT EXISTS ng_mesh_nodes (
+  id                CHAR(36)     NOT NULL PRIMARY KEY,
+  user_id           CHAR(36)     NOT NULL,
+  device_id         VARCHAR(80)  NOT NULL,
+  public_key        TEXT         NOT NULL,
+  platform          VARCHAR(24)  NOT NULL,
+  enabled           TINYINT(1)   NOT NULL DEFAULT 0,
+  wifi_only         TINYINT(1)   NOT NULL DEFAULT 1,
+  charging_only     TINYINT(1)   NOT NULL DEFAULT 1,
+  quota_bytes       BIGINT       NOT NULL,
+  used_bytes        BIGINT       NOT NULL DEFAULT 0,
+  reliability_score INT          NOT NULL DEFAULT 50,
+  last_seen_at      DATETIME(3)  NULL,
+  disabled_at       DATETIME(3)  NULL,
+  created_at        DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  UNIQUE KEY ngx_mesh_node_device (user_id, device_id),
+  KEY ngx_mesh_node_available (enabled, last_seen_at, reliability_score)
+);
+
+-- ------------------------------------------------------------- chunk replicas
+CREATE TABLE IF NOT EXISTS ng_mesh_replicas (
+  id                CHAR(36)     NOT NULL PRIMARY KEY,
+  chunk_id          CHAR(36)     NOT NULL,
+  node_id           CHAR(36)     NOT NULL,
+  state             VARCHAR(24)  NOT NULL DEFAULT 'assigned',
+  verified_at       DATETIME(3)  NULL,
+  last_confirmed_at DATETIME(3)  NULL,
+  failure_count     INT          NOT NULL DEFAULT 0,
+  created_at        DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  UNIQUE KEY ngx_replica_chunk_node (chunk_id, node_id),
+  KEY ngx_replica_node_state (node_id, state),
+  KEY ngx_replica_chunk_state (chunk_id, state)
+);
