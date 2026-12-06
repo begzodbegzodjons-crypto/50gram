@@ -297,6 +297,16 @@ export function FeedClient({ initialPosts, stories }: { initialPosts: PostDTO[];
         </div>
       </aside>
 
+      {/* TASK 6 — yaratish FAB (mobil) */}
+      <button
+        onClick={() => setComposer("feed")}
+        className="absolute bottom-4 right-4 grid h-14 w-14 place-items-center rounded-full text-white shadow-[var(--shadow-md)] md:hidden"
+        style={{ background: "var(--brand)" }}
+        aria-label="Yangi post"
+      >
+        <Icon name="plus" size={22} />
+      </button>
+
       {viewer !== null && <StoryViewer stories={storyList} index={viewer} onClose={() => setViewer(null)} onIndex={setViewer} />}
 
       {/* IZOH MODALI */}
@@ -451,8 +461,6 @@ function PostCard({
   const { user, settings } = useApp();
   const [expanded, setExpanded] = useState(false);
   const caption = p.caption ?? "";
-  const long = caption.length > 180;
-  const shown = long && !expanded ? caption.slice(0, 180) : caption;
 
   return (
     <article className="card overflow-hidden" style={{ animation: motion ? `rise .45s ${Math.min(index, 6) * 0.05}s both` : undefined }}>
@@ -472,8 +480,9 @@ function PostCard({
         <Menu
           label="Post amallari"
           items={[
+            { icon: "bookmark" as IconName, label: "Saqlash", onClick: onSave },
             { icon: "share" as IconName, label: "Havolani nusxalash", onClick: onCopy },
-            ...(mine ? [{ icon: "trash" as IconName, label: "Postni o'chirish", danger: true, onClick: onDelete }] : []),
+            ...(mine ? [{ icon: "trash" as IconName, label: "O'chirish", danger: true, onClick: onDelete }] : []),
           ]}
         >
           {(open) => <IconButton icon="more" label="Post amallari" onClick={open} />}
@@ -482,9 +491,9 @@ function PostCard({
 
       {/* Caption: 3 qatordan keyin "yana" */}
       {caption && (
-        <p className="px-4 pb-3 pt-1 text-sm leading-relaxed">
-          {shown}
-          {long && !expanded && (
+        <p className={`px-4 pb-3 pt-1 text-sm leading-relaxed ${expanded ? "" : "line-clamp-3"}`}>
+          {caption}
+          {!expanded && (
             <button onClick={() => setExpanded(true)} className="ml-1 font-medium text-brand">yana</button>
           )}
           {expanded && " "}
@@ -507,17 +516,20 @@ function PostCard({
 
       {/* Amallar: 4 ta 44px ikonka tugma */}
       <div className="flex items-center px-2 py-1">
-        <button onClick={onLike} className="grid h-11 w-11 place-items-center rounded-full transition-colors hover:bg-surface-2" style={{ color: p.liked ? "var(--danger)" : "var(--text-2)" }} aria-label="Yoqtirish" aria-pressed={p.liked}>
-          <Icon name="heart" size={21} className={p.liked ? "pop" : undefined} />
+        <button onClick={onLike} className="flex h-11 items-center gap-1.5 rounded-full px-2 transition-colors hover:bg-surface-2" style={{ color: p.liked ? "var(--danger)" : "var(--text-2)" }} aria-label="Yoqtirish" aria-pressed={p.liked}>
+          <Icon name="heart" size={20} className={p.liked ? "pop" : undefined} />
+          <span className="t-label">{formatCount(p.likesCount)}</span>
         </button>
-        <button onClick={onComment} className="grid h-11 w-11 place-items-center rounded-full text-text-2 transition-colors hover:bg-surface-2" aria-label="Izohlar">
-          <Icon name="comment" size={21} />
+        <button onClick={onComment} className="flex h-11 items-center gap-1.5 rounded-full px-2 text-text-2 transition-colors hover:bg-surface-2" aria-label="Izohlar">
+          <Icon name="comment" size={20} />
+          <span className="t-label">{formatCount(p.commentsCount)}</span>
         </button>
-        <button onClick={onShare} className="grid h-11 w-11 place-items-center rounded-full text-text-2 transition-colors hover:bg-surface-2" aria-label="Ulashish">
-          <Icon name="share" size={20} />
+        <button onClick={onShare} className="flex h-11 items-center gap-1.5 rounded-full px-2 text-text-2 transition-colors hover:bg-surface-2" aria-label="Ulashish">
+          <Icon name="share" size={19} />
+          <span className="t-label">{formatCount(p.sharesCount)}</span>
         </button>
-        <button onClick={onSave} className="ml-auto grid h-11 w-11 place-items-center rounded-full text-text-2 transition-colors hover:bg-surface-2" aria-label="Saqlash">
-          <Icon name="bookmark" size={20} />
+        <button onClick={onSave} className="ml-auto flex h-11 items-center gap-1.5 rounded-full px-2 text-text-2 transition-colors hover:bg-surface-2" aria-label="Saqlash">
+          <Icon name="bookmark" size={19} />
         </button>
       </div>
 

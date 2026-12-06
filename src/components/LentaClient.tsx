@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Avatar, Modal, useApp } from "@/components/providers";
+import { IconButton } from "@/components/ui/IconButton";
 import { Icon } from "@/components/icons";
 import { api, formatCount, timeAgo } from "@/lib/client";
 import { StoryViewer } from "@/components/FeedClient";
@@ -46,7 +47,7 @@ async function uploadMedia(f: File): Promise<string> {
 
 export function LentaClient({ initial }: { initial: LentaItem[] }) {
   const router = useRouter();
-  const { user, toast, settings } = useApp();
+  const { user, toast, settings, openSearch } = useApp();
   const [items, setItems] = useState<LentaItem[]>(initial);
   const [composer, setComposer] = useState(false);
   const [kind, setKind] = useState("announcement");
@@ -166,13 +167,14 @@ export function LentaClient({ initial }: { initial: LentaItem[] }) {
     setOpenIds((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
   return (
-    <div className="mx-auto w-full max-w-165 px-3 py-4 sm:px-4">
+    <div className="relative mx-auto w-full max-w-165 px-3 py-4 sm:px-4">
       {/* Sarlavha + tez yozish */}
       <header className="mb-3 flex items-center gap-3">
         <div className="min-w-0 flex-1">
-          <h1 className="font-display text-xl font-medium leading-tight">Lenta</h1>
-          <p className="truncate text-xs" style={{ color: "var(--text-dim)" }}>E'lonlar, maqolalar, rasmlar va story'lar — barchasi bir oqimda</p>
+          <h1 className="t-title leading-tight">Lenta</h1>
+          <p className="truncate t-label text-text-2">E'lonlar, maqolalar, rasmlar va story'lar — barchasi bir oqimda</p>
         </div>
+        <IconButton icon="search" label="Qidirish" onClick={openSearch} />
         <button onClick={() => setComposer(true)} className="btn btn-primary shrink-0 !px-3.5 !py-2 text-xs">
           <Icon name="plus" size={15} /> Yozish
         </button>
