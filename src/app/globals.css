@@ -449,6 +449,16 @@ select.input {
   display: none;
 }
 
+/* TASK 4 — chat ro'yxati kengligi: mobil to'liq, md+ da token kengligi */
+.list-w {
+  width: 100%;
+}
+@media (min-width: 768px) {
+  .list-w {
+    width: var(--list-w);
+  }
+}
+
 /* ---------- Logo / hero ustidan nur yaltirashi ---------- */
 .shine-wrap { position: relative; isolation: isolate; }
 .shine-sweep {

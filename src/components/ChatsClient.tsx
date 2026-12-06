@@ -1,9 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
-import { Avatar, Modal, useApp } from "@/components/providers";
-import { Icon } from "@/components/icons";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Modal, useApp } from "@/components/providers";
+import { Icon, type IconName } from "@/components/icons";
+import { Avatar } from "@/components/ui/Avatar";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Input } from "@/components/ui/Input";
+import { ListItem } from "@/components/ui/ListItem";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { api, clockTime, dayLabel, formatCount, timeAgo } from "@/lib/client";
 import { useCall } from "@/components/CallEngine";
 import type { ChatDTO, MessageDTO, UserLite } from "@/lib/types";
@@ -16,6 +23,18 @@ const LivePanel = dynamic(() => import("@/components/ChannelExtras").then((m) =>
 
 function inCall() {
   return typeof window !== "undefined" && !["idle", "ended", undefined].includes((window as unknown as { __g50call?: string }).__g50call);
+}
+
+/* TASK 4 — oxirgi xabar oldindan ko'rinishi: bir qator, ilova turlari belgisi bilan */
+function previewOf(c: ChatDTO, myId?: string): { text: string; icon: IconName | null } {
+  const m = c.lastMessage;
+  if (!m) return { text: "Xabar yo'q", icon: null };
+  const prefix = m.senderId === myId ? "Siz: " : "";
+  if (m.kind === "image") return { text: `${prefix}Rasm`, icon: "image" };
+  if (m.kind === "video") return { text: `${prefix}Video`, icon: "video" };
+  if (m.kind === "audio" || m.kind === "voice") return { text: `${prefix}Ovozli xabar`, icon: "mic" };
+  if (m.kind === "file") return { text: `${prefix}Fayl`, icon: "clip" };
+  return { text: prefix + (m.body ?? "").replace(/\s+/g, " ").trim(), icon: null };
 }
 
 const QUICK_EMOJI = ["❤", "🔥", "👍", "😂", "😮", "😢", "🙏", "🎉"];
@@ -51,6 +70,7 @@ async function uploadMedia(f: File): Promise<string> {
 
 export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
   const params = useSearchParams();
+  const router = useRouter();
   const { user, toast, settings, setChatOpen } = useApp();
   const callEngine = useCall();
   const [chats, setChats] = useState<ChatDTO[]>([]);
@@ -80,6 +100,91 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
     setChatOpen(Boolean(activeId));
     return () => setChatOpen(false);
   }, [activeId, setChatOpen]);
+
+  /* TASK 4 — context menu: mobil long-press va desktop right-click bir xil menyu */
+  const [ctx, setCtx] = useState<{ chat: ChatDTO; x: number; y: number } | null>(null);
+  const ctxRef = useRef<HTMLDivElement | null>(null);
+  const lpTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  function openCtx(e: React.MouseEvent, chat: ChatDTO) {
+    e.preventDefault();
+    cancelLongPress();
+    setCtx({ chat, x: e.clientX, y: e.clientY });
+  }
+
+  function startLongPress(e: React.TouchEvent, chat: ChatDTO) {
+    const t = e.touches[0];
+    if (!t) return;
+    const x = t.clientX;
+    const y = t.clientY;
+    cancelLongPress();
+    lpTimer.current = setTimeout(() => setCtx({ chat, x, y }), 500);
+  }
+
+  function cancelLongPress() {
+    if (lpTimer.current) {
+      clearTimeout(lpTimer.current);
+      lpTimer.current = null;
+    }
+  }
+
+  useEffect(() => {
+    if (!ctx) return;
+    const h = (e: KeyboardEvent) => e.key === "Escape" && setCtx(null);
+    window.addEventListener("keydown", h);
+    return () => window.removeEventListener("keydown", h);
+  }, [ctx]);
+
+  const ctxPos = useMemo(() => {
+    if (!ctx) return {} as React.CSSProperties;
+    const W = 232;
+    const H = 5 * 44 + 44;
+    const left = Math.max(16, Math.min(ctx.x, window.innerWidth - W - 16));
+    const top = Math.max(8, Math.min(ctx.y, window.innerHeight - H - 8));
+    return { top, left, minWidth: 208, maxWidth: "calc(100vw - 32px)" } as React.CSSProperties;
+  }, [ctx]);
+
+  async function chatAction(chat: ChatDTO, action: string) {
+    try {
+      await api(`/api/chats/${chat.id}`, { method: "POST", body: { action } });
+      await loadChats();
+      toast(action === "pin" ? "Chat qadaldi" : action === "unpin" ? "Qadamdan chiqarildi" : action === "mute" ? "Ovoz o'chirildi" : "Ovoz yoqildi", "ok");
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Bajarilmadi", "err");
+    }
+  }
+
+  async function clearHistory(chat: ChatDTO) {
+    try {
+      await api(`/api/chats/${chat.id}`, { method: "POST", body: { action: "clear" } });
+      toast("Tarix tozalandi", "ok");
+      if (activeId === chat.id) loadMessages(chat.id);
+      await loadChats();
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Tozalanmadi", "err");
+    }
+  }
+
+  async function removeChat(chat: ChatDTO) {
+    try {
+      const mode = chat.type === "direct" ? "hide" : "leave";
+      await api(`/api/chats/${chat.id}?mode=${mode}`, { method: "DELETE" });
+      toast(mode === "hide" ? "Chat ro'yxatdan o'chirildi" : "Tark etildi", "ok");
+      if (activeId === chat.id) setActiveId(null);
+      await loadChats();
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Bajarilmadi", "err");
+    }
+  }
+
+  function ctxItems(chat: ChatDTO) {
+    return [
+      { icon: "pin" as IconName, label: chat.pinned ? "Qadamdan chiqarish" : "Qadash", onClick: () => chatAction(chat, chat.pinned ? "unpin" : "pin") },
+      { icon: "mute" as IconName, label: chat.muted ? "Ovozni yoqish" : "Ovozni o'chirish", onClick: () => chatAction(chat, chat.muted ? "unmute" : "mute") },
+      { icon: "refresh" as IconName, label: "Tarixni tozalash", onClick: () => clearHistory(chat) },
+      { icon: "trash" as IconName, label: chat.type === "direct" ? "Chatni o'chirish" : chat.type === "group" ? "Guruhni tark etish" : "Kanaldan chiqish", danger: true, onClick: () => removeChat(chat) },
+    ];
+  }
 
   const loadChats = useCallback(async () => {
     try {
@@ -128,7 +233,8 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
       const q = search.toLowerCase();
       list = list.filter((c) => c.title.toLowerCase().includes(q) || (c.peer?.username ?? "").includes(q));
     }
-    return list;
+    // Qadamga tushirilgan chatlar birinchi chiqadi
+    return [...list].sort((a, b) => Number(b.pinned) - Number(a.pinned));
   }, [chats, filter, search]);
 
   async function openChatWith(peerId: string) {
@@ -243,21 +349,24 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
 
   return (
     <div className="flex h-full">
-      {/* CHAT LIST */}
-      <section className={`flex w-full shrink-0 flex-col border-r md:w-[340px] lg:w-[380px] ${activeId ? "hidden md:flex" : "flex"}`} style={{ borderColor: "var(--border)", background: "color-mix(in srgb,var(--bg-2) 45%, transparent)" }}>
-        <div className="flex items-center gap-2 px-4 pb-2 pt-4">
-          <h1 className="font-display text-xl font-bold">Chatlar</h1>
+      {/* CHAT LIST — TASK 4: ListItem, 72px qatorlar, context menu */}
+      <section className={`list-w flex shrink-0 flex-col border-r border-border ${activeId ? "hidden md:flex" : "flex"}`} style={{ background: "color-mix(in srgb, var(--bg-subtle) 45%, transparent)" }}>
+        <div className="flex min-h-14 items-center gap-2 px-4 pb-2 pt-3">
+          <h1 className="text-xl font-semibold">Chatlar</h1>
           <span className="chip">{visibleChats.length}</span>
-          <button onClick={() => setCreateOpen(true)} className="btn btn-primary ml-auto !px-2.5 !py-2" title="Guruh yoki kanal yaratish">
+          <Button variant="primary" size="md" className="ml-auto !rounded-full !px-3" onClick={() => setCreateOpen(true)} aria-label="Guruh yoki kanal yaratish" title="Guruh yoki kanal yaratish">
             <Icon name="plus" size={16} />
-          </button>
+          </Button>
         </div>
 
         <div className="px-4 pb-2">
-          <div className="relative">
-            <Icon name="search" size={15} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: "var(--text-mute)" }} />
-            <input value={search} onChange={(e) => setSearch(e.target.value)} className="input !pl-9" placeholder="Chat qidirish" />
-          </div>
+          <Input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Chat qidirish"
+            aria-label="Chat qidirish"
+            leading={<Icon name="search" size={15} />}
+          />
         </div>
 
         <div className="no-bar flex gap-1.5 overflow-x-auto px-4 pb-2">
@@ -265,72 +374,107 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
             <button
               key={k}
               onClick={() => setFilter(k)}
-              className="shrink-0 rounded-full px-3 py-1.5 text-[12px] font-semibold transition-colors"
-              style={filter === k ? { background: "color-mix(in srgb,var(--accent) 18%, transparent)", color: "var(--accent)" } : { background: "var(--surface-2)", color: "var(--text-dim)" }}
+              className={`grid min-h-11 min-w-11 shrink-0 place-items-center rounded-full px-3 text-xs font-semibold transition-colors`}
+              style={{
+                background: filter === k ? "var(--brand-soft)" : "var(--surface-2)",
+                color: filter === k ? "var(--brand)" : "var(--text-2)",
+                transitionDuration: "var(--fast)",
+              }}
+              aria-pressed={filter === k}
             >
               {label}
             </button>
           ))}
         </div>
 
-        <div className="scroll-thin min-h-0 flex-1 overflow-y-auto px-2 pb-4">
-          {loading && Array.from({ length: 6 }).map((_, i) => <div key={i} className="shimmer mx-2 my-1.5 h-16 rounded-2xl" style={{ background: "var(--surface-2)" }} />)}
-
-          {!loading && visibleChats.length === 0 && (
-            <div className="px-4 py-10 text-center text-xs" style={{ color: "var(--text-mute)" }}>
-              Bu filtrda chat yo'q
+        <div className="scroll-thin min-h-0 flex-1 overflow-y-auto px-1 pb-4">
+          {loading && (
+            <div aria-hidden="true">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="flex items-center gap-3 px-3 py-3">
+                  <Skeleton shape="avatar" className="h-12 w-12" />
+                  <span className="flex min-w-0 flex-1 flex-col gap-2">
+                    <Skeleton className="w-1/3" />
+                    <Skeleton className="w-2/3" />
+                  </span>
+                </div>
+              ))}
             </div>
+          )}
+
+          {!loading && visibleChats.length === 0 && chats.length === 0 && (
+            <EmptyState
+              icon="chat"
+              title="Hali chat yo'q"
+              hint="Biror odam bilan suhbatni boshlang."
+              action={<Button variant="primary" onClick={() => router.push("/app/people")}>Odam qidirish</Button>}
+            />
+          )}
+          {!loading && visibleChats.length === 0 && chats.length > 0 && (
+            <div className="px-4 py-10 text-center text-sm text-text-3">Bu filtrda chat yo'q</div>
           )}
 
           {visibleChats.map((c) => {
             const on = c.id === activeId;
+            const pv = previewOf(c, user?.id);
             return (
-              <button
+              <ListItem
                 key={c.id}
+                className={`py-3 ${c.pinned && !on ? "bg-surface-2" : ""}`}
+                active={on}
                 onClick={() => setActiveId(c.id)}
-                className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors"
-                style={{ background: on ? "color-mix(in srgb,var(--accent) 12%, transparent)" : "transparent" }}
-              >
-                <div className="relative">
-                  <Avatar name={c.title} src={c.avatarUrl} size={46} status={c.type === "direct" ? c.peer?.status : undefined} />
-                  {c.type === "group" && <span className="absolute -bottom-0.5 -right-0.5 grid h-4 w-4 place-items-center rounded-full" style={{ background: "var(--surface-3)", color: "var(--accent)" }}><Icon name="users" size={10} /></span>}
-                  {c.type === "channel" && <span className="absolute -bottom-0.5 -right-0.5 grid h-4 w-4 place-items-center rounded-full" style={{ background: "var(--surface-3)", color: "var(--accent-2)" }}><Icon name="bolt" size={10} /></span>}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5">
-                    <p className="truncate text-[14px] font-bold">{c.title}</p>
-                    {c.peer?.verified && <Icon name="verified" size={12} style={{ color: "var(--accent-2)" }} />}
-                    {c.pinned && <Icon name="pin" size={11} className="ml-auto shrink-0" style={{ color: "var(--text-mute)" }} />}
-                    <span className="ml-auto shrink-0 text-[10px]" style={{ color: "var(--text-mute)" }}>
-                      {timeAgo(c.lastMessageAt)}
-                    </span>
-                  </div>
-                  <div className="mt-0.5 flex items-center gap-2">
-                    <p className="truncate text-[12px]" style={{ color: c.unread ? "var(--text)" : "var(--text-dim)" }}>
-                      {c.lastMessage?.senderId === user?.id ? "Siz: " : ""}
-                      {c.lastMessage?.kind === "image" ? "📷 rasm" : c.lastMessage?.kind === "video" ? "🎬 video" : c.lastMessage?.body ?? "Xabar yo'q"}
-                    </p>
-                    {c.unread > 0 && (
-                      <span className="ml-auto grid h-5 min-w-5 shrink-0 place-items-center rounded-full px-1.5 text-[10px] font-bold" style={{ background: c.muted ? "var(--surface-3)" : "var(--accent)", color: c.muted ? "var(--text-dim)" : "var(--accent-ink)" }}>
-                        {c.unread}
+                onContextMenu={(e) => openCtx(e, c)}
+                onTouchStart={(t) => startLongPress(t, c)}
+                onTouchEnd={cancelLongPress}
+                onTouchMove={cancelLongPress}
+                aria-label={`Chat: ${c.title}`}
+                avatar={
+                  <span className="relative shrink-0">
+                    <Avatar name={c.title} src={c.avatarUrl} size={48} online={c.type === "direct" ? c.peer?.status === "online" : undefined} />
+                    {c.type === "group" && (
+                      <span className="absolute -bottom-0.5 -right-0.5 grid h-4 w-4 place-items-center rounded-full bg-surface-2 text-brand">
+                        <Icon name="users" size={10} />
                       </span>
                     )}
-                  </div>
-                </div>
-              </button>
+                    {c.type === "channel" && (
+                      <span className="absolute -bottom-0.5 -right-0.5 grid h-4 w-4 place-items-center rounded-full bg-surface-2 text-accent-2">
+                        <Icon name="bolt" size={10} />
+                      </span>
+                    )}
+                  </span>
+                }
+                title={
+                  <span className="flex min-w-0 flex-1 items-center gap-1">
+                    <span className="min-w-0 flex-1 truncate text-base font-medium">{c.title}</span>
+                    {c.peer?.verified && <Icon name="verified" size={12} style={{ color: "var(--accent-2)" }} />}
+                    {c.pinned && <Icon name="pin" size={11} className="shrink-0" style={{ color: "var(--text-3)" }} />}
+                    <span className="ml-auto shrink-0 text-xs text-text-3">{timeAgo(c.lastMessageAt)}</span>
+                  </span>
+                }
+                subtitle={
+                  <span className="flex min-w-0 flex-1 items-center gap-2">
+                    <span className={`min-w-0 flex-1 truncate text-sm ${c.unread ? "text-text" : "text-text-2"}`}>
+                      {pv.icon && <Icon name={pv.icon} size={12} className="mr-1 inline-block align-[-1px]" style={{ color: "var(--text-3)" }} />}
+                      {pv.text}
+                    </span>
+                    {c.muted && <Icon name="mute" size={14} className="shrink-0 text-text-3" />}
+                    {!c.muted && c.unread > 0 && <Badge count={c.unread} tone={c.muted ? "muted" : "brand"} className="shrink-0" />}
+                  </span>
+                }
+              />
             );
           })}
 
           {!loading && sugg.length > 0 && (
             <div className="mt-4 px-3">
-              <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>
+              <p className="mb-2 px-1 text-xs font-semibold uppercase tracking-[0.08em] text-text-3">
                 Yangi suhbat boshlash
               </p>
               <div className="no-bar flex gap-2 overflow-x-auto pb-2">
                 {sugg.slice(0, 8).map((s) => (
-                  <button key={s.id} onClick={() => openChatWith(s.id)} className="flex w-[74px] shrink-0 flex-col items-center gap-1.5 rounded-2xl p-2 transition-colors hover:bg-[var(--surface-2)]">
-                    <Avatar name={s.name} src={s.avatarUrl} size={44} status={s.status} verified={s.verified} />
-                    <span className="w-full truncate text-center text-[11px]" style={{ color: "var(--text-dim)" }}>{s.name.split(" ")[0]}</span>
+                  <button key={s.id} onClick={() => openChatWith(s.id)} className="flex w-[74px] shrink-0 flex-col items-center gap-1.5 rounded-md p-2 transition-colors hover:bg-surface-2">
+                    <Avatar name={s.name} src={s.avatarUrl} size={44} online={s.status === "online"} verified={s.verified} />
+                    <span className="w-full truncate text-center text-xs text-text-2">{s.name.split(" ")[0]}</span>
                   </button>
                 ))}
               </div>
@@ -338,6 +482,32 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
           )}
           <DiscoverChannels onJoined={(id) => { loadChats(); setActiveId(id); }} />
         </div>
+
+        {/* CONTEXT MENU — mobil long-press va desktop right-click uchun bir xil menyu */}
+        {ctx && (
+          <>
+            <div className="fixed inset-0 z-[80]" onClick={() => setCtx(null)} onContextMenu={(e) => { e.preventDefault(); setCtx(null); }} />
+            <div
+              role="menu"
+              ref={ctxRef}
+              className="pop fixed z-[85] flex flex-col overflow-hidden rounded-md border border-border bg-surface py-1 shadow-[var(--shadow-md)]"
+              style={ctxPos}
+            >
+              <p className="max-w-[220px] truncate border-b border-border px-4 py-2 text-xs font-semibold text-text-2">{ctx.chat.title}</p>
+              {ctxItems(ctx.chat).map((m) => (
+                <button
+                  key={m.label}
+                  role="menuitem"
+                  onClick={() => { setCtx(null); void m.onClick(); }}
+                  className={`flex min-h-11 w-full items-center gap-2.5 px-4 text-left text-sm font-medium transition-colors hover:bg-surface-2 ${m.danger ? "text-danger" : "text-text"}`}
+                >
+                  {m.icon && <Icon name={m.icon} size={16} />}
+                  {m.label}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
       </section>
 
       {/* THREAD */}
@@ -361,7 +531,7 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
               <button onClick={() => setActiveId(null)} className="btn btn-ghost shrink-0 !px-2 md:hidden" aria-label="Orqaga">
                 <Icon name="arrowLeft" size={18} />
               </button>
-              <Avatar name={active.title} src={active.avatarUrl} size={38} status={active.peer?.status} />
+              <Avatar name={active.title} src={active.avatarUrl} size={36} online={active.peer?.status === "online"} />
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-1 truncate text-[14px] font-bold">
                   {active.title}
@@ -418,7 +588,7 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
                       const grouped_ = prev && prev.senderId === m.senderId;
                       return (
                         <div key={m.id} className={`group flex items-end gap-2 ${mine ? "justify-end" : "justify-start"}`}>
-                          {!mine && <div className="w-8 shrink-0">{!grouped_ && m.sender && <Avatar name={m.sender.name} src={m.sender.avatarUrl} size={30} />}</div>}
+                          {!mine && <div className="w-8 shrink-0">{!grouped_ && m.sender && <Avatar name={m.sender.name} src={m.sender.avatarUrl} size={28} />}</div>}
                           <div className="relative max-w-[78%] sm:max-w-[62%]">
                             {m.replyPreview && (
                               <div className="mb-1 flex items-center gap-2 rounded-lg px-2 py-1 text-[11px]" style={{ background: "var(--surface-2)", borderLeft: "2px solid var(--accent)" }}>
@@ -646,7 +816,7 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
         {active && (
           <div className="space-y-4">
             <div className="flex items-center gap-4">
-              <Avatar name={active.title} src={active.avatarUrl} size={64} />
+              <Avatar name={active.title} src={active.avatarUrl} size={56} />
               <div>
                 <p className="font-display text-lg font-bold">{active.title}</p>
                 <p className="text-[12px]" style={{ color: "var(--text-dim)" }}>
@@ -740,7 +910,7 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
               <div className="space-y-1">
                 {active.members.map((m) => (
                   <div key={m.id} className="flex items-center gap-3 rounded-xl px-2 py-1.5">
-                    <Avatar name={m.name} src={m.avatarUrl} size={32} status={m.status} />
+                    <Avatar name={m.name} src={m.avatarUrl} size={28} online={m.status === "online"} />
                     <span className="text-[13px] font-semibold">{m.name}</span>
                     <span className="ml-auto text-[11px]" style={{ color: "var(--text-mute)" }}>@{m.username}</span>
                   </div>

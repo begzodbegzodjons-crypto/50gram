@@ -21,6 +21,9 @@ export function ListItem({
   active,
   onClick,
   onContextMenu,
+  onTouchStart,
+  onTouchEnd,
+  onTouchMove,
   className = "",
   as = "button",
 }: {
@@ -36,6 +39,9 @@ export function ListItem({
   active?: boolean;
   onClick?: () => void;
   onContextMenu?: (e: React.MouseEvent) => void;
+  onTouchStart?: (e: React.TouchEvent) => void;
+  onTouchEnd?: (e: React.TouchEvent) => void;
+  onTouchMove?: (e: React.TouchEvent) => void;
   className?: string;
   as?: "button" | "div";
 }) {
@@ -76,6 +82,9 @@ export function ListItem({
       className={`${base} min-h-11 disabled:pointer-events-none disabled:opacity-50`}
       onClick={onClick}
       onContextMenu={onContextMenu}
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
+      onTouchMove={onTouchMove}
       style={{ transitionDuration: "var(--fast)", transitionTimingFunction: "var(--ease)" }}
     >
       {inner}

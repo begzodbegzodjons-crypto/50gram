@@ -10,6 +10,7 @@ export function Input({
   className = "",
   containerClassName = "",
   trailing,
+  leading,
   ...rest
 }: InputHTMLAttributes<HTMLInputElement> & {
   label?: string;
@@ -17,6 +18,7 @@ export function Input({
   error?: string;
   containerClassName?: string;
   trailing?: ReactNode;
+  leading?: ReactNode;
 }) {
   const id = useId();
   const invalid = Boolean(error);
@@ -28,10 +30,11 @@ export function Input({
         </label>
       )}
       <div className="relative">
+        {leading && <span className="absolute left-3 top-1/2 -translate-y-1/2 text-text-3">{leading}</span>}
         <input
           id={id}
           aria-invalid={invalid || undefined}
-          className={`h-11 w-full rounded-md border bg-bg-subtle px-3 text-text outline-none transition-colors placeholder:text-text-3 ${invalid ? "border-danger" : "border-border focus:border-brand"}`}
+          className={`h-11 w-full rounded-md border bg-bg-subtle text-text outline-none transition-colors placeholder:text-text-3 ${invalid ? "border-danger" : "border-border focus:border-brand"} ${leading ? "pl-9" : "px-3"}`}
           style={{ transitionDuration: "var(--fast)" }}
           {...rest}
         />

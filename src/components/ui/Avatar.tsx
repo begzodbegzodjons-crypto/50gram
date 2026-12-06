@@ -3,7 +3,7 @@
 import { Icon } from "@/components/icons";
 import { hueFrom, initials } from "@/lib/client";
 
-export type AvatarSize = 28 | 36 | 44 | 56 | 96;
+export type AvatarSize = 28 | 36 | 44 | 48 | 56 | 96;
 
 /* Razmerlar: 28 | 36 | 44 | 56 | 96; onlayn nuqta; bosh harflar zaxirasi */
 export function Avatar({
