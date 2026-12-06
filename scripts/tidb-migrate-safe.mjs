@@ -43,8 +43,28 @@ if (buf.length) {
   process.exit(1);
 }
 
+// YANGI USTUNLAR (idempotent): information_schema orqali tekshiriladi.
+const expectedColumns = [
+  { table: "ng_chats", column: "last_message_id", ddl: "ALTER TABLE ng_chats ADD COLUMN last_message_id varchar(36) NULL" },
+  { table: "ng_chats", column: "last_message_preview", ddl: "ALTER TABLE ng_chats ADD COLUMN last_message_preview varchar(200) NULL" },
+];
+
 const conn = connect({ url });
 await conn.execute("SELECT 1"); // ulanish tekshiruvi
+
+let colsAdded = 0;
+for (const c of expectedColumns) {
+  const chk = await conn.execute(
+    `SELECT COUNT(*) AS c FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = '${c.table}' AND column_name = '${c.column}'`,
+  );
+  const have = Array.isArray(chk) ? Number(chk[0]?.c ?? 0) : 0;
+  if (have === 0) {
+    await conn.execute(c.ddl);
+    colsAdded++;
+    console.log(`+ ustun: ${c.table}.${c.column}`);
+  }
+}
+if (colsAdded) console.log(`ustunlar: ${colsAdded} ta qoshildi`);
 
 let applied = 0;
 for (const stmt of statements) {

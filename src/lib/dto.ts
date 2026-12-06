@@ -168,18 +168,27 @@ async function fetchChatsRaw(userId: string, opts: { before?: string; limit?: nu
     .innerJoin(users, eq(users.id, chatMembers.userId))
     .where(inArray(chatMembers.chatId, chatIds));
 
-  const recent = await db
-    .select()
-    .from(messages)
-    .where(inArray(messages.chatId, chatIds))
-    .orderBy(desc(messages.createdAt))
-    .limit(300);
-
-  const lastByChat = new Map<string, (typeof messages.$inferSelect)[]>();
-  for (const m of recent) {
-    const arr = lastByChat.get(m.chatId) ?? [];
-    if (arr.length < 6) arr.push(m);
-    lastByChat.set(m.chatId, arr);
+  // TASK 6: oxirgi xabar chats.last_message_id/preview da denormalizatsiya qilingan —
+  // 300 xabar olish o'rniga senderlar bitta inArray so'rovi bilan olinadi.
+  const lastMsgIds = chatRows.map((c) => c.lastMessageId).filter(Boolean) as string[];
+  const lastSenderByChat = new Map<string, UserLite>();
+  if (lastMsgIds.length) {
+    const rows = await db
+      .select({ msgId: messages.id, senderId: messages.senderId, username: users.username, name: users.name, avatarUrl: users.avatarUrl, verified: users.verified, premium: users.premium, status: users.status })
+      .from(messages)
+      .innerJoin(users, eq(users.id, messages.senderId))
+      .where(inArray(messages.id, lastMsgIds));
+    for (const r of rows) {
+      lastSenderByChat.set(r.msgId, {
+        id: r.senderId,
+        username: r.username,
+        name: r.name,
+        avatarUrl: r.avatarUrl,
+        verified: r.verified,
+        premium: r.premium,
+        status: r.status,
+      });
+    }
   }
 
   const unreadRows = await db
@@ -196,11 +205,30 @@ async function fetchChatsRaw(userId: string, opts: { before?: string; limit?: nu
     .groupBy(messages.chatId);
   const unreadMap = new Map(unreadRows.map((r) => [r.chatId, r.c]));
 
-  const lastSerialized = await serializeMessages(
-    chatRows.map((c) => lastByChat.get(c.id)?.[0]).filter(Boolean) as (typeof messages.$inferSelect)[],
-    userId,
-  );
-  const lastMap = new Map(lastSerialized.map((m) => [m.chatId, m]));
+  // Yengil lastMessage DTO — to'liq serializeMessages o'rniga (reaksiya so'rovlari yo'q)
+  const lastMap = new Map<string, MessageDTO>();
+  for (const c of chatRows) {
+    if (!c.lastMessageId) continue;
+    lastMap.set(c.id, {
+      id: c.lastMessageId,
+      chatId: c.id,
+      senderId: lastSenderByChat.get(c.id)?.id ?? null,
+      sender: lastSenderByChat.get(c.id) ?? null,
+      kind: "text",
+      body: c.lastMessagePreview,
+      mediaUrl: null,
+      replyToId: null,
+      replyPreview: null,
+      forwardedFrom: null,
+      views: 0,
+      edited: false,
+      deleted: false,
+      blockHeight: null,
+      blockHash: null,
+      reactions: [],
+      createdAt: c.lastMessageAt?.toISOString() ?? new Date().toISOString(),
+    } as MessageDTO);
+  }
 
   return chatRows.map((chat) => {
     const members = memberRows.filter((r) => r.m.chatId === chat.id).map((r) => userLite(r.u));

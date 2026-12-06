@@ -128,6 +128,8 @@ export const chats = mysqlTable(
     membersCount: int("members_count").notNull().default(1),
     isPublic: boolean("is_public").notNull().default(false),
     lastMessageAt: timestamp("last_message_at", { mode: "date" }),
+    lastMessageId: varchar("last_message_id", { length: 36 }),
+    lastMessagePreview: varchar("last_message_preview", { length: 200 }),
     createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
   },
   (t) => [index("ngx_chats_last_idx").on(t.lastMessageAt), index("ngx_chats_type_created").on(t.type, t.createdAt), index("ngx_chats_owner_created").on(t.ownerId, t.createdAt)],

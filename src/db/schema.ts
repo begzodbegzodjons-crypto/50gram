@@ -69,7 +69,7 @@ export const sessions = mysqlTable(
     createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
     expiresAt: timestamp("expires_at", { mode: "date" }).notNull(),
   },
-  (t) => [index("ngx_sessions_user_idx").on(t.userId, t.createdAt)],
+  (t) => [index("ngx_sessions_user_idx").on(t.userId, t.createdAt), index("ngx_sessions_user_expires").on(t.userId, t.expiresAt)],
 );
 
 export const authCodes = mysqlTable(
@@ -128,9 +128,11 @@ export const chats = mysqlTable(
     membersCount: int("members_count").notNull().default(1),
     isPublic: boolean("is_public").notNull().default(false),
     lastMessageAt: timestamp("last_message_at", { mode: "date" }),
+    lastMessageId: varchar("last_message_id", { length: 36 }),
+    lastMessagePreview: varchar("last_message_preview", { length: 200 }),
     createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
   },
-  (t) => [index("ngx_chats_last_idx").on(t.lastMessageAt)],
+  (t) => [index("ngx_chats_last_idx").on(t.lastMessageAt), index("ngx_chats_type_created").on(t.type, t.createdAt), index("ngx_chats_owner_created").on(t.ownerId, t.createdAt)],
 );
 
 export const chatMembers = mysqlTable(
@@ -147,7 +149,7 @@ export const chatMembers = mysqlTable(
     typingUntil: timestamp("typing_until", { mode: "date" }),
     joinedAt: timestamp("joined_at", { mode: "date" }).notNull().defaultNow(),
   },
-  (t) => [uniqueIndex("ngx_chat_members_pair_idx").on(t.chatId, t.userId), index("ngx_chat_members_user_idx").on(t.userId)],
+  (t) => [uniqueIndex("ngx_chat_members_pair_idx").on(t.chatId, t.userId), index("ngx_chat_members_user_idx").on(t.userId), index("ngx_chat_members_user_read").on(t.userId, t.lastReadAt)],
 );
 
 export const messages = mysqlTable(
@@ -168,7 +170,7 @@ export const messages = mysqlTable(
     blockHash: varchar("block_hash", { length: 64 }),
     createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
   },
-  (t) => [index("ngx_messages_chat_idx").on(t.chatId, t.createdAt, t.id), index("ngx_messages_sender_idx").on(t.senderId, t.createdAt), index("ngx_messages_reply_idx").on(t.replyToId)],
+  (t) => [index("ngx_messages_chat_idx").on(t.chatId, t.createdAt, t.id), index("ngx_messages_chat_id").on(t.chatId, t.id), index("ngx_messages_sender_idx").on(t.senderId, t.createdAt), index("ngx_messages_reply_idx").on(t.replyToId)],
 );
 
 export const reactions = mysqlTable(
@@ -261,7 +263,7 @@ export const userBlocks = mysqlTable(
     reason: varchar("reason", { length: 200 }),
     createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
   },
-  (t) => [uniqueIndex("ngx_blocks_pair").on(t.userId, t.blockedId), index("ngx_blocks_user").on(t.userId)],
+  (t) => [uniqueIndex("ngx_blocks_pair").on(t.userId, t.blockedId), index("ngx_blocks_user").on(t.userId), index("ngx_blocks_reverse").on(t.blockedId, t.userId)],
 );
 
 export const notifications = mysqlTable(

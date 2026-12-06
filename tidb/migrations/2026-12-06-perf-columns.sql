@@ -1,0 +1,5 @@
+-- 4-bosqich TASK 6: chats denormalizatsiya ustunlari (2026-12-06)
+-- Ustunlar tidb-migrate-safe.mjs tomonidan information_schema tekshiruvi bilan
+-- qoshiladi (TiDB ADD COLUMN IF NOT EXISTS ishonchsizligi uchun):
+--   ALTER TABLE ng_chats ADD COLUMN last_message_id varchar(36) NULL;
+--   ALTER TABLE ng_chats ADD COLUMN last_message_preview varchar(200) NULL;

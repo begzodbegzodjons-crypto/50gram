@@ -142,7 +142,11 @@ export async function POST(req: Request, ctx: Ctx) {
       forwardedFrom: body.forwardedFrom ?? null,
       createdAt: new Date(),
     }),
-    db.update(chats).set({ lastMessageAt: new Date() }).where(eq(chats.id, chatId)),
+    db.update(chats).set({
+      lastMessageAt: new Date(),
+      lastMessageId: msgId,
+      lastMessagePreview: (text.slice(0, 180) || (kind === "image" ? "📷 rasm" : kind === "video" ? "🎬 video" : "📎 fayl")).slice(0, 200),
+    }).where(eq(chats.id, chatId)),
     queueBlock({ kind: "chat", refId: msgId, payload: { chatId, senderId: user.id, kind, len: text.length, at: Date.now() } }).catch(() => undefined),
     db
       .execute(
