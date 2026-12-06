@@ -448,3 +448,104 @@ export const rtcSignals = mysqlTable(
   },
   (t) => [index("ngx_rtc_signals_call_idx").on(t.callId, t.id), index("ngx_rtc_signals_created_idx").on(t.createdAt)],
 );
+
+/* ------------------------------------------------------------------ */
+/*  Spider Mesh — storage control plane (TASK 2)                       */
+/*  TiDB'da FAQAT metadata: binary media saqlanmaydi (master-prompt    */
+/*  8-bq). Bosh nusxalar R2'da, chunk manifesti shu yerda.             */
+/* ------------------------------------------------------------------ */
+
+/** Saqlash obyektlari — media/attachment manifesti (bosh nusxa R2'da). */
+export const storageObjects = mysqlTable(
+  "ng_storage_objects",
+  {
+    id: varchar("id", { length: 36 }).primaryKey().$defaultFn(uid),
+    ownerId: varchar("owner_id", { length: 36 }).notNull(),
+    objectType: varchar("object_type", { length: 24 }).notNull(),
+    mimeType: varchar("mime_type", { length: 120 }).notNull(),
+    byteSize: bigint("byte_size", { mode: "number" }).notNull(),
+    contentHash: varchar("content_hash", { length: 64 }).notNull(),
+    encryption: varchar("encryption", { length: 24 }).notNull().default("aes-256-gcm"),
+    keyEnvelope: text("key_envelope"),
+    r2Key: varchar("r2_key", { length: 512 }),
+    r2State: varchar("r2_state", { length: 24 }).notNull().default("present"),
+    retentionClass: varchar("retention_class", { length: 24 }).notNull().default("standard"),
+    replicationTarget: int("replication_target").notNull().default(0),
+    verifiedReplicas: int("verified_replicas").notNull().default(0),
+    status: varchar("status", { length: 24 }).notNull().default("uploading"),
+    lastAccessedAt: timestamp("last_accessed_at", { mode: "date" }),
+    deleteAfter: timestamp("delete_after", { mode: "date" }),
+    createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { mode: "date" }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("ngx_storage_hash_owner").on(t.ownerId, t.contentHash),
+    index("ngx_storage_state_access").on(t.r2State, t.lastAccessedAt),
+    index("ngx_storage_retention_delete").on(t.retentionClass, t.deleteAfter),
+  ],
+);
+
+/** Chunk manifesti — har bir shifrlangan bo'lakning intervali va hash'i. */
+export const storageChunks = mysqlTable(
+  "ng_storage_chunks",
+  {
+    id: varchar("id", { length: 36 }).primaryKey().$defaultFn(uid),
+    objectId: varchar("object_id", { length: 36 }).notNull(),
+    chunkIndex: int("chunk_index").notNull(),
+    byteStart: bigint("byte_start", { mode: "number" }).notNull(),
+    byteEnd: bigint("byte_end", { mode: "number" }).notNull(),
+    byteSize: int("byte_size").notNull(),
+    cipherHash: varchar("cipher_hash", { length: 64 }).notNull(),
+    nonce: varchar("nonce", { length: 64 }).notNull(),
+    createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("ngx_chunks_object_index").on(t.objectId, t.chunkIndex),
+    index("ngx_chunks_hash").on(t.cipherHash),
+  ],
+);
+
+/** Qurilma kesh tugunlari — rozilik asosida (default: O'CHIRILGAN). */
+export const meshNodes = mysqlTable(
+  "ng_mesh_nodes",
+  {
+    id: varchar("id", { length: 36 }).primaryKey().$defaultFn(uid),
+    userId: varchar("user_id", { length: 36 }).notNull(),
+    deviceId: varchar("device_id", { length: 80 }).notNull(),
+    publicKey: text("public_key").notNull(),
+    platform: varchar("platform", { length: 24 }).notNull(),
+    enabled: boolean("enabled").notNull().default(false),
+    wifiOnly: boolean("wifi_only").notNull().default(true),
+    chargingOnly: boolean("charging_only").notNull().default(true),
+    quotaBytes: bigint("quota_bytes", { mode: "number" }).notNull(),
+    usedBytes: bigint("used_bytes", { mode: "number" }).notNull().default(0),
+    reliabilityScore: int("reliability_score").notNull().default(50),
+    lastSeenAt: timestamp("last_seen_at", { mode: "date" }),
+    disabledAt: timestamp("disabled_at", { mode: "date" }),
+    createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("ngx_mesh_node_device").on(t.userId, t.deviceId),
+    index("ngx_mesh_node_available").on(t.enabled, t.lastSeenAt, t.reliabilityScore),
+  ],
+);
+
+/** Chunk replikalari — "assigned" emas, "verified" hisoblanadi (TASK 11). */
+export const meshReplicas = mysqlTable(
+  "ng_mesh_replicas",
+  {
+    id: varchar("id", { length: 36 }).primaryKey().$defaultFn(uid),
+    chunkId: varchar("chunk_id", { length: 36 }).notNull(),
+    nodeId: varchar("node_id", { length: 36 }).notNull(),
+    state: varchar("state", { length: 24 }).notNull().default("assigned"),
+    verifiedAt: timestamp("verified_at", { mode: "date" }),
+    lastConfirmedAt: timestamp("last_confirmed_at", { mode: "date" }),
+    failureCount: int("failure_count").notNull().default(0),
+    createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("ngx_replica_chunk_node").on(t.chunkId, t.nodeId),
+    index("ngx_replica_node_state").on(t.nodeId, t.state),
+    index("ngx_replica_chunk_state").on(t.chunkId, t.state),
+  ],
+);
