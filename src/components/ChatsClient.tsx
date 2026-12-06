@@ -1226,6 +1226,16 @@ export function ChatsClient({ suggestions, initialActiveId }: { suggestions?: Su
                 <LivePanel chatId={active.id} onClosed={() => setChatInfo(false)} />
               </div>
             )}
+            {active.type !== "direct" && (
+              <button
+                onClick={() => { setChatInfo(false); router.push(`/app/chats/${active.id}/manage`); }}
+                className="flex min-h-11 w-full items-center gap-2.5 rounded-md border border-border bg-surface px-4 text-left transition-colors hover:bg-bg-subtle"
+              >
+                <Icon name="shield" size={16} className="text-brand" />
+                <span className="min-w-0 flex-1 t-label font-medium">Boshqaruv</span>
+                <Icon name="chevron" size={14} className="text-text-3" />
+              </button>
+            )}
             {active.type !== "direct" && <ChannelManager chat={{ id: active.id, type: active.type, title: active.title, about: active.about, avatarUrl: active.avatarUrl, membersCount: active.membersCount, isPublic: active.isPublic }} onChanged={loadChats} onClosed={() => setChatInfo(false)} />}
             <div>
               <p className="mb-2 text-xs font-medium uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>A'zolar</p>

@@ -19,6 +19,7 @@ export function ListItem({
   trailing,
   leadingIcon,
   active,
+  danger,
   onClick,
   onContextMenu,
   onTouchStart,
@@ -37,6 +38,7 @@ export function ListItem({
   trailing?: ReactNode;
   leadingIcon?: IconName;
   active?: boolean;
+  danger?: boolean;
   onClick?: () => void;
   onContextMenu?: (e: React.MouseEvent) => void;
   onTouchStart?: (e: React.TouchEvent) => void;
@@ -57,7 +59,7 @@ export function ListItem({
         ) : null)}
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2">
-          <span className="min-w-0 flex-1 truncate text-base font-medium">{title}</span>
+          <span className={`min-w-0 flex-1 truncate text-base font-medium ${danger ? "text-danger" : ""}`}>{title}</span>
         </span>
         {subtitle != null && (
           <span className="mt-0.5 flex items-center gap-2">
