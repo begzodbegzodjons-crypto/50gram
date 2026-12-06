@@ -77,8 +77,11 @@ async function countWhere(table: string, where: string): Promise<number> {
 type DepResult = { ok: boolean; ms: number; detail: Detail };
 async function dep(name: string, fn: () => Promise<Detail>): Promise<[string, DepResult]> {
   const t0 = Date.now();
+  // Sovuq izolyatda birinchi KV/DB chaqiruv 1s+ bo'lishi mumkin:
+  // network'li tekshiruvlar (db/cache) 2500ms, lokal mavjudlik (r2/queues/realtime) 800ms
+  const budget = name === "db" || name === "cache" ? 2500 : 800;
   try {
-    const detail = await withTimeout(fn(), 800, `health.${name}`);
+    const detail = await withTimeout(fn(), budget, `health.${name}`);
     return [name, { ok: true, ms: Date.now() - t0, detail }];
   } catch (e) {
     return [name, { ok: false, ms: Date.now() - t0, detail: { error: String(e).slice(0, 120) } }];
