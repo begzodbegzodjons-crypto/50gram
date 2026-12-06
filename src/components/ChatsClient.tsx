@@ -109,6 +109,14 @@ export function ChatsClient({ suggestions, initialActiveId }: { suggestions?: Su
 
   /* TASK 4 — yangi chat sheet + swipe + context menu */
   const [newChatOpen, setNewChatOpen] = useState(false);
+  const [hintDismissed, setHintDismissed] = useState<boolean | null>(null);
+  useEffect(() => {
+    try {
+      setHintDismissed(localStorage.getItem("g50-hint-dismissed") === "1");
+    } catch {
+      setHintDismissed(false);
+    }
+  }, []);
   const [revealedId, setRevealedId] = useState<string | null>(null);
   const swipeStart = useRef<{ x: number; chatId: string } | null>(null);
   const [ctx, setCtx] = useState<{ chat: ChatDTO; x: number; y: number } | null>(null);
@@ -495,7 +503,18 @@ export function ChatsClient({ suggestions, initialActiveId }: { suggestions?: Su
             </div>
           )}
 
-          {!loading && visibleChats.length === 0 && chats.length === 0 && (
+          {!loading && visibleChats.length === 0 && chats.length === 0 && !hintDismissed && (
+            <button
+              onClick={() => { setHintDismissed(true); try { localStorage.setItem("g50-hint-dismissed", "1"); } catch { /* ignore */ } }}
+              className="mx-3 mt-3 flex w-auto items-start gap-3 rounded-md border border-border bg-brand-soft px-4 py-3 text-left"
+              style={{ borderRadius: "var(--r-md)" }}
+            >
+              <Icon name="bolt" size={16} className="mt-0.5 shrink-0 text-brand-dark" />
+              <span className="min-w-0 flex-1 t-label text-text">Yangi chat boshlash uchun pastdagi tugmani bosing.</span>
+              <Icon name="close" size={13} className="shrink-0 text-text-3" />
+            </button>
+          )}
+          {!loading && visibleChats.length === 0 && chats.length === 0 && hintDismissed === false && (
             <EmptyState
               icon="chat"
               title="Hali chat yo'q"

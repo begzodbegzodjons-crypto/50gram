@@ -4,11 +4,21 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
+import { Avatar } from "@/components/ui/Avatar";
 import { api } from "@/lib/client";
 
 type Step = "phone" | "code" | "profile";
 
 const CITIES = ["Toshkent", "Samarqand", "Buxoro", "Nukus", "Farg'ona", "Urganch", "Qarshi", "Termiz", "Andijon", "Navoiy", "Namangan", "Jizzax"];
+
+async function uploadAvatar(f: File): Promise<string> {
+  const pres = await api<{ key: string; url: string; publicUrl: string }>(
+    `/api/media?presign=1&ct=${encodeURIComponent(f.type || "image/jpeg")}&name=${encodeURIComponent(f.name || "avatar.jpg")}`,
+  );
+  const up = await fetch(pres.url, { method: "PUT", headers: { "Content-Type": f.type || "image/jpeg" }, body: f });
+  if (!up.ok) throw new Error("Yuklanmadi");
+  return pres.publicUrl;
+}
 
 export function AuthCard({ mode }: { mode: "login" | "register" }) {
   const router = useRouter();
@@ -22,6 +32,7 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
   const [name, setName] = useState("");
   const [username, setUsername] = useState("");
   const [city, setCity] = useState("Toshkent");
+  const [avatar, setAvatar] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [left, setLeft] = useState(300);
@@ -33,13 +44,19 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
   useEffect(() => {
     if (step !== "code") return;
     setLeft(300);
-    setResendIn(30);
+    setResendIn(60);
     const t = setInterval(() => {
       setLeft((v) => (v > 0 ? v - 1 : 0));
       setResendIn((v) => (v > 0 ? v - 1 : 0));
     }, 1000);
     return () => clearInterval(t);
   }, [step, devCode]);
+
+  /* TASK 9 — kod to'liq kirilganda avtomatik tasdiqlanadi */
+  useEffect(() => {
+    if (step === "code" && code.length === 6 && !busy) void verify();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [code, step]);
 
   const setDigit = (i: number, v: string) => {
     const clean = v.replace(/\D/g, "");
@@ -106,6 +123,9 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
     setError(null);
     try {
       await api("/api/auth", { method: "POST", body: { action: "register", phone, token, name, username, city } });
+      if (avatar) {
+        await api("/api/settings", { method: "PATCH", body: { avatarUrl: avatar } }).catch(() => undefined);
+      }
       router.push("/app/chats");
       router.refresh();
     } catch (e) {
@@ -196,8 +216,8 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
             <span className="font-medium" style={{ color: "var(--accent)" }}>ilova ichida</span>
           </p>
 
-          {/* ILOVA ICHIDAGI TASDIQLASH KODI — qizil, katta */}
-          {devCode && (
+          {/* Tasdiqlash kodi ekranda FAQAT development muhitida ko'rinadi (TASK 9) */}
+          {devCode && process.env.NODE_ENV !== "production" && (
             <div
               className="pop mt-5 overflow-hidden rounded-2xl border-2"
               style={{ borderColor: "var(--danger)", background: "linear-gradient(180deg, rgba(255,45,85,.12), rgba(255,45,85,.04))" }}
@@ -312,6 +332,36 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
                 />
               </div>
             </label>
+
+            <div className="flex items-center gap-4">
+              <Avatar name={name || "?"} src={avatar} size={56} />
+              <div className="min-w-0 flex-1">
+                <p className="t-label text-text-2">Profil rasmi (ixtiyoriy)</p>
+                <div className="mt-1 flex items-center gap-3">
+                  <label className="cursor-pointer t-label font-medium text-brand">
+                    Rasm tanlash
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={async (e) => {
+                        const f = e.target.files?.[0];
+                        e.target.value = "";
+                        if (!f) return;
+                        try {
+                          setAvatar(await uploadAvatar(f));
+                        } catch {
+                          setError("Rasm yuklanmadi");
+                        }
+                      }}
+                    />
+                  </label>
+                  <button type="button" onClick={register} className="t-label text-text-3">
+                    Keyinroq
+                  </button>
+                </div>
+              </div>
+            </div>
 
             <div>
               <span className="mb-1.5 flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.08em]" style={{ color: "var(--text-mute)" }}>
