@@ -37,6 +37,8 @@ type AppCtx = {
   setNav: (n: string) => void;
   query: string;
   setQuery: (q: string) => void;
+  chatOpen: boolean;
+  setChatOpen: (v: boolean) => void;
 };
 
 const Ctx = createContext<AppCtx | null>(null);
@@ -84,6 +86,7 @@ export function AppProvider({ user, children }: { user: SessionUser | null; chil
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [nav, setNav] = useState("chats");
   const [query, setQuery] = useState("");
+  const [chatOpen, setChatOpen] = useState(false);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -129,8 +132,8 @@ export function AppProvider({ user, children }: { user: SessionUser | null; chil
   const dismiss = useCallback((id: number) => setToasts((t) => t.filter((x) => x.id !== id)), []);
 
   const value = useMemo<AppCtx>(
-    () => ({ user: me, setUser: setMe, settings, update, saveProfile, toast, toasts, dismiss, nav, setNav, query, setQuery }),
-    [me, settings, update, saveProfile, toast, toasts, dismiss, nav, query],
+    () => ({ user: me, setUser: setMe, settings, update, saveProfile, toast, toasts, dismiss, nav, setNav, query, setQuery, chatOpen, setChatOpen }),
+    [me, settings, update, saveProfile, toast, toasts, dismiss, nav, query, chatOpen],
   );
 
   return (

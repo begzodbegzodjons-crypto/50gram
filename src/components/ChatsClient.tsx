@@ -51,7 +51,7 @@ async function uploadMedia(f: File): Promise<string> {
 
 export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
   const params = useSearchParams();
-  const { user, toast, settings } = useApp();
+  const { user, toast, settings, setChatOpen } = useApp();
   const callEngine = useCall();
   const [chats, setChats] = useState<ChatDTO[]>([]);
   const [sugg, setSugg] = useState<Suggestion[]>(suggestions ?? []);
@@ -74,6 +74,12 @@ export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {
   const typingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const active = useMemo(() => chats.find((c) => c.id === activeId) ?? null, [chats, activeId]);
+
+  /* AppShell'ga chat ochiq/yopiq holatini xabar qilamiz — pastki nav yashiriladi */
+  useEffect(() => {
+    setChatOpen(Boolean(activeId));
+    return () => setChatOpen(false);
+  }, [activeId, setChatOpen]);
 
   const loadChats = useCallback(async () => {
     try {
