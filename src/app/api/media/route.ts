@@ -2,6 +2,7 @@ import { requireUser } from "@/lib/auth";
 import { mediaKey, mediaUrlFor, R2_LIMITS, r2Config, r2GetStream, r2Head, r2List, r2Put, r2SignedGet, r2SignedPut } from "@/lib/r2";
 import { enqueueJob } from "@/lib/jobs";
 import { createPerf, logRequestDone, timed } from "@/lib/observability";
+import { rateLimit, rateLimitedResponse } from "@/lib/ratelimit";
 
 function perfRes(perf: ReturnType<typeof createPerf>, res: Response): Response {
   logRequestDone(perf, res.status);
@@ -62,6 +63,8 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   const me = await requireUser();
+  const rlUp = await rateLimit(`media:${me.id}`, { limit: 20, windowSec: 60 });
+  if (!rlUp.ok) return rateLimitedResponse(rlUp);
   const cfg = r2Config();
   if (!cfg) return Response.json({ error: "R2 sozlanmagan" }, { status: 503 });
 

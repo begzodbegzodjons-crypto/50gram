@@ -4,6 +4,7 @@ import { chatMembers, chats, messages, posts, users } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { serializeMessages, userLite } from "@/lib/dto";
 import { createPerf, logRequestDone, timed } from "@/lib/observability";
+import { rateLimit, rateLimitedResponse } from "@/lib/ratelimit";
 
 function perfRes(perf: ReturnType<typeof createPerf>, res: Response): Response {
   logRequestDone(perf, res.status);
@@ -18,6 +19,8 @@ export async function GET(req: Request) {
   const perf = createPerf(req);
   try {
   const user = await timed(perf, "auth", () => requireUser());
+  const rl = await rateLimit(`search:${user.id}`, { limit: 60, windowSec: 60 });
+  if (!rl.ok) return rateLimitedResponse(rl);
   const q = (new URL(req.url).searchParams.get("q") ?? "").trim();
   if (q.length < 1) return Response.json({ users: [], chats: [], messages: [], posts: [], tags: [] });
 

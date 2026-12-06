@@ -8,6 +8,7 @@ import { enqueueJob } from "@/lib/jobs";
 import { isBlockedBetween } from "@/lib/blocks";
 import { invalidate, invalidateChatCache } from "@/lib/dto";
 import { createPerf, logRequestDone, timed } from "@/lib/observability";
+import { rateLimit, rateLimitedResponse } from "@/lib/ratelimit";
 
 function perfRes(perf: ReturnType<typeof createPerf>, res: Response): Response {
   logRequestDone(perf, res.status);
@@ -84,6 +85,10 @@ export async function POST(req: Request, ctx: Ctx) {
   const text = (body.text ?? "").trim();
   const kind = body.kind ?? "text";
   if (!text && !body.mediaUrl) return Response.json({ error: "Bo'sh xabar yuborib bo'lmaydi" }, { status: 400 });
+
+  // TASK 9: flood nazorati — 30/min/user
+  const rl = await rateLimit(`msg:${user.id}`, { limit: 30, windowSec: 60 });
+  if (!rl.ok) return rateLimitedResponse(rl);
 
   // RAUND 1: a'zoligim+chat turi VA peer sozlamalari PARALLEL
   const [checkRows, peerRows] = await timed(perf, "db.check", () => Promise.all([
