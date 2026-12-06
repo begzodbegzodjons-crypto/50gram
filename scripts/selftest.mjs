@@ -6,10 +6,13 @@
  * Ishlatish: BASE_URL=https://app.50gram.uz node scripts/selftest.mjs
  */
 const BASE = process.env.BASE_URL || "http://127.0.0.1:3000";
+const WS_BASE = BASE.replace(/^http/, "ws");
 // OWNER_KEY faqat muhitdan keladi — repoda kalit saqlanmaydi.
 const OWNER_KEY = process.env.OWNER_KEY ?? "";
 const results = [];
 let cookie = "";
+let cookieMain = "";
+let cookieB = "";
 
 async function call(path, { method = "GET", body, raw = false, anon = false } = {}) {
   const res = await fetch(BASE + path, {
@@ -25,6 +28,24 @@ async function call(path, { method = "GET", body, raw = false, anon = false } = 
   let json = null;
   try { json = text ? JSON.parse(text) : null; } catch { json = null; }
   return { status: res.status, body: json, text };
+}
+
+/** Boshqa sessiya nomidan so'rov (cookie'ni vaqtincha almashtiradi). */
+async function callAs(asCookie, path, opts = {}) {
+  const saved = cookie;
+  cookie = asCookie;
+  try { return await call(path, opts); } finally { cookie = saved; }
+}
+
+/** Node 22+ native WebSocket klienti — qo'shimcha paket kerak emas. */
+function wsConnect(url, { timeout = 5000 } = {}) {
+  return new Promise((resolve, reject) => {
+    const ws = new WebSocket(url);
+    const timer = setTimeout(() => { try { ws.close(); } catch {} reject(new Error("WS ulanish timeout")); }, timeout);
+    ws.addEventListener("open", () => { clearTimeout(timer); resolve(ws); });
+    ws.addEventListener("error", () => { clearTimeout(timer); reject(new Error("WS ulanish xatosi")); });
+    ws.addEventListener("close", (ev) => { clearTimeout(timer); reject(new Error(`WS yopildi (kod ${ev.code})`)); });
+  });
 }
 
 async function test(module, name, fn) {
@@ -49,6 +70,9 @@ let chatId = "";
 let msgId = "";
 let postId = "";
 let callId = "";
+let ticketMain = "";
+let ticketB = "";
+let userAId = "";
 
 /* ---------------- yadro ---------------- */
 await test("core", "Health: barcha modullar", async () => {
@@ -96,11 +120,14 @@ await test("auth", "Sessiya (GET /api/auth)", async () => {
 });
 
 await test("auth", "Ikkinchi hisob (anon) — kontakt testi uchun", async () => {
+  cookieMain = cookie; // A sessiyasini saqlab qo'yamiz
   const s1 = await call("/api/auth", { method: "POST", body: { action: "send_code", phone: phoneB }, anon: true });
   const s2 = await call("/api/auth", { method: "POST", body: { action: "verify_code", phone: phoneB, code: s1.body?.code }, anon: true });
   const s3 = await call("/api/auth", { method: "POST", body: { action: "register", phone: phoneB, token: s2.body?.token, name: "QA Sinovchi B" }, anon: true });
   peerId = s3.body?.user?.id ?? "";
   peerPhone = phoneB;
+  cookieB = cookie; // B sessiyasi — WS 2-klient testi uchun
+  cookie = cookieMain;
   return { ok: Boolean(peerId), note: `@${s3.body?.user?.username ?? "?"}` };
 });
 
@@ -279,6 +306,7 @@ await test("calls", "TURN mandati", async () => {
 await test("calls", "Qo'ng'iroq seansi + signal maxfiyligi", async () => {
   const start = await call("/api/rtc/session", { method: "POST", body: { act: "start", peerId, kind: "video" } });
   callId = start.body?.callId ?? "";
+  ticketMain = start.body?.ticket ?? ""; // WS signallash chiptasi
   // suhbatdoshga mo'ljallangan offer → menga ko'rinmasligi kerak
   await call("/api/rtc/signal", { method: "POST", body: { callId, kind: "offer", to: peerId, payload: { sdp: { type: "offer", sdp: "qa" } } } });
   // umumiy (broadcast) ICE → ko'rinadi
@@ -333,6 +361,68 @@ await test("calls", "Reconnect (resync)", async () => {
   return { ok: body?.status === "active" && (body?.iceServers?.length ?? 0) > 0, note: `relay-only ${body?.iceServers?.length} server` };
 });
 
+/* ---------------- DO WebSocket signallash (yangi asosiy yo'l) ---------------- */
+await test("calls", "WS: suhbatdosh qabul qiladi → chipta beriladi", async () => {
+  const me = await call("/api/auth");
+  userAId = me.body?.user?.id ?? "";
+  const acc = await callAs(cookieB, "/api/rtc/session", { method: "POST", body: { act: "accept", callId } });
+  ticketB = acc.body?.ticket ?? "";
+  return { ok: Boolean(userAId) && Boolean(ticketB), note: `A ${userAId.slice(0, 8)} · B chipta ${ticketB ? "berildi" : "yo'q"}` };
+});
+
+await test("calls", "WS: buzilgan chipta 401 — ulanish rad", async () => {
+  const bad = `${Math.floor(Date.now() / 1000) + 300}.YALGON-IMZO-YALGON-IMZO`;
+  const url = `${WS_BASE}/api/rtc/ws?callId=${encodeURIComponent(callId)}&u=${encodeURIComponent(userAId)}&t=${encodeURIComponent(bad)}`;
+  let opened = false;
+  try { await wsConnect(url, { timeout: 6000 }); opened = true; } catch { /* kutilgan rad etish */ }
+  return { ok: !opened, note: opened ? "XATO: yolg'on chipta qabul qilindi" : "401 — DO'ga yo'l yo'q" };
+});
+
+await test("calls", "WS: room-state 2s ichida", async () => {
+  if (!ticketMain) return { ok: false, note: "chipta yo'q (RTC_TICKET_SECRET sozlanmaganmi?)" };
+  const url = `${WS_BASE}/api/rtc/ws?callId=${encodeURIComponent(callId)}&u=${encodeURIComponent(userAId)}&t=${encodeURIComponent(ticketMain)}`;
+  const ws = await wsConnect(url, { timeout: 3000 });
+  try {
+    const first = await new Promise((resolve, reject) => {
+      const t = setTimeout(() => reject(new Error("room-state kelmadi (2s)")), 2000);
+      ws.addEventListener("message", (ev) => {
+        try { const m = JSON.parse(String(ev.data)); if (m.kind === "room-state") { clearTimeout(t); resolve(m); } } catch {}
+      });
+    });
+    return { ok: Array.isArray(first.peers), note: `room-state · peers: ${(first.peers ?? []).length}` };
+  } finally {
+    try { ws.close(); } catch {}
+  }
+});
+
+await test("calls", "WS: 2 klient offer↔answer DO orqali", async () => {
+  if (!ticketMain || !ticketB) return { ok: false, note: "chiptalar yo'q" };
+  const urlA = `${WS_BASE}/api/rtc/ws?callId=${encodeURIComponent(callId)}&u=${encodeURIComponent(userAId)}&t=${encodeURIComponent(ticketMain)}`;
+  const urlB = `${WS_BASE}/api/rtc/ws?callId=${encodeURIComponent(callId)}&u=${encodeURIComponent(peerId)}&t=${encodeURIComponent(ticketB)}`;
+  const wsA = await wsConnect(urlA, { timeout: 3000 });
+  const wsB = await wsConnect(urlB, { timeout: 3000 });
+  try {
+    const gotAnswer = new Promise((resolve, reject) => {
+      const t = setTimeout(() => reject(new Error("answer kelmadi")), 3000);
+      wsA.addEventListener("message", (ev) => { try { const m = JSON.parse(String(ev.data)); if (m.kind === "answer") { clearTimeout(t); resolve(m); } } catch {} });
+    });
+    const gotOffer = new Promise((resolve, reject) => {
+      const t = setTimeout(() => reject(new Error("offer kelmadi")), 3000);
+      wsB.addEventListener("message", (ev) => { try { const m = JSON.parse(String(ev.data)); if (m.kind === "offer") { clearTimeout(t); resolve(m); } } catch {} });
+    });
+    const t0 = Date.now();
+    wsA.send(JSON.stringify({ kind: "offer", payload: { sdp: { type: "offer", sdp: "qa-offer" } }, to: peerId }));
+    await gotOffer; // DO A→B ~30ms
+    wsB.send(JSON.stringify({ kind: "answer", payload: { sdp: { type: "answer", sdp: "qa-answer" } }, to: userAId }));
+    await gotAnswer; // DO B→A
+    const ms = Date.now() - t0;
+    return { ok: ms < 500, note: `offer→answer ${ms}ms (eski HTTP polling 300-2000ms edi)` };
+  } finally {
+    try { wsA.close(); } catch {}
+    try { wsB.close(); } catch {}
+  }
+});
+
 await test("calls", "Qo'ng'iroqni tugatish", async () => {
   const { body } = await call("/api/rtc/session", { method: "POST", body: { act: "end", callId, reason: "qa", metrics: { rttMs: 20, lossPct: 0.2, kbps: 1300, fps: 30 } } });
   return { ok: body?.status === "ended", note: "sessiya yopildi" };
@@ -356,6 +446,7 @@ await test("vault", "Vault qulflangan — sir ochilmaydi", async () => {
 });
 
 await test("vault", "Ega kaliti → arxitektura + legacy hisobot", async () => {
+  if (!OWNER_KEY) return { ok: false, note: "OWNER_KEY muhitda o'rnatilmagan (lokal: OWNER_KEY=… node scripts/selftest.mjs)" };
   const r = await call("/api/vault", { method: "POST", body: { action: "unlock", key: OWNER_KEY } });
   const ok = r.body?.owner === true && (r.body?.architecture?.length ?? 0) >= 6 && Boolean(r.body?.legacy);
   if (ok) await call("/api/vault", { method: "POST", body: { action: "lock" } });
