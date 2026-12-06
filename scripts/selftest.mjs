@@ -6,7 +6,8 @@
  * Ishlatish: BASE_URL=https://app.50gram.uz node scripts/selftest.mjs
  */
 const BASE = process.env.BASE_URL || "http://127.0.0.1:3000";
-const OWNER_KEY = process.env.OWNER_KEY || "50gram-egasi-2026";
+// OWNER_KEY faqat muhitdan keladi — repoda kalit saqlanmaydi.
+const OWNER_KEY = process.env.OWNER_KEY ?? "";
 const results = [];
 let cookie = "";
 
