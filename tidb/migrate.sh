@@ -11,6 +11,10 @@ if [[ "${TIDB_DATABASE_URL}" == postgres* ]]; then
   echo "❌ TIDB_DATABASE_URL mysql:// bo'lishi kerak — TiDB postgres protokolini qo'llab-quvvatlamaydi." >&2
   exit 1
 fi
-echo "→ TiDB Cloud (MySQL protokoli): sxema tekshirilmoqda"
-npx drizzle-kit push --force
+echo "→ TiDB Cloud (MySQL protokoli): xavfsiz idempotent DDL"
+# drizzle-kit push --force O'RNIGA: faqat CREATE TABLE IF NOT EXISTS / CREATE INDEX
+# bayonlari (scripts/tidb-migrate-safe.mjs). DROP/ALTER/DELETE YO'Q — production
+# ma'lumotlari hech qachon kamaymaydi. Sxema farqlarini qo'lda ko'rish kerak bo'lsa:
+#   TIDB_DATABASE_URL='mysql://…' npx drizzle-kit push (force'siz, interaktiv)
+node scripts/tidb-migrate-safe.mjs
 echo "→ Sxema qo'llandi. Ledger jadvallari INSERT-only rejimida."
