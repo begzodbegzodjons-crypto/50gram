@@ -12,7 +12,10 @@ const g = globalThis as typeof globalThis & { __g50mysql?: Box };
 function init(): Box {
   if (!g.__g50mysql) {
     const url = process.env.TIDB_DATABASE_URL || process.env.DATABASE_URL;
-    if (!url) throw new Error("DATABASE_URL is required");
+    if (!url) throw new Error("TIDB_DATABASE_URL is not set");
+    if (url.startsWith("postgres")) {
+      throw new Error("TIDB_DATABASE_URL must use mysql:// — TiDB does not support the postgres protocol");
+    }
     const pool = mysql.createPool({
       uri: url,
       connectionLimit: Number(process.env.MYSQL_POOL_SIZE ?? 8),

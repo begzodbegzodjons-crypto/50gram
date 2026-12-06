@@ -29,4 +29,4 @@ Har deploy oldidan avtomatik:
 - `backups/schema-<timestamp>.sql` — to'liq sxema
 - `backups/data-<timestamp>.sql[.gz]` — users/messages/chats/posts/contacts/turn_nodes ma'lumotlari
 
-Tiklash: `psql "$TIDB_DSN" -f backups/data-<timestamp>.sql`
+Tiklash: `TIDB_DATABASE_URL='mysql://…' bash tidb/migrate.sh` (sxema) + `backups/data-<timestamp>.sql` dumplari

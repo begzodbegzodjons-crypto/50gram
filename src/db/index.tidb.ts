@@ -1,6 +1,6 @@
 /**
  * TiDB Cloud Serverless drayveri (Cloudflare Workers — HTTP). LAZY: build vaqtida ulanmaydi.
- * Eski 50gram'da isbotlangan qoidalar: TIDB_DATABASE_URL ustuvor, DATABASE_URL zaxira.
+ * Faqat MySQL wire protokoli: TIDB_DATABASE_URL ustuvor, DATABASE_URL zaxira.
  */
 import { connect } from "@tidbcloud/serverless";
 import { drizzle } from "drizzle-orm/tidb-serverless";
@@ -13,7 +13,10 @@ const g = globalThis as typeof globalThis & { __g50tidb?: Box };
 function init(): Box {
   if (!g.__g50tidb) {
     const url = process.env.TIDB_DATABASE_URL || process.env.DATABASE_URL;
-    if (!url) throw new Error("DATABASE_URL is required");
+    if (!url) throw new Error("TIDB_DATABASE_URL is not set");
+    if (url.startsWith("postgres")) {
+      throw new Error("TIDB_DATABASE_URL must use mysql:// — TiDB does not support the postgres protocol");
+    }
     const client = connect({ url });
     // schema turi dialekt almashtirilgandan keyin mos keladi (mysql varianti)
     const db = drizzle(client, { schema: schema as never, logger: false }) as unknown as Box["db"];
