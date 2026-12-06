@@ -1,5 +1,6 @@
 import { newId } from "@/lib/crypto";
 import { createHash, createHmac, randomUUID } from "node:crypto";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 /**
  * Cloudflare R2 (S3-mos) media ombori — SigV4 imzo bilan.
@@ -36,6 +37,44 @@ export function r2Config(): R2Config | null {
 
 const REGION = "auto";
 const SERVICE = "s3";
+
+/* ------------------------------------------------------------------
+ * MEDIA BINDING qatlami (R2 kalitlaridan mustaqil):
+ * Worker'da r2_buckets MEDIA binding orqali to'g'ridan-to'g'ri o'qish/yozish.
+ * Imzo yo'q, tezroq va R2 S3 kalitlarini rotatsiya qilishga to'sqin bo'lmaydi.
+ * ------------------------------------------------------------------ */
+
+type MediaObject = {
+  body: ReadableStream;
+  size: number;
+  contentType: string | null;
+};
+
+type MediaBucket = {
+  get(key: string): Promise<{ body: ReadableStream; size: number; httpMetadata?: { contentType?: string } } | null>;
+  put(key: string, value: ArrayBuffer | Uint8Array | ReadableStream | string, opts?: { httpMetadata?: { contentType?: string } }): Promise<unknown>;
+  head(key: string): Promise<{ size: number; httpMetadata?: { contentType?: string } } | null>;
+  list(opts?: { prefix?: string; limit?: number }): Promise<{ objects: { key: string; size: number }[]; truncated: boolean }>;
+};
+
+/** Workers'da MEDIA binding'ni qaytaradi (build'da / lokal dev'da null). */
+function mediaBinding(): MediaBucket | null {
+  try {
+    const env = (getCloudflareContext() as unknown as { env?: { MEDIA?: MediaBucket } } | null)?.env;
+    return env?.MEDIA ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Obyektni to'g'ridan-to'g'ri oqim sifatida o'qish (binding yo'q bo'lsa null). */
+export async function r2GetStream(key: string): Promise<MediaObject | null> {
+  const b = mediaBinding();
+  if (!b) return null;
+  const obj = await b.get(key);
+  if (!obj) return null;
+  return { body: obj.body, size: obj.size, contentType: obj.httpMetadata?.contentType ?? "application/octet-stream" };
+}
 
 function hmac(key: Buffer | string, data: string): Buffer {
   return createHmac("sha256", key).update(data).digest();
@@ -112,6 +151,11 @@ function signRequest(
 }
 
 export async function r2Put(key: string, body: Buffer, contentType: string) {
+  const b = mediaBinding();
+  if (b) {
+    await b.put(key, new Uint8Array(body), { httpMetadata: { contentType } });
+    return { key, etag: null, size: body.length, contentType };
+  }
   const cfg = r2Config();
   if (!cfg) throw new Error("R2 sozlanmagan (R2_ACCOUNT_ID / R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY)");
   const { url, headers } = signRequest(cfg, "PUT", `/${cfg.bucket}/${key}`, {}, body, {
@@ -124,6 +168,16 @@ export async function r2Put(key: string, body: Buffer, contentType: string) {
 }
 
 export async function r2List(prefix = "", maxKeys = 100) {
+  const b = mediaBinding();
+  if (b) {
+    const res = await b.list({ prefix, limit: maxKeys });
+    return {
+      keys: res.objects.map((o) => o.key),
+      sizes: res.objects.map((o) => o.size),
+      count: res.objects.length,
+      truncated: res.truncated,
+    };
+  }
   const cfg = r2Config();
   if (!cfg) throw new Error("R2 sozlanmagan");
   const query: Record<string, string> = { "list-type": "2", "max-keys": String(maxKeys) };
@@ -138,6 +192,11 @@ export async function r2List(prefix = "", maxKeys = 100) {
 }
 
 export async function r2Head(key: string) {
+  const b = mediaBinding();
+  if (b) {
+    const o = await b.head(key);
+    return { exists: Boolean(o), size: o?.size ?? 0, contentType: o?.httpMetadata?.contentType ?? null };
+  }
   const cfg = r2Config();
   if (!cfg) throw new Error("R2 sozlanmagan");
   const { url, headers } = signRequest(cfg, "HEAD", `/${cfg.bucket}/${key}`, {}, "");

@@ -27,18 +27,21 @@ function fileToBase64(file: File): Promise<string> {
 type Suggestion = UserLite & { hasChat?: boolean; isFollowing?: boolean };
 
 async function uploadMedia(f: File): Promise<string> {
-  const pres = await api<{ key: string; url: string; publicUrl: string }>(
-    `/api/media?presign=1&ct=${encodeURIComponent(f.type || "application/octet-stream")}&name=${encodeURIComponent(f.name || "file.bin")}`,
-  );
-  const up = await fetch(pres.url, { method: "PUT", headers: { "Content-Type": f.type || "application/octet-stream" }, body: f });
-  if (!up.ok) {
-    // presigned yo'l bermasa — Worker orqali zaxira yo'l
-    const fd = new FormData();
-    fd.append("file", f);
-    const r2 = await (await fetch("/api/media", { method: "POST", body: fd })).json() as { url: string };
-    return r2.url;
+  // 1) presign (to'g'ridan-to'g'ri R2) — imkon qadar; xatolik bo'lsa zaxira yo'l
+  try {
+    const pres = await api<{ key: string; url: string; publicUrl: string }>(
+      `/api/media?presign=1&ct=${encodeURIComponent(f.type || "application/octet-stream")}&name=${encodeURIComponent(f.name || "file.bin")}`,
+    );
+    const up = await fetch(pres.url, { method: "PUT", headers: { "Content-Type": f.type || "application/octet-stream" }, body: f });
+    if (up.ok) return pres.publicUrl;
+  } catch {
+    // presign mavjud emas — zaxira yo'lga o'tish
   }
-  return pres.publicUrl;
+  // 2) zaxira: Worker orqali yuklash
+  const fd = new FormData();
+  fd.append("file", f);
+  const r2 = await (await fetch("/api/media", { method: "POST", body: fd })).json() as { url: string };
+  return r2.url;
 }
 
 export function ChatsClient({ suggestions }: { suggestions?: Suggestion[] }) {

@@ -1,5 +1,5 @@
 import { requireUser } from "@/lib/auth";
-import { mediaKey, mediaUrlFor, R2_LIMITS, r2Config, r2Head, r2List, r2Put, r2SignedGet, r2SignedPut } from "@/lib/r2";
+import { mediaKey, mediaUrlFor, R2_LIMITS, r2Config, r2GetStream, r2Head, r2List, r2Put, r2SignedGet, r2SignedPut } from "@/lib/r2";
 import { appendBlock } from "@/lib/ledger";
 
 export const dynamic = "force-dynamic";
@@ -22,6 +22,14 @@ export async function GET(req: Request) {
   const key = url.searchParams.get("get");
   if (key) {
     if (key.includes("..") || key.startsWith("/")) return Response.json({ error: "kalit noto'g'ri" }, { status: 400 });
+    // Binding orqali to'g'ridan-to'g'ri oqim (R2 S3 kalitlaridan mustaqil)
+    const obj = await r2GetStream(key).catch(() => null);
+    if (obj) {
+      return new Response(obj.body, {
+        headers: { "content-type": obj.contentType ?? "application/octet-stream", "cache-control": "private, max-age=300" },
+      });
+    }
+    // Zaxira: imzolangan havolaga yo'naltirish (S3 kalitlar sozlangan bo'lsa)
     const signed = r2SignedGet(key, 900);
     return Response.redirect(signed, 302);
   }
