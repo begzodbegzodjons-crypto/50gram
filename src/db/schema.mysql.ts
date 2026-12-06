@@ -163,6 +163,7 @@ export const messages = mysqlTable(
     mediaUrl: varchar("media_url", { length: 1024 }),
     replyToId: varchar("reply_to_id", { length: 36 }),
     forwardedFrom: varchar("forwarded_from", { length: 160 }),
+    clientMessageId: varchar("client_message_id", { length: 80 }),
     views: int("views").notNull().default(0),
     edited: boolean("edited").notNull().default(false),
     deleted: boolean("deleted").notNull().default(false),
@@ -170,7 +171,7 @@ export const messages = mysqlTable(
     blockHash: varchar("block_hash", { length: 64 }),
     createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
   },
-  (t) => [index("ngx_messages_chat_idx").on(t.chatId, t.createdAt, t.id), index("ngx_messages_chat_id").on(t.chatId, t.id), index("ngx_messages_sender_idx").on(t.senderId, t.createdAt), index("ngx_messages_reply_idx").on(t.replyToId)],
+  (t) => [index("ngx_messages_chat_idx").on(t.chatId, t.createdAt, t.id), index("ngx_messages_chat_id").on(t.chatId, t.id), index("ngx_messages_sender_idx").on(t.senderId, t.createdAt), index("ngx_messages_reply_idx").on(t.replyToId), uniqueIndex("ngx_messages_client_dedupe").on(t.chatId, t.senderId, t.clientMessageId)],
 );
 
 export const reactions = mysqlTable(

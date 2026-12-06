@@ -47,6 +47,7 @@ if (buf.length) {
 const expectedColumns = [
   { table: "ng_chats", column: "last_message_id", ddl: "ALTER TABLE ng_chats ADD COLUMN last_message_id varchar(36) NULL" },
   { table: "ng_chats", column: "last_message_preview", ddl: "ALTER TABLE ng_chats ADD COLUMN last_message_preview varchar(200) NULL" },
+  { table: "ng_messages", column: "client_message_id", ddl: "ALTER TABLE ng_messages ADD COLUMN client_message_id varchar(80) NULL" },
 ];
 
 const conn = connect({ url });

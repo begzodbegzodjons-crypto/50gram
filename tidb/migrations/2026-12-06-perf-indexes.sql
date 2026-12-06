@@ -6,3 +6,4 @@ CREATE INDEX IF NOT EXISTS ngx_chats_type_created ON ng_chats (type, created_at)
 CREATE INDEX IF NOT EXISTS ngx_chats_owner_created ON ng_chats (owner_id, created_at);
 CREATE INDEX IF NOT EXISTS ngx_blocks_reverse ON ng_blocks (blocked_id, user_id);
 CREATE INDEX IF NOT EXISTS ngx_sessions_user_expires ON ng_sessions (user_id, expires_at);
+CREATE UNIQUE INDEX IF NOT EXISTS ngx_messages_client_dedupe ON ng_messages (chat_id, sender_id, client_message_id);

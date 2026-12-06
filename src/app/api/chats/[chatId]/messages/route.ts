@@ -6,7 +6,7 @@ import { newId } from "@/lib/crypto";
 import { fetchChatMessages } from "@/lib/dto";
 import { enqueueJob } from "@/lib/jobs";
 import { isBlockedBetween } from "@/lib/blocks";
-import { invalidate, invalidateChatCache } from "@/lib/dto";
+import { invalidate, invalidateChatCache, serializeMessages } from "@/lib/dto";
 import { createPerf, logRequestDone, timed } from "@/lib/observability";
 import { rateLimit, rateLimitedResponse } from "@/lib/ratelimit";
 
@@ -72,6 +72,7 @@ export async function POST(req: Request, ctx: Ctx) {
     replyToId?: string;
     forwardedFrom?: string;
     typing?: boolean;
+    clientMessageId?: string;
   };
 
   if (body.typing) {
@@ -132,6 +133,20 @@ export async function POST(req: Request, ctx: Ctx) {
     }
   }
 
+  // TASK 13: idempotency — mobil tarmoqlar retry qiladi; clientMessageId bilan dedupe
+  const clientMessageId = typeof body.clientMessageId === "string" && body.clientMessageId.length <= 80 ? body.clientMessageId : null;
+  if (clientMessageId) {
+    const existing = await db
+      .select()
+      .from(messages)
+      .where(and(eq(messages.chatId, chatId), eq(messages.senderId, user.id), eq(messages.clientMessageId, clientMessageId)))
+      .limit(1);
+    if (existing[0]) {
+      const [dto] = await serializeMessages(existing, user.id);
+      return perfRes(perf, Response.json({ message: dto, deduplicated: true, sealed: "queued" }));
+    }
+  }
+
   const msgId = newId();
 
   // RAUND 2: barcha yozuvlar PARALLEL (insert, chat update, ledger queue, bildirishnoma)
@@ -145,6 +160,7 @@ export async function POST(req: Request, ctx: Ctx) {
       mediaUrl: body.mediaUrl ?? null,
       replyToId: body.replyToId ?? null,
       forwardedFrom: body.forwardedFrom ?? null,
+      clientMessageId,
       createdAt: new Date(),
     }),
     db.update(chats).set({
