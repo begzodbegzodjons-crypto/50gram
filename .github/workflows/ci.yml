@@ -22,6 +22,8 @@ jobs:
         run: npx eslint . --max-warnings=999 || true
       - name: Typecheck
         run: npx tsc --noEmit --pretty false
+      - name: Spider Mesh unit tests (chunk crypto)
+        run: npm run test:spider
       - name: Build
         run: npm run build
       - name: OpenNext build (Workers bundle)
