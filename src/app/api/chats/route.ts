@@ -5,6 +5,7 @@ import { requireUser } from "@/lib/auth";
 import { fetchChats, invalidate, memo } from "@/lib/dto";
 import { appendBlock } from "@/lib/ledger";
 import { ensureChatExists } from "@/lib/legacy";
+import { suggestedUsers } from "@/lib/suggestions";
 import { createPerf, logRequestDone, timed } from "@/lib/observability";
 
 function perfRes(perf: ReturnType<typeof createPerf>, res: Response): Response {
@@ -26,12 +27,7 @@ export async function GET(req: Request) {
   const q = searchParams.get("q")?.trim();
 
   const suggestions = await timed(perf, "db.suggestions", () =>
-    db
-    .select({ u: users })
-    .from(users)
-    .where(sql`${users.id} <> ${user.id}`)
-    .orderBy(sql`RAND()`)
-    .limit(12));
+    suggestedUsers({ userId: user.id, limit: 12 }));
 
   const followRows = await timed(perf, "db.social", () => db.select().from(follows).where(eq(follows.followerId, user.id)));
   const following = new Set(followRows.map((f) => f.followingId));
@@ -43,19 +39,19 @@ export async function GET(req: Request) {
   const talked = new Set(peerRows.filter((p) => p.userId !== user.id).map((p) => p.userId));
 
   const filtered = suggestions
-    .filter((s) => (q ? s.u.username.includes(q.toLowerCase()) || s.u.name.toLowerCase().includes(q.toLowerCase()) : true))
+    .filter((s) => (q ? s.username.includes(q.toLowerCase()) || s.name.toLowerCase().includes(q.toLowerCase()) : true))
     .map((s) => ({
-      id: s.u.id,
-      username: s.u.username,
-      name: s.u.name,
-      avatarUrl: s.u.avatarUrl,
-      verified: s.u.verified,
-      premium: s.u.premium,
-      status: s.u.status,
-      bio: s.u.bio,
-      city: s.u.city,
-      isFollowing: following.has(s.u.id),
-      hasChat: talked.has(s.u.id),
+      id: s.id,
+      username: s.username,
+      name: s.name,
+      avatarUrl: s.avatarUrl,
+      verified: s.verified,
+      premium: s.premium,
+      status: s.status,
+      bio: s.bio,
+      city: s.city,
+      isFollowing: following.has(s.id),
+      hasChat: talked.has(s.id),
     }));
 
   const unreadTotal = list.reduce((a, c) => a + c.unread, 0);
