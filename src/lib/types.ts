@@ -123,6 +123,17 @@ export type BlockDTO = {
   sealedAt: string;
 };
 
+export type SpiderMeshSettings = {
+  /** Ishtirok — standart holatda O'CHIQ (master-prompt 5-bq: rozilik asosida). */
+  enabled: boolean;
+  /** 0 | 536870912 | 1073741824 | 2147483648 | 5368709120 */
+  quotaBytes: number;
+  wifiOnly: boolean;
+  chargingOnly: boolean;
+  /** Vaqtincha to'xtatish (tarmoqdan chiqmasdan). */
+  paused: boolean;
+};
+
 export type Settings = {
   theme: "midnight" | "carbon" | "daylight" | "aurora";
   accent: string;
@@ -147,6 +158,7 @@ export type Settings = {
   meshSync: boolean;
   chainSealing: boolean;
   twoFactor: boolean;
+  spiderMesh: SpiderMeshSettings;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -173,6 +185,7 @@ export const DEFAULT_SETTINGS: Settings = {
   meshSync: true,
   chainSealing: true,
   twoFactor: false,
+  spiderMesh: { enabled: false, quotaBytes: 0, wifiOnly: true, chargingOnly: true, paused: false },
 };
 
 export const ACCENTS = [
@@ -195,7 +208,9 @@ export const WALLPAPERS = [
 ];
 
 export function mergeSettings(raw: unknown): Settings {
-  return { ...DEFAULT_SETTINGS, ...((raw as Partial<Settings>) ?? {}) };
+  const base = { ...DEFAULT_SETTINGS, ...((raw as Partial<Settings>) ?? {}) };
+  // Ichki obyekt uchun ham defaultlarni tiklaymiz (eski foydalanuvchilar spiderMesh'siz)
+  return { ...base, spiderMesh: { ...DEFAULT_SETTINGS.spiderMesh, ...((raw as { spiderMesh?: Partial<SpiderMeshSettings> })?.spiderMesh ?? {}) } };
 }
 
 /** Lenta elementlari: e'lon/maqola/rasm postlari, story'lar va yangi profil rasmlari. */

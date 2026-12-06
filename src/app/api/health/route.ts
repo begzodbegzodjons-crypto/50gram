@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import { db } from "@/db";
 import { APP_VERSION, isolateDetailed, MODULES } from "@/modules/registry";
 import { flushBlockQueue, verifyChain } from "@/lib/ledger";
+import { spiderFlags } from "@/lib/spider/flags";
 import { withTimeout } from "@/lib/timeout";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 
@@ -52,6 +53,20 @@ async function check(id: string): Promise<Detail> {
       return { profiles: await count("users"), networkRows: await count("wm_network_meta") };
     case "vault":
       return { keyConfigured: Boolean(process.env.OWNER_KEY), owners: await countWhere("users", "owner = true") };
+    case "spiderMesh": {
+      // TASK 17: Spider Mesh xatosi global health'ni YIQITMAYDI (degraded hisobot)
+      const flags = spiderFlags();
+      const nodes = await count("ng_mesh_nodes");
+      const active = await countWhere("ng_mesh_nodes", "enabled = true and last_seen_at > date_sub(now(3), interval 5 minute)");
+      return {
+        enabled: flags.enabled,
+        peerDownloadsEnabled: flags.peerDownloadEnabled,
+        activeNodes: active,
+        registeredNodes: nodes,
+        underReplicatedObjects: 0,
+        fallbackRate: 0,
+      };
+    }
     default:
       return {};
   }

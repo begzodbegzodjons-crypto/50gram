@@ -303,6 +303,7 @@ export function SettingsClient({ sessions }: { sessions: SessionRow[] }) {
                   Ochish <Icon name="chevron" size={14} />
                 </Link>
               </div>
+              <SpiderMeshPanel settings={settings} update={update} />
             </>
           )}
 
@@ -526,5 +527,129 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
       <span className="mb-1.5 block text-[10.5px] font-bold uppercase tracking-[0.08em]" style={{ color: "var(--text-mute)" }}>{label}</span>
       {children}
     </label>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Spider Mesh — rozilik paneli (TASK 6, master-prompt)               */
+/* ------------------------------------------------------------------ */
+
+type MeshNodeRow = {
+  id: string;
+  deviceId: string;
+  platform: string;
+  enabled: boolean;
+  wifiOnly: boolean;
+  chargingOnly: boolean;
+  quotaBytes: number;
+  usedBytes: number;
+  reliabilityScore: number;
+  lastSeenAt: string | null;
+};
+
+const QUOTA_CHOICES: { bytes: number; label: string }[] = [
+  { bytes: 0, label: "O'chirilgan" },
+  { bytes: 536870912, label: "512 MB" },
+  { bytes: 1073741824, label: "1 GB" },
+  { bytes: 2147483648, label: "2 GB" },
+  { bytes: 5368709120, label: "5 GB" },
+];
+
+function fmtBytes(n: number): string {
+  if (n >= 1073741824) return `${(n / 1073741824).toFixed(1)} GB`;
+  if (n >= 1048576) return `${Math.round(n / 1048576)} MB`;
+  if (n >= 1024) return `${Math.round(n / 1024)} KB`;
+  return `${n} B`;
+}
+
+function SpiderMeshPanel({ settings, update }: { settings: Settings; update: (patch: Partial<Settings>) => void }) {
+  const sm = settings.spiderMesh;
+  const [nodes, setNodes] = useState<MeshNodeRow[]>([]);
+  const [meshSystemEnabled, setMeshSystemEnabled] = useState<boolean | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      const d = await api<{ nodes: MeshNodeRow[]; meshEnabled: boolean }>("/api/mesh/nodes");
+      setNodes(d.nodes ?? []);
+      setMeshSystemEnabled(d.meshEnabled);
+    } catch {
+      setNodes([]);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const setSm = (patch: Partial<Settings["spiderMesh"]>) => update({ spiderMesh: { ...sm, ...patch } });
+
+  const revoke = async (nodeId: string) => {
+    setBusy(true);
+    try {
+      await api(`/api/mesh/nodes/${nodeId}`, { method: "DELETE" });
+      setNodes((prev) => prev.filter((n) => n.id !== nodeId));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Panel
+      title="Spider Mesh"
+      hint="Ixtiyoriy shifrlangan kesh to'ri — standart holatda O'CHIQ. Blokcheyn emas: mining/token yo'q."
+    >
+      {meshSystemEnabled === false && (
+        <div className="mb-3 rounded-xl px-3 py-2 text-[11.5px]" style={{ background: "var(--surface-2)", color: "var(--text-dim)" }}>
+          Spider Mesh xizmatda hali umumiy o'chirilgan — sozlamalaringiz saqlanadi, tarmoq yoqilganda ishlaydi.
+        </div>
+      )}
+      <Row title="Spider Mesh'da ishtirok etish" hint="Standart holatda O'CHIQ — faqat roziligingiz bilan">
+        <Toggle checked={sm.enabled} onChange={(v) => setSm({ enabled: v })} />
+      </Row>
+      <Row title="Vaqtincha to'xtatish" hint="Sozlamalarni saqlab, uzatishni darhol to'xtatadi">
+        <Toggle checked={sm.paused} onChange={(v) => setSm({ paused: v })} />
+      </Row>
+      <Row title="Faqat Wi-Fi orqali" hint="Mobil trafik sarflanmaydi"><Toggle checked={sm.wifiOnly} onChange={(v) => setSm({ wifiOnly: v })} /></Row>
+      <Row title="Faqat quvvatlash paytida" hint="Batareya sarfini kamaytiradi"><Toggle checked={sm.chargingOnly} onChange={(v) => setSm({ chargingOnly: v })} /></Row>
+      <div className="py-3">
+        <p className="mb-2 text-[13px] font-semibold">Xotira ajratish</p>
+        <div className="flex flex-wrap gap-2">
+          {QUOTA_CHOICES.map((q) => (
+            <button
+              key={q.bytes}
+              onClick={() => setSm({ quotaBytes: q.bytes })}
+              className="rounded-xl border px-3 py-1.5 text-[12px] font-semibold"
+              style={{ borderColor: sm.quotaBytes === q.bytes ? "var(--accent)" : "var(--border)", background: sm.quotaBytes === q.bytes ? "color-mix(in srgb,var(--accent) 12%, transparent)" : "var(--surface-2)" }}
+            >
+              {q.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="rounded-xl px-3 py-2.5 text-[11.5px] leading-relaxed" style={{ background: "var(--surface-2)", color: "var(--text-dim)" }}>
+        Spider Mesh qurilmangizdagi ajratilgan joyda faqat shifrlangan media bo'laklarini saqlaydi. Qurilmangiz bu
+        bo'laklarning mazmunini o'qiy olmaydi. Istalgan payt tizimni o'chirishingiz yoki keshni tozalashingiz mumkin.
+      </div>
+      {nodes.length > 0 && (
+        <div className="space-y-2 pt-2">
+          {nodes.map((n) => (
+            <div key={n.id} className="flex items-center justify-between rounded-xl px-3 py-2" style={{ background: "var(--surface-2)" }}>
+              <div className="min-w-0">
+                <p className="truncate text-[12.5px] font-semibold">
+                  {n.platform} · {n.enabled ? "faol" : "o'chiq"}
+                </p>
+                <p className="text-[10.5px]" style={{ color: "var(--text-mute)" }}>
+                  kesh: {fmtBytes(n.usedBytes)} / {fmtBytes(n.quotaBytes)} · ishonchlilik: {n.reliabilityScore}/100
+                </p>
+              </div>
+              <button onClick={() => void revoke(n.id)} disabled={busy} className="btn !py-1.5 text-[11.5px]" style={{ color: "var(--danger, #ff5d73)" }}>
+                Tarmoqdan chiqish
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </Panel>
   );
 }

@@ -23,6 +23,7 @@ export type ModuleId =
   | "search"
   | "notifications"
   | "media"
+  | "spiderMesh"
   | "core";
 
 export type ModuleArea = "messenger" | "social" | "realtime" | "infrastructure" | "account";
@@ -42,6 +43,7 @@ export const MODULES: { id: ModuleId; name: string; area: ModuleArea; critical: 
   { id: "mesh", name: "Tarmoq holati", area: "infrastructure", critical: false },
   { id: "settings", name: "Sozlamalar", area: "account", critical: false },
   { id: "vault", name: "Ega paneli", area: "infrastructure", critical: false },
+  { id: "spiderMesh", name: "Spider Mesh (kesh to'ri)", area: "infrastructure", critical: false },
 ];
 
 export const MODULE_NAME: Record<ModuleId, string> = MODULES.reduce(
