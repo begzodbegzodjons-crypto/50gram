@@ -9,7 +9,11 @@ const BASE = process.env.BASE_URL || "http://127.0.0.1:3000";
 const WS_BASE = BASE.replace(/^http/, "ws");
 // OWNER_KEY faqat muhitdan keladi — repoda kalit saqlanmaydi.
 const OWNER_KEY = process.env.OWNER_KEY ?? "";
+// TiDB Serverless shared klaster burst throttling: testlar orasida kichik pauza
+// RP (Request Units) iste'molini tekislaydi — ketma-ket 500/to'qnashuvlar kamayadi.
+const PACE_MS = Number(process.env.SELFTEST_PACE_MS ?? 200);
 const results = [];
+const httpErrors = [];
 let cookie = "";
 let cookieMain = "";
 let cookieB = "";
@@ -20,6 +24,14 @@ async function call(path, { method = "GET", body, raw = false, anon = false } = 
     headers: { "Content-Type": "application/json", ...(!anon && cookie ? { cookie } : {}) },
     body: body ? JSON.stringify(body) : undefined,
   });
+  if (!res.ok && !raw) {
+    const text = await res.text().catch(() => "");
+    let j = null;
+    try { j = text ? JSON.parse(text) : null; } catch {}
+    if (httpErrors.length < 40) {
+      httpErrors.push(`${res.status} ${method} ${path} ${(j?.error ?? j?.detail ?? "").slice(0, 70)}`);
+    }
+  }
   if (!anon) {
     for (const c of res.headers.getSetCookie?.() ?? []) cookie = c.split(";")[0];
   }
@@ -56,6 +68,8 @@ async function test(module, name, fn) {
   } catch (e) {
     results.push({ module, name, ok: false, note: e.message, ms: Date.now() - t0 });
   }
+  // TiDB throttling pumpasi: har testdan keyin qisqa pauza (RP tekislanadi)
+  if (PACE_MS > 0) await new Promise((res) => setTimeout(res, PACE_MS));
 }
 
 const rndPhone = () => `+99890${String(Math.floor(Math.random() * 10000000)).padStart(7, "0")}`;
@@ -473,6 +487,10 @@ for (const r of results) {
 }
 console.log("─".repeat(80));
 console.log(`Natija: ${passed}/${results.length} muvaffaqiyatli`);
+if (httpErrors.length) {
+  console.log("\nHTTP xato javoblari (tashxis uchun):");
+  for (const e of httpErrors) console.log(` - ${e}`);
+}
 if (failed.length) {
   console.log("\nMuvaffaqiyatsiz:");
   for (const f of failed) console.log(` - ${f.module}/${f.name}: ${f.note}`);
