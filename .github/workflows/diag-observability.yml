@@ -1,0 +1,47 @@
+name: Diag — Workers Observability (vaqtinchalik)
+on:
+  workflow_dispatch: {}
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Query Workers observability for 1102 errors
+        env:
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          node -e '
+          const acc = process.env.CF_ACCOUNT_ID;
+          const tok = process.env.CF_API_TOKEN;
+          const since = new Date(Date.now() - 6 * 3600 * 1000).toISOString();
+          const until = new Date().toISOString();
+          const q = `query {
+            viewer {
+              accounts(filter: { accountTag: "${acc}" }) {
+                workersInvocationsAdaptive(
+                  filter: {
+                    datetime_geq: "${since}"
+                    datetime_leq: "${until}"
+                  }
+                  limit: 10000
+                ) {
+                  sum { requests errors }
+                  quantiles { cpuTimeMs }
+                  dimensions { status scriptName }
+                }
+              }
+            }
+          }`;
+          fetch("https://api.cloudflare.com/client/v4/graphql", {
+            method: "POST",
+            headers: { authorization: "Bearer " + tok, "content-type": "application/json" },
+            body: JSON.stringify({ query: q }),
+          }).then(r => r.json()).then(d => {
+            console.log(JSON.stringify(d, null, 2).slice(0, 4000));
+          }).catch(e => { console.error(e); process.exit(1); });
+          '
