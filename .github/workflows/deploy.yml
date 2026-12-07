@@ -218,8 +218,25 @@ jobs:
           sleep 20
           check || { echo "::warning::1-urinishda curl yiqildi — 30s kutib qayta urinadi"; sleep 30; check || true; }
           RC=0; judge || RC=$?
-          # 2 = haqiqiy DB outage — retry befoyda, qat'iy FAIL
-          [ "$RC" -eq 2 ] && exit 1
+          # 2 = DB probe o'chiq. 2026-12-07 (run 47793658344): yangi deploy'dan keyin
+          # FRESH isolate (uptimeSec=3) cold-start'da health.db 2500ms budgetdan oshadi
+          # ("TimeoutError: health.db timed out after 2500ms") — haqiqiy outage EMAS:
+          # 30 daqiqadan keyin xuddi shu worker 15/15 va db 517ms. Birinchi tekshiruvda
+          # qat'iy FAIL yolg'on ijobiy berdi. Endi: 45s kutib qayta tekshirish —
+          # faqat KETMA-KET 3 urinishda ham DB o'chiq bo'lsa haqiqiy outage sifatida
+          # qat'iy FAIL (haqiqiy TiDB outage baribir ushlanadi, faqat ~90s kechikish bilan).
+          TRIES=0
+          while [ "$RC" -eq 2 ] && [ "$TRIES" -lt 2 ]; do
+            TRIES=$((TRIES+1))
+            echo "::warning::DB probe muvaffaqiyatsiz (cold-start false-positive mumkin, qayta urinish $TRIES/2) — 45s kutib tekshiriladi"
+            sleep 45
+            check || true
+            RC=0; judge || RC=$?
+          done
+          if [ "$RC" -eq 2 ]; then
+            echo "::error::deps.db 3 urinishda ham o'chiq — haqiqiy DB outage"
+            exit 1
+          fi
           # 1 = modul darajasidagi transient (worker cold-start uptimeSec<5 yoki shared
           # TiDB throttling — 2026-12-07 empirik: auth/calls/media/mesh 90s ichida
           # tiklanadi). 40s kutib YAKUNIY tekshiruv; staging gate mantiqiga mos:
@@ -229,7 +246,13 @@ jobs:
             sleep 40
             check || true
             RC=0; judge || RC=$?
-            [ "$RC" -eq 2 ] && exit 1
+            if [ "$RC" -eq 2 ]; then
+              echo "::warning::DB probe faqat oxirgi tekshiruvda yiqildi — 45s kutib yakuniy urinish"
+              sleep 45
+              check || true
+              RC=0; judge || RC=$?
+              [ "$RC" -eq 2 ] && { echo "::error::deps.db o'chiq — haqiqiy DB outage"; exit 1; }
+            fi
             [ "$RC" -ne 0 ] && echo "::warning::modullar hali sekin — DB ulanishi OK, shared TiDB throttling (selftest va staging gate kabi kechiriladi)"
           fi
           exit 0
