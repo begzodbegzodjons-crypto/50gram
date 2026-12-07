@@ -67,7 +67,7 @@ export function VaultClient() {
           <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl" style={{ background: "color-mix(in srgb,var(--accent) 14%, transparent)", color: "var(--accent)" }}>
             <Icon name="lock" size={26} />
           </span>
-          <h1 className="mt-4 font-display text-xl font-bold">Maxfiy bo'lim</h1>
+          <h1 className="mt-4 font-display text-xl font-medium">Maxfiy bo'lim</h1>
           <p className="mt-1.5 text-sm" style={{ color: "var(--text-dim)" }}>
             {data?.hint ?? "Bu bo'lim faqat loyiha egasi uchun. Maxfiy kalitni kiriting."}
           </p>
@@ -97,7 +97,7 @@ export function VaultClient() {
     <div className="mx-auto max-w-6xl px-4 py-6 lg:px-6">
       <div className="mb-4 flex items-center gap-3 rounded-2xl border px-4 py-3" style={{ borderColor: "color-mix(in srgb,var(--danger) 40%, transparent)", background: "color-mix(in srgb,var(--danger) 8%, transparent)" }}>
         <Icon name="lock" size={18} style={{ color: "var(--danger)" }} />
-        <p className="text-xs font-semibold" style={{ color: "var(--danger)" }}>
+        <p className="text-xs font-medium" style={{ color: "var(--danger)" }}>
           MAXFIY · loyiha egasi paneli. Bu ma'lumotlarni hech kim bilan ulashmang va skrinshot qoldirmang.
         </p>
         <Link href="/app/diagnostics" className="btn ml-auto !py-1.5 text-xs">
@@ -109,7 +109,7 @@ export function VaultClient() {
       </div>
 
       <header className="mb-5">
-        <h1 className="font-display text-2xl font-bold">Vault — ichki arxitektura</h1>
+        <h1 className="font-display text-2xl font-medium">Vault — ichki arxitektura</h1>
         <p className="mt-1 text-sm" style={{ color: "var(--text-dim)" }}>
           Tizim qanday qurilgani, infratuzilma va media dvigateli tafsilotlari — faqat shu yerda.
         </p>
@@ -126,7 +126,7 @@ export function VaultClient() {
           <button
             key={k}
             onClick={() => setTab(k)}
-            className="flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-colors"
+            className="flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition-colors"
             style={tab === k ? { background: "var(--accent)", color: "var(--accent-ink)" } : { background: "var(--surface-2)", color: "var(--text-dim)" }}
           >
             <Icon name={icon} size={15} /> {label}
@@ -140,7 +140,7 @@ export function VaultClient() {
             <Icon name="database" size={19} />
           </span>
           <div className="min-w-50 flex-1">
-            <p className="text-sm font-bold">Legacy migratsiya (avvalgi baza)</p>
+            <p className="text-sm font-medium">Legacy migratsiya (avvalgi baza)</p>
             <p className="text-xs" style={{ color: "var(--text-dim)" }}>
               {data.legacy.migrated} foydalanuvchi ko'chirilgan · {data.legacy.messages} xabar · {data.legacy.chats} chat · {data.legacy.posts} post
             </p>
@@ -166,7 +166,7 @@ export function VaultClient() {
                 <span className="grid h-9 w-9 place-items-center rounded-xl" style={{ background: "var(--surface-2)", color: "var(--accent)" }}>
                   <Icon name={a.icon as IconName} size={17} />
                 </span>
-                <h3 className="text-base font-bold">{a.title}</h3>
+                <h3 className="text-base font-medium">{a.title}</h3>
                 {a.secret && <span className="chip ml-auto !text-xs" style={{ color: "var(--danger)", borderColor: "color-mix(in srgb,var(--danger) 35%, transparent)" }}>MAXFIY</span>}
               </div>
               <ul className="mt-3 space-y-2 text-xs" style={{ color: "var(--text-dim)" }}>
@@ -193,7 +193,7 @@ export function VaultClient() {
             ].map(([k, v]) => (
               <div key={String(k)} className="card px-4 py-3">
                 <p className="text-xs uppercase tracking-[0.09em]" style={{ color: "var(--text-mute)" }}>{k}</p>
-                <p className="font-display text-xl font-bold tabular-nums">{v}</p>
+                <p className="font-display text-xl font-medium tabular-nums">{v}</p>
               </div>
             ))}
           </div>
@@ -215,7 +215,7 @@ export function VaultClient() {
                     <td className="px-4 py-2.5">
                       {n.provider}{" "}
                       {n.mediaRole === "display-only" && (
-                        <span className="ml-1 rounded px-1.5 py-0.5 text-xs font-bold" style={{ background: "rgba(255,176,32,.16)", color: "var(--warning)" }} title="Bu tugun faqat vizualizatsiya — real media quvvati emas">VIZUAL</span>
+                        <span className="ml-1 rounded px-1.5 py-0.5 text-xs font-medium" style={{ background: "rgba(255,176,32,.16)", color: "var(--warning)" }} title="Bu tugun faqat vizualizatsiya — real media quvvati emas">VIZUAL</span>
                       )}
                     </td>
                     <td className="px-4 py-2.5 font-mono text-xs" style={{ color: "var(--text-dim)" }}>{n.shards.join(", ")}</td>
@@ -250,7 +250,7 @@ export function VaultClient() {
                     <td className="px-4 py-2.5">
                       {r.name}{" "}
                       {r.role === "display-only" && (
-                        <span className="ml-1 rounded px-1.5 py-0.5 text-xs font-bold" style={{ background: "rgba(255,176,32,.16)", color: "var(--warning)" }} title="Display-only: bu relay haqiqiy TURN host emas — ICE ro'yxatiga kirmaydi">VIZUAL</span>
+                        <span className="ml-1 rounded px-1.5 py-0.5 text-xs font-medium" style={{ background: "rgba(255,176,32,.16)", color: "var(--warning)" }} title="Display-only: bu relay haqiqiy TURN host emas — ICE ro'yxatiga kirmaydi">VIZUAL</span>
                       )}
                     </td>
                     <td className="px-4 py-2.5 font-mono text-xs" style={{ color: "var(--text-dim)" }}>{r.host}:{r.port}</td>
@@ -271,14 +271,14 @@ export function VaultClient() {
         <div className="grid gap-4 lg:grid-cols-[1fr_300px]">
           <div className="card overflow-hidden">
             <div className="flex items-center justify-between border-b px-4 py-3" style={{ borderColor: "var(--border)" }}>
-              <p className="text-sm font-bold">Blok zanjiri (ichki)</p>
+              <p className="text-sm font-medium">Blok zanjiri (ichki)</p>
               <span className="chip !text-xs">{data.integrity?.integrity}% yaxlit</span>
             </div>
             <div className="divide-y" style={{ borderColor: "var(--border)" }}>
               {data.blocks?.map((b) => (
                 <div key={b.height} className="px-4 py-2.5">
                   <div className="flex items-center gap-3">
-                    <span className="font-display text-xs font-bold">#{b.height}</span>
+                    <span className="font-display text-xs font-medium">#{b.height}</span>
                     <span className="chip !py-0 !text-xs">{b.shardId}</span>
                     <span className="ml-auto text-xs" style={{ color: "var(--text-mute)" }}>{b.nodeId} · {b.latencyMs}ms</span>
                   </div>
@@ -298,7 +298,7 @@ export function VaultClient() {
             ].map(([k, v]) => (
               <div key={String(k)} className="card px-4 py-3">
                 <p className="text-xs uppercase tracking-[0.09em]" style={{ color: "var(--text-mute)" }}>{k}</p>
-                <p className="font-display text-lg font-bold tabular-nums">{v}</p>
+                <p className="font-display text-lg font-medium tabular-nums">{v}</p>
               </div>
             ))}
           </div>
@@ -307,7 +307,7 @@ export function VaultClient() {
 
       {tab === "export" && (
         <div className="card p-5">
-          <h3 className="font-display text-base font-bold">Ichki hisobotni eksport qilish</h3>
+          <h3 className="font-display text-base font-medium">Ichki hisobotni eksport qilish</h3>
           <p className="mt-1 text-xs" style={{ color: "var(--text-dim)" }}>
             Arxitektura, tugunlar, relaylar va ledger holati — bitta JSON faylda. Fayl faqat sizda qolsin.
           </p>
@@ -332,7 +332,7 @@ export function VaultClient() {
             </button>
           </div>
           <div className="mt-5 rounded-xl p-4" style={{ background: "var(--surface-2)" }}>
-            <p className="text-xs font-bold">Ochiqlamaslik qoidalari</p>
+            <p className="text-xs font-medium">Ochiqlamaslik qoidalari</p>
             <ul className="mt-2 space-y-1.5 text-xs" style={{ color: "var(--text-dim)" }}>
               <li>· Foydalanuvchilarga faqat agregat holat raqamlari ko'rsatiladi.</li>
               <li>· Provayder, host, shard, hash va konsensus tafsilotlari API javoblaridan olib tashlangan.</li>

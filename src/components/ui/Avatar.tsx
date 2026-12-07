@@ -1,9 +1,9 @@
 "use client";
 
 import { Icon } from "@/components/icons";
-import { hueFrom, initials } from "@/lib/client";
+import { initials } from "@/lib/client";
 
-export type AvatarSize = 28 | 36 | 44 | 48 | 56 | 96;
+export type AvatarSize = 28 | 36 | 42 | 48 | 56 | 96;
 
 /* Razmerlar: 28 | 36 | 44 | 56 | 96; onlayn nuqta; bosh harflar zaxirasi */
 export function Avatar({
@@ -23,7 +23,6 @@ export function Avatar({
   onClick?: () => void;
   className?: string;
 }) {
-  const hue = hueFrom(name);
   const Wrapper = onClick ? "button" : "div";
   const dot = Math.max(10, Math.round(size * 0.26));
   return (
@@ -37,16 +36,16 @@ export function Avatar({
         <img src={src} alt={name} width={size} height={size} className="h-full w-full rounded-full object-cover" loading="lazy" />
       ) : (
         <span
-          className="grid h-full w-full place-items-center rounded-full font-semibold text-white"
-          style={{ fontSize: Math.round(size * 0.38), background: `linear-gradient(140deg, hsl(${hue} 62% 42%), hsl(${(hue + 48) % 360} 64% 30%))` }}
+          className="grid h-full w-full place-items-center rounded-full bg-surface-2 font-medium text-text-2"
+          style={{ fontSize: Math.round(size * 0.36) }}
         >
           {initials(name)}
         </span>
       )}
       {online && (
         <span
-          className="absolute bottom-0 right-0 rounded-full border-2 border-surface bg-online"
-          style={{ width: dot, height: dot }}
+          className="absolute bottom-0 right-0 rounded-full border-2 bg-online"
+          style={{ width: 10, height: 10, borderColor: "var(--bg)" }}
         />
       )}
       {verified && (

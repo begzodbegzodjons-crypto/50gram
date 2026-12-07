@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Avatar, Modal, useApp } from "@/components/providers";
+import { IconButton } from "@/components/ui/IconButton";
 import { Icon } from "@/components/icons";
 import { api, formatCount, timeAgo } from "@/lib/client";
 import { StoryViewer } from "@/components/FeedClient";
@@ -46,7 +47,7 @@ async function uploadMedia(f: File): Promise<string> {
 
 export function LentaClient({ initial }: { initial: LentaItem[] }) {
   const router = useRouter();
-  const { user, toast, settings } = useApp();
+  const { user, toast, settings, openSearch } = useApp();
   const [items, setItems] = useState<LentaItem[]>(initial);
   const [composer, setComposer] = useState(false);
   const [kind, setKind] = useState("announcement");
@@ -166,13 +167,14 @@ export function LentaClient({ initial }: { initial: LentaItem[] }) {
     setOpenIds((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
   return (
-    <div className="mx-auto w-full max-w-165 px-3 py-4 sm:px-4">
+    <div className="relative mx-auto w-full max-w-165 px-3 py-4 sm:px-4">
       {/* Sarlavha + tez yozish */}
       <header className="mb-3 flex items-center gap-3">
         <div className="min-w-0 flex-1">
-          <h1 className="font-display text-xl font-bold leading-tight">Lenta</h1>
-          <p className="truncate text-xs" style={{ color: "var(--text-dim)" }}>E'lonlar, maqolalar, rasmlar va story'lar — barchasi bir oqimda</p>
+          <h1 className="t-title leading-tight">Lenta</h1>
+          <p className="truncate t-label text-text-2">E'lonlar, maqolalar, rasmlar va story'lar — barchasi bir oqimda</p>
         </div>
+        <IconButton icon="search" label="Qidirish" onClick={openSearch} />
         <button onClick={() => setComposer(true)} className="btn btn-primary shrink-0 !px-3.5 !py-2 text-xs">
           <Icon name="plus" size={15} /> Yozish
         </button>
@@ -226,7 +228,7 @@ export function LentaClient({ initial }: { initial: LentaItem[] }) {
               <header className="flex items-center gap-2.5 px-3 pt-3">
                 <Avatar name={p.author.name} src={p.author.avatarUrl} size={34} verified={p.author.verified} onClick={() => router.push(`/app/u/${p.author.username}`)} />
                 <div className="min-w-0 flex-1">
-                  <p className="flex items-center gap-1 truncate text-xs font-bold leading-tight">
+                  <p className="flex items-center gap-1 truncate text-xs font-medium leading-tight">
                     <button onClick={() => router.push(`/app/u/${p.author.username}`)} className="truncate hover:underline">{p.author.name}</button>
                     {p.author.premium && <Icon name="sparkle" size={10} style={{ color: "var(--warning)" }} />}
                   </p>
@@ -245,17 +247,17 @@ export function LentaClient({ initial }: { initial: LentaItem[] }) {
               </header>
 
               <div className="px-3 pb-1 pt-2">
-                {p.title && <h2 className="font-display text-base font-bold leading-snug">{p.title}</h2>}
+                {p.title && <h2 className="font-display text-base font-medium leading-snug">{p.title}</h2>}
                 {p.text && (
                   <p className={`mt-1 whitespace-pre-wrap text-sm leading-relaxed ${p.kind === "article" ? "text-justify" : ""}`} style={{ color: "var(--text)" }}>
                     {long && !isOpen ? `${p.text.slice(0, 240).trimEnd()}…` : p.text}{" "}
                     {p.hashtags.slice(0, 4).map((h) => (
-                      <span key={h} className="font-semibold" style={{ color: "var(--accent)" }}>#{h} </span>
+                      <span key={h} className="font-medium" style={{ color: "var(--accent)" }}>#{h} </span>
                     ))}
                   </p>
                 )}
                 {long && (
-                  <button onClick={() => toggleOpen(p.id)} className="mt-1 text-xs font-bold" style={{ color: "var(--accent)" }}>
+                  <button onClick={() => toggleOpen(p.id)} className="mt-1 text-xs font-medium" style={{ color: "var(--accent)" }}>
                     {isOpen ? "Yig'ish ↑" : "Batafsil o'qish ↓"}
                   </button>
                 )}
@@ -280,7 +282,7 @@ export function LentaClient({ initial }: { initial: LentaItem[] }) {
                 {p.reactions.length > 0 && (
                   <span className="ml-auto flex items-center gap-1">
                     {p.reactions.slice(0, 5).map((r) => (
-                      <button key={r.emoji} onClick={() => react(p, r.emoji)} className="rounded-full px-1.5 py-0 text-xs font-semibold transition-transform hover:scale-110" style={{ background: r.mine ? "color-mix(in srgb,var(--accent) 20%, transparent)" : "var(--surface-2)", color: r.mine ? "var(--accent)" : "var(--text-dim)" }}>
+                      <button key={r.emoji} onClick={() => react(p, r.emoji)} className="rounded-full px-1.5 py-0 text-xs font-medium transition-transform hover:scale-110" style={{ background: r.mine ? "color-mix(in srgb,var(--accent) 20%, transparent)" : "var(--surface-2)", color: r.mine ? "var(--accent)" : "var(--text-dim)" }}>
                         {r.emoji} {r.count}
                       </button>
                     ))}
@@ -329,7 +331,7 @@ export function LentaClient({ initial }: { initial: LentaItem[] }) {
                     </p>
                   ))}
                   {p.commentsCount > 2 && (
-                    <button onClick={() => setCommentsFor(p)} className="text-xs font-semibold" style={{ color: "var(--text-mute)" }}>
+                    <button onClick={() => setCommentsFor(p)} className="text-xs font-medium" style={{ color: "var(--text-mute)" }}>
                       Barcha {p.commentsCount} izoh
                     </button>
                   )}
@@ -341,7 +343,7 @@ export function LentaClient({ initial }: { initial: LentaItem[] }) {
 
         {!posts.length && (
           <div className="card p-8 text-center">
-            <p className="text-sm font-bold">Lentada hozircha hech narsa yo'q</p>
+            <p className="text-sm font-medium">Lentada hozircha hech narsa yo'q</p>
             <p className="mt-1 text-xs" style={{ color: "var(--text-dim)" }}>Birinchi e'lon yoki maqolani siz yozing.</p>
             <button onClick={() => setComposer(true)} className="btn btn-primary mt-3 !py-2 text-xs">
               <Icon name="plus" size={15} /> Yozish
@@ -360,7 +362,7 @@ export function LentaClient({ initial }: { initial: LentaItem[] }) {
                 <div key={c.id} className="flex gap-2.5">
                   <Avatar name={c.user.name} src={c.user.avatarUrl} size={28} />
                   <div className="min-w-0 flex-1 rounded-2xl px-3 py-2" style={{ background: "var(--surface-2)" }}>
-                    <p className="text-xs font-bold">{c.user.name}</p>
+                    <p className="text-xs font-medium">{c.user.name}</p>
                     <p className="text-xs leading-snug">{c.body}</p>
                     <p className="mt-0.5 text-xs" style={{ color: "var(--text-mute)" }}>{timeAgo(c.createdAt)}</p>
                   </div>
@@ -383,7 +385,7 @@ export function LentaClient({ initial }: { initial: LentaItem[] }) {
           <div className="grid grid-cols-2 gap-2">
             {KINDS.map((k) => (
               <button key={k.id} onClick={() => setKind(k.id)} className="rounded-xl px-3 py-2 text-left transition-colors" style={kind === k.id ? { background: "color-mix(in srgb,var(--accent) 12%, transparent)", border: "1px solid var(--accent)" } : { background: "var(--surface-2)", border: "1px solid var(--border)" }}>
-                <span className="flex items-center gap-1.5 text-xs font-bold">
+                <span className="flex items-center gap-1.5 text-xs font-medium">
                   <Icon name={k.icon} size={13} style={{ color: "var(--accent)" }} /> {k.label}
                 </span>
                 <span className="mt-0.5 block text-xs" style={{ color: "var(--text-mute)" }}>{k.hint}</span>

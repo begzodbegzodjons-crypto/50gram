@@ -143,7 +143,7 @@ export type Settings = {
   motion: boolean;
   wallpaper: string;
   bubbleStyle: "rounded" | "sharp" | "soft";
-  language: "uz" | "ru" | "en";
+  language: "uz" | "uzc" | "ru" | "en";
   enterToSend: boolean;
   readReceipts: boolean;
   typingIndicator: boolean;
@@ -163,7 +163,7 @@ export type Settings = {
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: "midnight",
-  accent: "#1F9D5C",
+  accent: "#00A884",
   density: "cozy",
   fontScale: 100,
   glass: true,
@@ -189,12 +189,12 @@ export const DEFAULT_SETTINGS: Settings = {
 };
 
 export const ACCENTS = [
-  { id: "turfir", value: "#14c8a0", label: "Turfir" },
+  { id: "yashil", value: "#00A884", label: "Yashil" },
   { id: "lal", value: "#ff5d73", label: "Lol" },
   { id: "zangori", value: "#3d8bff", label: "Zangori" },
   { id: "oltin", value: "#ffb020", label: "Oltin" },
   { id: "binafsha", value: "#a06bff", label: "Binafsha" },
-  { id: "yashil", value: "#4ade80", label: "Yashil" },
+  { id: "yorug", value: "#4ade80", label: "Yorug' yashil" },
   { id: "moviy", value: "#22d3ee", label: "Moviy" },
   { id: "qizil", value: "#f97316", label: "Za'faron" },
 ];

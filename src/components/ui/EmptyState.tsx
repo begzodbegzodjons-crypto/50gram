@@ -17,11 +17,11 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center justify-center gap-3 px-6 py-16 text-center">
-      <span className="grid h-14 w-14 place-items-center rounded-lg bg-surface-2 text-brand">
+      <span className="grid h-14 w-14 place-items-center rounded-lg bg-surface-2 text-text-3">
         <Icon name={icon} size={24} />
       </span>
       <div>
-        <p className="text-lg font-semibold">{title}</p>
+        <p className="text-lg font-medium">{title}</p>
         {hint && <p className="mt-1 max-w-sm text-sm text-text-2">{hint}</p>}
       </div>
       {action}

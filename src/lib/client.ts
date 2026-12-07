@@ -27,9 +27,9 @@ export function timeAgo(input: string | Date | null): string {
   return new Date(input).toLocaleDateString("uz-UZ", { day: "2-digit", month: "short" });
 }
 
-export function clockTime(input: string | Date | null): string {
+export function clockTime(input: string | Date | null, locale?: string): string {
   if (!input) return "";
-  return new Date(input).toLocaleTimeString("uz-UZ", { hour: "2-digit", minute: "2-digit" });
+  return new Date(input).toLocaleTimeString(locale || "uz-Latn-UZ", { hour: "2-digit", minute: "2-digit" });
 }
 
 export function dayLabel(input: string | Date): string {

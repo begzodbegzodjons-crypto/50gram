@@ -4,11 +4,21 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
+import { Avatar } from "@/components/ui/Avatar";
 import { api } from "@/lib/client";
 
 type Step = "phone" | "code" | "profile";
 
 const CITIES = ["Toshkent", "Samarqand", "Buxoro", "Nukus", "Farg'ona", "Urganch", "Qarshi", "Termiz", "Andijon", "Navoiy", "Namangan", "Jizzax"];
+
+async function uploadAvatar(f: File): Promise<string> {
+  const pres = await api<{ key: string; url: string; publicUrl: string }>(
+    `/api/media?presign=1&ct=${encodeURIComponent(f.type || "image/jpeg")}&name=${encodeURIComponent(f.name || "avatar.jpg")}`,
+  );
+  const up = await fetch(pres.url, { method: "PUT", headers: { "Content-Type": f.type || "image/jpeg" }, body: f });
+  if (!up.ok) throw new Error("Yuklanmadi");
+  return pres.publicUrl;
+}
 
 export function AuthCard({ mode }: { mode: "login" | "register" }) {
   const router = useRouter();
@@ -22,6 +32,7 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
   const [name, setName] = useState("");
   const [username, setUsername] = useState("");
   const [city, setCity] = useState("Toshkent");
+  const [avatar, setAvatar] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [left, setLeft] = useState(300);
@@ -33,13 +44,19 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
   useEffect(() => {
     if (step !== "code") return;
     setLeft(300);
-    setResendIn(30);
+    setResendIn(60);
     const t = setInterval(() => {
       setLeft((v) => (v > 0 ? v - 1 : 0));
       setResendIn((v) => (v > 0 ? v - 1 : 0));
     }, 1000);
     return () => clearInterval(t);
   }, [step, devCode]);
+
+  /* TASK 9 — kod to'liq kirilganda avtomatik tasdiqlanadi */
+  useEffect(() => {
+    if (step === "code" && code.length === 6 && !busy) void verify();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [code, step]);
 
   const setDigit = (i: number, v: string) => {
     const clean = v.replace(/\D/g, "");
@@ -106,6 +123,9 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
     setError(null);
     try {
       await api("/api/auth", { method: "POST", body: { action: "register", phone, token, name, username, city } });
+      if (avatar) {
+        await api("/api/settings", { method: "PATCH", body: { avatarUrl: avatar } }).catch(() => undefined);
+      }
       router.push("/app/chats");
       router.refresh();
     } catch (e) {
@@ -122,7 +142,7 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
       <Link href="/" className="mb-6 flex items-center gap-2.5">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logo-50gram.png" alt="50gram" width={44} height={44} className="h-11 w-11 rounded-md object-cover" />
-        <span className="font-display text-xl font-bold">
+        <span className="font-display text-xl font-medium">
           gram<span style={{ color: "var(--accent)" }}>.</span>
         </span>
       </Link>
@@ -135,7 +155,7 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
           return (
             <div key={s} className="flex flex-1 items-center gap-2">
               <span
-                className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-bold"
+                className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-medium"
                 style={{ background: done ? "var(--accent)" : active ? "color-mix(in srgb,var(--accent) 22%, transparent)" : "var(--surface-2)", color: done ? "var(--accent-ink)" : active ? "var(--accent)" : "var(--text-mute)" }}
               >
                 {done ? <Icon name="check" size={12} /> : i + 1}
@@ -148,17 +168,17 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
 
       {step === "phone" && (
         <>
-          <h1 className="text-2xl font-bold">{mode === "register" ? "Ro'yxatdan o'tish" : "Kirish"}</h1>
+          <h1 className="text-2xl font-medium">{mode === "register" ? "Ro'yxatdan o'tish" : "Kirish"}</h1>
           <p className="mt-1.5 text-sm" style={{ color: "var(--text-dim)" }}>
             Telefon raqamingizni kiriting — tasdiqlash kodi yuboriladi. Raqam allaqachon ro'yxatdan o'tgan bo'lsa, avtomatik kirasiz.
           </p>
 
           <div className="mt-6">
-            <span className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.08em]" style={{ color: "var(--text-mute)" }}>
+            <span className="mb-1.5 flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.08em]" style={{ color: "var(--text-mute)" }}>
               <Icon name="phone" size={12} /> Telefon raqam
             </span>
             <div className="flex gap-2">
-              <span className="grid h-11 shrink-0 place-items-center rounded-xl px-3 text-sm font-bold" style={{ background: "var(--surface-2)", border: "1px solid var(--border)" }}>
+              <span className="grid h-11 shrink-0 place-items-center rounded-xl px-3 text-sm font-medium" style={{ background: "var(--surface-2)", border: "1px solid var(--border)" }}>
                 🇺🇿 +998
               </span>
               <input
@@ -190,14 +210,14 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
           <button onClick={() => setStep("phone")} className="btn btn-ghost mb-3 !px-2 !py-1 text-xs" style={{ color: "var(--text-dim)" }}>
             <Icon name="arrowLeft" size={14} /> Raqamni o'zgartirish
           </button>
-          <h1 className="text-2xl font-bold">Kodni kiriting</h1>
+          <h1 className="text-2xl font-medium">Kodni kiriting</h1>
           <p className="mt-1.5 text-sm" style={{ color: "var(--text-dim)" }}>
             <b style={{ color: "var(--text)" }}>{phonePretty}</b> raqami uchun 6 xonali tasdiqlash kodi ·{" "}
-            <span className="font-semibold" style={{ color: "var(--accent)" }}>ilova ichida</span>
+            <span className="font-medium" style={{ color: "var(--accent)" }}>ilova ichida</span>
           </p>
 
-          {/* ILOVA ICHIDAGI TASDIQLASH KODI — qizil, katta */}
-          {devCode && (
+          {/* Tasdiqlash kodi ekranda FAQAT development muhitida ko'rinadi (TASK 9) */}
+          {devCode && process.env.NODE_ENV !== "production" && (
             <div
               className="pop mt-5 overflow-hidden rounded-2xl border-2"
               style={{ borderColor: "var(--danger)", background: "linear-gradient(180deg, rgba(255,45,85,.12), rgba(255,45,85,.04))" }}
@@ -206,15 +226,15 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
                 <span className="grid h-6 w-6 place-items-center rounded-md" style={{ background: "var(--danger)", color: "var(--on-media)" }}>
                   <Icon name="send" size={12} />
                 </span>
-                <span className="min-w-0 flex-1 truncate text-xs font-bold uppercase leading-tight tracking-[0.08em]" style={{ color: "var(--danger)" }}>
+                <span className="min-w-0 flex-1 truncate text-xs font-medium uppercase leading-tight tracking-[0.08em]" style={{ color: "var(--danger)" }}>
                   50gram · tasdiqlash kodi
                 </span>
                 <span className="hidden shrink-0 text-xs min-[400px]:block" style={{ color: "var(--text-mute)" }}>ilova ichida</span>
               </div>
               <div className="px-3 py-4 text-center sm:px-4 sm:py-5">
-                <p className="text-xs font-semibold" style={{ color: "var(--text-dim)" }}>Tasdiqlash kodi</p>
+                <p className="text-xs font-medium" style={{ color: "var(--text-dim)" }}>Tasdiqlash kodi</p>
                 <div
-                  className="mt-1 flex w-full select-all items-center justify-center font-display font-bold leading-none"
+                  className="mt-1 flex w-full select-all items-center justify-center font-display font-medium leading-none"
                   style={{ color: "var(--danger)", fontSize: "clamp(2rem, 12.5vw, 3.4rem)", textShadow: "0 0 34px rgba(255,45,85,.35)", gap: "0.06em" }}
                   aria-label={`Tasdiqlash kodi ${devCode}`}
                 >
@@ -256,7 +276,7 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
                 inputMode="numeric"
                 maxLength={6}
                 aria-label={`${i + 1}-raqam`}
-                className="h-12 min-w-0 flex-1 rounded-xl border text-center font-display text-xl font-bold outline-none transition-all focus:scale-[1.04] sm:h-14 sm:text-2xl"
+                className="h-12 min-w-0 flex-1 rounded-xl border text-center font-display text-xl font-medium outline-none transition-all focus:scale-[1.04] sm:h-14 sm:text-2xl"
                 style={{
                   borderColor: d.trim() ? "var(--accent)" : "var(--border)",
                   background: "var(--surface-2)",
@@ -276,7 +296,7 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
 
           <div className="mt-3 flex items-center justify-between text-xs">
             <span style={{ color: "var(--text-mute)" }}>Kod kelmadimi?</span>
-            <button onClick={sendCode} disabled={busy || resendIn > 0} className="font-bold disabled:opacity-45" style={{ color: "var(--accent)" }}>
+            <button onClick={sendCode} disabled={busy || resendIn > 0} className="font-medium disabled:opacity-45" style={{ color: "var(--accent)" }}>
               {resendIn > 0 ? `${resendIn}s dan so'ng qayta` : "Qayta yuborish"}
             </button>
           </div>
@@ -285,21 +305,21 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
 
       {step === "profile" && (
         <>
-          <h1 className="text-2xl font-bold">Profilni to'ldiring</h1>
+          <h1 className="text-2xl font-medium">Profilni to'ldiring</h1>
           <p className="mt-1.5 text-sm" style={{ color: "var(--text-dim)" }}>
             Raqam tasdiqlandi ✅ Endi ism va familiyangizni kiriting — kontaktlardagi do'stlaringiz sizni topadi.
           </p>
 
           <div className="mt-5 space-y-3.5">
             <label className="block">
-              <span className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.08em]" style={{ color: "var(--text-mute)" }}>
+              <span className="mb-1.5 flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.08em]" style={{ color: "var(--text-mute)" }}>
                 <Icon name="users" size={12} /> Ism va familiya
               </span>
               <input className="input text-base" value={name} onChange={(e) => setName(e.target.value)} placeholder="Aziza Karimova" autoFocus />
             </label>
 
             <label className="block">
-              <span className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.08em]" style={{ color: "var(--text-mute)" }}>
+              <span className="mb-1.5 flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.08em]" style={{ color: "var(--text-mute)" }}>
                 <Icon name="hash" size={12} /> Login (ixtiyoriy)
               </span>
               <div className="flex items-center gap-2">
@@ -313,8 +333,38 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
               </div>
             </label>
 
+            <div className="flex items-center gap-4">
+              <Avatar name={name || "?"} src={avatar} size={56} />
+              <div className="min-w-0 flex-1">
+                <p className="t-label text-text-2">Profil rasmi (ixtiyoriy)</p>
+                <div className="mt-1 flex items-center gap-3">
+                  <label className="cursor-pointer t-label font-medium text-brand">
+                    Rasm tanlash
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={async (e) => {
+                        const f = e.target.files?.[0];
+                        e.target.value = "";
+                        if (!f) return;
+                        try {
+                          setAvatar(await uploadAvatar(f));
+                        } catch {
+                          setError("Rasm yuklanmadi");
+                        }
+                      }}
+                    />
+                  </label>
+                  <button type="button" onClick={register} className="t-label text-text-3">
+                    Keyinroq
+                  </button>
+                </div>
+              </div>
+            </div>
+
             <div>
-              <span className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.08em]" style={{ color: "var(--text-mute)" }}>
+              <span className="mb-1.5 flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.08em]" style={{ color: "var(--text-mute)" }}>
                 <Icon name="map" size={12} /> Shahar
               </span>
               <div className="no-bar flex gap-1.5 overflow-x-auto pb-1">
@@ -322,7 +372,7 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
                   <button
                     key={c}
                     onClick={() => setCity(c)}
-                    className="shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors"
+                    className="shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition-colors"
                     style={city === c ? { background: "var(--accent)", color: "var(--accent-ink)" } : { background: "var(--surface-2)", color: "var(--text-dim)" }}
                   >
                     {c}

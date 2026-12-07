@@ -153,7 +153,7 @@ export function MeshWeb({
                   fontSize="2.1"
                   fill="var(--text-dim)"
                   opacity={isActive ? 1 : 0.62}
-                  style={{ fontFamily: "var(--font-ui)", fontWeight: 600 }}
+                  style={{ fontFamily: "var(--font-ui)", fontWeight: 500 }}
                 >
                   {n.city}
                 </text>
@@ -171,7 +171,7 @@ export function MeshWeb({
             top: `calc(${active.y * 100}% - 22px)`,
           }}
         >
-          <p className="font-display text-sm font-bold">{active.city}</p>
+          <p className="font-display text-sm font-medium">{active.city}</p>
           <p style={{ color: "var(--text-mute)" }}>{active.name}</p>
           <div className="mt-1.5 flex flex-wrap gap-1">
             <span className="chip !py-0.5 !text-xs" style={{ color: PROVIDER_COLOR[active.provider] }}>

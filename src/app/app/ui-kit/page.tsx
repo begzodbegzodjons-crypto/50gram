@@ -1,5 +1,8 @@
 import { getCurrentUser } from "@/lib/auth";
-import UIKitClient from "@/components/UIKitClient";
+import dynamicImports from "next/dynamic";
+
+/* TASK 14 — UI kit bundle'dan tashqarida */
+const UIKitClient = dynamicImports(() => import("@/components/UIKitClient"));
 
 export const dynamic = "force-dynamic";
 

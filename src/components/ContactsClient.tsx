@@ -151,7 +151,7 @@ export function ContactsClient({ initial }: { initial: { contacts: ContactRow[];
     <div className="mx-auto max-w-5xl px-4 py-6 lg:px-6">
       <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-bold">Kontaktlar</h1>
+          <h1 className="font-display text-2xl font-medium">Kontaktlar</h1>
           <p className="mt-1 text-sm" style={{ color: "var(--text-dim)" }}>
             Telefon kitobingizni yuklang — dasturda ro'yxatdan o'tganlar avtomatik topiladi, darhol yozish va qo'ng'iroq qilish mumkin.
           </p>
@@ -169,14 +169,14 @@ export function ContactsClient({ initial }: { initial: { contacts: ContactRow[];
         ].map(([k, v]) => (
           <div key={String(k)} className="card px-4 py-3">
             <p className="text-xs uppercase tracking-[0.09em]" style={{ color: "var(--text-mute)" }}>{k}</p>
-            <p className="font-display text-xl font-bold tabular-nums">{v}</p>
+            <p className="font-display text-xl font-medium tabular-nums">{v}</p>
           </div>
         ))}
       </div>
 
       <div className="card mb-5 p-4">
         <div className="mb-3 flex flex-wrap items-center gap-2">
-          <p className="text-sm font-bold">Kontaktlarni yuklash</p>
+          <p className="text-sm font-medium">Kontaktlarni yuklash</p>
           <button onClick={pickFromDevice} className="btn btn-primary ml-auto !py-1.5 text-xs">
             <Icon name="phone" size={14} /> Qurilmadan olish
           </button>
@@ -206,7 +206,7 @@ export function ContactsClient({ initial }: { initial: { contacts: ContactRow[];
           <button
             key={k}
             onClick={() => setTab(k)}
-            className="rounded-full px-4 py-1.5 text-xs font-semibold transition-colors"
+            className="rounded-full px-4 py-1.5 text-xs font-medium transition-colors"
             style={tab === k ? { background: "var(--accent)", color: "var(--accent-ink)" } : { background: "var(--surface-2)", color: "var(--text-dim)" }}
           >
             {label}
@@ -232,7 +232,7 @@ export function ContactsClient({ initial }: { initial: { contacts: ContactRow[];
               </span>
             )}
             <div className="min-w-0 flex-1">
-              <p className="flex items-center gap-1.5 truncate text-sm font-bold">
+              <p className="flex items-center gap-1.5 truncate text-sm font-medium">
                 {c.user ? c.user.name : c.name ?? "Noma'lum kontakt"}
                 {c.user?.premium && <Icon name="sparkle" size={12} style={{ color: "var(--warning)" }} />}
               </p>
@@ -270,11 +270,11 @@ export function ContactsClient({ initial }: { initial: { contacts: ContactRow[];
 
         {list.length === 0 && (
           <div className="card p-12 text-center">
-            <p className="text-sm font-bold">
+            <p className="text-sm font-medium">
               {tab === "matched" ? "Hozircha kontaktlaringizdan hech kim dasturda yo'q" : tab === "invited" ? "Barcha kontaktlaringiz dasturda bor 🎉" : "Kontaktlar bo'sh"}
             </p>
             <p className="mt-1 text-xs" style={{ color: "var(--text-dim)" }}>
-              Yuqoridan telefon kitobingizni yuklang yoki <Link href="/app/people" className="font-semibold" style={{ color: "var(--accent)" }}>qidiruvdan</Link> raqam bo'yicha toping.
+              Yuqoridan telefon kitobingizni yuklang yoki <Link href="/app/people" className="font-medium" style={{ color: "var(--accent)" }}>qidiruvdan</Link> raqam bo'yicha toping.
             </p>
           </div>
         )}

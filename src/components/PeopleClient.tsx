@@ -58,7 +58,7 @@ export function PeopleClient({ initial, trending }: { initial: Person[]; trendin
     <div className="mx-auto max-w-6xl px-4 py-6 lg:px-6">
       <header className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-bold">Odamlar</h1>
+          <h1 className="font-display text-2xl font-medium">Odamlar</h1>
           <p className="mt-1 text-sm" style={{ color: "var(--text-dim)" }}>
             {formatCount(people.length)} ta profil · kuzatuvlarni o'zingiz boshqarasiz
           </p>
@@ -79,7 +79,7 @@ export function PeopleClient({ initial, trending }: { initial: Person[]; trendin
           <button
             key={k}
             onClick={() => setTab(k)}
-            className="rounded-full px-4 py-1.5 text-xs font-semibold transition-colors"
+            className="rounded-full px-4 py-1.5 text-xs font-medium transition-colors"
             style={tab === k ? { background: "var(--accent)", color: "var(--accent-ink)" } : { background: "var(--surface-2)", color: "var(--text-dim)" }}
           >
             {label}
@@ -116,7 +116,7 @@ export function PeopleClient({ initial, trending }: { initial: Person[]; trendin
                 {p.id === user?.id && <span className="chip !text-xs" style={{ color: "var(--accent)" }}>Bu siz</span>}
               </div>
               <button onClick={() => router.push(`/app/u/${p.username}`)} className="mt-2.5 block text-left">
-                <p className="flex items-center gap-1 text-sm font-bold">
+                <p className="flex items-center gap-1 text-sm font-medium">
                   {p.name} {p.premium && <Icon name="sparkle" size={12} style={{ color: "var(--warning)" }} />}
                 </p>
                 <p className="text-xs" style={{ color: "var(--text-mute)" }}>@{p.username}{p.city ? ` · ${p.city}` : ""}{p.phone ? ` · ${p.phone}` : ""}</p>
@@ -134,13 +134,13 @@ export function PeopleClient({ initial, trending }: { initial: Person[]; trendin
 
       {list.length === 0 && (
         <div className="card mt-4 p-12 text-center">
-          <p className="text-sm font-bold">Hech kim topilmadi</p>
+          <p className="text-sm font-medium">Hech kim topilmadi</p>
           <p className="mt-1 text-xs" style={{ color: "var(--text-dim)" }}>Boshqa so'z bilan qidirib ko'ring</p>
         </div>
       )}
 
       <div className="card mt-6 p-5">
-        <p className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>
+        <p className="mb-3 flex items-center gap-2 text-xs font-medium uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>
           <Icon name="bolt" size={13} style={{ color: "var(--accent)" }} /> Eng faol mualliflar
         </p>
         <div className="flex flex-wrap gap-2">

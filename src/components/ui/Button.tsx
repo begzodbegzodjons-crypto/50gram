@@ -15,8 +15,8 @@ const SIZES: Record<ButtonSize, string> = {
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: "bg-brand text-accent-ink border border-transparent hover:bg-brand-hover",
   secondary: "bg-surface-2 text-text border border-border hover:bg-surface-3",
-  ghost: "bg-transparent text-text border border-transparent hover:bg-surface-2",
-  danger: "bg-transparent text-danger border border-danger/40 bg-danger-soft hover:border-danger",
+  ghost: "bg-transparent text-text-2 border border-transparent hover:bg-surface-2",
+  danger: "bg-danger text-white border border-transparent hover:opacity-90",
 };
 
 export function Button({
@@ -28,7 +28,7 @@ export function Button({
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; size?: ButtonSize; children?: ReactNode }) {
   return (
     <button
-      className={`inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap rounded-md font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50 ${SIZES[size]} ${VARIANTS[variant]} ${className}`}
+      className={`inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap rounded-md font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 ${SIZES[size]} ${VARIANTS[variant]} ${className}`}
       style={{ transitionDuration: "var(--fast)", transitionTimingFunction: "var(--ease)" }}
       {...rest}
     >

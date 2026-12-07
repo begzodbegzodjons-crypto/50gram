@@ -23,7 +23,7 @@ export function Badge({
   if (typeof count !== "number" || count <= 0) return null;
   return (
     <span
-      className={`grid h-5 min-w-5 place-items-center rounded-full px-1 text-xs font-semibold text-white ${className}`}
+      className={`grid h-5 min-w-5 place-items-center rounded-full px-1 text-xs font-medium text-white ${className}`}
       style={{ background: bg }}
       aria-label={String(count)}
     >
@@ -35,7 +35,7 @@ export function Badge({
 export function BadgeText({ children, tone = "brand", className = "" }: { children: ReactNode; tone?: "brand" | "muted"; className?: string }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${tone === "brand" ? "bg-brand-soft text-brand" : "bg-surface-2 text-text-2"} ${className}`}
+      className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${tone === "brand" ? "bg-brand-soft text-brand" : "bg-surface-2 text-text-2"} ${className}`}
     >
       {children}
     </span>

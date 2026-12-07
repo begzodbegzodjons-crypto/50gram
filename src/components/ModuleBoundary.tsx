@@ -28,7 +28,7 @@ export class ModuleBoundary extends Component<Props, State> {
             <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl" style={{ background: "color-mix(in srgb,var(--danger) 14%, transparent)", color: "var(--danger)" }}>
               <Icon name="shield" size={22} />
             </span>
-            <h2 className="mt-3 font-display text-lg font-bold">«{this.props.title ?? this.props.module}» bo'limida xatolik</h2>
+            <h2 className="mt-3 font-display text-lg font-medium">«{this.props.title ?? this.props.module}» bo'limida xatolik</h2>
             <p className="mt-1.5 text-sm" style={{ color: "var(--text-dim)" }}>
               Bu bo'lim izolyatsiya qilindi — ilovaning boshqa qismlari (chatlar, lenta, qo'ng'iroqlar) ishlayotgan holda qoladi.
             </p>

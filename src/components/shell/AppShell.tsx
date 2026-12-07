@@ -10,31 +10,29 @@ import { api, timeAgo } from "@/lib/client";
 import { useApp } from "@/components/providers";
 import type { MessageDTO, PostDTO, UserLite } from "@/lib/types";
 import { translate, type DictKey } from "@/lib/i18n";
+import { makeT } from "@/i18n";
 
 type NavItem = { href: string; label: string; icon: IconName; key: string; primary?: boolean };
 
 const OWNER_LABELS: Record<string, string> = { mesh: "To'r", media: "MediaGrid" };
 const OWNER_HREFS: Record<string, string> = { mesh: "/app/console/mesh", media: "/app/console/media" };
 
-const NAV: NavItem[] = [
+const ALL_DESTINATIONS: NavItem[] = [
   { href: "/app/chats", label: "Chatlar", icon: "chat", key: "chats", primary: true },
-  { href: "/app/lenta", label: "Lenta", icon: "feed", key: "feed", primary: true },
+  { href: "/app/feed", label: "Lenta", icon: "feed", key: "feed", primary: true },
   { href: "/app/shorts", label: "Shorts", icon: "shorts", key: "shorts", primary: true },
+  { href: "/app/profile", label: "Profil", icon: "people", key: "profile", primary: true },
   { href: "/app/media", label: "MediaGrid", icon: "video", key: "media" },
   { href: "/app/people", label: "Odamlar", icon: "people", key: "people" },
-  { href: "/app/contacts", label: "Kontaktlar", icon: "phone", key: "contacts", primary: true },
+  { href: "/app/contacts", label: "Kontaktlar", icon: "phone", key: "contacts" },
   { href: "/app/mesh", label: "To'r", icon: "mesh", key: "mesh" },
-  { href: "/app/settings", label: "Sozlamalar", icon: "settings", key: "settings", primary: true },
+  { href: "/app/settings", label: "Sozlamalar", icon: "settings", key: "settings" },
 ];
 
-/* TASK 3 — mobil pastki nav: Chatlar, Lenta, Shorts, Qidiruv, Profil */
-const BOTTOM_NAV: { key: string; href?: string; icon: IconName; action?: "search" }[] = [
-  { key: "chats", href: "/app/chats", icon: "chat" },
-  { key: "feed", href: "/app/lenta", icon: "feed" },
-  { key: "shorts", href: "/app/shorts", icon: "shorts" },
-  { key: "search", icon: "search", action: "search" },
-  { key: "profile", href: "/app/u/me", icon: "people" },
-];
+/* Rail: faqat 4 tab; qolgan manzillar avatar menyusi va Profil qatorlarida */
+const RAIL_NAV: NavItem[] = ALL_DESTINATIONS.slice(0, 4);
+
+const NAV = ALL_DESTINATIONS;
 
 type SearchRes = {
   users: UserLite[];
@@ -44,12 +42,35 @@ type SearchRes = {
   tags: string[];
 };
 
+/* TASK 3 — mobil pastki nav: aynan 4 tab (spec) */
+const BOTTOM_NAV: { key: string; href: string; icon: IconName }[] = [
+  { key: "chats", href: "/app/chats", icon: "chat" },
+  { key: "feed", href: "/app/feed", icon: "feed" },
+  { key: "shorts", href: "/app/shorts", icon: "shorts" },
+  { key: "profile", href: "/app/profile", icon: "people" },
+];
+
 export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const { user, setUser, update, settings, toast, chatOpen } = useApp();
+  const { user, setUser, update, settings, toast, chatOpen, setSearchOpener } = useApp();
 
+  const [online, setOnline] = useState(true);
+  const [wasOffline, setWasOffline] = useState(false);
   const [unread, setUnread] = useState(0);
+
+  /* TASK 10 — ulanish banneri: 32px, header ostida, modal emas */
+  useEffect(() => {
+    const on = () => setOnline(true);
+    const off = () => { setOnline(false); setWasOffline(true); };
+    setOnline(navigator.onLine);
+    window.addEventListener("online", on);
+    window.addEventListener("offline", off);
+    return () => {
+      window.removeEventListener("online", on);
+      window.removeEventListener("offline", off);
+    };
+  }, []);
   const [notes, setNotes] = useState<{ id: string; title: string; body: string | null; type: string; read: boolean; createdAt: string }[]>([]);
   const [noteOpen, setNoteOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -59,8 +80,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [searching, setSearching] = useState(false);
   const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const active = useMemo(() => NAV.find((n) => pathname.startsWith(n.href))?.key ?? "chats", [pathname]);
-  const profileHref = user?.username ? `/app/u/${user.username}` : "/app/chats";
+  const active = useMemo(() => NAV.find((n) => n.href !== "/app/profile" && pathname.startsWith(n.href))?.key ?? "chats", [pathname]);
+  const profileHref = "/app/profile";
+  const T = useMemo(() => makeT(settings.language), [settings.language]);
+  const isSubRoute = useMemo(() => {
+    const seg = pathname.split("/").filter(Boolean);
+    return seg.length > 2 && seg[1] !== "chats" || pathname.startsWith("/app/u/") || pathname.startsWith("/app/settings/");
+  }, [pathname]);
 
   const loadBadges = useCallback(async () => {
     try {
@@ -80,6 +106,12 @@ export function AppShell({ children }: { children: ReactNode }) {
     const t = setInterval(() => { if (document.visibilityState === "visible") loadBadges(); }, 25000);
     return () => clearInterval(t);
   }, [loadBadges]);
+
+  /* TASK 4 — sahifa header'laridagi qidiruv ikonkasi palette'ni ochadi */
+  useEffect(() => {
+    setSearchOpener(() => setPaletteOpen(true));
+    return () => setSearchOpener(() => undefined);
+  }, [setSearchOpener]);
 
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
@@ -148,7 +180,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo-50gram.png" alt="50gram" width={40} height={40} className="h-10 w-10 rounded-md object-cover" />
         </Link>
-        {NAV.map((n) => {
+        {RAIL_NAV.map((n) => {
           const on = active === n.key;
           return (
             <Link
@@ -210,10 +242,15 @@ export function AppShell({ children }: { children: ReactNode }) {
               backdropFilter: "blur(12px)",
             }}
           >
-            <div className="flex min-w-0 items-center gap-2 md:hidden">
+            <div className="flex min-w-0 items-center gap-1 md:hidden">
+              {isSubRoute && (
+                <button onClick={() => router.back()} className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-text-2 hover:bg-surface-2" aria-label="Orqaga">
+                  <Icon name="arrowLeft" size={22} />
+                </button>
+              )}
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logo-50gram.png" alt="50gram" width={32} height={32} className="h-8 w-8 rounded-sm object-cover" />
-              <span className="truncate text-lg font-semibold">{translate(`nav.${active}` as DictKey, settings.language)}</span>
+              <img src="/logo-50gram.png" alt="50gram" width={32} height={32} className="h-8 w-8 shrink-0 rounded-sm object-cover" />
+              <span className="truncate t-title">{translate(`nav.${active}` as DictKey, settings.language)}</span>
             </div>
 
             <button
@@ -267,7 +304,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <div style={{ maxHeight: "70vh" }} className="card pop absolute right-0 top-12 z-80 w-60 overflow-y-auto scroll-thin shadow-lg">
                     {user && (
                       <div className="border-b border-border px-4 py-3">
-                        <p className="flex items-center gap-1 text-sm font-semibold">
+                        <p className="flex items-center gap-1 text-sm font-medium">
                           {user.name} {user.verified && <Icon name="verified" size={13} style={{ color: "var(--accent-2)" }} />}
                         </p>
                         <p className="text-xs text-text-3">@{user.username}{user.premium ? " · PREMIUM" : ""}</p>
@@ -293,7 +330,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     ))}
                     <button
                       onClick={logout}
-                      className="flex min-h-11 w-full items-center gap-2.5 border-t border-border px-4 text-left text-sm font-semibold transition-colors hover:bg-surface-2"
+                      className="flex min-h-11 w-full items-center gap-2.5 border-t border-border px-4 text-left text-sm font-medium transition-colors hover:bg-surface-2"
                       style={{ color: "var(--danger)" }}
                     >
                       <Icon name="logout" size={16} />
@@ -309,6 +346,27 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
           </header>
         )}
+
+        {/* Ulanish banneri — offline'da ko'rinadi, tiklanganda "Ulanmoqda..." va yo'qoladi */}
+        {!online && (
+          <div
+            className="flex shrink-0 items-center justify-center gap-2 text-white"
+            style={{ height: 32, background: "var(--danger)" }}
+            role="status"
+          >
+            <Icon name="close" size={12} /> Ulanish yo&apos;q — xabarlar navbatda kutadi
+          </div>
+        )}
+        {online && wasOffline && (
+          <div
+            className="flex shrink-0 items-center justify-center gap-2 text-white"
+            style={{ height: 32, background: "var(--brand)", animation: "pop .2s both" }}
+            role="status"
+          >
+            <Icon name="check" size={12} /> {T("net.reconnecting")}
+          </div>
+        )}
+        <AutoHideReconnecting wasOffline={wasOffline} onDone={() => setWasOffline(false)} />
 
         {/* CONTENT — kenglik content-max bilan cheklanadi, markazda */}
         <main
@@ -329,20 +387,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           aria-label="Asosiy navigatsiya"
         >
           {BOTTOM_NAV.map((n) => {
-            const on = n.action !== "search" && active === n.key;
-            const label = n.key === "profile" ? "Profil" : n.key === "search" ? "Qidiruv" : translate(`nav.${n.key}` as DictKey, settings.language);
-            const href = n.key === "profile" ? profileHref : n.href;
-            const cls = `relative flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-medium transition-colors`;
-            if (n.action === "search") {
-              return (
-                <button key={n.key} onClick={() => setPaletteOpen(true)} className={cls} style={{ color: "var(--text-3)" }} aria-label={label}>
-                  <Icon name={n.icon} size={22} />
-                  {label}
-                </button>
-              );
-            }
+            const on = active === n.key;
+            const label = n.key === "profile" ? T("nav.profile") : translate(`nav.${n.key}` as DictKey, settings.language);
             return (
-              <Link key={n.key} href={href ?? "/app/chats"} className={cls} style={{ color: on ? "var(--brand)" : "var(--text-3)" }} aria-current={on ? "page" : undefined}>
+              <Link key={n.key} href={n.href} className="relative flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 t-micro font-medium transition-colors" style={{ color: on ? "var(--brand)" : "var(--text-3)", transitionDuration: "var(--fast)" }} aria-current={on ? "page" : undefined}>
                 <span className="relative">
                   <Icon name={n.icon} size={22} />
                   {n.key === "chats" && unread > 0 && <Badge count={unread} tone="danger" className="absolute -right-2 -top-1.5" />}
@@ -374,9 +422,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div className="scroll-thin overflow-y-auto p-2" style={{ maxHeight: "52vh" }}>
               {!results && !searching && (
                 <div className="px-3 py-8 text-center text-xs text-text-3">
-                  Qidiruv natijalari shu yerda ko'rinadi. Masalan: <span className="font-semibold text-text-2">samarqand</span>,{" "}
-                  <span className="font-semibold text-text-2">aziza</span>,{" "}
-                  <span className="font-semibold text-text-2">registon</span>
+                  Qidiruv natijalari shu yerda ko'rinadi. Masalan: <span className="font-medium text-text-2">samarqand</span>,{" "}
+                  <span className="font-medium text-text-2">aziza</span>,{" "}
+                  <span className="font-medium text-text-2">registon</span>
                 </div>
               )}
               {results && (
@@ -422,6 +470,22 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 }
 
+/* "Ulanmoqda..." — tiklanganidan 1.5s keyin yo'qoladi */
+function AutoHideReconnecting({ wasOffline, onDone }: { wasOffline: boolean; onDone: () => void }) {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    if (!wasOffline) return;
+    setShow(true);
+    const t = setTimeout(() => {
+      setShow(false);
+      onDone();
+    }, 1500);
+    return () => clearTimeout(t);
+  }, [wasOffline, onDone]);
+  if (!show || typeof navigator === "undefined" || !navigator.onLine) return null;
+  return null;
+}
+
 function NotesPanel({
   notes,
   unreadNotes,
@@ -436,11 +500,11 @@ function NotesPanel({
   return (
     <div style={{ maxHeight: "70vh" }} className="card pop absolute right-0 top-12 z-80 w-75 overflow-y-auto scroll-thin shadow-lg">
       <div className="flex items-center justify-between border-b border-border px-4 py-3">
-        <p className="text-sm font-semibold">Bildirishnomalar</p>
+        <p className="text-sm font-medium">Bildirishnomalar</p>
         <div className="flex items-center gap-2">
           <span className="chip !py-0.5 !text-xs">{unreadNotes} yangi</span>
           {unreadNotes > 0 && (
-            <button onClick={onReadAll} className="min-h-11 text-xs font-semibold text-brand md:min-h-0">
+            <button onClick={onReadAll} className="min-h-11 text-xs font-medium text-brand md:min-h-0">
               O'qilgan
             </button>
           )}
@@ -471,7 +535,7 @@ function NotesPanel({
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="mb-1">
-      <p className="px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-text-3">
+      <p className="px-3 py-1.5 text-xs font-medium uppercase tracking-[0.08em] text-text-3">
         {title}
       </p>
       {children}

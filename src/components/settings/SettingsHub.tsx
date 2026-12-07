@@ -24,7 +24,7 @@ export function SettingsHub() {
   return (
     <div className="mx-auto w-full max-w-2xl px-3 py-4 sm:px-4 sm:py-6">
       <header className="mb-5 px-1">
-        <h1 className="text-xl font-semibold">{t("nav.settings")}</h1>
+        <h1 className="text-xl font-medium">{t("nav.settings")}</h1>
         <p className="mt-1 text-sm text-text-2">
           30+ parametr — hammasi bir zumda qo'llanadi va profilingizga yoziladi.
         </p>
@@ -42,7 +42,7 @@ export function SettingsHub() {
               <Icon name={g.icon} size={20} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-base font-semibold">{g.title}</span>
+              <span className="block truncate text-base font-medium">{g.title}</span>
               <span className="block truncate text-sm text-text-2">{g.hint}</span>
             </span>
             <Icon name="chevron" size={16} className="shrink-0 text-text-3" />

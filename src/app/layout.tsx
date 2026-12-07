@@ -6,6 +6,20 @@ export const metadata: Metadata = {
   title: "50gram — O'zbekistonning №1 super-messengeri",
   description:
     "Chat, feed, stories, shorts va barqaror video qo'ng'iroqlar — bitta ilovada. Maxfiyligingiz bizning ustuvorligimiz.",
+  metadataBase: new URL("https://50gram.uz"),
+  openGraph: {
+    title: "50gram — O'zbekistonning №1 super-messengeri",
+    description: "Chat, feed, stories, shorts va barqaror video qo'ng'iroqlar — bitta ilovada.",
+    url: "https://50gram.uz",
+    siteName: "50gram",
+    locale: "uz_UZ",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "50gram",
+    description: "O'zbekistonning №1 super-messengeri.",
+  },
 };
 
 export const viewport: Viewport = {
@@ -21,7 +35,12 @@ const boot = `
   try{
     var raw = localStorage.getItem('g50-settings');
     var s = raw ? JSON.parse(raw) : null;
-    if(!s) return;
+    if(!s) {
+      var n = (navigator.language || '').toLowerCase();
+      var lang = n.indexOf('uz') === 0 ? (n.indexOf('cyrl') >= 0 ? 'uzc' : 'uz') : (n.indexOf('ru') === 0 ? 'ru' : (n.indexOf('en') === 0 ? 'en' : 'uz'));
+      try { localStorage.setItem('g50-settings', JSON.stringify({ language: lang })); } catch(e) {}
+      return;
+    }
     var r = document.documentElement;
     r.dataset.theme = s.theme || 'midnight';
     r.dataset.glass = s.glass === false ? 'off' : 'on';
@@ -48,7 +67,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap"
           rel="stylesheet"
         />
         <script dangerouslySetInnerHTML={{ __html: boot }} />

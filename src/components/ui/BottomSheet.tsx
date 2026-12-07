@@ -5,9 +5,11 @@ import { IconButton } from "@/components/ui/IconButton";
 import { useDialog } from "@/components/ui/dialog";
 
 /*
- * Mobil (767px gacha) — pastdan chiqadigan sheet; desktopda — markazda modal.
+ * TASK 2 — BottomSheet: mobil — pastdan chiqadi, tepki burchaklari 16px, max 85dvh;
+ * desktop — markazda modal, max-width 480px. backdrop rgba(11,20,26,.5), Escape/backdrop yopadi,
+ * fokus trap, body scroll lock.
  */
-export function Sheet({
+export function BottomSheet({
   open,
   onClose,
   title,
@@ -35,12 +37,12 @@ export function Sheet({
         aria-modal="true"
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className="rise flex w-full max-w-lg flex-col overflow-hidden rounded-t-lg border border-border bg-surface shadow-lg outline-none md:rounded-lg"
-        style={{ maxHeight: "92dvh", paddingBottom: "env(safe-area-inset-bottom)" }}
+        className="rise flex w-full flex-col overflow-hidden rounded-t-lg border border-border bg-surface shadow-md outline-none md:max-w-120 md:rounded-lg"
+        style={{ maxHeight: "85dvh", paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         {title && (
           <div className="flex items-center justify-between gap-4 border-b border-border px-5 py-3">
-            <h3 className="text-lg font-semibold">{title}</h3>
+            <h3 className="text-lg font-medium">{title}</h3>
             <IconButton icon="close" label="Yopish" onClick={onClose} />
           </div>
         )}
@@ -54,3 +56,5 @@ export function Sheet({
     </div>
   );
 }
+
+export { BottomSheet as Sheet };
