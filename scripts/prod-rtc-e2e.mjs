@@ -130,6 +130,10 @@ console.log("signal GET (HTTP):", sigGet.status, "signals:", sigGet.body?.signal
 const room = await callAs(cA.value, `/api/rtc/room?callId=${callId}`);
 console.log("room:", room.status, room.status === 200 ? `signals ${room.body?.room?.signals?.length} policy ${room.body?.room?.policyLevel}` : String(room.text).slice(0, 100));
 
+/* ---------- 12b. /api/badges fast path ---------- */
+const badges = await callAs(cA.value, "/api/badges");
+console.log("badges:", badges.status, JSON.stringify(badges.body));
+
 /* ---------- 13. tozalash ---------- */
 wsA.close(); wsB.close();
 const end = await callAs(cA.value, "/api/rtc/session", { method: "POST", body: { act: "end", callId, reason: "test tugadi" } });
