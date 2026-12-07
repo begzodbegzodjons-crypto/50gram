@@ -13,6 +13,15 @@ import { pushSubscriptions } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { pushConfigured } from "@/lib/webpush";
 
+/** requireUser() Response throw qiladi — ushlab 401 qilamiz (500 o'rniga). */
+async function authed() {
+  try {
+    return await requireUser();
+  } catch {
+    return null;
+  }
+}
+
 export const dynamic = "force-dynamic";
 
 function subId(endpoint: string): string {
@@ -20,7 +29,8 @@ function subId(endpoint: string): string {
 }
 
 export async function POST(req: Request) {
-  const me = await requireUser();
+  const me = await authed();
+  if (!me) return Response.json({ error: "unauthorized" }, { status: 401 });
   if (!pushConfigured()) return Response.json({ ok: false, error: "Web push sozlanmagan" }, { status: 503 });
 
   const b = (await req.json().catch(() => ({}))) as {
@@ -48,7 +58,8 @@ export async function POST(req: Request) {
 }
 
 export async function DELETE(req: Request) {
-  const me = await requireUser();
+  const me = await authed();
+  if (!me) return Response.json({ error: "unauthorized" }, { status: 401 });
   const b = (await req.json().catch(() => ({}))) as { endpoint?: string };
   const endpoint = String(b.endpoint ?? "");
   if (!endpoint) return Response.json({ error: "endpoint kerak" }, { status: 400 });

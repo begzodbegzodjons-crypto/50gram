@@ -366,15 +366,23 @@ export function CallProvider({ children }: { children: ReactNode }) {
     }
     const videoTrack = stream.getVideoTracks()[0];
     if (videoTrack && wantVideo) {
-      const tx = pc.addTransceiver(videoTrack, {
-        direction: "sendrecv",
-        streams: [stream],
-        sendEncodings: [
-          { rid: "q", maxBitrate: 180_000, scaleResolutionDownBy: 4, maxFramerate: 20 },
-          { rid: "h", maxBitrate: 600_000, scaleResolutionDownBy: 2, maxFramerate: 30 },
-          { rid: "f", maxBitrate: 1_800_000, scaleResolutionDownBy: 1, maxFramerate: 30 },
-        ],
-      });
+      // Eski Android WebView'lar (Chrome < 72) simulcast sendEncodings'ni qo'llamaydi va
+      // addTransceiver xato beradi — try/catch bilan bitta qatlamga qaytamiz.
+      let tx: RTCRtpTransceiver;
+      try {
+        tx = pc.addTransceiver(videoTrack, {
+          direction: "sendrecv",
+          streams: [stream],
+          sendEncodings: [
+            { rid: "q", maxBitrate: 180_000, scaleResolutionDownBy: 4, maxFramerate: 20 },
+            { rid: "h", maxBitrate: 600_000, scaleResolutionDownBy: 2, maxFramerate: 30 },
+            { rid: "f", maxBitrate: 1_800_000, scaleResolutionDownBy: 1, maxFramerate: 30 },
+          ],
+        });
+      } catch {
+        log("Simulcast qo'llanmadi — bitta video qatlam bilan davom", "warn");
+        tx = pc.addTransceiver(videoTrack, { direction: "sendrecv", streams: [stream] });
+      }
       try {
         const p = tx.sender.getParameters();
         if (p.encodings?.length) await tx.sender.setParameters(p);
@@ -523,7 +531,6 @@ export function CallProvider({ children }: { children: ReactNode }) {
       };
       return pc;
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [log, negotiate, send],
   );
 
@@ -812,7 +819,6 @@ export function CallProvider({ children }: { children: ReactNode }) {
       clearTimeout(restartTimer);
       clearTimeout(iceTimer);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase]);
 
   const hangupRef = useRef<((reason?: string) => Promise<void>) | null>(null);
@@ -889,7 +895,14 @@ export function CallProvider({ children }: { children: ReactNode }) {
         // Peer PC qayta qurgan — unga o'z kandidatlarimni qayta yuboraman
         resendCandidates();
       } else if (msg.kind === "reject") {
-        toast("Qo'ng'iroq rad etildi", "err");
+        if (phaseRef.current === "idle" || phaseRef.current === "ended") return; // dublikat kanal
+        const reason = String(msg.payload?.reason ?? "");
+        if (reason) {
+          const denied = /Permission|ruxsat|NotFound|NotAllowed/i.test(reason);
+          toast(denied ? "Suhbatdosh kamera/mikrofon ruxsatini bermadi" : `Suhbatdosh javob bera olmadi: ${reason.slice(0, 50)}`, "err");
+        } else {
+          toast("Qo'ng'iroq rad etildi", "err");
+        }
         cleanup();
         setCallId(null);
         setPhase("idle");
@@ -1043,6 +1056,24 @@ export function CallProvider({ children }: { children: ReactNode }) {
       if (s && s.readyState === WebSocket.OPEN) s.send(JSON.stringify({ kind: "ping" }));
     }, 20000);
     return () => clearInterval(t);
+  }, []);
+
+  /* Zvonok/gudok uchun AudioContext autoplay qulfi: mobil brauzerlarda birinchi
+   * tegish talab qilinadi. Sahifada birinchi nuqtani bosganda ochiladi —
+   * aks holda kiruvchi qo'ng'iroqda zvonok ovozi chiqmasligi mumkin. */
+  useEffect(() => {
+    const opts = { once: false, passive: true };
+    const onGesture = () => {
+      ringer.unlock();
+    };
+    document.addEventListener("pointerdown", onGesture, opts);
+    document.addEventListener("touchstart", onGesture, opts);
+    document.addEventListener("keydown", onGesture, opts);
+    return () => {
+      document.removeEventListener("pointerdown", onGesture);
+      document.removeEventListener("touchstart", onGesture);
+      document.removeEventListener("keydown", onGesture);
+    };
   }, []);
 
   /* ---------------- incoming + resumable polling ---------------- */
@@ -1221,6 +1252,8 @@ export function CallProvider({ children }: { children: ReactNode }) {
         const msg = e instanceof Error ? e.message : "noma'lum xato";
         toast(/Permission|ruxsat|NotFound/i.test(msg) ? "Kamera/mikrofon ruxsati kerak — sozlamalardan bering" : `Qo'ng'iroq boshlanmadi: ${msg.slice(0, 60)}`, "err");
         log(`start xatosi: ${msg}`, "critical");
+        // Sessiyani yopamiz — aks holda qabul qiluvchi 60s jiringlayveradi
+        await api("/api/rtc/session", { method: "POST", body: { act: "end", callId: callIdRef.current, reason: "qo'ng'iroqchi bekor qildi" } }).catch(() => undefined);
         cleanup();
         setCallId(null);
         setPhase("idle");
@@ -1261,10 +1294,21 @@ export function CallProvider({ children }: { children: ReactNode }) {
       }
       log("Qabul qilindi · audio-first siyosati faol", "ok");
     } catch (e) {
-      toast(e instanceof Error ? e.message : "Qabul qilinmadi", "err");
+      const msg = e instanceof Error ? e.message : "media xatosi";
+      // Qabul qiluvchi media ocholmadi (ruxsat yo'q / kamera band) → qo'ng'iroqchiga
+      // HTTP signal yuboriladi (WS holatiga bog'liq emas), aks holda u "Ulanmoqda…" da qotib qoladi.
+      if (callIdRef.current) {
+        void api("/api/rtc/signal", {
+          method: "POST",
+          body: { callId: callIdRef.current, kind: "reject", to: peerRef.current?.id ?? null, payload: { reason: msg } },
+        }).catch(() => undefined);
+      }
+      toast(/Permission|ruxsat|NotFound/i.test(msg) ? "Kamera/mikrofonga ruxsat bering va qayta urinib ko'ring" : `Qabul qilinmadi: ${msg.slice(0, 60)}`, "err");
+      cleanup();
+      setCallId(null);
       setPhase("idle");
     }
-  }, [attachLocal, callId, connectSignaling, kind, log, makePc, send, toast]);
+  }, [attachLocal, callId, cleanup, connectSignaling, kind, log, makePc, send, toast]);
   acceptRef.current = accept;
 
   const reject = useCallback(async () => {
@@ -1386,16 +1430,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
     };
   }, [phase, peer]);
 
-  // Autoplay qulfini birinchi tegishda ochish
-  useEffect(() => {
-    const unlock = () => ringer.unlock();
-    window.addEventListener("pointerdown", unlock, { once: true });
-    window.addEventListener("keydown", unlock, { once: true });
-    return () => {
-      window.removeEventListener("pointerdown", unlock);
-      window.removeEventListener("keydown", unlock);
-    };
-  }, []);
+  // Autoplay qulfi — yuqorida document darajasidagi gesture listener bilan (doimiy).
 
   /* ---------------- Service Worker push → darhol kiruvchi qo'ng'iroq ----------------
    * Ilova ochiq (hatto fonda tab) bo'lsa SW push xabarini sahifaga yo'naltiradi.
@@ -1450,6 +1485,11 @@ export function CallProvider({ children }: { children: ReactNode }) {
           v.muted = v.dataset.local === "1";
           v.play().catch(() => undefined);
         });
+        // AUDIO QO'NG'IROQLARI: audio qo'ng'iroqda yoki L4 audio-only rejimida
+        // video element bo'lmaydi — ovoz faqat audio element orqali chiqadi.
+        document.querySelectorAll("audio").forEach((a) => {
+          a.play().catch(() => undefined);
+        });
       },
       start, accept, reject, hangup, resume, toggleMute, toggleCam, shareScreen,
       minimize: () => setMinimized((m) => !m),
@@ -1503,6 +1543,49 @@ function Video({ stream, muted, mirror, className, local }: { stream: MediaStrea
 const playBlockedSetter: { fn: ((v: boolean) => void) | null } = { fn: null };
 function usePlayBlockedSetter() {
   return (v: boolean) => playBlockedSetter.fn?.(v);
+}
+
+/**
+ * RemoteAudio — ovoz qo'ng'iroqlari va L4 audio-only rejimi uchun.
+ *
+ * KRITIK TUZATISH ("ovoz yo'q" xatosi): ilgari remote stream FAQAT <Video>
+ * elementiga berilardi. Audio qo'ng'iroqda, kichraytirilgan holatda va
+ * audio-only rejimida Video element umuman render qilinmagan → peer'dan
+ * kelgan audio track hech qanday elementga ulanmagan → OVOZ CHIQMAGAN.
+ * Endi remote ovoz uchun alohida <audio> element doim mavjud.
+ */
+function RemoteAudio({ stream }: { stream: MediaStream | null }) {
+  const ref = useRef<HTMLAudioElement | null>(null);
+  const onBlocked = usePlayBlockedSetter();
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !stream) return;
+    el.srcObject = stream;
+    el.volume = 1;
+    let tries = 0;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const tryPlay = () => {
+      const p = el.play();
+      if (p) {
+        p.then(() => {
+          onBlocked(false);
+        }).catch((err: Error) => {
+          if (/NotAllowedError|AbortError/i.test(err.name) && tries < 8) {
+            tries += 1;
+            timer = setTimeout(tryPlay, 1200); // autoplay kechikishi — qayta urinamiz
+          } else if (!/InterruptError/i.test(err.name)) {
+            onBlocked(true);
+          }
+        });
+      }
+    };
+    tryPlay();
+    return () => {
+      if (timer) clearTimeout(timer);
+      try { el.pause(); el.srcObject = null; } catch { /* ignore */ }
+    };
+  }, [stream, onBlocked]);
+  return <audio ref={ref} playsInline className="hidden" data-remote-audio="1" />;
 }
 
 function Spark({ data, color, max }: { data: number[]; color: string; max: number }) {
@@ -1652,7 +1735,10 @@ function CallOverlay() {
 
   if (c.minimized) {
     return (
-      <button onClick={c.minimize} className="card fixed bottom-20 right-4 z-95 flex items-center gap-2.5 px-3 py-2 shadow-lg md:bottom-5">
+      <>
+        {/* Kichraytirilgan holatda ham ovoz davom etsin — Video element yo'q, audio kerak */}
+        <RemoteAudio stream={c.remoteStream} />
+        <button onClick={c.minimize} className="card fixed bottom-20 right-4 z-95 flex items-center gap-2.5 px-3 py-2 shadow-lg md:bottom-5">
         <span className="grid h-8 w-8 place-items-center rounded-full" style={{ background: "color-mix(in srgb,var(--accent) 20%, transparent)", color: "var(--accent)" }}>
           <Icon name={c.kind === "video" ? "video" : "phone"} size={15} />
         </span>
@@ -1663,12 +1749,23 @@ function CallOverlay() {
           </span>
         </span>
         <QualityBars q={c.stats.quality} />
-      </button>
+        </button>
+      </>
     );
   }
 
   return (
-    <div className="fixed inset-0 z-95 overflow-hidden" style={{ background: "var(--overlay-bg)" }}>
+    <div
+      className="fixed inset-0 z-95 overflow-hidden"
+      style={{ background: "var(--overlay-bg)" }}
+      onPointerDown={() => {
+        // Autoplay bloki bo'lsa — istalgan joyga bosish ovoz/video ochadi (aniq ko'rsatma)
+        if (c.playBlocked) c.unlockMedia();
+        ringer.unlock();
+      }}
+    >
+      {/* AUDIO QO'NG'IROQ / L4 audio-only: ovoz uchun alohida element (video bo'lsa Video o'zi ovoz chiqaradi) */}
+      {!videoVisible && c.remoteStream && <RemoteAudio stream={c.remoteStream} />}
       {videoVisible ? (
         <Video stream={c.remoteStream} className="absolute inset-0 h-full w-full object-cover" />
       ) : (
@@ -1727,10 +1824,11 @@ function CallOverlay() {
       {c.playBlocked && (
         <button
           onClick={c.unlockMedia}
-          className="absolute inset-x-0 top-1/2 z-20 mx-auto w-fit -translate-y-1/2 rounded-2xl px-5 py-3 text-sm font-medium text-white shadow-xl"
-          style={{ background: "color-mix(in srgb, var(--accent) 85%, var(--overlay-bg))", color: "var(--accent-ink)" }}
+          className="absolute inset-x-0 top-1/2 z-20 mx-auto flex w-fit -translate-y-1/2 animate-pulse items-center gap-2.5 rounded-full px-6 py-4 text-base font-bold text-white shadow-2xl"
+          style={{ background: "var(--accent)", color: "var(--accent-ink)" }}
         >
-          ▶ Bosing — ovoz va video ochiladi
+          <Icon name="volume" size={20} />
+          Ovoz va videoni yoqish uchun shu yerga bosing
         </button>
       )}
 
