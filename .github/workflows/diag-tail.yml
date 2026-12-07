@@ -1,0 +1,50 @@
+name: Diag — wrangler tail (vaqtinchalik)
+on:
+  workflow_dispatch: {}
+jobs:
+  tail:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install wrangler
+        run: npm install --no-save wrangler@3.90.0 --no-audit --no-fund
+      - name: Tail worker + generate RTC traffic
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx wrangler tail 50gram --format pretty > /tmp/tail.log 2>&1 &
+          TAIL_PID=$!
+          echo "tail ishga tushdi (pid $TAIL_PID) — 25s kutish..."
+          sleep 25
+          node -e '
+          const BASE = "https://www.50gram.uz";
+          const stamp = Date.now().toString().slice(-8);
+          function cookieOf(res, jar) { const sc = res.headers.getSetCookie ? res.headers.getSetCookie() : []; for (const c of sc) jar.push(c.split(";")[0]); }
+          async function api(jar, path, opts = {}) {
+            const res = await fetch(BASE + path, { ...opts, headers: { "content-type": "application/json", ...(jar.length ? { cookie: jar.join("; ") } : {}), ...(opts.headers || {}) } });
+            cookieOf(res, jar); const t = await res.text();
+            try { return { status: res.status, json: JSON.parse(t) }; } catch { return { status: res.status, text: t.slice(0, 80) }; }
+          }
+          async function register(jar, phone, name) {
+            const s = await api(jar, "/api/auth", { method: "POST", body: JSON.stringify({ action: "send_code", phone }) });
+            const v = await api(jar, "/api/auth", { method: "POST", body: JSON.stringify({ action: "verify_code", phone, code: s.json.code }) });
+            const r = await api(jar, "/api/auth", { method: "POST", body: JSON.stringify({ action: "register", phone, token: v.json.token, name }) });
+            return r.json.user;
+          }
+          (async () => {
+            const jarA = [], jarB = [];
+            const A = await register(jarA, `90 ${stamp.slice(0,3)} ${stamp.slice(3,5)} ${stamp.slice(5,8)}`, "Tail A");
+            const B = await register(jarB, `91 ${stamp.slice(0,3)} ${stamp.slice(3,5)} ${stamp.slice(5,8)}`, "Tail B");
+            const st = await api(jarA, "/api/rtc/session", { method: "POST", body: JSON.stringify({ act: "start", peerId: B.id, kind: "video" }) });
+            console.log("TEST start:", st.status);
+            const sig = await api(jarA, "/api/rtc/signal", { method: "POST", body: JSON.stringify({ callId: "probe-tail", kind: "t", payload: {} }) });
+            console.log("TEST signal:", sig.status);
+            const inc = await api(jarA, "/api/rtc/incoming");
+            console.log("TEST incoming:", inc.status);
+          })().catch(e => console.error("TEST ERR", e));
+          '
+          sleep 12
+          kill $TAIL_PID 2>/dev/null || true
+          echo "=== TAIL LOG ==="
+          cat /tmp/tail.log | grep -v "^\s*$" | tail -60
