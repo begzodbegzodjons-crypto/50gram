@@ -338,7 +338,7 @@ async function handleSession(req, env, ctx) {
     );
     await sqlExec(
       env,
-      "INSERT INTO rtc_signals (call_id, from_user_id, to_user_id, kind, payload, created_at) VALUES (?, ?, ?, 'ring', ?, NOW(3))",
+      "INSERT INTO rtc_signals (call_id, user_id, to_user_id, kind, payload, created_at) VALUES (?, ?, ?, 'ring', ?, NOW(3))",
       [callId, me.id, peerRow?.id ?? me.id, JSON.stringify({ callerName: me.name, kind })],
     );
     if (peerRow?.id && peerRow.id !== me.id) {
@@ -373,7 +373,7 @@ async function handleSession(req, env, ctx) {
     }
     await Promise.all([
       sqlExec(env, "UPDATE rtc_sessions SET status = 'active', answered_at = NOW(3) WHERE id = ?", [callId]),
-      sqlExec(env, "INSERT INTO rtc_signals (call_id, from_user_id, to_user_id, kind, payload, created_at) VALUES (?, ?, ?, 'accept', '{}', NOW(3))", [callId, me.id, session.caller_id]),
+      sqlExec(env, "INSERT INTO rtc_signals (call_id, user_id, to_user_id, kind, payload, created_at) VALUES (?, ?, ?, 'accept', '{}', NOW(3))", [callId, me.id, session.caller_id]),
     ]);
     const { iceServers, hasTurn } = await iceServersFor(env, false);
     const ticket = secret ? await signTicket(callId, me.id, secret) : undefined;
@@ -384,7 +384,7 @@ async function handleSession(req, env, ctx) {
   if (act === "reject") {
     if (session.status !== "ringing") return jsonRes({ callId, status: session.status });
     await sqlExec(env, "UPDATE rtc_sessions SET status = 'missed', ended_at = NOW(3), ended_reason = 'rad etildi' WHERE id = ?", [callId]);
-    await sqlExec(env, "INSERT INTO rtc_signals (call_id, from_user_id, to_user_id, kind, payload, created_at) VALUES (?, ?, ?, 'reject', '{}', NOW(3))", [callId, me.id, session.caller_id]);
+    await sqlExec(env, "INSERT INTO rtc_signals (call_id, user_id, to_user_id, kind, payload, created_at) VALUES (?, ?, ?, 'reject', '{}', NOW(3))", [callId, me.id, session.caller_id]);
     return jsonRes({ callId, status: "missed" });
   }
 
@@ -392,7 +392,7 @@ async function handleSession(req, env, ctx) {
   if (act === "reconnect") {
     const other = session.caller_id === me.id ? session.callee_id : session.caller_id;
     await sqlExec(env, "UPDATE rtc_sessions SET reconnects = reconnects + 1, status = 'active', ice_state = 'new', conn_state = 'new' WHERE id = ?", [callId]);
-    await sqlExec(env, "INSERT INTO rtc_signals (call_id, from_user_id, to_user_id, kind, payload, created_at) VALUES (?, ?, ?, 'restart', ?, NOW(3))", [callId, me.id, other, JSON.stringify({ reason: "reconnect" })]);
+    await sqlExec(env, "INSERT INTO rtc_signals (call_id, user_id, to_user_id, kind, payload, created_at) VALUES (?, ?, ?, 'restart', ?, NOW(3))", [callId, me.id, other, JSON.stringify({ reason: "reconnect" })]);
     const { iceServers, hasTurn } = await iceServersFor(env, true);
     const ticket = secret ? await signTicket(callId, me.id, secret) : undefined;
     return jsonRes({ callId, status: "active", relayOnly: true, hasTurn, relay: null, iceServers, credential: null, ticket });
@@ -410,7 +410,7 @@ async function handleSession(req, env, ctx) {
     );
     const other = session.caller_id === me.id ? session.callee_id : session.caller_id;
     if (other) {
-      await sqlExec(env, "INSERT INTO rtc_signals (call_id, from_user_id, to_user_id, kind, payload, created_at) VALUES (?, ?, ?, 'hangup', ?, NOW(3))", [callId, me.id, other, JSON.stringify({ reason: String(b.reason ?? "tugatildi") })]);
+      await sqlExec(env, "INSERT INTO rtc_signals (call_id, user_id, to_user_id, kind, payload, created_at) VALUES (?, ?, ?, 'hangup', ?, NOW(3))", [callId, me.id, other, JSON.stringify({ reason: String(b.reason ?? "tugatildi") })]);
       if (other !== me.id && session.status === "ringing") {
         pushLater(env, ctx, other, { type: "call-cancelled", callId, ts: Date.now() }, { urgency: "high", ttlSec: 30 });
       }
@@ -439,7 +439,7 @@ async function handleSignal(req, env) {
     if (!callId) return jsonRes({ error: "callId kerak" }, 400);
     const row = await sqlExec(
       env,
-      "INSERT INTO rtc_signals (call_id, from_user_id, to_user_id, kind, payload, created_at) VALUES (?, ?, ?, ?, ?, NOW(3))",
+      "INSERT INTO rtc_signals (call_id, user_id, to_user_id, kind, payload, created_at) VALUES (?, ?, ?, ?, ?, NOW(3))",
       [callId, me.id, b.to ?? null, String(b.kind ?? "msg").slice(0, 18), JSON.stringify(b.payload ?? {})],
     );
     return jsonRes({ ok: true, id: row.lastInsertId ?? null });
@@ -451,13 +451,13 @@ async function handleSignal(req, env) {
   if (!callId) return jsonRes({ signals: [] });
   const rows = await sqlRows(
     env,
-    "SELECT id, call_id, from_user_id, kind, payload, created_at FROM rtc_signals WHERE call_id = ? AND id > ? ORDER BY id ASC LIMIT 120",
+    "SELECT id, call_id, user_id, kind, payload, created_at FROM rtc_signals WHERE call_id = ? AND id > ? ORDER BY id ASC LIMIT 120",
     [callId, since],
   );
   const signals = rows
     .filter((r) => r.to_user_id === me.id || r.to_user_id === null)
     .map((r) => ({
-      id: Number(r.id), callId: String(r.call_id), from: r.from_user_id ? String(r.from_user_id) : null,
+      id: Number(r.id), callId: String(r.call_id), from: r.user_id ? String(r.user_id) : null,
       kind: String(r.kind), payload: r.payload ?? {}, at: r.created_at ? new Date(r.created_at).toISOString() : new Date().toISOString(),
     }));
   return jsonRes({ signals });
@@ -608,9 +608,16 @@ const handler = {
       );
     }
 
-    // RTC fast path (CPU-critical) — ishlamasa Next fallback
+    // RTC fast path (CPU-critical) — ishlamasa Next fallback.
+    // request.clone(): fast path body'ni o'qib yuborsa ham original Next'ga
+    // butun yetib boradi ("Body has already been used" 1101 xatosi yo'q).
     if (env.TIDB_DATABASE_URL) {
-      const fast = await rtcFastPath(request, env, ctx);
+      let fast = null;
+      try {
+        fast = await rtcFastPath(request.clone(), env, ctx);
+      } catch (e) {
+        console.error(JSON.stringify({ level: "warn", kind: "rtc_fastpath_clone_fail", error: String(e?.message ?? e).slice(0, 120) }));
+      }
       if (fast) return fast;
     }
 
