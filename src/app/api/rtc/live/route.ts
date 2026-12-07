@@ -1,6 +1,6 @@
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { chatMembers, chats, rtcEvents, rtcSessions, rtcSignals, turnNodes } from "@/db/schema";
+import { chatMembers, chats, rtcEvents, rtcSessions, rtcSignals, turnNodes, users } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { newId } from "@/lib/crypto";
 import { iceServersFor, pickRelay, type Relay } from "@/lib/rtc";
@@ -12,10 +12,61 @@ async function memberOf(chatId: string, userId: string) {
   return rows[0] ?? null;
 }
 
-/** Kanaldagi faol jonli efirni olish. */
+/** Jonli efir: global ro'yxat (list=all) yoki bitta kanal holati. */
 export async function GET(req: Request) {
   const me = await requireUser();
-  const chatId = new URL(req.url).searchParams.get("chatId") ?? "";
+  const url = new URL(req.url);
+
+  /* Global faol efirlar ro'yxati — ochiq kanallar + men a'zo bo'lgan kanallar */
+  if (url.searchParams.get("list") === "all") {
+    const rows = await db
+      .select({
+        callId: rtcSessions.id,
+        chatId: rtcSessions.chatId,
+        hostId: rtcSessions.callerId,
+        startedAt: rtcSessions.startedAt,
+        chatTitle: chats.title,
+        chatAbout: chats.about,
+        isPublic: chats.isPublic,
+        chatType: chats.type,
+      })
+      .from(rtcSessions)
+      .innerJoin(chats, eq(chats.id, rtcSessions.chatId))
+      .where(and(eq(rtcSessions.kind, "live"), sql`${rtcSessions.status} in ('ringing','active')`))
+      .orderBy(desc(rtcSessions.startedAt))
+      .limit(50);
+
+    const mineRows = await db.select({ chatId: chatMembers.chatId }).from(chatMembers).where(eq(chatMembers.userId, me.id));
+    const mine = new Set(mineRows.map((m) => m.chatId));
+    const visible = rows.filter((r) => r.isPublic || (r.chatId && mine.has(r.chatId)));
+
+    const hostIds = Array.from(new Set(visible.map((r) => r.hostId).filter((x): x is string => Boolean(x))));
+    const hosts = hostIds.length
+      ? await db.select({ id: users.id, name: users.name, avatarUrl: users.avatarUrl }).from(users).where(inArray(users.id, hostIds))
+      : [];
+    const hostMap = new Map(hosts.map((h) => [h.id, h]));
+
+    const lives = [];
+    for (const r of visible) {
+      const viewers = await db
+        .select({ c: sql<number>`count(*)` })
+        .from(rtcEvents)
+        .where(and(eq(rtcEvents.callId, r.callId), eq(rtcEvents.type, "viewer")));
+      lives.push({
+        callId: r.callId,
+        chatId: r.chatId,
+        title: r.chatTitle ?? "Jonli efir",
+        about: r.chatAbout,
+        hostName: r.hostId ? hostMap.get(r.hostId)?.name ?? "Egasiz" : "Egasiz",
+        hostAvatar: r.hostId ? hostMap.get(r.hostId)?.avatarUrl ?? null : null,
+        viewers: Number(viewers[0]?.c ?? 0),
+        startedAt: r.startedAt ? new Date(r.startedAt).toISOString() : null,
+      });
+    }
+    return Response.json({ lives });
+  }
+
+  const chatId = url.searchParams.get("chatId") ?? "";
   if (!chatId) return Response.json({ live: null });
   const member = await memberOf(chatId, me.id);
   if (!member) return Response.json({ error: "Siz bu kanal a'zosi emassiz" }, { status: 403 });
