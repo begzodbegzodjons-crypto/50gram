@@ -451,7 +451,7 @@ async function handleSignal(req, env) {
   if (!callId) return jsonRes({ signals: [] });
   const rows = await sqlRows(
     env,
-    "SELECT id, call_id, user_id, kind, payload, created_at FROM rtc_signals WHERE call_id = ? AND id > ? ORDER BY id ASC LIMIT 120",
+    "SELECT id, call_id, user_id, to_user_id, kind, payload, created_at FROM rtc_signals WHERE call_id = ? AND id > ? ORDER BY id ASC LIMIT 120",
     [callId, since],
   );
   const signals = rows
