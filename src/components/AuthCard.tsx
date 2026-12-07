@@ -26,7 +26,7 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
   const [phone, setPhone] = useState("");
   const [phonePretty, setPhonePretty] = useState("");
   const [code, setCode] = useState("");
-  const [devCode, setDevCode] = useState<string | null>(null);
+  const [inAppCode, setInAppCode] = useState<string | null>(null);
   const [token, setToken] = useState("");
   const [suggested, setSuggested] = useState("");
   const [name, setName] = useState("");
@@ -50,7 +50,7 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
       setResendIn((v) => (v > 0 ? v - 1 : 0));
     }, 1000);
     return () => clearInterval(t);
-  }, [step, devCode]);
+  }, [step, inAppCode]);
 
   /* TASK 9 — kod to'liq kirilganda avtomatik tasdiqlanadi */
   useEffect(() => {
@@ -80,7 +80,7 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
         code: string; expiresInSec: number; hint: string;
       }>("/api/auth", { method: "POST", body: { action: "send_code", phone } });
       setPhonePretty(res.phonePretty);
-      setDevCode(res.code);
+      setInAppCode(res.code);
       setCode("");
       setStep("code");
       setTimeout(() => boxes.current[0]?.focus(), 60);
@@ -170,7 +170,7 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
         <>
           <h1 className="text-2xl font-medium">{mode === "register" ? "Ro'yxatdan o'tish" : "Kirish"}</h1>
           <p className="mt-1.5 text-sm" style={{ color: "var(--text-dim)" }}>
-            Telefon raqamingizni kiriting — tasdiqlash kodi yuboriladi. Raqam allaqachon ro'yxatdan o'tgan bo'lsa, avtomatik kirasiz.
+            Telefon raqamingizni kiriting — tasdiqlash kodi keyingi ekranda ilova ichida qizil raqamlar bilan ko'rsatiladi (SMS yuborilmaydi). Raqam allaqachon ro'yxatdan o'tgan bo'lsa, avtomatik kirasiz.
           </p>
 
           <div className="mt-6">
@@ -216,8 +216,8 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
             <span className="font-medium" style={{ color: "var(--accent)" }}>ilova ichida</span>
           </p>
 
-          {/* Tasdiqlash kodi ekranda FAQAT development muhitida ko'rinadi (TASK 9) */}
-          {devCode && process.env.NODE_ENV !== "production" && (
+          {/* Tasdiqlash kodi HAR DOIM ilova ichida qizil raqamlar bilan ko'rsatiladi — SMS yuborilmaydi (SMS keyin ulanadi) */}
+          {inAppCode && (
             <div
               className="pop mt-5 overflow-hidden rounded-2xl border-2"
               style={{ borderColor: "var(--danger)", background: "linear-gradient(180deg, rgba(255,45,85,.12), rgba(255,45,85,.04))" }}
@@ -233,18 +233,29 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
               </div>
               <div className="px-3 py-4 text-center sm:px-4 sm:py-5">
                 <p className="text-xs font-medium" style={{ color: "var(--text-dim)" }}>Tasdiqlash kodi</p>
-                <div
-                  className="mt-1 flex w-full select-all items-center justify-center font-display font-medium leading-none"
+                <button
+                  type="button"
+                  onClick={() => { if (!busy) { setCode(inAppCode); boxes.current[5]?.focus(); } }}
+                  className="mt-1 flex w-full select-all items-center justify-center font-display font-medium leading-none transition-transform active:scale-[.97]"
                   style={{ color: "var(--danger)", fontSize: "clamp(2rem, 12.5vw, 3.4rem)", textShadow: "0 0 34px rgba(255,45,85,.35)", gap: "0.06em" }}
-                  aria-label={`Tasdiqlash kodi ${devCode}`}
+                  aria-label={`Tasdiqlash kodi ${inAppCode} — bosing, avtomatik to'ldiriladi`}
+                  title="Bosing — kod avtomatik to'ldiriladi"
                 >
-                  {devCode.split("").map((d, i) => (
+                  {inAppCode.split("").map((d, i) => (
                     <span key={i} className="tabular-nums">{d}</span>
                   ))}
-                </div>
+                </button>
                 <p className="mt-2 text-xs leading-snug" style={{ color: "var(--text-mute)" }}>
-                  SMS yuborilmaydi — kod shu yerda · {mm}:{ss} da bekor bo'ladi
+                  SMS yuborilmaydi — kod shu yerda ko'rinadi · {mm}:{ss} da bekor bo'ladi
                 </p>
+                <button
+                  type="button"
+                  onClick={() => { if (!busy) { setCode(inAppCode); boxes.current[5]?.focus(); } }}
+                  className="mt-2.5 rounded-full px-4 py-1.5 text-xs font-medium transition-colors"
+                  style={{ background: "color-mix(in srgb, var(--danger) 16%, transparent)", color: "var(--danger)" }}
+                >
+                  Kodni avtomatik kiritish
+                </button>
               </div>
             </div>
           )}
