@@ -85,7 +85,7 @@ export function Logo({ size = 34 }: { size?: number }) {
   return (
     <span className="inline-flex items-center gap-2">
       <span
-        className="grid place-items-center rounded-[12px]"
+        className="grid place-items-center rounded-md"
         style={{
           width: size,
           height: size,

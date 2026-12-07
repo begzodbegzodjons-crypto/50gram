@@ -163,7 +163,7 @@ export type Settings = {
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: "midnight",
-  accent: "#14c8a0",
+  accent: "#1F9D5C",
   density: "cozy",
   fontScale: 100,
   glass: true,

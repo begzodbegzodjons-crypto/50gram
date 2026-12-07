@@ -1,72 +1,101 @@
 @import "tailwindcss";
+@import "../styles/tokens.css";
 
+/* Shrift masshtabi — foydalanuvchi sozlamasi (mavjud funksiya) */
 :root {
-  --font-display: "Space Grotesk", "Manrope", ui-sans-serif, sans-serif;
-  --font-ui: "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-scale: 100;
-  --radius: 18px;
-  --accent: #14c8a0;
-  --accent-2: #22d3ee;
-  --accent-ink: #04120e;
-  --bg: #080b0f;
-  --bg-2: #0c1117;
-  --surface: #101720;
-  --surface-2: #151d27;
-  --surface-3: #1b2531;
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.16);
-  --text: #eaf2f4;
-  --text-dim: #94a5b0;
-  --text-mute: #64757f;
-  --danger: #ff5d73;
-  --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-  --wallpaper: radial-gradient(120% 120% at 10% 0%, rgba(20, 200, 160, 0.14), transparent 55%),
-    radial-gradient(100% 100% at 90% 18%, rgba(61, 139, 255, 0.12), transparent 60%), linear-gradient(180deg, #0b1015, #080b0f);
 }
 
-[data-theme="carbon"] {
-  --bg: #0d0f12;
-  --bg-2: #12151a;
-  --surface: #16191f;
-  --surface-2: #1c2027;
-  --surface-3: #232830;
-  --border: rgba(255, 255, 255, 0.07);
-  --text: #f2ede4;
-  --text-dim: #a49c8f;
+/*
+ * TASK 1 — Tailwind token xaritasi.
+ * bg-surface, text-text-2, border-border, rounded-bubble, text-base (15px) kabi
+ * klassalar ishlashi uchun @theme inline orqali runtime CSS o'zgaruvchilariga bog'lanadi.
+ */
+@theme inline {
+  /* Ranglar */
+  --color-bg: var(--bg);
+  --color-bg-subtle: var(--bg-subtle);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-text: var(--text);
+  --color-text-2: var(--text-2);
+  --color-text-3: var(--text-3);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-soft: var(--brand-soft);
+  --color-bubble-out: var(--bubble-out);
+  --color-bubble-in: var(--bubble-in);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warning: var(--warning);
+  --color-online: var(--online);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-accent-ink: var(--accent-ink);
+
+  /* Konteyner (max-w-content-max klassi) */
+  --container-content-max: var(--content-max);
+
+  /* Radius */
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+  --radius-bubble: var(--r-bubble);
+
+  /* Font scale — aynan olti qadam, boshqasi ishlatilmaydi */
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 15px;
+  --text-base--line-height: 22px;
+  --text-lg: 17px;
+  --text-lg--line-height: 24px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 28px;
+  --text-2xl--line-height: 34px;
 }
 
-[data-theme="daylight"] {
-  --bg: #f4f6f8;
-  --bg-2: #eceff3;
-  --surface: #ffffff;
-  --surface-2: #f5f7fa;
-  --surface-3: #e8edf2;
-  --border: rgba(15, 23, 32, 0.1);
-  --border-strong: rgba(15, 23, 32, 0.18);
-  --text: #101720;
-  --text-dim: #55636f;
-  --text-mute: #7d8b96;
-  --accent-ink: #ffffff;
-  --shadow: 0 18px 44px rgba(15, 23, 32, 0.12);
-  --wallpaper: radial-gradient(90% 70% at 10% 0%, rgba(20, 200, 160, 0.16), transparent 55%),
-    radial-gradient(80% 60% at 95% 10%, rgba(61, 139, 255, 0.14), transparent 60%), linear-gradient(180deg, #f6f8fa, #eef1f5);
+/*
+ * TASK 1 — Global guardrails.
+ * Gorizontal scroll'ning oldini olish, box-sizing, fokus halqasi.
+ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
-[data-theme="aurora"] {
-  --bg: #070a16;
-  --bg-2: #0b1024;
-  --surface: #101736;
-  --surface-2: #161e42;
-  --surface-3: #1d2752;
-  --border: rgba(160, 200, 255, 0.12);
-  --text: #e8ecff;
-  --text-dim: #98a2d0;
-  --wallpaper: radial-gradient(120% 90% at 20% 0%, rgba(120, 90, 255, 0.22), transparent 60%),
-    radial-gradient(100% 80% at 85% 10%, rgba(34, 211, 238, 0.16), transparent 60%), linear-gradient(180deg, #0a0f22, #070a16);
+img,
+video,
+canvas,
+svg {
+  max-width: 100%;
+  height: auto;
 }
 
-[data-density="compact"] {
-  --radius: 12px;
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  max-width: 100%;
+}
+
+pre,
+code {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+  border-radius: var(--r-sm);
 }
 
 * {
@@ -143,12 +172,16 @@ pre,
 
 body {
   margin: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
   background-color: var(--bg);
   background-image: var(--wallpaper);
   background-attachment: fixed;
   color: var(--text);
   font-family: var(--font-ui);
   font-size: calc(15px * (var(--font-scale) / 100));
+  line-height: 22px;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -312,7 +345,7 @@ select.input {
   }
 }
 .rise {
-  animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: rise 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes pop {
@@ -329,7 +362,7 @@ select.input {
   }
 }
 .pop {
-  animation: pop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pop 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes pulsering {
@@ -417,6 +450,16 @@ select.input {
 }
 .hide-scroll::-webkit-scrollbar {
   display: none;
+}
+
+/* TASK 4 — chat ro'yxati kengligi: mobil to'liq, md+ da token kengligi */
+.list-w {
+  width: 100%;
+}
+@media (min-width: 768px) {
+  .list-w {
+    width: var(--list-w);
+  }
 }
 
 /* ---------- Logo / hero ustidan nur yaltirashi ---------- */

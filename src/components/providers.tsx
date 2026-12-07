@@ -5,6 +5,8 @@ import { useCallback, createContext, useContext, useEffect, useMemo, useRef, use
 import { api } from "@/lib/client";
 import { DEFAULT_SETTINGS, mergeSettings, WALLPAPERS, type Settings } from "@/lib/types";
 import { Icon, Logo } from "@/components/icons";
+import { ToastViewport, type ToastItem } from "@/components/ui/Toast";
+import { useDialog } from "@/components/ui/dialog";
 import { initials, hueFrom } from "@/lib/client";
 
 export type SessionUser = {
@@ -37,6 +39,8 @@ type AppCtx = {
   setNav: (n: string) => void;
   query: string;
   setQuery: (q: string) => void;
+  chatOpen: boolean;
+  setChatOpen: (v: boolean) => void;
 };
 
 const Ctx = createContext<AppCtx | null>(null);
@@ -54,10 +58,23 @@ function applyToDocument(s: Settings) {
   root.dataset.density = s.density;
   root.dataset.motion = s.motion ? "on" : "off";
   root.style.setProperty("--accent", s.accent);
+  root.style.setProperty("--accent-ink", inkFor(s.accent));
   root.style.setProperty("--font-scale", String(s.fontScale));
   const wp = WALLPAPERS.find((w) => w.id === s.wallpaper) ?? WALLPAPERS[0]!;
   root.style.setProperty("--wallpaper", wp.css);
   root.style.setProperty("--accent-2", mixAccent(s.accent));
+}
+
+/* Urg'u rangi yorqin bo'lsa — to'q matn, to'q bo'lsa — oq matn (kontrast AA) */
+function inkFor(hex: string) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!m) return "rgb(255, 255, 255)";
+  const h = m[1]!;
+  const r = parseInt(h.slice(0, 2), 16) / 255;
+  const g = parseInt(h.slice(2, 4), 16) / 255;
+  const b = parseInt(h.slice(4, 6), 16) / 255;
+  const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return L > 0.55 ? "rgb(4, 18, 14)" : "rgb(255, 255, 255)";
 }
 
 function mixAccent(hex: string) {
@@ -71,6 +88,7 @@ export function AppProvider({ user, children }: { user: SessionUser | null; chil
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [nav, setNav] = useState("chats");
   const [query, setQuery] = useState("");
+  const [chatOpen, setChatOpen] = useState(false);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -85,7 +103,7 @@ export function AppProvider({ user, children }: { user: SessionUser | null; chil
   const toast = useCallback((text: string, kind: Toast["kind"] = "info") => {
     const id = Date.now() + Math.random();
     setToasts((t) => [...t.slice(-3), { id, text, kind }]);
-    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 3200);
+    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 4000);
   }, []);
 
   const update = useCallback(
@@ -116,34 +134,14 @@ export function AppProvider({ user, children }: { user: SessionUser | null; chil
   const dismiss = useCallback((id: number) => setToasts((t) => t.filter((x) => x.id !== id)), []);
 
   const value = useMemo<AppCtx>(
-    () => ({ user: me, setUser: setMe, settings, update, saveProfile, toast, toasts, dismiss, nav, setNav, query, setQuery }),
-    [me, settings, update, saveProfile, toast, toasts, dismiss, nav, query],
+    () => ({ user: me, setUser: setMe, settings, update, saveProfile, toast, toasts, dismiss, nav, setNav, query, setQuery, chatOpen, setChatOpen }),
+    [me, settings, update, saveProfile, toast, toasts, dismiss, nav, query, chatOpen],
   );
 
   return (
     <Ctx.Provider value={value}>
       {children}
-      <div className="pointer-events-none fixed bottom-5 left-1/2 z-[90] flex w-full max-w-sm -translate-x-1/2 flex-col items-center gap-2 px-4">
-        {toasts.map((t) => (
-          <button
-            key={t.id}
-            onClick={() => dismiss(t.id)}
-            className="card pop pointer-events-auto flex w-full items-center gap-3 px-4 py-3 text-left text-sm shadow-[var(--shadow)]"
-            style={{ borderColor: t.kind === "err" ? "color-mix(in srgb, var(--danger) 45%, transparent)" : "var(--border)" }}
-          >
-            <span
-              className="grid h-7 w-7 shrink-0 place-items-center rounded-full"
-              style={{
-                background: t.kind === "err" ? "color-mix(in srgb, var(--danger) 22%, transparent)" : "color-mix(in srgb, var(--accent) 20%, transparent)",
-                color: t.kind === "err" ? "var(--danger)" : "var(--accent)",
-              }}
-            >
-              <Icon name={t.kind === "err" ? "close" : "check"} size={15} />
-            </span>
-            <span className="font-medium">{t.text}</span>
-          </button>
-        ))}
-      </div>
+      <ToastViewport toasts={toasts as ToastItem[]} onDismiss={dismiss} />
     </Ctx.Provider>
   );
 }
@@ -181,7 +179,7 @@ export function Avatar({
           padding: ring === "none" || !ring ? 0 : 2.5,
           background:
             ring === "story"
-              ? "conic-gradient(from 210deg, var(--accent), #ffb020, #ff5d73, #a06bff, var(--accent))"
+              ? "conic-gradient(from 210deg, var(--accent), var(--warning), var(--danger), var(--brand-github), var(--accent))"
               : ring === "accent"
                 ? "var(--accent)"
                 : "transparent",
@@ -192,11 +190,11 @@ export function Avatar({
           <img src={src} alt={name} className="h-full w-full rounded-full object-cover" loading="lazy" />
         ) : (
           <span
-            className="grid h-full w-full place-items-center rounded-full text-[0.42em] font-bold"
+            className="grid h-full w-full place-items-center rounded-full font-bold"
             style={{
               fontSize: size * 0.4,
               background: `linear-gradient(140deg, hsl(${hue} 70% 42%), hsl(${(hue + 48) % 360} 72% 30%))`,
-              color: "#fff",
+              color: "var(--on-media)",
             }}
           >
             {initials(name)}
@@ -210,7 +208,7 @@ export function Avatar({
             width: Math.max(9, size * 0.26),
             height: Math.max(9, size * 0.26),
             borderColor: "var(--surface)",
-            background: status === "online" ? "#22c55e" : status === "away" ? "#ffb020" : "var(--text-mute)",
+            background: status === "online" ? "var(--online)" : status === "away" ? "var(--warning)" : "var(--text-mute)",
           }}
         />
       )}
@@ -259,7 +257,7 @@ export function Segmented<T extends string>({
         <button
           key={o.value}
           onClick={() => onChange(o.value)}
-          className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg font-semibold transition-all ${size === "sm" ? "px-2.5 py-1 text-xs" : "px-3 py-1.5 text-[13px]"}`}
+          className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg font-semibold transition-all ${size === "sm" ? "px-2.5 py-1 text-xs" : "px-3 py-1.5 text-sm"}`}
           style={
             value === o.value
               ? { background: "var(--surface-3)", color: "var(--text)", boxShadow: "0 2px 10px rgba(0,0,0,.25)" }
@@ -327,30 +325,30 @@ export function Modal({
   footer?: ReactNode;
   wide?: boolean;
 }) {
-  useEffect(() => {
-    if (!open) return;
-    const h = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", h);
-    return () => window.removeEventListener("keydown", h);
-  }, [open, onClose]);
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialog(open, onClose, panelRef);
 
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/60 p-0 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm sm:items-center sm:p-6" onClick={onClose}>
+    <div style={{ paddingBottom: "env(safe-area-inset-bottom)" }} className="fixed inset-0 z-80 flex items-end justify-center bg-black/60 p-0 backdrop-blur-sm sm:items-center sm:p-6" onClick={onClose}>
       <div
-        className={`card rise max-h-[92vh] w-full ${wide ? "sm:max-w-3xl" : "sm:max-w-lg"} overflow-hidden shadow-[var(--shadow)]`}
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        tabIndex={-1}
+        style={{ maxHeight: "92vh" }} className={`card rise w-full ${wide ? "sm:max-w-3xl" : "sm:max-w-lg"} overflow-hidden shadow-lg outline-none`}
         onClick={(e) => e.stopPropagation()}
       >
         {title && (
-          <div className="flex items-center justify-between gap-4 border-b px-5 py-4" style={{ borderColor: "var(--border)" }}>
-            <h3 className="text-base font-bold">{title}</h3>
+          <div className="flex items-center justify-between gap-4 border-b border-border px-5 py-4">
+            <h3 className="text-base font-semibold">{title}</h3>
             <button className="btn btn-ghost !px-2 !py-1.5" onClick={onClose} aria-label="Yopish">
               <Icon name="close" size={17} />
             </button>
           </div>
         )}
-        <div className="scroll-thin max-h-[68vh] overflow-y-auto px-5 py-4">{children}</div>
-        {footer && <div className="flex justify-end gap-2 border-t px-5 py-3" style={{ borderColor: "var(--border)" }}>{footer}</div>}
+        <div className="scroll-thin overflow-y-auto px-5 py-4" style={{ maxHeight: "68vh" }}>{children}</div>
+        {footer && <div className="flex justify-end gap-2 border-t border-border px-5 py-3">{footer}</div>}
       </div>
     </div>
   );
@@ -383,12 +381,12 @@ export function EmptyState({ icon = "sparkle", title, hint, action }: { icon?: P
 export function Stat({ label, value, hint, icon }: { label: string; value: ReactNode; hint?: string; icon?: Parameters<typeof Icon>[0]["name"] }) {
   return (
     <div className="card px-4 py-3">
-      <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: "var(--text-mute)" }}>
+      <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em]" style={{ color: "var(--text-mute)" }}>
         {icon && <Icon name={icon} size={13} />}
         {label}
       </div>
       <div className="mt-1 font-display text-2xl font-bold tabular-nums">{value}</div>
-      {hint && <div className="text-[11px]" style={{ color: "var(--text-dim)" }}>{hint}</div>}
+      {hint && <div className="text-xs" style={{ color: "var(--text-dim)" }}>{hint}</div>}
     </div>
   );
 }
@@ -396,7 +394,7 @@ export function Stat({ label, value, hint, icon }: { label: string; value: React
 export function Row({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b py-3 last:border-0" style={{ borderColor: "var(--border)" }}>
-      <div className="min-w-0 flex-1 basis-[180px]">
+      <div className="min-w-0 flex-1 basis-45">
         <p className="text-sm font-semibold">{title}</p>
         {hint && <p className="mt-0.5 text-xs" style={{ color: "var(--text-dim)" }}>{hint}</p>}
       </div>

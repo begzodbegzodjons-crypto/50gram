@@ -59,12 +59,12 @@ export function PeopleClient({ initial, trending }: { initial: Person[]; trendin
       <header className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-bold">Odamlar</h1>
-          <p className="mt-1 text-[13px]" style={{ color: "var(--text-dim)" }}>
+          <p className="mt-1 text-sm" style={{ color: "var(--text-dim)" }}>
             {formatCount(people.length)} ta profil · kuzatuvlarni o'zingiz boshqarasiz
           </p>
         </div>
         <div className="flex w-full items-center gap-2 sm:w-auto">
-          <Link href="/app/contacts" className="btn !py-2 text-[12px]">
+          <Link href="/app/contacts" className="btn !py-2 text-xs">
             <Icon name="phone" size={15} /> Kontaktlarim
           </Link>
           <div className="relative flex-1 sm:w-72">
@@ -79,11 +79,11 @@ export function PeopleClient({ initial, trending }: { initial: Person[]; trendin
           <button
             key={k}
             onClick={() => setTab(k)}
-            className="rounded-full px-4 py-1.5 text-[12.5px] font-semibold transition-colors"
+            className="rounded-full px-4 py-1.5 text-xs font-semibold transition-colors"
             style={tab === k ? { background: "var(--accent)", color: "var(--accent-ink)" } : { background: "var(--surface-2)", color: "var(--text-dim)" }}
           >
             {label}
-            <span className="ml-1.5 text-[10px] opacity-70">
+            <span className="ml-1.5 text-xs opacity-70">
               {k === "all" ? people.length : k === "following" ? people.filter((p) => p.isFollowing).length : people.filter((p) => !p.isFollowing).length}
             </span>
           </button>
@@ -107,25 +107,25 @@ export function PeopleClient({ initial, trending }: { initial: Person[]; trendin
                   <button
                     onClick={() => toggleFollow(p)}
                     disabled={busyId === p.id}
-                    className="btn !px-3 !py-1.5 text-[12px]"
+                    className="btn !px-3 !py-1.5 text-xs"
                     style={p.isFollowing ? { background: "var(--surface-2)" } : { background: "var(--accent)", color: "var(--accent-ink)", borderColor: "transparent" }}
                   >
                     {busyId === p.id ? "…" : p.isFollowing ? "Kuzatilgan" : "Kuzatish"}
                   </button>
                 )}
-                {p.id === user?.id && <span className="chip !text-[10px]" style={{ color: "var(--accent)" }}>Bu siz</span>}
+                {p.id === user?.id && <span className="chip !text-xs" style={{ color: "var(--accent)" }}>Bu siz</span>}
               </div>
               <button onClick={() => router.push(`/app/u/${p.username}`)} className="mt-2.5 block text-left">
-                <p className="flex items-center gap-1 text-[14px] font-bold">
-                  {p.name} {p.premium && <Icon name="sparkle" size={12} style={{ color: "#ffb020" }} />}
+                <p className="flex items-center gap-1 text-sm font-bold">
+                  {p.name} {p.premium && <Icon name="sparkle" size={12} style={{ color: "var(--warning)" }} />}
                 </p>
-                <p className="text-[11.5px]" style={{ color: "var(--text-mute)" }}>@{p.username}{p.city ? ` · ${p.city}` : ""}{p.phone ? ` · ${p.phone}` : ""}</p>
+                <p className="text-xs" style={{ color: "var(--text-mute)" }}>@{p.username}{p.city ? ` · ${p.city}` : ""}{p.phone ? ` · ${p.phone}` : ""}</p>
               </button>
-              {p.bio && <p className="mt-1.5 line-clamp-2 text-[12px]" style={{ color: "var(--text-dim)" }}>{p.bio}</p>}
-              <div className="mt-3 flex gap-4 text-[11px]" style={{ color: "var(--text-mute)" }}>
-                <span><b className="text-[var(--text)]">{formatCount(p.followers ?? 0)}</b> kuzatuvchi</span>
-                <span><b className="text-[var(--text)]">{formatCount(p.following ?? 0)}</b> kuzatilgan</span>
-                <span><b className="text-[var(--text)]">{formatCount(p.postsCount ?? 0)}</b> post</span>
+              {p.bio && <p className="mt-1.5 line-clamp-2 text-xs" style={{ color: "var(--text-dim)" }}>{p.bio}</p>}
+              <div className="mt-3 flex gap-4 text-xs" style={{ color: "var(--text-mute)" }}>
+                <span><b className="text-text">{formatCount(p.followers ?? 0)}</b> kuzatuvchi</span>
+                <span><b className="text-text">{formatCount(p.following ?? 0)}</b> kuzatilgan</span>
+                <span><b className="text-text">{formatCount(p.postsCount ?? 0)}</b> post</span>
               </div>
             </div>
           </article>
@@ -140,12 +140,12 @@ export function PeopleClient({ initial, trending }: { initial: Person[]; trendin
       )}
 
       <div className="card mt-6 p-5">
-        <p className="mb-3 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>
+        <p className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>
           <Icon name="bolt" size={13} style={{ color: "var(--accent)" }} /> Eng faol mualliflar
         </p>
         <div className="flex flex-wrap gap-2">
           {trending.map((t) => (
-            <button key={t.username} onClick={() => router.push(`/app/u/${t.username}`)} className="chip !py-1.5 !text-[12px] transition-colors hover:!text-[var(--accent)]">
+            <button key={t.username} onClick={() => router.push(`/app/u/${t.username}`)} className="chip !py-1.5 !text-xs transition-colors hover:!text-accent">
               @{t.username}
               <span style={{ color: "var(--accent)" }}>{t.count} post</span>
             </button>

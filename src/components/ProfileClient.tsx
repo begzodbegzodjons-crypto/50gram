@@ -60,7 +60,7 @@ export function ProfileClient({
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 lg:px-6">
       <div className="card overflow-hidden">
-        <div className="relative h-44 sm:h-56" style={{ background: profile.coverUrl ? undefined : "linear-gradient(120deg, color-mix(in srgb,var(--accent) 40%, #0b1015), #0b1015)" }}>
+        <div className="relative h-44 sm:h-56" style={{ background: profile.coverUrl ? undefined : "linear-gradient(120deg, color-mix(in srgb,var(--accent) 40%, var(--overlay-bg-2)), var(--overlay-bg-2))" }}>
           {profile.coverUrl && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={profile.coverUrl} alt="" className="h-full w-full object-cover" />
@@ -78,12 +78,12 @@ export function ProfileClient({
               <h1 className="flex flex-wrap items-center gap-2 font-display text-2xl font-bold">
                 {profile.name}
                 {profile.premium && (
-                  <span className="chip !text-[10px]" style={{ color: "#ffb020", borderColor: "rgba(255,176,32,.35)" }}>
+                  <span className="chip !text-xs" style={{ color: "var(--warning)", borderColor: "rgba(255,176,32,.35)" }}>
                     <Icon name="sparkle" size={11} /> PREMIUM
                   </span>
                 )}
               </h1>
-              <p className="text-[13px]" style={{ color: "var(--text-mute)" }}>
+              <p className="text-sm" style={{ color: "var(--text-mute)" }}>
                 @{profile.username}
                 {profile.city ? ` · ${profile.city}` : ""}
               </p>
@@ -125,7 +125,7 @@ export function ProfileClient({
             </div>
           </div>
 
-          {profile.bio && <p className="mt-4 max-w-2xl text-[13.5px] leading-relaxed">{profile.bio}</p>}
+          {profile.bio && <p className="mt-4 max-w-2xl text-sm leading-relaxed">{profile.bio}</p>}
 
           <div className="mt-4 flex flex-wrap gap-6">
             {[
@@ -135,10 +135,10 @@ export function ProfileClient({
             ].map(([v, k]) => (
               <div key={k}>
                 <p className="font-display text-lg font-bold tabular-nums">{v}</p>
-                <p className="text-[11px] uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>{k}</p>
+                <p className="text-xs uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>{k}</p>
               </div>
             ))}
-            <div className="ml-auto flex items-center gap-1.5 self-center text-[11px]" style={{ color: "var(--text-mute)" }}>
+            <div className="ml-auto flex items-center gap-1.5 self-center text-xs" style={{ color: "var(--text-mute)" }}>
               <Icon name="clock" size={12} /> {profile.createdAt ? `${timeAgo(profile.createdAt)}dan beri` : "50gram'da"}
             </div>
           </div>
@@ -150,7 +150,7 @@ export function ProfileClient({
           <button
             key={k}
             onClick={() => setTab(k)}
-            className="flex items-center gap-2 border-b-2 px-4 py-2.5 text-[13px] font-bold transition-colors"
+            className="flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-bold transition-colors"
             style={{ borderColor: tab === k ? "var(--accent)" : "transparent", color: tab === k ? "var(--accent)" : "var(--text-dim)" }}
           >
             <Icon name={icon} size={15} /> {label}
@@ -171,8 +171,8 @@ export function ProfileClient({
             ["Tekshirilgan", profile.verified ? "ha" : "yo'q"],
           ].map(([k, v]) => (
             <div key={k} className="flex items-center justify-between rounded-xl px-3 py-2.5" style={{ background: "var(--surface-2)" }}>
-              <span className="text-[12px]" style={{ color: "var(--text-dim)" }}>{k}</span>
-              <span className="text-[13px] font-semibold">{v}</span>
+              <span className="text-xs" style={{ color: "var(--text-dim)" }}>{k}</span>
+              <span className="text-sm font-semibold">{v}</span>
             </div>
           ))}
         </div>
@@ -199,7 +199,7 @@ export function ProfileClient({
                 <img src={p.mediaUrl} alt={p.caption ?? ""} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
               )}
               <span className="absolute inset-0 opacity-0 transition-opacity group-hover:opacity-100" style={{ background: "linear-gradient(180deg, transparent 45%, rgba(0,0,0,.75))" }} />
-              <span className="absolute inset-x-2 bottom-2 flex items-center gap-3 text-[11px] font-bold text-white opacity-0 transition-opacity group-hover:opacity-100">
+              <span className="absolute inset-x-2 bottom-2 flex items-center gap-3 text-xs font-bold text-white opacity-0 transition-opacity group-hover:opacity-100">
                 <span className="flex items-center gap-1"><Icon name="heart" size={12} />{formatCount(p.likesCount)}</span>
                 <span className="flex items-center gap-1"><Icon name="comment" size={12} />{formatCount(p.commentsCount)}</span>
                 <span className="ml-auto flex items-center gap-1"><Icon name="eye" size={12} />{formatCount(p.views)}</span>
@@ -217,50 +217,50 @@ export function ProfileClient({
       <Modal open={Boolean(open)} onClose={() => setOpen(null)} wide>
         {open && (
           <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_240px]">
-            <div className="overflow-hidden rounded-2xl" style={{ background: "#000" }}>
+            <div className="overflow-hidden rounded-2xl" style={{ background: "var(--overlay-bg)" }}>
               {open.mediaType === "video" ? (
-                <video src={open.mediaUrl} controls autoPlay muted className="max-h-[60vh] w-full object-contain" />
+                <video src={open.mediaUrl} controls autoPlay muted className="w-full object-contain" style={{ maxHeight: "60vh" }} />
               ) : (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={open.mediaUrl} alt="" className="max-h-[60vh] w-full object-contain" />
+                <img src={open.mediaUrl} alt="" className="w-full object-contain" style={{ maxHeight: "60vh" }} />
               )}
             </div>
             <div className="flex flex-col">
               <div className="flex items-center gap-2.5 border-b pb-3" style={{ borderColor: "var(--border)" }}>
                 <Avatar name={open.author.name} src={open.author.avatarUrl} size={36} verified={open.author.verified} />
                 <div className="min-w-0">
-                  <p className="truncate text-[13px] font-bold">{open.author.name}</p>
-                  <p className="truncate text-[10.5px]" style={{ color: "var(--text-mute)" }}>{timeAgo(open.createdAt)}{open.location ? ` · ${open.location}` : ""}</p>
+                  <p className="truncate text-sm font-bold">{open.author.name}</p>
+                  <p className="truncate text-xs" style={{ color: "var(--text-mute)" }}>{timeAgo(open.createdAt)}{open.location ? ` · ${open.location}` : ""}</p>
                 </div>
               </div>
-              {open.caption && <p className="mt-3 text-[13px] leading-relaxed">{open.caption}</p>}
+              {open.caption && <p className="mt-3 text-sm leading-relaxed">{open.caption}</p>}
               <div className="scroll-thin mt-3 max-h-48 flex-1 space-y-2.5 overflow-y-auto pr-1">
-                {open.comments.length === 0 && <p className="text-[11.5px]" style={{ color: "var(--text-mute)" }}>Izoh yo'q</p>}
+                {open.comments.length === 0 && <p className="text-xs" style={{ color: "var(--text-mute)" }}>Izoh yo'q</p>}
                 {open.comments.map((c) => (
                   <div key={c.id} className="flex gap-2">
                     <Avatar name={c.user.name} src={c.user.avatarUrl} size={26} />
                     <div className="min-w-0">
-                      <p className="text-[12px] font-bold">{c.user.name}</p>
-                      <p className="text-[12.5px]">{c.body}</p>
+                      <p className="text-xs font-bold">{c.user.name}</p>
+                      <p className="text-xs">{c.body}</p>
                     </div>
                   </div>
                 ))}
               </div>
-              <div className="mt-3 flex items-center gap-3 border-t pt-3 text-[12px]" style={{ borderColor: "var(--border)" }}>
+              <div className="mt-3 flex items-center gap-3 border-t pt-3 text-xs" style={{ borderColor: "var(--border)" }}>
                 <button
                   onClick={async () => {
                     await api("/api/interactions", { method: "POST", body: { action: "like", targetId: open.id } }).catch(() => undefined);
                     setOpen((o) => (o ? { ...o, liked: !o.liked, likesCount: o.likesCount + (o.liked ? -1 : 1) } : o));
                   }}
                   className="flex items-center gap-1.5 font-bold"
-                  style={{ color: open.liked ? "#ff5d73" : "var(--text-dim)" }}
+                  style={{ color: open.liked ? "var(--danger)" : "var(--text-dim)" }}
                 >
                   <Icon name="heart" size={17} /> {formatCount(open.likesCount)}
                 </button>
                 <span className="flex items-center gap-1.5" style={{ color: "var(--text-dim)" }}>
                   <Icon name="comment" size={16} /> {formatCount(open.commentsCount)}
                 </span>
-                <span className="ml-auto flex items-center gap-1 text-[10px]" style={{ color: "var(--text-mute)" }}>
+                <span className="ml-auto flex items-center gap-1 text-xs" style={{ color: "var(--text-mute)" }}>
                   <Icon name="lock" size={11} /> himoyalangan
                 </span>
               </div>

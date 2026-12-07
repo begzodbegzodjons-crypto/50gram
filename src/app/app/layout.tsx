@@ -4,7 +4,7 @@ import { getCurrentUser, publicUser } from "@/lib/auth";
 import { isolate } from "@/modules/registry";
 import { mergeSettings } from "@/lib/types";
 import { AppProvider } from "@/components/providers";
-import { Shell } from "@/components/Shell";
+import { AppShell } from "@/components/shell/AppShell";
 import { CallProvider } from "@/components/CallEngine";
 import { RouteBoundary } from "@/components/ModuleBoundary";
 
@@ -19,9 +19,9 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   return (
     <AppProvider user={session}>
       <CallProvider>
-        <Shell>
+        <AppShell>
           <RouteBoundary>{children}</RouteBoundary>
-        </Shell>
+        </AppShell>
       </CallProvider>
     </AppProvider>
   );

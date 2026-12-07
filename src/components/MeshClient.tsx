@@ -29,9 +29,9 @@ type Snapshot = {
 };
 
 const PROVIDER_META: Record<string, { color: string; icon: IconName; label: string }> = {
-  cloudflare: { color: "#f6821f", icon: "cloud", label: "Cloudflare Workers" },
-  tidb: { color: "#ff4d6d", icon: "database", label: "TiDB Cloud" },
-  github: { color: "#a06bff", icon: "github", label: "GitHub Actions" },
+  cloudflare: { color: "var(--brand-cloudflare)", icon: "cloud", label: "Cloudflare Workers" },
+  tidb: { color: "var(--brand-tidb-soft)", icon: "database", label: "TiDB Cloud" },
+  github: { color: "var(--brand-github)", icon: "github", label: "GitHub Actions" },
 };
 
 export function MeshClient({ initial }: { initial: Snapshot }) {
@@ -107,9 +107,9 @@ export function MeshClient({ initial }: { initial: Snapshot }) {
         <div>
           <h1 className="flex items-center gap-2 font-display text-2xl font-bold">
             O'rgimchak to'ri
-            <span className="chip !text-[10px]" style={{ color: "var(--accent)" }}>WebMesh · epoch {snap.meta.epoch}</span>
+            <span className="chip !text-xs" style={{ color: "var(--accent)" }}>WebMesh · epoch {snap.meta.epoch}</span>
           </h1>
-          <p className="mt-1 max-w-2xl text-[13px]" style={{ color: "var(--text-dim)" }}>
+          <p className="mt-1 max-w-2xl text-sm" style={{ color: "var(--text-dim)" }}>
             {snap.rule}. Yuklama: <b style={{ color: "var(--text)" }}>{formatCount(snap.meta.load)}</b> foydalanuvchi ·{" "}
             <b style={{ color: "var(--text)" }}>{snap.summary.nodeCount}</b> tugun ·{" "}
             <b style={{ color: "var(--text)" }}>{snap.summary.shardCount}</b> shard ·{" "}
@@ -117,13 +117,13 @@ export function MeshClient({ initial }: { initial: Snapshot }) {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button onClick={refresh} className="btn !py-2 text-[12px]">
+          <button onClick={refresh} className="btn !py-2 text-xs">
             <Icon name="refresh" size={15} /> Yangilash
           </button>
-          <button onClick={rebalance} disabled={busy} className="btn !py-2 text-[12px]">
+          <button onClick={rebalance} disabled={busy} className="btn !py-2 text-xs">
             <Icon name="layers" size={15} /> Qayta taqsimlash
           </button>
-          <button onClick={verify} disabled={verifying} className="btn btn-primary !py-2 text-[12px]">
+          <button onClick={verify} disabled={verifying} className="btn btn-primary !py-2 text-xs">
             <Icon name="shield" size={15} /> {verifying ? "Tekshirilmoqda…" : "Zanjirni tekshirish"}
           </button>
         </div>
@@ -140,32 +140,32 @@ export function MeshClient({ initial }: { initial: Snapshot }) {
           { k: "Sig'im", v: formatCount(snap.summary.totalCapacity), hint: `${formatCount(snap.summary.totalServed)} band`, icon: "cube" as IconName },
         ].map((s) => (
           <div key={s.k} className="card px-4 py-3">
-            <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.09em]" style={{ color: "var(--text-mute)" }}>
+            <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.09em]" style={{ color: "var(--text-mute)" }}>
               <Icon name={s.icon} size={12} style={{ color: "var(--accent)" }} /> {s.k}
             </p>
             <p className="mt-1 font-display text-xl font-bold tabular-nums">{s.v}</p>
-            <p className="text-[10.5px]" style={{ color: "var(--text-dim)" }}>{s.hint}</p>
+            <p className="text-xs" style={{ color: "var(--text-dim)" }}>{s.hint}</p>
           </div>
         ))}
       </div>
 
       {/* Simulyator */}
       <div className="card mb-5 flex flex-wrap items-center gap-3 p-4">
-        <div className="min-w-[220px] flex-1">
-          <p className="text-[13px] font-bold">O'sish simulyatori</p>
-          <p className="text-[11.5px]" style={{ color: "var(--text-dim)" }}>
+        <div className="min-w-55 flex-1">
+          <p className="text-sm font-bold">O'sish simulyatori</p>
+          <p className="text-xs" style={{ color: "var(--text-dim)" }}>
             Foydalanuvchi qo'shing — to'r avtomatik kengayadi va yangi tugunlar ochiladi.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           {[500, 1000, 5000, 25000].map((n) => (
-            <button key={n} onClick={() => scale(n)} disabled={busy} className="btn !px-3 !py-1.5 text-[12px]">
+            <button key={n} onClick={() => scale(n)} disabled={busy} className="btn !px-3 !py-1.5 text-xs">
               +{formatCount(n)}
             </button>
           ))}
           <div className="flex items-center gap-1">
-            <input type="number" min={0} value={scaleInput} onChange={(e) => setScaleInput(Number(e.target.value))} className="input !w-28 !py-1.5 text-[12px]" />
-            <button onClick={() => scale(scaleInput)} disabled={busy} className="btn btn-primary !px-3 !py-1.5 text-[12px]">
+            <input type="number" min={0} value={scaleInput} onChange={(e) => setScaleInput(Number(e.target.value))} className="input !w-28 !py-1.5 text-xs" />
+            <button onClick={() => scale(scaleInput)} disabled={busy} className="btn btn-primary !px-3 !py-1.5 text-xs">
               Qo'shish
             </button>
           </div>
@@ -183,7 +183,7 @@ export function MeshClient({ initial }: { initial: Snapshot }) {
             { value: "stack" as const, label: "Stack", icon: "layers" as IconName },
           ]}
         />
-        <div className="flex gap-3 text-[11px]" style={{ color: "var(--text-dim)" }}>
+        <div className="flex gap-3 text-xs" style={{ color: "var(--text-dim)" }}>
           {providerStats.map(([p, c]) => (
             <span key={p} className="flex items-center gap-1.5">
               <i className="h-2 w-2 rounded-full" style={{ background: PROVIDER_META[p]?.color }} />
@@ -196,18 +196,18 @@ export function MeshClient({ initial }: { initial: Snapshot }) {
       {tab === "map" && (
         <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
           <div className="card relative overflow-hidden p-2">
-            <MeshWeb nodes={snap.nodes} className="h-[520px] w-full" onSelect={(n) => setSelected(n as unknown as NodeDTO)} />
-            <p className="px-3 pb-2 text-[11px]" style={{ color: "var(--text-mute)" }}>
+            <MeshWeb nodes={snap.nodes} className="h-130 w-full" onSelect={(n) => setSelected(n as unknown as NodeDTO)} />
+            <p className="px-3 pb-2 text-xs" style={{ color: "var(--text-mute)" }}>
               Tugun ustiga bosing — batafsil ma'lumot. Chiziqlar shard-replikatsiya kanallarini, harakatlanuvchi nuqtalar tranzaksiya paketlarini ko'rsatadi.
             </p>
           </div>
           <div className="space-y-4">
             <div className="card p-4">
-              <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Shard taqsimoti</p>
+              <p className="mb-3 text-xs font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Shard taqsimoti</p>
               <div className="space-y-2">
                 {snap.nodes.slice(0, 8).map((n) => (
                   <div key={n.id}>
-                    <div className="mb-1 flex items-center justify-between text-[11.5px]">
+                    <div className="mb-1 flex items-center justify-between text-xs">
                       <span className="font-semibold">{n.city}</span>
                       <span style={{ color: "var(--text-mute)" }}>
                         {formatCount(n.usersServed)} / {formatCount(n.capacityUsers)}
@@ -225,9 +225,9 @@ export function MeshClient({ initial }: { initial: Snapshot }) {
             </div>
 
             <div className="card p-4">
-              <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Konsensus</p>
+              <p className="mb-2 text-xs font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Konsensus</p>
               <p className="font-display text-lg font-bold">{snap.meta.consensus}</p>
-              <p className="mt-1 text-[12px]" style={{ color: "var(--text-dim)" }}>
+              <p className="mt-1 text-xs" style={{ color: "var(--text-dim)" }}>
                 Har bir yozuv {snap.summary.shardCount} shard'dan kamida uchtasiga replikatsiya qilinadi, so'ng merkle ildizi orqali bosh zanjirga
                 muhrlanadi. Versiya: <span className="font-mono">{snap.meta.version}</span>
               </p>
@@ -240,7 +240,7 @@ export function MeshClient({ initial }: { initial: Snapshot }) {
                 ].map(([k, v]) => (
                   <div key={k} className="rounded-xl px-3 py-2" style={{ background: "var(--surface-2)" }}>
                     <p className="font-display text-base font-bold">{v}</p>
-                    <p className="text-[10px] uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>{k}</p>
+                    <p className="text-xs uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>{k}</p>
                   </div>
                 ))}
               </div>
@@ -252,9 +252,9 @@ export function MeshClient({ initial }: { initial: Snapshot }) {
       {tab === "nodes" && (
         <div className="card overflow-hidden">
           <div className="scroll-thin overflow-x-auto">
-            <table className="w-full min-w-[820px] text-left text-[12.5px]">
+            <table className="w-full min-w-205 text-left text-xs">
               <thead style={{ background: "var(--surface-2)" }}>
-                <tr className="text-[10.5px] uppercase tracking-[0.08em]" style={{ color: "var(--text-mute)" }}>
+                <tr className="text-xs uppercase tracking-[0.08em]" style={{ color: "var(--text-mute)" }}>
                   <th className="px-4 py-3 font-bold">Tugun</th>
                   <th className="px-4 py-3 font-bold">Provayder</th>
                   <th className="px-4 py-3 font-bold">Rol</th>
@@ -267,18 +267,18 @@ export function MeshClient({ initial }: { initial: Snapshot }) {
               </thead>
               <tbody>
                 {snap.nodes.map((n) => (
-                  <tr key={n.id} onClick={() => setSelected(n)} className="cursor-pointer border-t transition-colors hover:bg-[var(--surface-2)]" style={{ borderColor: "var(--border)" }}>
+                  <tr key={n.id} onClick={() => setSelected(n)} className="cursor-pointer border-t transition-colors hover:bg-surface-2" style={{ borderColor: "var(--border)" }}>
                     <td className="px-4 py-3">
                       <p className="font-semibold">{n.name}</p>
-                      <p className="text-[10.5px]" style={{ color: "var(--text-mute)" }}>{n.region} · {n.country}</p>
+                      <p className="text-xs" style={{ color: "var(--text-mute)" }}>{n.region} · {n.country}</p>
                     </td>
                     <td className="px-4 py-3">
-                      <span className="chip !py-0.5 !text-[10.5px]" style={{ color: PROVIDER_META[n.provider]?.color }}>
+                      <span className="chip !py-0.5 !text-xs" style={{ color: PROVIDER_META[n.provider]?.color }}>
                         <Icon name={PROVIDER_META[n.provider]?.icon ?? "cloud"} size={11} /> {n.provider}
                       </span>
                     </td>
                     <td className="px-4 py-3 uppercase" style={{ color: "var(--text-dim)" }}>{n.role}</td>
-                    <td className="px-4 py-3 font-mono text-[11px]" style={{ color: "var(--text-dim)" }}>{n.shards.join(", ")}</td>
+                    <td className="px-4 py-3 font-mono text-xs" style={{ color: "var(--text-dim)" }}>{n.shards.join(", ")}</td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
                         <div className="h-1.5 w-20 overflow-hidden rounded-full" style={{ background: "var(--surface-3)" }}>
@@ -290,8 +290,8 @@ export function MeshClient({ initial }: { initial: Snapshot }) {
                     <td className="px-4 py-3 tabular-nums">{n.latencyMs} ms</td>
                     <td className="px-4 py-3 tabular-nums">{n.uptimePct}%</td>
                     <td className="px-4 py-3">
-                      <span className="flex items-center gap-1.5 text-[11.5px] font-semibold">
-                        <i className="h-1.5 w-1.5 rounded-full" style={{ background: n.status === "healthy" ? "#22c55e" : "#ffb020" }} />
+                      <span className="flex items-center gap-1.5 text-xs font-semibold">
+                        <i className="h-1.5 w-1.5 rounded-full" style={{ background: n.status === "healthy" ? "var(--online)" : "var(--warning)" }} />
                         {n.status === "healthy" ? "sog'lom" : "sinxronlanmoqda"}
                       </span>
                     </td>
@@ -308,19 +308,19 @@ export function MeshClient({ initial }: { initial: Snapshot }) {
           <div className="card overflow-hidden">
             <div className="flex items-center justify-between border-b px-4 py-3" style={{ borderColor: "var(--border)" }}>
               <p className="text-sm font-bold">Blok zanjiri</p>
-              <span className="chip !text-[10px]">
+              <span className="chip !text-xs">
                 <Icon name="shield" size={11} /> {snap.integrity.integrity}% yaxlit
               </span>
             </div>
             <div className="divide-y" style={{ borderColor: "var(--border)" }}>
               {snap.blocks.map((b, i) => (
                 <div key={b.height} className="flex items-center gap-3 px-4 py-3" style={{ animation: `rise .35s ${i * 0.03}s both` }}>
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl font-display text-[12px] font-bold" style={{ background: "color-mix(in srgb,var(--accent) 14%, transparent)", color: "var(--accent)" }}>
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl font-display text-xs font-bold" style={{ background: "color-mix(in srgb,var(--accent) 14%, transparent)", color: "var(--accent)" }}>
                     #{b.height}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-mono text-[11.5px]" style={{ color: "var(--text)" }}>{b.hash}</p>
-                    <p className="mt-0.5 flex flex-wrap items-center gap-2 text-[10.5px]" style={{ color: "var(--text-mute)" }}>
+                    <p className="truncate font-mono text-xs" style={{ color: "var(--text)" }}>{b.hash}</p>
+                    <p className="mt-0.5 flex flex-wrap items-center gap-2 text-xs" style={{ color: "var(--text-mute)" }}>
                       <span className="font-mono">← {b.prevHash.slice(0, 20)}…</span>
                       <span>·</span>
                       <span>{b.shardId}</span>
@@ -334,7 +334,7 @@ export function MeshClient({ initial }: { initial: Snapshot }) {
                       <span>{formatBytes(b.sizeBytes)}</span>
                     </p>
                   </div>
-                  <span className="hidden shrink-0 text-[10.5px] sm:block" style={{ color: "var(--text-mute)" }}>{timeAgo(b.sealedAt)}</span>
+                  <span className="hidden shrink-0 text-xs sm:block" style={{ color: "var(--text-mute)" }}>{timeAgo(b.sealedAt)}</span>
                 </div>
               ))}
             </div>
@@ -342,8 +342,8 @@ export function MeshClient({ initial }: { initial: Snapshot }) {
 
           <div className="space-y-4">
             <div className="card p-4">
-              <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Blok tuzilishi</p>
-              <ol className="space-y-2 text-[12px]">
+              <p className="mb-2 text-xs font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Blok tuzilishi</p>
+              <ol className="space-y-2 text-xs">
                 {[
                   ["height", "ketma-ket raqam"],
                   ["prevHash", "oldingi blok hashi"],
@@ -354,15 +354,15 @@ export function MeshClient({ initial }: { initial: Snapshot }) {
                   ["nodeId", "qaysi tugun muhrlagani"],
                 ].map(([k, v]) => (
                   <li key={k} className="flex gap-2">
-                    <span className="shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[10.5px]" style={{ background: "var(--surface-2)", color: "var(--accent)" }}>{k}</span>
+                    <span className="shrink-0 rounded-md px-1.5 py-0.5 font-mono text-xs" style={{ background: "var(--surface-2)", color: "var(--accent)" }}>{k}</span>
                     <span style={{ color: "var(--text-dim)" }}>{v}</span>
                   </li>
                 ))}
               </ol>
             </div>
             <div className="card p-4">
-              <p className="mb-1 text-[11px] font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Statistika</p>
-              <div className="space-y-1.5 text-[12.5px]">
+              <p className="mb-1 text-xs font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Statistika</p>
+              <div className="space-y-1.5 text-xs">
                 <p className="flex justify-between"><span style={{ color: "var(--text-dim)" }}>Jami blok</span><b>{formatCount(snap.ledger.total)}</b></p>
                 <p className="flex justify-between"><span style={{ color: "var(--text-dim)" }}>O'rtacha muhrlash</span><b>{Math.round(snap.ledger.avgLatency)} ms</b></p>
                 <p className="flex justify-between"><span style={{ color: "var(--text-dim)" }}>Faol shard</span><b>{snap.ledger.shards}</b></p>
@@ -415,10 +415,10 @@ export function MeshClient({ initial }: { initial: Snapshot }) {
                 <Icon name={PROVIDER_META[s.p]?.icon ?? "cloud"} size={20} />
               </span>
               <h3 className="mt-3 text-base font-bold">{s.t}</h3>
-              <ul className="mt-3 space-y-2 text-[12.5px]" style={{ color: "var(--text-dim)" }}>
+              <ul className="mt-3 space-y-2 text-xs" style={{ color: "var(--text-dim)" }}>
                 {s.items.map((it) => (
                   <li key={it} className="flex gap-2">
-                    <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full" style={{ background: PROVIDER_META[s.p]?.color }} />
+                    <span className="mt-2 h-1 w-1 shrink-0 rounded-full" style={{ background: PROVIDER_META[s.p]?.color }} />
                     {it}
                   </li>
                 ))}
@@ -427,8 +427,8 @@ export function MeshClient({ initial }: { initial: Snapshot }) {
           ))}
 
           <div className="card p-5 lg:col-span-3">
-            <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Ma'lumot oqimi</p>
-            <div className="flex flex-wrap items-center gap-2 text-[12px]">
+            <p className="mb-3 text-xs font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Ma'lumot oqimi</p>
+            <div className="flex flex-wrap items-center gap-2 text-xs">
               {["Foydalanuvchi", "Cloudflare Edge", "Worker (API)", "WebMesh shard", "TiDB Cloud", "Ledger bloki", "Replikatsiya × 3"].map((step, i, arr) => (
                 <span key={step} className="flex items-center gap-2">
                   <span className="rounded-xl px-3 py-2 font-semibold" style={{ background: "var(--surface-2)", border: "1px solid var(--border)" }}>{step}</span>
@@ -449,9 +449,9 @@ export function MeshClient({ initial }: { initial: Snapshot }) {
               </span>
               <div>
                 <p className="font-display text-lg font-bold">{selected.city}</p>
-                <p className="text-[12px]" style={{ color: "var(--text-dim)" }}>{selected.region} · {selected.country}</p>
+                <p className="text-xs" style={{ color: "var(--text-dim)" }}>{selected.region} · {selected.country}</p>
               </div>
-              <span className="ml-auto chip" style={{ color: selected.status === "healthy" ? "#22c55e" : "#ffb020" }}>
+              <span className="ml-auto chip" style={{ color: selected.status === "healthy" ? "var(--online)" : "var(--warning)" }}>
                 {selected.status === "healthy" ? "sog'lom" : "sinxronlanmoqda"}
               </span>
             </div>
@@ -466,19 +466,19 @@ export function MeshClient({ initial }: { initial: Snapshot }) {
               ].map(([k, v]) => (
                 <div key={k} className="rounded-xl px-3 py-2" style={{ background: "var(--surface-2)" }}>
                   <p className="font-display text-base font-bold">{v}</p>
-                  <p className="text-[10px] uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>{k}</p>
+                  <p className="text-xs uppercase tracking-wide" style={{ color: "var(--text-mute)" }}>{k}</p>
                 </div>
               ))}
             </div>
             <div>
-              <p className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Shardlar</p>
+              <p className="mb-1.5 text-xs font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-mute)" }}>Shardlar</p>
               <div className="flex flex-wrap gap-1.5">
                 {selected.shards.map((s) => (
-                  <span key={s} className="chip font-mono !text-[11px]">{s}</span>
+                  <span key={s} className="chip font-mono !text-xs">{s}</span>
                 ))}
               </div>
             </div>
-            <p className="rounded-xl px-3 py-2 font-mono text-[11px]" style={{ background: "var(--surface-2)", color: "var(--text-dim)" }}>
+            <p className="rounded-xl px-3 py-2 font-mono text-xs" style={{ background: "var(--surface-2)", color: "var(--text-dim)" }}>
               node.id = {selected.id}
             </p>
           </div>
