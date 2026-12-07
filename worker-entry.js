@@ -557,8 +557,28 @@ async function handleTelemetry(req, env) {
   return jsonRes({ ok: true });
 }
 
+/* ---------------- /api/badges (GET) — yengil badge polleri ----------------
+ * AppShell har 25s'da /api/chats (to'liq ro'yxat + suggestions + follows —
+ * OpenNext'da ~10ms+ CPU) va /api/users?scope=notifications'ni birga chaqirardi.
+ * Faqat son kerak — bitta xom SQL so'rovi bilan ~2ms CPU. 503'lar kamayadi. */
+async function handleBadges(req, env) {
+  const me = await requireUser(req, env);
+  if (!me) return jsonRes({ error: "unauthorized" }, 401);
+  const [unreadTotal, unreadNotifs] = await Promise.all([
+    sqlRows(
+      env,
+      "SELECT COUNT(*) AS c FROM ng_messages m " +
+      "JOIN ng_chat_members cm ON cm.chat_id = m.chat_id AND cm.user_id = ? " +
+      "WHERE m.sender_id <> ? AND m.created_at > COALESCE(cm.last_read_at, cm.joined_at)",
+      [me.id, me.id],
+    ),
+    sqlRows(env, "SELECT COUNT(*) AS c FROM ng_notifications WHERE user_id = ? AND `read` = 0", [me.id]),
+  ]);
+  return jsonRes({ unreadTotal: Number(unreadTotal[0]?.c ?? 0), unread: Number(unreadNotifs[0]?.c ?? 0) });
+}
+
 /* ---------------- fast path yo'naltiruvchi ---------------- */
-const RTC_FAST = /^\/api\/rtc\/(session|signal|incoming|credentials|stats|telemetry)$/;
+const RTC_FAST = /^\/api\/rtc\/(session|signal|incoming|credentials|stats|telemetry)$|^\/api\/badges$/;
 
 async function rtcFastPath(request, env, ctx) {
   const url = new URL(request.url);
@@ -574,6 +594,7 @@ async function rtcFastPath(request, env, ctx) {
     if (which === "credentials" && method === "GET") return await handleCredentials(request, env);
     if (which === "stats" && method === "POST") return await handleStats(request, env);
     if (which === "telemetry" && method === "POST") return await handleTelemetry(request, env);
+    if (url.pathname === "/api/badges" && method === "GET") return await handleBadges(request, env);
     return null;
   } catch (e) {
     // Fast path xatosi — Next route fallback (javob yo'qolmaydi)

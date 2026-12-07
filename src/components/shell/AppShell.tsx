@@ -52,6 +52,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [unread, setUnread] = useState(0);
   const [pushNeed, setPushNeed] = useState(false);
   const [notes, setNotes] = useState<{ id: string; title: string; body: string | null; type: string; read: boolean; createdAt: string }[]>([]);
+  const [notesUnread, setNotesUnread] = useState(0);
   const [noteOpen, setNoteOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -86,14 +87,25 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const loadBadges = useCallback(async () => {
     try {
-      const [c, n] = await Promise.all([
-        api<{ unreadTotal: number }>("/api/chats"),
-        api<{ notifications: typeof notes; unread: number }>("/api/users?scope=notifications"),
-      ]);
-      setUnread(c.unreadTotal ?? 0);
-      setNotes(n.notifications ?? []);
+      // TEZLIK: /api/chats (to'liq ro'yxat — OpenNext'da ~10ms+ CPU) o'rniga
+      // xom Worker darajasidagi yengil /api/badges (~2ms CPU). 25s poller
+      // barcha ochiq tablarda endi CPU limitlarini yeymaydi (503 kamayadi).
+      const b = await api<{ unreadTotal: number; unread: number }>("/api/badges");
+      setUnread(b.unreadTotal ?? 0);
+      setNotesUnread(b.unread ?? 0);
     } catch {
       /* tarmoq xatosi — jim o'tamiz */
+    }
+  }, []);
+
+  /** Bildirishnomalar paneli ochilganda — ro'yxatni on-demand yuklash. */
+  const loadNotes = useCallback(async () => {
+    try {
+      const n = await api<{ notifications: typeof notes; unread: number }>("/api/users?scope=notifications");
+      setNotes(n.notifications ?? []);
+      setNotesUnread(n.unread ?? 0);
+    } catch {
+      /* jim */
     }
   }, []);
 
@@ -180,7 +192,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     router.refresh();
   }
 
-  const unreadNotes = notes.filter((n) => !n.read).length;
+  const unreadNotes = notesUnread;
   const titleKey = TAB_TITLES[active];
 
   return (
@@ -279,7 +291,12 @@ export function AppShell({ children }: { children: ReactNode }) {
               </button>
               <div className="relative">
                 <button
-                  onClick={() => { setNoteOpen((v) => !v); setMenuOpen(false); }}
+                  onClick={() => {
+                    const next = !noteOpen;
+                    setNoteOpen(next);
+                    setMenuOpen(false);
+                    if (next) void loadNotes(); // ro'yxat faqat panel ochilganda yuklanadi
+                  }}
                   className="relative grid h-10 w-10 place-items-center rounded-full"
                   style={{ background: "var(--brand-soft)", color: "var(--brand)" }}
                   aria-label="Bildirishnomalar"
@@ -290,6 +307,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 {noteOpen && <NotesPanel notes={notes} unreadNotes={unreadNotes} onClose={() => setNoteOpen(false)} onReadAll={async () => {
                   await api("/api/users", { method: "POST", body: { action: "read_all" } }).catch(() => undefined);
                   setNotes((n) => n.map((x) => ({ ...x, read: true })));
+                  setNotesUnread(0);
                 }} />}
               </div>
 
