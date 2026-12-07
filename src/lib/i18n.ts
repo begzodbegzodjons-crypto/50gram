@@ -2,7 +2,10 @@ export type Lang = "uz" | "uzc" | "ru" | "en";
 
 const DICT = {
   "nav.chats": { uz: "Chatlar", ru: "Чаты", en: "Chats" },
+  "nav.reels": { uz: "Reels", ru: "Reels", en: "Reels" },
   "nav.feed": { uz: "Lenta", ru: "Лента", en: "Lenta" },
+  "nav.channels": { uz: "Kanallar", ru: "Каналы", en: "Channels" },
+  "nav.live": { uz: "Jonli", ru: "Эфир", en: "Live" },
   "nav.shorts": { uz: "Shorts", ru: "Shorts", en: "Shorts" },
   "nav.people": { uz: "Odamlar", ru: "Люди", en: "People" },
   "nav.media": { uz: "Qo'ng'iroq", ru: "Звонки", en: "Calls" },

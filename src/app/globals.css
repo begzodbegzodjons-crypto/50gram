@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Unbounded:wght@600;700&display=swap');
 @import "tailwindcss";
 @import "../styles/tokens.css";
 
@@ -5,6 +6,63 @@
 :root {
   --font-scale: 100;
 }
+
+/* ================================================================
+ * YANGI DIZAYN (maket "50 Gram Messenger") — utilit klasslar
+ * .grad, .grad-text, .font-display, animatsiyalar, snap scroll
+ * ================================================================ */
+.font-display {
+  font-family: "Unbounded", system-ui, sans-serif;
+}
+.grad {
+  background-image: linear-gradient(135deg, #7c3aed 0%, #4f46e5 48%, #06b6d4 100%);
+}
+.grad-text {
+  background-image: linear-gradient(135deg, #7c3aed 0%, #4f46e5 48%, #06b6d4 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.snap-y-mandatory {
+  scroll-snap-type: y mandatory;
+}
+.snap-item {
+  scroll-snap-align: start;
+}
+@keyframes pop {
+  0% { transform: scale(0.4); opacity: 0; }
+  60% { transform: scale(1.25); }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes float-heart {
+  0% { transform: translateY(0) scale(0.6); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: translateY(-88px) scale(1.25); opacity: 0; }
+}
+@keyframes live-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
+  100% { box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
+}
+@keyframes story-progress {
+  from { width: 0; }
+  to { width: 100%; }
+}
+@keyframes rise {
+  from { transform: translateY(14px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.animate-pop { animation: pop 0.35s ease both; }
+.animate-rise { animation: rise 0.25s ease both; }
+.live-dot { animation: live-pulse 1.4s infinite; }
+.story-progress { animation: story-progress 5s linear forwards; }
+.float-heart { animation: float-heart 0.9s ease both; }
+
 
 /*
  * TASK 1 — Tailwind token xaritasi.

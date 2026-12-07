@@ -13,7 +13,10 @@ export type Dict = Record<string, string>;
 /* Manba lug'at — TASK 1–10 satrlari */
 export const UZ: Dict = {
   "nav.chats": "Chatlar",
+  "nav.reels": "Reels",
   "nav.feed": "Lenta",
+  "nav.channels": "Kanallar",
+  "nav.live": "Jonli",
   "nav.shorts": "Shorts",
   "nav.profile": "Profil",
   "nav.search": "Qidiruv",
@@ -134,7 +137,10 @@ export const UZ_CYR: Dict = Object.fromEntries(
 
 export const RU: Dict = {
   "nav.chats": "Чаты",
+  "nav.reels": "Reels",
   "nav.feed": "Лента",
+  "nav.channels": "Каналы",
+  "nav.live": "Эфир",
   "nav.shorts": "Shorts",
   "nav.profile": "Профиль",
   "nav.search": "Поиск",
@@ -211,7 +217,10 @@ export const RU: Dict = {
 
 export const EN: Dict = {
   "nav.chats": "Chats",
+  "nav.reels": "Reels",
   "nav.feed": "Feed",
+  "nav.channels": "Channels",
+  "nav.live": "Live",
   "nav.shorts": "Shorts",
   "nav.profile": "Profile",
   "nav.search": "Search",

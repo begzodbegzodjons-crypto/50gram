@@ -11,27 +11,33 @@
  */
 
 :root {
-  /* Colour — light (WhatsApp uslubi: bitta yashil, qolgani neytral) */
-  --bg: #FFFFFF;
-  --bg-subtle: #F0F2F5;
-  --bg-chat: #EFEAE2;
+  /* Colour — 50 gram yangi dizayn (binafsha gradient, yorug') */
+  --bg: #f6f5fb;
+  --bg-subtle: #efeef7;
+  --bg-chat: #f7f5ff;
   --surface: #FFFFFF;
-  --surface-2: #F0F2F5;
-  --border: #E9EDEF;
-  --text: #111B21;
-  --text-2: #667781;
-  --text-3: #8696A0;
-  --brand: #00A884;
-  --brand-dark: #008069;
-  --brand-hover: #008069;
-  --brand-soft: #D9FDD3;
-  --bubble-out: #D9FDD3;
+  --surface-2: #F4F2FB;
+  --border: #e9e6f5;
+  --text: #17132b;
+  --text-2: #6f6a86;
+  --text-3: #9a94b0;
+  --brand: #7c3aed;
+  --brand-dark: #4f46e5;
+  --brand-hover: #6d28d9;
+  --brand-soft: #ede9fe;
+  --bubble-out: #7c3aed;
   --bubble-in: #FFFFFF;
-  --danger: #F15C6D;
-  --danger-soft: #FFF0F3;
-  --warning: #FFA500;
-  --online: #00A884;
-  --bg-chat: #EFEAE2;
+  --danger: #ef4444;
+  --danger-soft: #fef2f2;
+  --warning: #f59e0b;
+  --online: #10b981;
+
+  /* Yangi gradient tizimi (maketdan) */
+  --grad: linear-gradient(135deg, #7c3aed 0%, #4f46e5 48%, #06b6d4 100%);
+  --grad-soft: linear-gradient(135deg, #ede9fe, #dbeafe 55%, #cffafe);
+  --pink: #ec4899;
+  --blue: #2563eb;
+  --violet: #7c3aed;
 
   /* Media ustidagi qatlam uchun (video/foto qoplama) — temadan mustaqil oq */
   --on-media: #FFFFFF;
@@ -82,41 +88,42 @@
   --normal: 180ms;
   --ease: cubic-bezier(0.2, 0, 0.2, 1);
 
-  /* Shrift — bitta oila, 400/500 xolos (kirill subset bilan) */
-  --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Shrift — Plus Jakarta Sans (matn) + Unbounded (sarlavha) — maketdan */
+  --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-ui: var(--font);
-  --font-display: var(--font);
+  --font-display: "Unbounded", system-ui, sans-serif;
 
   /* --- Mavjud tizim bilan moslik (legacy aliaslar) ---
    * accent — foydalanuvchi tanlaydigan urg'u rangi (mavjud funksiya).
    * --brand oilasi accent orqali harakatlanadi: standart holatda quyidagi
    * spec qiymatlari (yashil) ishlaydi, foydalanuvchi boshqa rang tanlasa — u.
    */
-  --accent: #00A884;
-  --accent-2: #53BDEB;
+  --accent: #7c3aed;
+  --accent-2: #06b6d4;
   --accent-ink: #FFFFFF;
   --brand: var(--accent);
   --brand-hover: color-mix(in srgb, var(--accent) 82%, #000);
   --brand-soft: color-mix(in srgb, var(--accent) 14%, transparent);
 }
 
-/* Kanonik tungi tema — data-theme="dark" */
+/* Kanonik tungi tema — data-theme="dark" (binafsha tungi variant) */
 [data-theme="dark"] {
-  --brand: #00A884;
-  --brand-dark: #00CF9D;
-  --brand-hover: #00CF9D;
-  --brand-soft: #005C4B;
-  --bg: #111B21;
-  --bg-subtle: #202C33;
-  --bg-chat: #0B141A;
-  --surface: #202C33;
-  --surface-2: #2A3942;
-  --border: #2A3942;
-  --text: #E9EDEF;
-  --text-2: #8696A0;
-  --text-3: #667781;
-  --bubble-out: #005C4B;
-  --bubble-in: #202C33;
+  --brand: #a78bfa;
+  --brand-dark: #c4b5fd;
+  --brand-hover: #c4b5fd;
+  --brand-soft: #2e1065;
+  --bg: #14101f;
+  --bg-subtle: #1c1730;
+  --bg-chat: #171221;
+  --surface: #1c1730;
+  --surface-2: #241d3a;
+  --border: #2c2446;
+  --text: #ede9fe;
+  --text-2: #9a94b0;
+  --text-3: #6f6a86;
+  --bubble-out: #6d28d9;
+  --bubble-in: #241d3a;
+  --grad-soft: linear-gradient(135deg, #2e1065, #1e3a8a 55%, #164e63);
   --shadow-sm: 0 1px 1px rgba(0, 0, 0, 0.3);
   --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.4);
 }
@@ -125,49 +132,53 @@
 /* Mavjud temalar — kanonik token lug'atiga o'tkazilgan holatda        */
 /* ------------------------------------------------------------------ */
 
-/* Midnight — standart tungi tema (WhatsApp dark qiymatlari) */
+/* Midnight — standart: YANGI binafsha yorug' dizayn (maket :root bilan bir xil) */
 [data-theme="midnight"] {
-  --brand: #00A884;
-  --brand-dark: #00CF9D;
-  --brand-hover: #00CF9D;
-  --brand-soft: #005C4B;
-  --bg: #111B21;
-  --bg-subtle: #202C33;
-  --bg-chat: #0B141A;
-  --surface: #202C33;
-  --surface-2: #2A3942;
-  --border: #2A3942;
-  --text: #E9EDEF;
-  --text-2: #8696A0;
-  --text-3: #667781;
-  --bubble-out: #005C4B;
-  --bubble-in: #202C33;
-  --danger: #F15C6D;
-  --danger-soft: #3A1B21;
-  --shadow-sm: 0 1px 1px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --brand: #7c3aed;
+  --brand-dark: #4f46e5;
+  --brand-hover: #6d28d9;
+  --brand-soft: #ede9fe;
+  --bg: #f6f5fb;
+  --bg-subtle: #efeef7;
+  --bg-chat: #f7f5ff;
+  --surface: #FFFFFF;
+  --surface-2: #F4F2FB;
+  --border: #e9e6f5;
+  --text: #17132b;
+  --text-2: #6f6a86;
+  --text-3: #9a94b0;
+  --bubble-out: #7c3aed;
+  --bubble-in: #FFFFFF;
+  --danger: #ef4444;
+  --danger-soft: #fef2f2;
+  --accent: #7c3aed;
+  --accent-2: #06b6d4;
+  --shadow-sm: 0 1px 2px rgba(23, 19, 43, 0.06);
+  --shadow-md: 0 4px 14px rgba(23, 19, 43, 0.08);
+  --shadow-lg: 0 12px 32px rgba(23, 19, 43, 0.12);
   --wallpaper: none;
 }
 
 [data-theme="carbon"] {
-  --brand: #00A884;
-  --brand-dark: #00CF9D;
-  --brand-hover: #00CF9D;
-  --brand-soft: #005C4B;
-  --bg: #12151A;
-  --bg-subtle: #1C2027;
-  --bg-chat: #0E1116;
-  --surface: #1C2027;
-  --surface-2: #23282F;
-  --border: #23282F;
-  --text: #F2EDE4;
-  --text-2: #A49C8F;
-  --text-3: #8696A0;
-  --bubble-out: #005C4B;
-  --bubble-in: #23282F;
-  --danger: #F15C6D;
-  --danger-soft: #3A1B21;
+  --brand: #7c3aed;
+  --brand-dark: #4f46e5;
+  --brand-hover: #6d28d9;
+  --brand-soft: #2e1065;
+  --bg: #14101f;
+  --bg-subtle: #1c1730;
+  --bg-chat: #12101c;
+  --surface: #1c1730;
+  --surface-2: #241d3a;
+  --border: #2c2446;
+  --text: #f2eefa;
+  --text-2: #9a94b0;
+  --text-3: #6f6a86;
+  --bubble-out: #6d28d9;
+  --bubble-in: #241d3a;
+  --danger: #f87171;
+  --danger-soft: #3a1b21;
+  --accent: #a78bfa;
+  --accent-2: #22d3ee;
   --shadow-sm: 0 1px 1px rgba(0, 0, 0, 0.3);
   --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 2px 8px rgba(0, 0, 0, 0.4);
@@ -175,21 +186,23 @@
 }
 
 [data-theme="daylight"] {
-  --bg: #f4f6f8;
-  --bg-subtle: #eceff3;
+  --bg: #f6f5fb;
+  --bg-subtle: #efeef7;
   --surface: #ffffff;
-  --surface-2: #f5f7fa;
-  --border: rgba(15, 23, 32, 0.1);
-  --text: #101720;
-  --text-2: #55636f;
-  --text-3: #5d6b76;
-  --brand: #1F9D5C;
-  --brand-hover: #1A8650;
-  --brand-soft: #E8F6EF;
-  --bubble-out: #DCF5E7;
+  --surface-2: #f4f2fb;
+  --border: #e9e6f5;
+  --text: #17132b;
+  --text-2: #6f6a86;
+  --text-3: #9a94b0;
+  --brand: #4f46e5;
+  --brand-hover: #4338ca;
+  --brand-soft: #e0e7ff;
+  --bubble-out: #4f46e5;
   --bubble-in: #FFFFFF;
-  --danger: #DC2626;
-  --danger-soft: #FEF2F2;
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+  --accent: #4f46e5;
+  --accent-2: #0ea5e9;
   --shadow-sm: 0 1px 2px rgba(15, 20, 25, 0.06);
   --shadow-md: 0 4px 12px rgba(15, 20, 25, 0.08);
   --shadow-lg: 0 12px 32px rgba(15, 20, 25, 0.12);
@@ -199,23 +212,25 @@
 }
 
 [data-theme="aurora"] {
-  --brand: #00A884;
-  --brand-dark: #00CF9D;
-  --brand-hover: #00CF9D;
-  --brand-soft: #005C4B;
-  --bg: #0B141A;
-  --bg-subtle: #202C33;
-  --bg-chat: #0B141A;
-  --surface: #202C33;
-  --surface-2: #2A3942;
-  --border: #2A3942;
-  --text: #E9EDEF;
-  --text-2: #8696A0;
-  --text-3: #667781;
-  --bubble-out: #005C4B;
-  --bubble-in: #202C33;
-  --danger: #F15C6D;
-  --danger-soft: #3A1B21;
+  --brand: #8b5cf6;
+  --brand-dark: #06b6d4;
+  --brand-hover: #7c3aed;
+  --brand-soft: #2e1065;
+  --bg: #151126;
+  --bg-subtle: #1c1730;
+  --bg-chat: #171328;
+  --surface: #1c1730;
+  --surface-2: #241d3a;
+  --border: #2c2446;
+  --text: #ede9fe;
+  --text-2: #9a94b0;
+  --text-3: #6f6a86;
+  --bubble-out: #6d28d9;
+  --bubble-in: #241d3a;
+  --danger: #f87171;
+  --danger-soft: #3a1b21;
+  --accent: #8b5cf6;
+  --accent-2: #22d3ee;
   --shadow-sm: 0 1px 1px rgba(0, 0, 0, 0.3);
   --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 2px 8px rgba(0, 0, 0, 0.4);
@@ -235,4 +250,30 @@
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Yangi dizayn qo'shimcha tokenlari (maketdan — .tsx da xom HEX taqiqlangan) */
+:root {
+  --live-card-1: linear-gradient(160deg, #ec4899, #7c3aed);
+  --live-card-2: linear-gradient(160deg, #2563eb, #06b6d4);
+  --live-card-3: linear-gradient(160deg, #7c3aed, #4f46e5);
+  --live-card-4: linear-gradient(160deg, #f59e0b, #ec4899);
+  --live-card-5: linear-gradient(160deg, #10b981, #2563eb);
+  --reel-card-bg: linear-gradient(160deg, #1e1b3a, #0f0d22);
+  --live-red: #dc2626;
+  --voice-rec-bg: #ecfdf5;
+  --voice-rec-ink: #065f46;
+  --rec-dark-bg: #17132b;
+  --bubble-act: rgba(0, 0, 0, 0.14);
+  --on-grad: #ffffff;
+}
+
+/* Eski aliaslar — eski sahifalar mosligi uchun */
+:root {
+  --text-dim: var(--text-2);
+  --text-mute: var(--text-3);
+}
+:root {
+  --bg-2: var(--bg-subtle);
+  --surface-3: var(--surface-2);
 }
