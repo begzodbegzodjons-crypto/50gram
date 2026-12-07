@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Avatar, Modal, useApp } from "@/components/providers";
-import { Icon } from "@/components/icons";
 import { api, formatCount, timeAgo } from "@/lib/client";
+import { Play, Heart, MessageCircle, Share2, Music2, Plus } from "lucide-react";
 import type { PostDTO } from "@/lib/types";
 
 async function uploadMedia(f: File): Promise<string> {
@@ -25,12 +25,12 @@ async function uploadMedia(f: File): Promise<string> {
   return r2.url;
 }
 
+/* YANGI DIZAYN — Reels tab (maket: 9:16 kartochkalar grid + yurak portlashi) */
 export function ShortsClient({ initial }: { initial: PostDTO[] }) {
   const router = useRouter();
   const { toast, settings } = useApp();
   const [items, setItems] = useState<PostDTO[]>(initial);
   const [muted, setMuted] = useState(true);
-  const [activeIdx, setActiveIdx] = useState(0);
   const [commentsFor, setCommentsFor] = useState<PostDTO | null>(null);
   const [commentText, setCommentText] = useState("");
   const [createOpen, setCreateOpen] = useState(false);
@@ -38,6 +38,8 @@ export function ShortsClient({ initial }: { initial: PostDTO[] }) {
   const [music, setMusic] = useState("");
   const [videoUrl, setVideoUrl] = useState("");
   const [busy, setBusy] = useState(false);
+  const [burst, setBurst] = useState<string | null>(null);
+  const [liked, setLiked] = useState<Record<string, boolean>>({});
   const refs = useRef<(HTMLVideoElement | null)[]>([]);
   const container = useRef<HTMLDivElement | null>(null);
 
@@ -59,6 +61,7 @@ export function ShortsClient({ initial }: { initial: PostDTO[] }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [load]);
 
+  /* grid ichida ko'rinayotgan video avto-ijro */
   useEffect(() => {
     const el = container.current;
     if (!el) return;
@@ -66,37 +69,27 @@ export function ShortsClient({ initial }: { initial: PostDTO[] }) {
       (entries) => {
         entries.forEach((e) => {
           const idx = Number((e.target as HTMLElement).dataset.idx);
+          const v = refs.current[idx];
+          if (!v) return;
           if (e.isIntersecting && e.intersectionRatio > 0.6) {
-            setActiveIdx(idx);
-            const v = refs.current[idx];
-            if (v) {
-              v.muted = muted;
-              if (settings.autoplayVideo && !settings.dataSaver) v.play().catch(() => undefined);
-            }
-            /* TASK 7 — faqat bitta video oldindan yuklanadi */
-            const nxt = refs.current[idx + 1];
-            if (nxt && !settings.dataSaver) {
-              nxt.preload = "auto";
-              nxt.load();
-            }
-            const far = refs.current[idx + 2];
-            if (far && far.preload === "auto") {
-              far.preload = "metadata";
-              far.load();
-            }
+            v.muted = muted;
+            if (settings.autoplayVideo && !settings.dataSaver) v.play().catch(() => undefined);
           } else {
-            refs.current[idx]?.pause();
+            v.pause();
           }
         });
       },
-      { root: el, threshold: [0, 0.6, 0.9] },
+      { root: el, threshold: [0, 0.6] },
     );
     el.querySelectorAll("[data-idx]").forEach((n) => io.observe(n));
     return () => io.disconnect();
-  }, [items, muted, settings.autoplayVideo]);
+  }, [items, muted, settings.autoplayVideo, settings.dataSaver]);
 
   async function like(p: PostDTO) {
-    setItems((l) => l.map((x) => (x.id === p.id ? { ...x, liked: !x.liked, likesCount: x.likesCount + (x.liked ? -1 : 1) } : x)));
+    const willLike = !(p.liked || liked[p.id]);
+    if (willLike) { setBurst(p.id); setTimeout(() => setBurst((b) => (b === p.id ? null : b)), 650); }
+    setLiked((s) => ({ ...s, [p.id]: willLike }));
+    setItems((l) => l.map((x) => (x.id === p.id ? { ...x, liked: willLike, likesCount: x.likesCount + (willLike ? 1 : -1) } : x)));
     await api("/api/interactions", { method: "POST", body: { action: "like", targetId: p.id } }).catch(() => undefined);
   }
 
@@ -129,158 +122,112 @@ export function ShortsClient({ initial }: { initial: PostDTO[] }) {
   }
 
   return (
-    <div className="relative h-full">
+    <div className="relative min-h-full px-2 pb-4 pt-2 sm:px-4">
+      {/* Sarlavha qatori (maket) */}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-2xl font-extrabold" style={{ color: "var(--text)" }}>Bugungi reels</h2>
+        <button onClick={() => setCreateOpen(true)} className="grad flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold text-white shadow-lg">
+          <Plus size={18} />Reels yuklash
+        </button>
+      </div>
+
       {items.length === 0 && (
-        <div className="grid h-full place-items-center px-6">
-          <div className="card max-w-sm p-8 text-center">
-            <span className="mx-auto grid h-14 w-14 place-items-center rounded-lg bg-brand-soft text-brand">
-              <Icon name="shorts" size={26} />
-            </span>
-            <p className="mt-3 font-display text-lg font-medium">Hozircha short video yo'q</p>
-            <p className="mt-1 text-xs" style={{ color: "var(--text-dim)" }}>
-              Birinchi short videoni siz joylang — barcha foydalanuvchilar lentasida va Shorts bo'limida ko'rinadi.
-            </p>
-            <button onClick={() => setCreateOpen(true)} className="btn btn-primary mt-4 w-full !py-2.5">
-              <Icon name="plus" size={16} /> Short video joylash
-            </button>
-          </div>
+        <div className="grid place-items-center rounded-[28px] bg-surface px-6 py-16 text-center shadow-sm" style={{ border: "1px solid var(--border)" }}>
+          <span className="grad mx-auto grid h-14 w-14 place-items-center rounded-2xl text-white"><Play size={26} /></span>
+          <p className="mt-3 text-lg font-extrabold" style={{ color: "var(--text)" }}>Hozircha reels yo&apos;q</p>
+          <p className="mt-1 max-w-sm text-sm" style={{ color: "var(--text-3)" }}>Birinchi reels videoni siz joylang — barcha foydalanuvchilar ko&apos;radi. Video telefoningizdan yuklanadi.</p>
+          <button onClick={() => setCreateOpen(true)} className="grad mt-4 rounded-full px-5 py-2.5 text-sm font-bold text-white">Reels yuklash</button>
         </div>
       )}
 
-      <div ref={container} className="snap-y-feed scroll-thin h-full overflow-y-auto">
-        {items.map((p, i) => (
-          <section key={p.id} data-idx={i} className="snap-item relative w-full overflow-hidden bg-black" style={{ height: "100%", minHeight: "min(560px, 100%)" }}>
-            <video
-              ref={(el) => { refs.current[i] = el; }}
-              src={p.mediaUrl}
-              poster={p.thumbUrl ?? undefined}
-              loop
-              playsInline
-              muted={muted}
-              preload={settings.dataSaver ? "none" : "metadata"}
-              className="absolute inset-0 h-full w-full object-cover"
-              onClick={() => {
-                const v = refs.current[i];
-                if (!v) return;
-                if (v.paused) v.play().catch(() => undefined);
-                else v.pause();
-              }}
-            />
-            {settings.dataSaver && (
-              <button
-                onClick={() => refs.current[i]?.play().catch(() => undefined)}
-                className="absolute inset-0 z-10 grid place-items-center bg-black/40"
-                aria-label="Ijro etish"
-              >
-                <span className="grid h-16 w-16 place-items-center rounded-full text-white" style={{ background: "var(--brand)" }}>
-                  <Icon name="play" size={26} />
-                </span>
-              </button>
-            )}
-            <div className="pointer-events-none absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(0,0,0,.45) 0%, transparent 22%, transparent 55%, rgba(0,0,0,.72) 100%)" }} />
-
-            {/* yuqori panel — safe-area bilan */}
-            <div className="absolute inset-x-0 top-0 flex items-center gap-3 p-4" style={{ paddingLeft: "calc(16px + env(safe-area-inset-left))", paddingRight: "calc(16px + env(safe-area-inset-right))", paddingTop: "calc(16px + env(safe-area-inset-top))" }}>
-              <span className="chip !bg-black/40 !text-white" style={{ borderColor: "rgba(255,255,255,.16)" }}>
-                <Icon name="shorts" size={12} /> Shorts
-              </span>
-              <span className="text-xs text-white/70">{i + 1} / {items.length}</span>
-              <button
-                onClick={() => setCreateOpen(true)}
-                className="ml-auto grid h-11 w-11 place-items-center rounded-full text-white backdrop-blur"
-                style={{ background: "var(--on-media-scrim)" }}
-                title="Short video joylash"
-                aria-label="Short video joylash"
-              >
-                <Icon name="plus" size={20} />
-              </button>
-              <button onClick={() => setMuted((m) => !m)} className="grid h-11 w-11 place-items-center rounded-full bg-black/40 backdrop-blur" style={{ color: "var(--on-media)" }} aria-label={muted ? "Ovozni yoqish" : "Ovozni o'chirish"}>
-                <Icon name={muted ? "volume" : "mute"} size={18} />
-              </button>
-            </div>
-
-            {/* o'ng ustun */}
-            <div className="absolute bottom-24 right-3 flex flex-col items-center gap-4">
-              <div className="relative">
-                <Avatar name={p.author.name} src={p.author.avatarUrl} size={46} ring="accent" onClick={() => router.push(`/app/u/${p.author.username}`)} />
-                {!p.author.isFollowing && (
-                  <button onClick={() => follow(p)} className="absolute -bottom-2 left-1/2 grid h-5 w-5 -translate-x-1/2 place-items-center rounded-full text-white" style={{ background: "var(--accent)", color: "var(--accent-ink)" }}>
-                    <Icon name="plus" size={12} />
-                  </button>
-                )}
-              </div>
-              {[
-                { icon: "heart" as const, n: p.likesCount, on: p.liked, act: () => like(p), color: p.liked ? "var(--danger)" : "var(--on-media)" },
-                { icon: "comment" as const, n: p.commentsCount, on: false, act: () => setCommentsFor(p), color: "var(--on-media)" },
-                {
-                  icon: "share" as const,
-                  n: p.sharesCount,
-                  on: false,
-                  act: async () => {
-                    await api("/api/interactions", { method: "POST", body: { action: "share", targetId: p.id } }).catch(() => undefined);
-                    setItems((l) => l.map((x) => (x.id === p.id ? { ...x, sharesCount: x.sharesCount + 1 } : x)));
-                    toast("Havola nusxalandi", "ok");
-                  },
-                  color: "var(--on-media)",
-                },
-                { icon: "bookmark" as const, n: 0, on: p.saved, act: () => toast("Saqlandi", "ok"), color: p.saved ? "var(--warning)" : "var(--on-media)" },
-              ].map((b, k) => (
-                <button key={k} onClick={b.act} className="flex flex-col items-center gap-1">
-                  <span className="grid h-11 w-11 place-items-center rounded-full bg-black/35 backdrop-blur transition-transform active:scale-90" style={{ color: b.color }} aria-hidden="true">
-                    <Icon name={b.icon} size={22} className={b.on ? "pop" : undefined} />
-                  </span>
-                  {b.n > 0 && <span className="text-xs font-medium drop-shadow" style={{ color: "var(--on-media)" }}>{formatCount(b.n)}</span>}
+      {/* Reels grid (maket) */}
+      <div ref={container} className="grid gap-4 pb-4 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map((p, i) => {
+          const isLiked = Boolean(p.liked || liked[p.id]);
+          return (
+            <article key={p.id} data-idx={i} className="relative aspect-[9/16] max-h-[560px] overflow-hidden rounded-[28px] text-white shadow-lg" style={{ background: "var(--reel-card-bg)" }}>
+              <video
+                ref={(el) => { refs.current[i] = el; }}
+                src={p.mediaUrl}
+                poster={p.thumbUrl ?? undefined}
+                loop
+                playsInline
+                muted={muted}
+                preload={settings.dataSaver ? "none" : "metadata"}
+                className="absolute inset-0 h-full w-full object-cover"
+                onClick={() => {
+                  const v = refs.current[i];
+                  if (!v) return;
+                  if (v.paused) v.play().catch(() => undefined);
+                  else v.pause();
+                }}
+                onDoubleClick={() => void like(p)}
+              />
+              {settings.dataSaver && (
+                <button onClick={() => refs.current[i]?.play().catch(() => undefined)} className="absolute inset-0 m-auto grid h-16 w-16 place-items-center rounded-full bg-black/40 backdrop-blur" aria-label="Ijro etish">
+                  <Play size={28} className="ml-1" />
                 </button>
-              ))}
-              {p.music && (
-                <span className="spinslow grid h-11 w-11 place-items-center rounded-full" style={{ background: "var(--on-media-scrim)", color: "var(--on-media)" }}>
-                  <Icon name="sparkle" size={14} />
-                </span>
               )}
-            </div>
-
-            {/* pastki ma'lumot — caption max-width 70%, safe-area */}
-            <div className="absolute inset-x-0 bottom-0 p-4 pr-20" style={{ paddingLeft: "calc(16px + env(safe-area-inset-left))", paddingBottom: "calc(16px + env(safe-area-inset-bottom))", paddingRight: "calc(80px + env(safe-area-inset-right))" }}>
-              <p className="flex items-center gap-1.5 text-sm font-medium" style={{ color: "var(--on-media)" }}>
-                <button onClick={() => router.push(`/app/u/${p.author.username}`)} className="hover:underline">@{p.author.username}</button>
-                {p.author.verified && <Icon name="verified" size={13} style={{ color: "var(--accent)" }} />}
-                <span className="text-xs font-normal" style={{ color: "var(--on-media-dim)" }}>· {timeAgo(p.createdAt)}</span>
-              </p>
-              <p className="mt-1 line-clamp-2 t-label" style={{ color: "var(--on-media)", maxWidth: "70%" }}>{p.caption}</p>
-              {p.music && (
-                <p className="mt-2 flex items-center gap-1.5 text-xs text-white/70">
-                  <Icon name="sparkle" size={11} /> {p.music} · {p.durationSec ?? 15}s
-                </p>
+              <span className="absolute left-3 top-3 rounded-full bg-black/35 px-3 py-1 text-xs font-bold">9:16 • HD</span>
+              <button onClick={() => setMuted((m) => !m)} className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-black/35 text-xs font-bold" aria-label={muted ? "Ovozni yoqish" : "Ovozni o'chirish"}>
+                {muted ? "🔇" : "🔊"}
+              </button>
+              {burst === p.id && (
+                <div className="pointer-events-none absolute inset-0 grid place-items-center">
+                  <Heart size={100} className="animate-pop fill-white text-white" />
+                </div>
               )}
-              <div className="mt-2 flex items-center gap-3 text-xs" style={{ color: "var(--on-media-dim)" }}>
-                <span className="flex items-center gap-1"><Icon name="eye" size={11} />{formatCount(p.views)}</span>
-                <span className="flex items-center gap-1"><Icon name="lock" size={11} />himoyalangan</span>
-                {i === activeIdx && <span className="flex items-center gap-1 text-accent"><span className="blink h-1.5 w-1.5 rounded-full bg-current" />ijro etilmoqda</span>}
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent p-4 pt-12">
+                <div className="flex items-end justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <b className="truncate">@{p.author.username}</b>
+                      {!p.author.isFollowing && (
+                        <button onClick={() => void follow(p)} className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-slate-900">Obuna</button>
+                      )}
+                      {p.author.isFollowing && (
+                        <button onClick={() => router.push(`/app/u/${p.author.username}`)} className="rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-bold">Kuzatilyapti ✓</button>
+                      )}
+                    </div>
+                    <p className="mt-1 line-clamp-2 text-sm leading-snug [overflow-wrap:anywhere]">{p.caption}</p>
+                    <p className="mt-2 flex items-center gap-1 text-xs opacity-90"><Music2 size={13} />{p.music ?? "Original audio"} · {timeAgo(p.createdAt)}</p>
+                  </div>
+                  <div className="flex shrink-0 flex-col gap-3">
+                    <button onClick={() => void like(p)} className="flex flex-col items-center gap-1">
+                      <span className={`grid h-11 w-11 place-items-center rounded-full bg-black/35 ${isLiked ? "text-pink-400" : ""}`}>
+                        <Heart size={21} className={isLiked ? "fill-pink-400" : ""} />
+                      </span>
+                      <span className="text-xs font-bold">{formatCount(p.likesCount)}</span>
+                    </button>
+                    <button onClick={() => setCommentsFor(p)} className="flex flex-col items-center gap-1">
+                      <span className="grid h-11 w-11 place-items-center rounded-full bg-black/35"><MessageCircle size={21} /></span>
+                      <span className="text-xs font-bold">{formatCount(p.commentsCount)}</span>
+                    </button>
+                    <button
+                      onClick={async () => {
+                        await api("/api/interactions", { method: "POST", body: { action: "share", targetId: p.id } }).catch(() => undefined);
+                        setItems((l) => l.map((x) => (x.id === p.id ? { ...x, sharesCount: x.sharesCount + 1 } : x)));
+                        try { await navigator.clipboard.writeText(`${location.origin}/app/shorts`); } catch { /* jim */ }
+                        toast("Ulashish havolasi tayyor", "ok");
+                      }}
+                      className="flex flex-col items-center gap-1"
+                    >
+                      <span className="grid h-11 w-11 place-items-center rounded-full bg-black/35"><Share2 size={20} /></span>
+                      <span className="text-xs font-bold">{formatCount(p.sharesCount)}</span>
+                    </button>
+                  </div>
+                </div>
               </div>
-            </div>
-
-            {/* progress */}
-            <div className="absolute inset-x-0 bottom-0 h-1 bg-white/15">
-              <span className="block h-full transition-all" style={{ width: i === activeIdx ? "100%" : "0%", background: "var(--accent)" }} />
-            </div>
-          </section>
-        ))}
+            </article>
+          );
+        })}
       </div>
 
-      {/* TASK 7 — yaratish FAB */}
-      <button
-        onClick={() => setCreateOpen(true)}
-        className="absolute bottom-20 right-4 z-20 grid h-14 w-14 place-items-center rounded-full text-white shadow-md"
-        style={{ background: "var(--brand)" }}
-        aria-label="Short video joylash"
-      >
-        <Icon name="plus" size={22} />
-      </button>
-
-      <Modal open={createOpen} onClose={() => setCreateOpen(false)} title="Short video joylash">
+      {/* Yuklash modali (real video yuklash — R2) */}
+      <Modal open={createOpen} onClose={() => setCreateOpen(false)} title="Reels yuklash">
         <div className="space-y-3">
-          <label className="btn w-full !py-2.5 text-xs">
-            <Icon name="video" size={15} /> Video tanlash (telefoningizdan)
+          <label className="grad block w-full cursor-pointer rounded-2xl py-3 text-center text-sm font-bold text-white">
+            Video tanlash (telefoningizdan)
             <input
               type="file"
               accept="video/*"
@@ -304,7 +251,7 @@ export function ShortsClient({ initial }: { initial: PostDTO[] }) {
           </label>
           {videoUrl && <video src={videoUrl} controls playsInline className="max-h-56 w-full rounded-xl" style={{ background: "var(--overlay-bg)" }} />}
           <input className="input !py-2 text-sm" placeholder="Havola (https://….mp4) — ixtiyoriy" value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} />
-          <textarea className="input min-h-16 resize-none !py-2 text-sm" placeholder="Tavsif / hashtaglar (#trend)" value={cap} onChange={(e) => setCap(e.target.value)} />
+          <textarea className="input min-h-16 resize-none !py-2 text-sm" placeholder="Reels haqida yozing… #50gram" value={cap} onChange={(e) => setCap(e.target.value)} />
           <input className="input !py-2 text-sm" placeholder="Musiqa nomi (ixtiyoriy)" value={music} onChange={(e) => setMusic(e.target.value)} />
           <div className="flex justify-end gap-2">
             <button onClick={() => setCreateOpen(false)} className="btn !py-2 text-xs">Bekor qilish</button>
@@ -314,7 +261,7 @@ export function ShortsClient({ initial }: { initial: PostDTO[] }) {
                 setBusy(true);
                 try {
                   await api("/api/feed", { method: "POST", body: { kind: "short", caption: cap, music: music || undefined, mediaUrl: videoUrl, mediaType: "video" } });
-                  toast("Short joylandi — barcha foydalanuvchilarga ko'rinadi", "ok");
+                  toast("Reels joylandi — barcha foydalanuvchilarga ko'rinadi", "ok");
                   setCreateOpen(false);
                   setCap(""); setMusic(""); setVideoUrl("");
                   await load();
@@ -327,17 +274,18 @@ export function ShortsClient({ initial }: { initial: PostDTO[] }) {
               disabled={busy || !videoUrl.trim()}
               className="btn btn-primary !py-2 text-xs"
             >
-              <Icon name="send" size={15} /> Joylash
+              Yuklash
             </button>
           </div>
         </div>
       </Modal>
 
+      {/* Kommentlar (real) */}
       <Modal open={Boolean(commentsFor)} onClose={() => setCommentsFor(null)} title={`${commentsFor?.commentsCount ?? 0} izoh`}>
         {commentsFor && (
           <div className="space-y-4">
             <div className="scroll-thin max-h-80 space-y-3 overflow-y-auto pr-1">
-              {commentsFor.comments.length === 0 && <p className="py-6 text-center text-xs" style={{ color: "var(--text-mute)" }}>Izoh yo'q — birinchi bo'ling</p>}
+              {commentsFor.comments.length === 0 && <p className="py-6 text-center text-xs" style={{ color: "var(--text-mute)" }}>Izoh yo&apos;q — birinchi bo&apos;ling</p>}
               {commentsFor.comments.map((c) => (
                 <div key={c.id} className="flex gap-2.5">
                   <Avatar name={c.user.name} src={c.user.avatarUrl} size={30} />
@@ -350,9 +298,9 @@ export function ShortsClient({ initial }: { initial: PostDTO[] }) {
               ))}
             </div>
             <div className="flex items-center gap-2">
-              <input className="input flex-1" value={commentText} onChange={(e) => setCommentText(e.target.value)} onKeyDown={(e) => e.key === "Enter" && addComment()} placeholder="Izoh yozing…" />
-              <button onClick={addComment} disabled={!commentText.trim()} className="btn btn-primary !px-3">
-                <Icon name="send" size={16} />
+              <input className="input flex-1" value={commentText} onChange={(e) => setCommentText(e.target.value)} onKeyDown={(e) => e.key === "Enter" && addComment()} placeholder="Komment yozing…" />
+              <button onClick={addComment} disabled={!commentText.trim()} className="grad !px-3 btn text-white">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m22 2-7 20-4-9-9-4Z" /><path d="M22 2 11 13" /></svg>
               </button>
             </div>
           </div>
