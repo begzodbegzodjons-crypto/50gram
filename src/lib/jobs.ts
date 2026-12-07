@@ -12,6 +12,7 @@ export type Job =
   // qarang: docs/ledger-hot-path-audit.md
   | { kind: "ledger.append"; payload: Record<string, unknown> }
   | { kind: "notification.push"; userIds?: string[]; payload: Record<string, unknown> }
+  | { kind: "rtc.push"; payload: { userId: string; push: Record<string, unknown>; opts?: Record<string, unknown> } }
   | { kind: "media.cleanup"; keys: string[] }
   | { kind: "media.thumbnail"; key: string; contentType: string }
   | { kind: "stats.increment"; name: string; by?: number; labels?: Record<string, string> };

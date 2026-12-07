@@ -171,7 +171,7 @@ export type PushResult = { sent: number; dead: number; skipped: number };
 
 export type PushPayload = Record<string, unknown> & { type: string };
 
-type PushOpts = { urgency?: "very-high" | "high" | "normal"; ttlSec?: number };
+export type PushOpts = { urgency?: "very-high" | "high" | "normal"; ttlSec?: number };
 
 async function sendOne(sub: PushSubscriptionRow, payload: PushPayload, opts: PushOpts): Promise<"sent" | "dead" | "skipped"> {
   if (!sub.p256dh || !sub.auth) return "skipped";

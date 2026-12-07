@@ -8,7 +8,7 @@ import { db } from "@/db";
 import { chatMembers } from "@/db/schema";
 import { newId } from "@/lib/crypto";
 import { queueBlock } from "@/lib/ledger";
-import { pushConfigured, pushToUsers } from "@/lib/webpush";
+import { pushConfigured, pushToUser, pushToUsers, type PushOpts, type PushPayload } from "@/lib/webpush";
 import { retry, withTimeout } from "@/lib/timeout";
 
 export const dynamic = "force-dynamic";
@@ -67,6 +67,16 @@ export async function POST(req: Request) {
           }
         }
         return Response.json({ ok: true });
+      }
+
+      // Qo'ng'iroq push'i — kiruvchi qo'ng'iroq (jiringlaydi) / bekor qilinishi.
+      // CPU DIET: /api/rtc/session'dan to'g'ridan-to'g'ri push o'rniga navbat orqali
+      // (request CPU limitidan Error 1102 chiqmasligi uchun).
+      case "rtc.push": {
+        const p = (job.payload ?? {}) as { userId?: string; push?: PushPayload; opts?: PushOpts };
+        if (!p.userId || !p.push) return Response.json({ error: "rtc.push: userId/push kerak" }, { status: 400 });
+        const r = await pushToUser(p.userId, p.push, p.opts ?? {}).catch(() => ({ sent: 0, dead: 0, skipped: 0 }));
+        return Response.json({ ok: true, ...r });
       }
 
       // R2 cleanup — o'chirilgan media kalitlari (hozircha log; binding delete media route orqali)

@@ -29,7 +29,7 @@ import {
 } from "@/lib/rtc";
 import { isOwner, publicCallQuality } from "@/lib/vault";
 import { isBlockedBetween } from "@/lib/blocks";
-import { pushConfigured, pushLater, pushToUser } from "@/lib/webpush";
+import { enqueueJob } from "@/lib/jobs";
 
 export const dynamic = "force-dynamic";
 
@@ -130,12 +130,17 @@ export async function GET(req: Request, ctx: Ctx) {
   }
 
   if (action === "incoming") {
-    // 60 soniyadan eski "ringing" sessiyalar javobsiz qolgan — avtomatik "missed" belgilanadi
-    await db
-      .update(rtcSessions)
-      .set({ status: "missed", endedAt: new Date(), endedReason: "javobsiz qoldi" })
-      .where(and(eq(rtcSessions.status, "ringing"), sql`${rtcSessions.startedAt} < ${new Date(Date.now() - 60_000)}`))
-      .catch(() => undefined);
+    /* 60 soniyadan eski "ringing" sessiyalar javobsiz qolgan — avtomatik "missed".
+       CPU DIET (Error 1102 "Worker exceeded resource limits"): bu UPDATE har
+       2s'lik polling'da yozildi — endi faqat ?sweep=1 bilan (klient ~12s'da bir).
+       Oddiy polling FAQAT 1 SELECT qiladi. */
+    if (url.searchParams.get("sweep") === "1") {
+      await db
+        .update(rtcSessions)
+        .set({ status: "missed", endedAt: new Date(), endedReason: "javobsiz qoldi" })
+        .where(and(eq(rtcSessions.status, "ringing"), sql`${rtcSessions.startedAt} < ${new Date(Date.now() - 60_000)}`))
+        .catch(() => undefined);
+    }
 
     const rows = await db
       .select({ s: rtcSessions, u: users })
@@ -228,36 +233,45 @@ export async function POST(req: Request, ctx: Ctx) {
     if (b.act === "start") {
       try {
       const peerId = String(b.peerId ?? "");
-      if (peerId && peerId !== me.id && (await isBlockedBetween(me.id, peerId))) {
-        return Response.json({ error: "Bu foydalanuvchi bilan qo'ng'iroq bloklangan" }, { status: 403 });
+      let peerRow: typeof users.$inferSelect | undefined;
+      if (peerId && peerId !== me.id) {
+        /* CPU DIET: blok + peer so'rovlari PARALLEL (ketma-ket emas) */
+        const [blocked, peer] = await Promise.all([
+          isBlockedBetween(me.id, peerId),
+          db.select().from(users).where(eq(users.id, peerId)).limit(1),
+        ]);
+        if (blocked) return Response.json({ error: "Bu foydalanuvchi bilan qo'ng'iroq bloklangan" }, { status: 403 });
+        peerRow = peer[0];
       }
-      const peer = peerId ? await db.select().from(users).where(eq(users.id, peerId)).limit(1) : [];
-      const picked = await pickRelay({ zone: (b.zone as string) || undefined });
-      const relay = picked.relay;
+      /* CPU DIET: start'da pickRelay OLIB TASHLANDI (3-4 DB so'rov).
+         Media relay ICE tomonidan tanlanadi (Cloudflare TURN) — relay
+         raqami credentials/heal chaqiruvlarida belgilanadi. */
       const row = (await insertReturning(rtcSessions, {
           chatId: (b.chatId as string) ?? null,
           kind: peerId && peerId !== me.id ? kind : "loopback",
           callerId: me.id,
-          calleeId: peer[0]?.id ?? me.id,
+          calleeId: peerRow?.id ?? me.id,
           status: "ringing",
-          relayId: relay?.id ?? null,
-          relayHistory: relay ? [relay.id] : [],
+          relayId: null,
+          relayHistory: [],
           resyncToken: randomToken(16),
           policyLevel: "L0",
           quality: 100,
         }))[0];
 
-      await insertReturning(rtcSignals, { callId: row!.id, fromUserId: me.id, toUserId: peer[0]?.id ?? me.id, kind: "ring", payload: { callerName: me.name, kind } });
+      await insertReturning(rtcSignals, { callId: row!.id, fromUserId: me.id, toUserId: peerRow?.id ?? me.id, kind: "ring", payload: { callerName: me.name, kind } });
 
-      // Kiruvchi qo'ng'iroq push'i — ilova yopiq/fonda turganda ham jiringlaydi.
-      // O'z-o'ziga qo'ng'iroq (loopback) push qilmaymiz. Urgency very-high + TTL 65s
-      // (60s'da javobsiz hisoblanadi, bildirishnoma o'zi yopiladi).
+      /* Kiruvchi qo'ng'iroq push'i — ilova yopiq/fonda turganda ham jiringlaydi.
+         CPU DIET: push NAVBAT orqali (rtc.push job) — pushToUser DB so'rovi va
+         aes128gcm shifrlash request CPU'ridan chiqadi (waitUntil ham CPU hisoblanadi).
+         O'z-o'ziga qo'ng'iroq (loopback) push qilmaymiz. Urgency very-high + TTL 65s. */
       const calleeIdForPush = row!.calleeId;
-      if (calleeIdForPush && calleeIdForPush !== me.id && pushConfigured()) {
-        pushLater(
-          pushToUser(
-            calleeIdForPush,
-            {
+      if (calleeIdForPush && calleeIdForPush !== me.id) {
+        void enqueueJob({
+          kind: "rtc.push",
+          payload: {
+            userId: calleeIdForPush,
+            push: {
               type: "call",
               callId: row!.id,
               callKind: kind,
@@ -266,24 +280,24 @@ export async function POST(req: Request, ctx: Ctx) {
               callerAvatar: me.avatarUrl ?? undefined,
               ts: Date.now(),
             },
-            { urgency: "very-high", ttlSec: 65 },
-          ),
-        );
+            opts: { urgency: "very-high", ttlSec: 65 },
+          },
+        });
       }
       // TASK 1 (Spider Mesh): qo'ng'iroq boshlanishida sinxron ledger MUHR YO'Q.
       // Manba: rtc_sessions tranzaksiya yozuvi. Strukturali log yetarli.
-      console.info(JSON.stringify({ level: "info", domain: "rtc", event: "session.started", callId: row!.id, kind, relay: relay?.id ?? null }));
+      console.info(JSON.stringify({ level: "info", domain: "rtc", event: "session.started", callId: row!.id, kind }));
 
       const { iceServers, credential, hasTurn } = await iceServersFor(me.id);
       return Response.json({
         callId: row!.id,
         status: row!.status,
         resyncToken: row!.resyncToken,
-        relay: relayPublic(relay, owner),
+        relay: null,
         iceServers,
         hasTurn,
         credential: owner ? credential : null,
-        admission: picked.admission,
+        admission: { state: "open" },
         policy: POLICY_LEVELS,
         ticket: signalingTicket(row!.id, me.id),
       });
@@ -311,11 +325,14 @@ export async function POST(req: Request, ctx: Ctx) {
           { status: 409 },
         );
       }
-      await db.update(rtcSessions).set({ status: "active", answeredAt: new Date() }).where(eq(rtcSessions.id, callId));
-      await db.insert(rtcSignals).values({ callId, fromUserId: me.id, toUserId: session.callerId, kind: "accept", payload: {} });
-      const relay = session.relayId ? (await db.select().from(turnNodes).where(eq(turnNodes.id, session.relayId)).limit(1))[0] ?? null : (await pickRelay()).relay;
+      /* CPU DIET: UPDATE + signal INSERT parallel; relay so'rovi olib tashlandi
+         (mijoz relay'ni credentials/heal'da oladi). 5 so'rov → 2 so'rov. */
+      await Promise.all([
+        db.update(rtcSessions).set({ status: "active", answeredAt: new Date() }).where(eq(rtcSessions.id, callId)),
+        db.insert(rtcSignals).values({ callId, fromUserId: me.id, toUserId: session.callerId, kind: "accept", payload: {} }),
+      ]);
       const { iceServers, credential, hasTurn } = await iceServersFor(me.id);
-      return Response.json({ callId, status: "active", relay: relayPublic(relay, owner), iceServers, hasTurn, credential: owner ? credential : null, resyncToken: session.resyncToken, ticket: signalingTicket(callId, me.id) });
+      return Response.json({ callId, status: "active", relay: null, iceServers, hasTurn, credential: owner ? credential : null, resyncToken: session.resyncToken, ticket: signalingTicket(callId, me.id) });
     }
 
     if (b.act === "reject") {
@@ -366,11 +383,12 @@ export async function POST(req: Request, ctx: Ctx) {
       const other = session.callerId === me.id ? session.calleeId : session.callerId;
       if (other) await db.insert(rtcSignals).values({ callId, fromUserId: me.id, toUserId: other, kind: "hangup", payload: { reason: String(b.reason ?? "tugatildi") } });
       // Jiringlab turgan qo'ng'iroq bekor qilinsa — qabul qiluvchi qurilmasidagi
-      // bildirishnomani yopamiz (fonda/yopiq ilovada ham).
-      if (other && other !== me.id && session.status === "ringing" && pushConfigured()) {
-        pushLater(
-          pushToUser(other, { type: "call-cancelled", callId, ts: Date.now() }, { urgency: "high", ttlSec: 30 }),
-        );
+      // bildirishnomani yopamiz (fonda/yopiq ilovada ham). CPU DIET: navbat orqali.
+      if (other && other !== me.id && session.status === "ringing") {
+        void enqueueJob({
+          kind: "rtc.push",
+          payload: { userId: other, push: { type: "call-cancelled", callId, ts: Date.now() }, opts: { urgency: "high", ttlSec: 30 } },
+        });
       }
       console.info(JSON.stringify({ level: "info", domain: "rtc", event: "session.ended", callId, policy: session.policyLevel }));
       return Response.json({ callId, status: "ended" });

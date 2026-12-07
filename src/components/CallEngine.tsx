@@ -211,6 +211,8 @@ const ICE_TIMEOUT_MS = 22000;   // restart ham yordam bermadi — qo'ng'iroqni y
 const WS_MAX_RETRY = 6;         // shuncha urinishdan keyin HTTP polling zaxirasiga o'tamiz
 const APPLY_MIN_GAP_MS = 1500;
 const REPORT_EVERY = 2; // har 2 namuna (≈2s) serverga
+const CALL_API_RETRIES = 4;     // CPU limit (Error 1102) burstlari — qo'ng'iroq muhim so'rovlarida ko'proq retry
+const sleepMs = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 export function CallProvider({ children }: { children: ReactNode }) {
   const { user, toast } = useApp();
@@ -274,6 +276,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
   const startedAt = useRef(0);
   const relayTried = useRef(false);
   const phaseRef = useRef<Phase>("idle");
+  const sweepN = useRef(0);
   if (typeof window !== "undefined") (window as unknown as { __g50call?: string }).__g50call = "idle";
   const callIdRef = useRef<string | null>(null);
   const peerRef = useRef<Peer | null>(null);
@@ -1048,10 +1051,14 @@ export function CallProvider({ children }: { children: ReactNode }) {
     let alive = true;
     const tick = async () => {
       try {
+        /* CPU diet: javobsiz qo'ng'iroqlarni "missed" qilish UPDATE'i har ~6-pollda
+           bir marta (sweep) — har 2s'lik polling'da yozish limitni yeydi. */
+        sweepN.current += 1;
+        const sweep = sweepN.current % 6 === 0 ? "?sweep=1" : "";
         const res = await api<{
           incoming: { callId: string; kind: CallKind; caller: Peer }[];
           resumable: { callId: string; kind: string; peer: Peer | null }[];
-        }>("/api/rtc/incoming");
+        }>(`/api/rtc/incoming${sweep}`, {}, 1);
         if (!alive) return;
         const first = res.incoming[0];
         // TUZATISH: ekranda jiringlab turgan qo'ng'iroq serverda endi "ringing"
@@ -1176,10 +1183,28 @@ export function CallProvider({ children }: { children: ReactNode }) {
       // kutadi) va qo'ng'iroq ulanmaydi.
       polite.current = false;
       try {
-        const res = await api<{ callId: string; iceServers: RTCIceServer[]; relay: { id: string; name: string } | null; admission: { state: string }; ticket?: string }>(
-          "/api/rtc/session",
-          { method: "POST", body: { act: "start", peerId: target.id, kind: callKind } },
-        );
+        /* CPU diet (Error 1102): /api/rtc/session burstlari qayta urinish bilan yengiladi.
+           4 retry + tashqi 1 qayta urinish — maksimum ~5s + ~5s. */
+        let res: { callId: string; iceServers: RTCIceServer[]; relay: { id: string; name: string } | null; admission: { state: string }; ticket?: string };
+        try {
+          res = await api(
+            "/api/rtc/session",
+            { method: "POST", body: { act: "start", peerId: target.id, kind: callKind } },
+            CALL_API_RETRIES,
+          );
+        } catch (firstErr) {
+          log("Server band — 1.2s'dan keyin yana urinilmoqda", "warn");
+          await sleepMs(1200);
+          try {
+            res = await api(
+              "/api/rtc/session",
+              { method: "POST", body: { act: "start", peerId: target.id, kind: callKind } },
+              CALL_API_RETRIES,
+            );
+          } catch {
+            throw firstErr instanceof Error ? firstErr : new Error("Qo'ng'iroq boshlanmadi");
+          }
+        }
         setCallId(res.callId);
         callIdRef.current = res.callId;
         relayId.current = res.relay?.id ?? null;
@@ -1208,10 +1233,11 @@ export function CallProvider({ children }: { children: ReactNode }) {
     if (!callId) return;
     setPhase("connecting");
     try {
-      const res = await api<{ iceServers: RTCIceServer[]; relay: { id: string; name: string } | null; ticket?: string }>("/api/rtc/session", {
-        method: "POST",
-        body: { act: "accept", callId },
-      });
+      const res = await api<{ iceServers: RTCIceServer[]; relay: { id: string; name: string } | null; ticket?: string }>(
+        "/api/rtc/session",
+        { method: "POST", body: { act: "accept", callId } },
+        CALL_API_RETRIES,
+      );
       relayId.current = res.relay?.id ?? relayId.current;
       if (res.ticket) connectSignaling(callId, res.ticket);
       const pc = makePc(res.iceServers, false, res.relay?.name ?? "MediaGrid");
