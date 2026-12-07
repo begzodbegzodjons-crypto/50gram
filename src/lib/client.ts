@@ -1,14 +1,57 @@
-export async function api<T = unknown>(path: string, opts: { method?: string; body?: unknown } = {}): Promise<T> {
-  const res = await fetch(path, {
-    method: opts.method ?? (opts.body ? "POST" : "GET"),
-    headers: opts.body ? { "Content-Type": "application/json" } : undefined,
-    body: opts.body ? JSON.stringify(opts.body) : undefined,
-    cache: "no-store",
-  });
-  const text = await res.text();
-  const data = text ? (JSON.parse(text) as T & { error?: string }) : ({} as T);
-  if (!res.ok) throw new Error((data as { error?: string }).error ?? `Xatolik ${res.status}`);
-  return data;
+/**
+ * Cloudflare Workers'da izolyatsiya o'limi (502/503 "resource limits") va
+ * tarmoq uzilishlari TRANSIENT — so'rov worker'ga umuman yetib bormaydi,
+ * xavfsiz qayta urinish mumkin. 2026-12-07 empirik: prod'da vaqti-vaqti bilan
+ * 503 yuz beradi va qayta urinishda darrov o'tadi (diag 3/3 PASS).
+ * 500 esa so'rov o'rtasidagi xato bo'lishi mumkin (qisman yozuv) — qayta
+ * urmaysiz, xato sifatida ko'rsatamiz. 429 rate-limit — ham qayta urmaysiz.
+ */
+const RETRIABLE_STATUS = new Set([502, 503, 504]);
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+export async function api<T = unknown>(path: string, opts: { method?: string; body?: unknown } = {}, retries = 2): Promise<T> {
+  const doFetch = () =>
+    fetch(path, {
+      method: opts.method ?? (opts.body ? "POST" : "GET"),
+      headers: opts.body ? { "Content-Type": "application/json" } : undefined,
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+      cache: "no-store",
+    });
+
+  let lastNetErr: unknown = null;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    let res: Response;
+    try {
+      res = await doFetch();
+    } catch (e) {
+      // fetch failed — worker ishlamadi (offline/DNS/edge uzilish)
+      lastNetErr = e;
+      if (attempt < retries) {
+        await sleep(280 * (attempt + 1) + Math.random() * 120);
+        continue;
+      }
+      throw e instanceof Error ? e : new Error("Tarmoq xatosi");
+    }
+    if (RETRIABLE_STATUS.has(res.status) && attempt < retries) {
+      await sleep(280 * (attempt + 1) + Math.random() * 120);
+      continue;
+    }
+    const text = await res.text();
+    let data: unknown = null;
+    if (text) {
+      try {
+        data = JSON.parse(text);
+      } catch {
+        data = null; // Cloudflare HTML sahifasi (503/502) — JSON emas
+      }
+    }
+    if (!res.ok) {
+      const msg = (data as { error?: string } | null)?.error ?? `Xatolik ${res.status}`;
+      throw new Error(msg);
+    }
+    return (data ?? ({} as T)) as T;
+  }
+  throw lastNetErr instanceof Error ? lastNetErr : new Error("Xatolik");
 }
 
 export function timeAgo(input: string | Date | null): string {
