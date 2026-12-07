@@ -5,12 +5,7 @@ jobs:
   diag:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      - name: Query Workers observability for 1102 errors
+      - name: Query Workers observability
         env:
           CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -24,15 +19,21 @@ jobs:
             viewer {
               accounts(filter: { accountTag: "${acc}" }) {
                 workersInvocationsAdaptive(
-                  filter: {
-                    datetime_geq: "${since}"
-                    datetime_leq: "${until}"
-                  }
+                  filter: { datetime_geq: "${since}", datetime_leq: "${until}" }
                   limit: 10000
                 ) {
-                  sum { requests errors }
+                  sum { requests errors subrequests }
                   quantiles { cpuTimeMs }
                   dimensions { status scriptName }
+                }
+                workersInvocationsAdaptiveGroups(
+                  filter: { datetimeHour_geq: "${since}", datetimeHour_leq: "${until}" }
+                  limit: 50
+                  orderBy: [datetimeHour_DESC]
+                ) {
+                  dimensions { datetimeHour scriptName status }
+                  sum { requests errors }
+                  quantiles { cpuTimeMs p50CPU: cpuTimeP50 }
                 }
               }
             }
@@ -42,6 +43,6 @@ jobs:
             headers: { authorization: "Bearer " + tok, "content-type": "application/json" },
             body: JSON.stringify({ query: q }),
           }).then(r => r.json()).then(d => {
-            console.log(JSON.stringify(d, null, 2).slice(0, 4000));
+            console.log(JSON.stringify(d, null, 2).slice(0, 6000));
           }).catch(e => { console.error(e); process.exit(1); });
           '
