@@ -809,6 +809,12 @@ export function CallProvider({ children }: { children: ReactNode }) {
       } else if (msg.kind === "accept") {
         setPhase("connecting");
         log("Qabul qilindi — media muzokarasi boshlandi", "ok");
+        // TUZATISH: qabul qiluvchi endi signallash xonasida — offer SHU paytda
+        // yuboriladi. Ilgari offer start'da yuborilardi, lekin qabul qiluvchi
+        // xonaga accept'da qo'shiladi va offer bekor ketardi → javob hech qachon
+        // kelmasdi, qo'ng'iroq bir tomonlama "ulanmoqda..." da qotib qolardi.
+        // PC start'da offer yubormaydi → signalingState "stable" — muzokara toza.
+        void negotiate();
       } else if (msg.kind === "reject") {
         toast("Qo'ng'iroq rad etildi", "err");
         cleanup();
@@ -834,7 +840,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
         if (st.cameraOff != null) log(st.cameraOff ? "Suhbatdosh kamerani o'chirdi" : "Suhbatdosh kamerani yoqdi", "ok");
       }
     },
-    [user, cleanup, flushCandidates, log, send, toast],
+    [user, cleanup, flushCandidates, log, negotiate, send, toast],
   );
 
   /* ---------------- WebSocket signallash (asosiy yo'l, ~30ms) ---------------- */
@@ -949,6 +955,22 @@ export function CallProvider({ children }: { children: ReactNode }) {
         }>("/api/rtc/incoming");
         if (!alive) return;
         const first = res.incoming[0];
+        // TUZATISH: ekranda jiringlab turgan qo'ng'iroq serverda endi "ringing"
+        // bo'lmasa (qo'ng'iroqchi bekor qildi / rad etildi / 60s javobsiz qoldi) —
+        // jiringni to'xtatamiz va UI'ni tozalaymiz. Ilgari bu holat hech qanday
+        // usulda qabul qiluvchiga yetkazilmasdi → bekor qilingan qo'ng'iroq
+        // qabul qiluvchi tomonda cheksiz jiringlab qolardi (WS xonasiga
+        // accept'da qo'shilgani uchun "hangup" signali ham yetib bormasdi).
+        if (phaseRef.current === "incoming") {
+          const shown = callIdRef.current;
+          if (!shown || !res.incoming.some((c) => c.callId === shown)) {
+            cleanup();
+            setCallId(null);
+            setPhase("idle");
+            toast("Qo'ng'iroq bekor qilindi", "info");
+          }
+          return;
+        }
         if (first && phaseRef.current === "idle") {
           setCallId(first.callId);
           setKind(first.kind);
@@ -970,7 +992,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
       alive = false;
       clearInterval(t);
     };
-  }, [user]);
+  }, [cleanup, toast, user]);
 
   /* ---------------- timerlar ---------------- */
   useEffect(() => {
@@ -1016,7 +1038,11 @@ export function CallProvider({ children }: { children: ReactNode }) {
         if (res.ticket) connectSignaling(res.callId, res.ticket);
         const pc = makePc(res.iceServers, false, res.relay?.name ?? "MediaGrid");
         await attachLocal(pc, callKind === "video");
-        await negotiate();
+        // TUZATISH: offer bu yerda yuborilmaydi. Qabul qiluvchi faqat "accept"
+        // bosilganda signallash xonasiga qo'shiladi — bundan oldin yuborilgan
+        // offer WS xonasiga yetib bormaydi (yo'qoladi). Offer endi handleSignal
+        // ichida "accept" signali kelganda yuboriladi. Shu tufayli "javob bersa
+        // bir tomonlama qo'ng'iroq turibdi" muammosi tugaydi.
         log(`Qo'ng'iroq boshlandi · relay ${res.relay?.name ?? "avto"} · admission ${res.admission?.state ?? "open"}`, "ok");
       } catch (e) {
         const msg = e instanceof Error ? e.message : "noma'lum xato";
@@ -1027,7 +1053,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
         setPhase("idle");
       }
     },
-    [attachLocal, cleanup, connectSignaling, log, makePc, negotiate, toast, user?.id],
+    [attachLocal, cleanup, connectSignaling, log, makePc, toast, user?.id],
   );
 
   const accept = useCallback(async () => {

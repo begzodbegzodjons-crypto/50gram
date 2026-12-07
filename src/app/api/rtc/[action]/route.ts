@@ -278,6 +278,16 @@ export async function POST(req: Request, ctx: Ctx) {
     if (!session) return Response.json({ error: "Qo'ng'iroq topilmadi" }, { status: 404 });
 
     if (b.act === "accept") {
+      // TUZATISH: faqat "ringing" sessiya qabul qilinadi. Ilgari har qanday holat
+      // (hatto "ended"/"missed" — bekor qilingan qo'ng'iroq) majburan "active"
+      // qilinardi → qabul qilgan tomon hech kimga ulanmagan bir tomonlama
+      // "ulanmoqda..." qo'ng'irog'ida qotib qolardi.
+      if (session.status !== "ringing") {
+        return Response.json(
+          { error: "Qo'ng'iroq allaqachon tugagan (bekor qilingan yoki javobsiz)", callStatus: session.status },
+          { status: 409 },
+        );
+      }
       await db.update(rtcSessions).set({ status: "active", answeredAt: new Date() }).where(eq(rtcSessions.id, callId));
       await db.insert(rtcSignals).values({ callId, fromUserId: me.id, toUserId: session.callerId, kind: "accept", payload: {} });
       const relay = session.relayId ? (await db.select().from(turnNodes).where(eq(turnNodes.id, session.relayId)).limit(1))[0] ?? null : (await pickRelay()).relay;
@@ -286,6 +296,8 @@ export async function POST(req: Request, ctx: Ctx) {
     }
 
     if (b.act === "reject") {
+      // Allaqachon tugagan sessiyani qayta "missed" qilmaslik (signal spamlanmasin)
+      if (session.status !== "ringing") return Response.json({ callId, status: session.status });
       await db.update(rtcSessions).set({ status: "missed", endedAt: new Date(), endedReason: "rad etildi" }).where(eq(rtcSessions.id, callId));
       await db.insert(rtcSignals).values({ callId, fromUserId: me.id, toUserId: session.callerId, kind: "reject", payload: {} });
       return Response.json({ callId, status: "missed" });
@@ -304,6 +316,11 @@ export async function POST(req: Request, ctx: Ctx) {
     }
 
     if (b.act === "end") {
+      // Terminal holatdagi sessiyani qayta yopmaslik — ikkinchi tomon duplicated
+      // "hangup" signalni olmasin (masalan, ikkala qurilmadan bir vaqtda tugatilsa)
+      if (session.status === "ended" || session.status === "missed") {
+        return Response.json({ callId, status: session.status });
+      }
       const m = (b.metrics ?? {}) as Metrics;
       await db
         .update(rtcSessions)
