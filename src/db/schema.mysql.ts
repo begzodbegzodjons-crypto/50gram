@@ -282,6 +282,26 @@ export const notifications = mysqlTable(
   (t) => [index("ngx_notifications_user_idx").on(t.userId, t.createdAt)],
 );
 
+/**
+ * Web Push obunalari (kiruvchi qo'ng'iroq/xabar bildirishnomalari uchun).
+ * Bir foydalanuvchida bir nechta qurilma bo'lishi mumkin — har biri alohida qator.
+ * endpoint'dan sha256 → id (UNIQUE endpoint prefiksi muammosiz ishlashi uchun).
+ */
+export const pushSubscriptions = mysqlTable(
+  "ng_push_subscriptions",
+  {
+    id: varchar("id", { length: 64 }).primaryKey(),
+    userId: varchar("user_id", { length: 36 }).notNull(),
+    endpoint: varchar("endpoint", { length: 1024 }).notNull(),
+    p256dh: varchar("p256dh", { length: 255 }),
+    auth: varchar("auth", { length: 255 }),
+    userAgent: varchar("user_agent", { length: 255 }),
+    createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { mode: "date" }).notNull().defaultNow(),
+  },
+  (t) => [index("ngx_push_user_idx").on(t.userId)],
+);
+
 /* ------------------------------------------------------------------ */
 /*  WebMesh ledger                                                     */
 /* ------------------------------------------------------------------ */

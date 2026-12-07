@@ -66,6 +66,8 @@ jobs:
         env:
           TIDB_DSN: ${{ secrets.TIDB_DATABASE_URL }}
           OWNER_UNAMES: ${{ secrets.OWNER_USERNAMES }}
+          WPUB: ${{ secrets.WEBPUSH_PUBLIC_KEY }}
+          WPRIV: ${{ secrets.WEBPUSH_PRIVATE_KEY }}
         run: |
           {
             echo "list<<GHEOF"
@@ -78,6 +80,8 @@ jobs:
             echo CF_TURN_KEY_TOKEN
             echo R2_ACCESS_KEY_ID
             echo R2_SECRET_ACCESS_KEY
+            test -n "$WPUB" && echo WEBPUSH_PUBLIC_KEY || true
+            test -n "$WPRIV" && echo WEBPUSH_PRIVATE_KEY || true
             echo GHEOF
           } >> "$GITHUB_OUTPUT"
 
@@ -98,6 +102,8 @@ jobs:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           OWNER_USERNAMES: ${{ secrets.OWNER_USERNAMES }}
+          WEBPUSH_PUBLIC_KEY: ${{ secrets.WEBPUSH_PUBLIC_KEY }}
+          WEBPUSH_PRIVATE_KEY: ${{ secrets.WEBPUSH_PRIVATE_KEY }}
 
       - name: Production health gate
         run: |
@@ -154,6 +160,24 @@ jobs:
       # dry-run → staging → health → selftest) dan KEYIN. --keep-vars prod
       # secret'larini (TIDB_DATABASE_URL va boshqalar) saqlab qoladi —
       # secret'lar faqat Cloudflare dashboard'da boshqariladi.
+      #
+      # Web Push kalitlari (kiruvchi qo'ng'iroq/xabar bildirishnomalari):
+      # secret GitHub'dan → wrangler secret put (stdin, logda ko'rinmaydi) →
+      # prod worker'da WEBPUSH_PUBLIC_KEY / WEBPUSH_PRIVATE_KEY sifatida saqlanadi.
+      - name: Sync Web Push secrets (production)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WEBPUSH_PUBLIC_KEY: ${{ secrets.WEBPUSH_PUBLIC_KEY }}
+          WEBPUSH_PRIVATE_KEY: ${{ secrets.WEBPUSH_PRIVATE_KEY }}
+        run: |
+          if [ -z "$WEBPUSH_PUBLIC_KEY" ] || [ -z "$WEBPUSH_PRIVATE_KEY" ]; then
+            echo "::warning::WEBPUSH_PUBLIC_KEY/WEBPUSH_PRIVATE_KEY GitHub secrets'da yo'q — push bildirishnomalari shu deployda o'chirilgan"
+            exit 0
+          fi
+          printf "%s" "$WEBPUSH_PUBLIC_KEY" | npx wrangler secret put WEBPUSH_PUBLIC_KEY -c wrangler.cutover.jsonc
+          printf "%s" "$WEBPUSH_PRIVATE_KEY" | npx wrangler secret put WEBPUSH_PRIVATE_KEY -c wrangler.cutover.jsonc
+
       - name: Deploy production (50gram.uz)
         run: npx wrangler deploy -c wrangler.cutover.jsonc --keep-vars
         env:

@@ -29,6 +29,7 @@ import {
 } from "@/lib/rtc";
 import { isOwner, publicCallQuality } from "@/lib/vault";
 import { isBlockedBetween } from "@/lib/blocks";
+import { pushConfigured, pushLater, pushToUser } from "@/lib/webpush";
 
 export const dynamic = "force-dynamic";
 
@@ -247,6 +248,28 @@ export async function POST(req: Request, ctx: Ctx) {
         }))[0];
 
       await insertReturning(rtcSignals, { callId: row!.id, fromUserId: me.id, toUserId: peer[0]?.id ?? me.id, kind: "ring", payload: { callerName: me.name, kind } });
+
+      // Kiruvchi qo'ng'iroq push'i — ilova yopiq/fonda turganda ham jiringlaydi.
+      // O'z-o'ziga qo'ng'iroq (loopback) push qilmaymiz. Urgency very-high + TTL 65s
+      // (60s'da javobsiz hisoblanadi, bildirishnoma o'zi yopiladi).
+      const calleeIdForPush = row!.calleeId;
+      if (calleeIdForPush && calleeIdForPush !== me.id && pushConfigured()) {
+        pushLater(
+          pushToUser(
+            calleeIdForPush,
+            {
+              type: "call",
+              callId: row!.id,
+              callKind: kind,
+              callerName: me.name,
+              callerUsername: me.username,
+              callerAvatar: me.avatarUrl ?? undefined,
+              ts: Date.now(),
+            },
+            { urgency: "very-high", ttlSec: 65 },
+          ),
+        );
+      }
       // TASK 1 (Spider Mesh): qo'ng'iroq boshlanishida sinxron ledger MUHR YO'Q.
       // Manba: rtc_sessions tranzaksiya yozuvi. Strukturali log yetarli.
       console.info(JSON.stringify({ level: "info", domain: "rtc", event: "session.started", callId: row!.id, kind, relay: relay?.id ?? null }));
@@ -342,6 +365,13 @@ export async function POST(req: Request, ctx: Ctx) {
       if (session.relayId) await recordRelayTelemetry(session.relayId, { rttMs: m.rttMs, lossPct: m.lossPct });
       const other = session.callerId === me.id ? session.calleeId : session.callerId;
       if (other) await db.insert(rtcSignals).values({ callId, fromUserId: me.id, toUserId: other, kind: "hangup", payload: { reason: String(b.reason ?? "tugatildi") } });
+      // Jiringlab turgan qo'ng'iroq bekor qilinsa — qabul qiluvchi qurilmasidagi
+      // bildirishnomani yopamiz (fonda/yopiq ilovada ham).
+      if (other && other !== me.id && session.status === "ringing" && pushConfigured()) {
+        pushLater(
+          pushToUser(other, { type: "call-cancelled", callId, ts: Date.now() }, { urgency: "high", ttlSec: 30 }),
+        );
+      }
       console.info(JSON.stringify({ level: "info", domain: "rtc", event: "session.ended", callId, policy: session.policyLevel }));
       return Response.json({ callId, status: "ended" });
     }

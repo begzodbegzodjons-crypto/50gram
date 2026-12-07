@@ -7,6 +7,19 @@ export const metadata: Metadata = {
   description:
     "Chat, feed, stories, shorts va barqaror video qo'ng'iroqlar — bitta ilovada. Maxfiyligingiz bizning ustuvorligimiz.",
   metadataBase: new URL("https://50gram.uz"),
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "50gram",
+  },
+  icons: {
+    icon: [
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/icon-192.png", sizes: "192x192", type: "image/png" }],
+  },
   openGraph: {
     title: "50gram — O'zbekistonning №1 super-messengeri",
     description: "Chat, feed, stories, shorts va barqaror video qo'ng'iroqlar — bitta ilovada.",
@@ -33,6 +46,12 @@ export const viewport: Viewport = {
 const boot = `
 (function(){
   try{
+    // Service Worker — push bildirishnomalar + statik kesh (tezlik). Xatolar jim.
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function(){
+        navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function(){});
+      });
+    }
     var raw = localStorage.getItem('g50-settings');
     var s = raw ? JSON.parse(raw) : null;
     if(!s) {
@@ -64,12 +83,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="uz" data-theme="midnight" data-glass="on" data-density="cozy" data-motion="on">
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap"
-          rel="stylesheet"
-        />
+        {/* Shriftlar globals.css @import orqali (Plus Jakarta Sans + Unbounded) —
+            alohida Inter <link> render-blokirovka qilar edi → olib tashlandi (tezlik). */}
         <script dangerouslySetInnerHTML={{ __html: boot }} />
       </head>
       <body>{children}</body>

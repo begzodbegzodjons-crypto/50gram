@@ -11,6 +11,7 @@ import { Icon, type IconName } from "@/components/icons";
 import { Avatar } from "@/components/ui/Avatar";
 import { api, timeAgo } from "@/lib/client";
 import { useApp } from "@/components/providers";
+import { ensurePushSubscription, registerServiceWorker, subscribePush } from "@/lib/push-client";
 import type { MessageDTO, PostDTO, UserLite } from "@/lib/types";
 import { makeT } from "@/i18n";
 
@@ -44,11 +45,12 @@ const TAB_TITLES: Record<string, string> = {
 export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const { user, setUser, update, settings, chatOpen, setSearchOpener } = useApp();
+  const { user, setUser, update, settings, chatOpen, setSearchOpener, toast } = useApp();
 
   const [online, setOnline] = useState(true);
   const [wasOffline, setWasOffline] = useState(false);
   const [unread, setUnread] = useState(0);
+  const [pushNeed, setPushNeed] = useState(false);
   const [notes, setNotes] = useState<{ id: string; title: string; body: string | null; type: string; read: boolean; createdAt: string }[]>([]);
   const [noteOpen, setNoteOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -100,6 +102,32 @@ export function AppShell({ children }: { children: ReactNode }) {
     const t = setInterval(() => { if (document.visibilityState === "visible") loadBadges(); }, 25000);
     return () => clearInterval(t);
   }, [loadBadges]);
+
+  /* Sarlavhada o'qilmagan xabarlar badge'i — har bir tab'ni ochib bo'qmasdan ko'rinadi */
+  useEffect(() => {
+    const base = "50gram";
+    document.title = unread > 0 ? `(${unread > 99 ? "99+" : unread}) ${base}` : base;
+  }, [unread]);
+
+  /* Web Push: Service Worker + obuna (ilova yopiq/fonda bo'lsa ham qo'ng'iroq va xabar yetadi) */
+  useEffect(() => {
+    if (!user) return;
+    void registerServiceWorker();
+    void ensurePushSubscription().then((r) => setPushNeed(r === "need-permission"));
+  }, [user]);
+
+  /* SW push xabarlari: yangi xabar → badge'ni yangilash + ko'rinmas tabda toast */
+  useEffect(() => {
+    const onMsg = (e: Event) => {
+      const d = (e as CustomEvent<{ chatId?: string; senderName?: string; text?: string }>).detail;
+      void loadBadges();
+      if (d?.senderName && document.visibilityState === "hidden") {
+        toast(`${d.senderName}: ${d.text?.slice(0, 60) ?? "yangi xabar"}`, "info");
+      }
+    };
+    window.addEventListener("g50-message", onMsg);
+    return () => window.removeEventListener("g50-message", onMsg);
+  }, [loadBadges, toast]);
 
   useEffect(() => {
     setSearchOpener(() => setPaletteOpen(true));
@@ -331,6 +359,21 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="flex shrink-0 items-center justify-center gap-2 text-white" style={{ height: 32, background: "var(--brand)" }} role="status">
             {T("net.reconnecting")}
           </div>
+        )}
+
+        {/* Bildirishnomalarni yoqish (bir marta, foydalanuvchi tegishi bilan — iOS talabi) */}
+        {pushNeed && user && (
+          <button
+            onClick={async () => {
+              const r = await subscribePush();
+              setPushNeed(false);
+              if (r === "subscribed") toast("Bildirishnomalar yoqildi — qo'ng'iroq va xabarlar yetadi", "ok");
+              else if (r === "denied") toast("Bildirishnomalar bloklandi — brauzer sozlamasidan ruxsat bering", "err");
+            }}
+            className="grad fixed bottom-24 left-1/2 z-40 flex -translate-x-1/2 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold text-white shadow-lg lg:bottom-6"
+          >
+            <Bell size={15} /> Bildirishnomalarni yoqish
+          </button>
         )}
 
         {/* CONTENT */}

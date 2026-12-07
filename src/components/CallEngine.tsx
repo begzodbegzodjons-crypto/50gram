@@ -1,5 +1,7 @@
 "use client";
 
+/* eslint-disable react-hooks/preserve-manual-memoization -- MediaGrid WebRTC dvigateli: ref-heavy uslub (pcRef/hangupRef render-assign), react-compiler qo'lda memoizatsiyani saqlolmaydi; komponent optimization'siz to'g'ri ishlaydi */
+
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Avatar, useApp } from "@/components/providers";
 import { Icon } from "@/components/icons";
@@ -17,18 +19,28 @@ import { api } from "@/lib/client";
 /*  - sahifa yangilansa: qo'ng'iroqqa qayta ulanish (resync)           */
 /* ================================================================== */
 
-/** WebAudio asosida qo'ng'iroq signali: kiruvchi = klassik jiring, chiquvchi = gudok. Fayl talab qilmaydi. */
+/**
+ * WebAudio asosida qo'ng'iroq signali (fayl talab qilmaydi):
+ *  - chiquvchi ("gudok"): UZ/RU uslubi — 425Hz, 0.8s ovoz / 3.2s jimlik;
+ *  - kiruvchi ("zvonok"): klassik jiring — 425+450Hz qo'sh tovush, 0.5s × 2 / 2s jimlik.
+ * Mobil brauzerlar AudioContext'ni suspend qilishi mumkin — har siklda resume qilamiz.
+ */
 class Ringer {
   private ctx: AudioContext | null = null;
   private timer: ReturnType<typeof setInterval> | null = null;
   private vib: ReturnType<typeof setInterval> | null = null;
 
-  private ensure() {
+  private ensure(): AudioContext | null {
+    if (typeof window === "undefined") return null;
     if (!this.ctx) {
-      const AC = (window as unknown as { AudioContext?: typeof AudioContext; webkitAudioContext?: typeof AudioContext });
+      const AC = window as unknown as { AudioContext?: typeof AudioContext; webkitAudioContext?: typeof AudioContext };
       const C = AC.AudioContext ?? AC.webkitAudioContext;
       if (!C) return null;
-      this.ctx = new C();
+      try {
+        this.ctx = new C();
+      } catch {
+        return null;
+      }
     }
     if (this.ctx.state === "suspended") this.ctx.resume().catch(() => undefined);
     return this.ctx;
@@ -39,38 +51,51 @@ class Ringer {
     this.ensure();
   };
 
-  private beep(freq: number, dur: number, gain = 0.12) {
-    const ctx = this.ensure();
-    if (!ctx) return;
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.value = freq;
-    g.gain.setValueAtTime(0, ctx.currentTime);
-    g.gain.linearRampToValueAtTime(gain, ctx.currentTime + 0.02);
-    g.gain.setValueAtTime(gain, ctx.currentTime + dur - 0.05);
-    g.gain.linearRampToValueAtTime(0, ctx.currentTime + dur);
-    osc.connect(g).connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + dur + 0.02);
+  private tone(freqs: number[], startOffset: number, dur: number, gain: number) {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state !== "running") return;
+    for (const f of freqs) {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = f;
+      const t0 = ctx.currentTime + startOffset;
+      g.gain.setValueAtTime(0, t0);
+      g.gain.linearRampToValueAtTime(gain, t0 + 0.03);
+      g.gain.setValueAtTime(gain, t0 + Math.max(0.1, dur - 0.08));
+      g.gain.linearRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(g).connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.05);
+    }
   }
 
   start(mode: "incoming" | "outgoing") {
     this.stop();
     if (mode === "incoming") {
+      // "zvonok" — ikki zarbali jiring (425+450Hz), har 3.5s'da takrorlanadi
       const ring = () => {
-        this.beep(440, 1.0, 0.14);
-        this.beep(480, 1.0, 0.14);
+        const ctx = this.ensure();
+        if (!ctx || ctx.state !== "running") return; // autoplay bloki — keyingi siklda yana urinamiz
+        this.tone([425, 450], 0, 0.5, 0.28);
+        this.tone([425, 450], 0.6, 0.5, 0.28);
       };
       ring();
-      this.timer = setInterval(ring, 3000);
+      this.timer = setInterval(ring, 3500);
       if (typeof navigator !== "undefined" && "vibrate" in navigator) {
-        navigator.vibrate([700, 300, 700]);
-        this.vib = setInterval(() => navigator.vibrate([700, 300, 700]), 3000);
+        const pat = [600, 200, 600, 1200];
+        navigator.vibrate(pat);
+        this.vib = setInterval(() => navigator.vibrate(pat), 3500);
       }
     } else {
-      this.beep(420, 0.5, 0.09);
-      this.timer = setInterval(() => this.beep(420, 0.5, 0.09), 4000);
+      // "gudok" — 425Hz, 0.8s ovoz / 3.2s jimlik (real telefon liniyasi kabi)
+      const gudok = () => {
+        const ctx = this.ensure();
+        if (!ctx || ctx.state !== "running") return;
+        this.tone([425], 0, 0.8, 0.2);
+      };
+      gudok();
+      this.timer = setInterval(gudok, 4000);
     }
   }
 
@@ -180,8 +205,9 @@ export function useCall() {
 
 type Signal = { id: number; callId: string; from: string | null; kind: string; payload: Record<string, unknown>; at: string };
 
-const RELAY_FALLBACK_MS = 4000; // eski 12000 — signalling endi WebSocket'da, tez
-const ICE_TIMEOUT_MS = 10000;   // eski 25000 — masking timeout emas, real yo'q
+const RELAY_FALLBACK_MS = 5500; // P2P ulanmasa — TURN relay rejimi (kandidat qayta almashinuvi bilan)
+const ICE_RESTART_MS = 11000;   // hali ulanmagan — ICE restart (heal)
+const ICE_TIMEOUT_MS = 22000;   // restart ham yordam bermadi — qo'ng'iroqni yopish
 const WS_MAX_RETRY = 6;         // shuncha urinishdan keyin HTTP polling zaxirasiga o'tamiz
 const APPLY_MIN_GAP_MS = 1500;
 const REPORT_EVERY = 2; // har 2 namuna (≈2s) serverga
@@ -220,6 +246,11 @@ export function CallProvider({ children }: { children: ReactNode }) {
   const remoteStreamRef = useRef<MediaStream | null>(null);
   const cameraTrack = useRef<MediaStreamTrack | null>(null);
   const pendingCandidates = useRef<RTCIceCandidateInit[]>([]);
+  // KRITIK: yuborilgan kandidatlar tarixi. Peer WS xonasiga FAQLAT keyin qo'shiladi
+  // (accept bosilganda) — shu paytgacha xonaga broadcast qilingan kandidatlar
+  // YO'QOLADI. Peer qo'shilganda / accept kelganda ularni QAYTA yuborish shart,
+  // aks holda ikkinchi tomonda ICE juftliklari hosil bo'lmaydi → qo'ng'iroq ulanmaydi.
+  const sentCandidates = useRef<RTCIceCandidateInit[]>([]);
   const pendingOffer = useRef<RTCSessionDescriptionInit | null>(null);
   const offerRetry = useRef(0);
   const remoteSet = useRef(false);
@@ -410,6 +441,17 @@ export function CallProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  /** O'z yig'ilgan kandidatlarimni qayta yuborish: peer WS xonasiga kech qo'shilgan
+   *  bo'lsa yoki biz PC qayta qurgan bo'lsak — birinchi marta yuborilganlar yo'qalgan. */
+  const resendCandidates = useCallback(() => {
+    for (const c of sentCandidates.current) void send("ice", { candidate: c });
+  }, [send]);
+
+  /** Peer'dan kandidatlarini qayta yuborishni so'rash (biz PC qayta qurganimizdan keyin). */
+  const requestPeerCandidates = useCallback(() => {
+    void send("resend-ice", {});
+  }, [send]);
+
   const makePc = useCallback(
     (iceServers: RTCIceServer[], relayOnly: boolean, label?: string) => {
       try {
@@ -425,13 +467,18 @@ export function CallProvider({ children }: { children: ReactNode }) {
       pcRef.current = pc;
       remoteSet.current = false;
       pendingCandidates.current = [];
+      sentCandidates.current = []; // yangi PC — yangi kandidatlar tarixi
       if (label) {
         relayLabel.current = label;
         setStats((s) => ({ ...s, relay: label }));
       }
 
       pc.onicecandidate = (e) => {
-        if (e.candidate) void send("ice", { candidate: e.candidate.toJSON() });
+        if (e.candidate) {
+          const c = e.candidate.toJSON();
+          sentCandidates.current.push(c); // peer keyin qo'shilsa — qayta yuborish uchun saqlanadi
+          void send("ice", { candidate: c });
+        }
       };
       pc.ontrack = (e) => {
         // Audio va video track alohida kelishi mumkin — bitta stream'ga yig'amiz
@@ -722,7 +769,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
       const pc = pcRef.current;
       if (!pc || pc.connectionState === "connected" || relayTried.current) return;
       relayTried.current = true;
-      log("P2P ulanmadi (12s) → majburiy TURN relay rejimi", "warn");
+      log("P2P ulanmadi → majburiy TURN relay rejimi", "warn");
       try {
         const fresh = await api<{ iceServers: RTCIceServer[]; relay: { id: string; name: string } | null; hasTurn?: boolean }>(
           `/api/rtc/credentials?callId=${callIdRef.current ?? ""}&relayOnly=1`,
@@ -733,11 +780,21 @@ export function CallProvider({ children }: { children: ReactNode }) {
         const local = localRef.current;
         const newPc = makePc(fresh.iceServers, useRelayOnly, fresh.relay?.name ?? relayLabel.current);
         if (local) await attachTracks(newPc, local, kind === "video");
+        // KRITIK: yangi PC — peer'ning eski kandidatlari yangi agent uchun yo'q.
+        // Peer'dan qayta yuborishni so'raymiz va o'z yangi kandidatlarimizni trickle qilamiz.
         await negotiate(true);
+        requestPeerCandidates();
+        log("Relay rejimi: kandidatlar qayta almashmoqda", "warn");
       } catch {
         log("Relay rejimiga o'tish muvaffaqiyatsiz", "critical");
       }
     }, RELAY_FALLBACK_MS);
+
+    const restartTimer = setTimeout(() => {
+      const pc = pcRef.current;
+      if (!pc || pc.connectionState === "connected") return;
+      void heal("Ulanish sekin — ICE restart qilinmoqda");
+    }, ICE_RESTART_MS);
 
     const iceTimer = setTimeout(() => {
       const pc = pcRef.current;
@@ -749,12 +806,14 @@ export function CallProvider({ children }: { children: ReactNode }) {
 
     return () => {
       clearTimeout(relayTimer);
+      clearTimeout(restartTimer);
       clearTimeout(iceTimer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase]);
 
   const hangupRef = useRef<((reason?: string) => Promise<void>) | null>(null);
+  const acceptRef = useRef<(() => Promise<void>) | null>(null);
 
   /* ---------------- signal qayta ishlash (WS va polling uchun umumiy) ---------------- */
   const handleSignal = useCallback(
@@ -782,6 +841,9 @@ export function CallProvider({ children }: { children: ReactNode }) {
           const answer = await pc.createAnswer();
           await pc.setLocalDescription(answer);
           await send("answer", { sdp: pc.localDescription?.toJSON() }, msg.from);
+          // Peer PC qayta qurgan bo'lishi mumkin (relay fallback) — uning yangi agentiga
+          // o'z kandidatlarimizni qayta yuboramiz (dublikatlar addIceCandidate'da yutib ketadi).
+          resendCandidates();
           setPhase("connecting");
         } catch { /* SDP nomuvofiq */ }
       } else if (msg.kind === "answer" && pc) {
@@ -802,7 +864,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
         if (remoteSet.current) {
           try {
             await pc.addIceCandidate(cand);
-          } catch { /* ignore */ }
+          } catch { /* ignore — dublikat/eski avlod kandidati */ }
         } else {
           pendingCandidates.current.push(cand); // navbatda saqlanadi
         }
@@ -815,6 +877,14 @@ export function CallProvider({ children }: { children: ReactNode }) {
         // kelmasdi, qo'ng'iroq bir tomonlama "ulanmoqda..." da qotib qolardi.
         // PC start'da offer yubormaydi → signalingState "stable" — muzokara toza.
         void negotiate();
+        // KRITIK TUZATISH: qo'ng'iroqchi ring paytida (xona bo'sh bo'lganda) yuborgan
+        // ICE kandidatlari YO'QOLGAN edi. Qabul qiluvchi ularsiz ICE juftliklari
+        // hosil qila olmaydi → ulanish abadiy "ulanmoqda..." da qotardi. Endi
+        // barcha yig'ilgan kandidatlarni qayta yuboramiz.
+        resendCandidates();
+      } else if (msg.kind === "resend-ice") {
+        // Peer PC qayta qurgan — unga o'z kandidatlarimni qayta yuboraman
+        resendCandidates();
       } else if (msg.kind === "reject") {
         toast("Qo'ng'iroq rad etildi", "err");
         cleanup();
@@ -827,11 +897,24 @@ export function CallProvider({ children }: { children: ReactNode }) {
         toast("Qo'ng'iroq tugadi", "info");
       } else if (msg.kind === "restart") {
         log("Ikkinchi tomon qayta ulanmoqda — ICE restart", "warn");
+        // Peer qayta yig'iladi — o'zlarimizniki qayta yuboramiz, unikisini so'raymiz
+        resendCandidates();
+        requestPeerCandidates();
       } else if (msg.kind === "room-state") {
         const peers = (msg.payload as unknown as { peers?: string[] })?.peers ?? [];
-        if (peers.length) log(`Xonada ${peers.length} qatnashchi mavjud`, "ok");
+        if (peers.length) {
+          log(`Xonada ${peers.length} qatnashchi mavjud`, "ok");
+          // WS qayta ulanganda: xona allaqachon to'la — peer bizning kandidatlarni
+          // ko'rmasligi mumkin. Qayta yuboramiz.
+          resendCandidates();
+        }
       } else if (msg.kind === "peer-joined") {
         log("Suhbatdosh signallash kanaliga ulandi", "ok");
+        // KRITIK TUZATISH: peer xonaga endi qo'shildi — shu paytgacha broadcast
+        // qilingan o'z ICE kandidatlarimiz unga YETIB BORMAGAN edi (xona bo'sh
+        // bo'lgan). Endi ularni qayta yuboramiz — aks holda peer hech qachon
+        // ulanolmaydi.
+        resendCandidates();
       } else if (msg.kind === "peer-left") {
         log("Suhbatdosh signallash kanalidan chiqdi (qayta ulanish kutilmoqda)", "warn");
       } else if (msg.kind === "state") {
@@ -840,7 +923,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
         if (st.cameraOff != null) log(st.cameraOff ? "Suhbatdosh kamerani o'chirdi" : "Suhbatdosh kamerani yoqdi", "ok");
       }
     },
-    [user, cleanup, flushCandidates, log, negotiate, send, toast],
+    [user, cleanup, flushCandidates, log, negotiate, requestPeerCandidates, resendCandidates, send, toast],
   );
 
   /* ---------------- WebSocket signallash (asosiy yo'l, ~30ms) ---------------- */
@@ -906,9 +989,13 @@ export function CallProvider({ children }: { children: ReactNode }) {
     [handleSignal, send, user],
   );
 
-  /* ---------------- zaxira: HTTP polling (faqat WS umuman ishlamasa) ---------------- */
+  /* ---------------- ikki kanalli signallash: WS realtime + HTTP polling zaxira ----------------
+   * WS xabarlari bazaga yozilmaydi, HTTP signal esa WS'ga tushmaydi — ikkisi alohida
+   * oqim. Qo'ng'iroq davomida IKKALA qabulchi ham ishlaydi: WS ~30ms kechikishda,
+   * polling WS uzilgan taqdirdda zaxira yo'lni ta'minlaydi (dublikat bo'lmaydi —
+   * bir xabar faqat bitta oqimda bo'ladi). */
   useEffect(() => {
-    if (signalingMode !== "poll" || !callId || phase === "idle" || phase === "ended") return;
+    if (!callId || phase === "idle" || phase === "ended" || phase === "incoming") return;
     let alive = true;
     const tick = async () => {
       try {
@@ -922,15 +1009,27 @@ export function CallProvider({ children }: { children: ReactNode }) {
       } catch { /* keyingi urinish */ }
     };
     tick();
-    const poll = setInterval(tick, 2000);
-    // har 30s'da WS'ni qayta sinab ko'ramiz — tiklansa polling'ni tashlaymiz
+    // Moslashuvchan interval: fonda kamroq so'rov (batareya + server yukini tejaymiz)
+    let poll: ReturnType<typeof setInterval> | null = null;
+    const startPolling = () => {
+      if (poll) clearInterval(poll);
+      poll = setInterval(tick, document.visibilityState === "visible" ? 2200 : 6000);
+    };
+    startPolling();
+    const onVis = () => {
+      if (document.visibilityState === "visible") void tick();
+      startPolling();
+    };
+    document.addEventListener("visibilitychange", onVis);
+    // poll rejimida har 30s'da WS'ni qayta sinab ko'ramiz — tiklansa polling'dan foydamiz qoladi
     const wsProbe = setInterval(() => {
-      if (callIdRef.current && ticketRef.current) connectSignaling(callIdRef.current, ticketRef.current);
+      if (signalingMode === "poll" && callIdRef.current && ticketRef.current) connectSignaling(callIdRef.current, ticketRef.current);
     }, 30000);
     return () => {
       alive = false;
-      clearInterval(poll);
+      if (poll) clearInterval(poll);
       clearInterval(wsProbe);
+      document.removeEventListener("visibilitychange", onVis);
     };
   }, [signalingMode, callId, phase, user, handleSignal, connectSignaling]);
 
@@ -957,10 +1056,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
         const first = res.incoming[0];
         // TUZATISH: ekranda jiringlab turgan qo'ng'iroq serverda endi "ringing"
         // bo'lmasa (qo'ng'iroqchi bekor qildi / rad etildi / 60s javobsiz qoldi) —
-        // jiringni to'xtatamiz va UI'ni tozalaymiz. Ilgari bu holat hech qanday
-        // usulda qabul qiluvchiga yetkazilmasdi → bekor qilingan qo'ng'iroq
-        // qabul qiluvchi tomonda cheksiz jiringlab qolardi (WS xonasiga
-        // accept'da qo'shilgani uchun "hangup" signali ham yetib bormasdi).
+        // jiringni to'xtatamiz va UI'ni tozalaymiz.
         if (phaseRef.current === "incoming") {
           const shown = callIdRef.current;
           if (!shown || !res.incoming.some((c) => c.callId === shown)) {
@@ -968,6 +1064,14 @@ export function CallProvider({ children }: { children: ReactNode }) {
             setCallId(null);
             setPhase("idle");
             toast("Qo'ng'iroq bekor qilindi", "info");
+          } else {
+            // SW push'dan kelgan qo'ng'iroqda peer ma'lumoti bo'sh bo'lishi mumkin —
+            // polling bilan boyitamiz (avatar/username to'liq bo'ladi).
+            const cur = res.incoming.find((c) => c.callId === shown);
+            if (cur && !peerRef.current?.id && cur.caller.id) {
+              peerRef.current = cur.caller;
+              setPeer(cur.caller);
+            }
           }
           return;
         }
@@ -975,8 +1079,36 @@ export function CallProvider({ children }: { children: ReactNode }) {
           setCallId(first.callId);
           setKind(first.kind);
           setPeer(first.caller);
-          polite.current = (user.id ?? "") > (first.caller.id ?? "");
+          peerRef.current = first.caller;
+          // MUHIM: muzokara roli — qabul qiluvchi har doim "polite" (offer to'qnashuvida
+          // rollback qiladi). Ilgari ID solishtirilgani uchun ikkala tomon bir vaqtda
+          // impolite bo'lib qolib, glare deadlock'ga uchragan edi.
+          polite.current = true;
           setPhase("incoming");
+          // Fonda turganda — tizim bildirishnomasi (SW orqali), ovoz bilan.
+          if (document.visibilityState === "hidden" && "serviceWorker" in navigator && "Notification" in window && Notification.permission === "granted") {
+            void navigator.serviceWorker.ready.then((reg) =>
+              reg.showNotification(`${first.kind === "video" ? "Video" : "Ovozli"} qo'ng'iroq · ${first.caller.name}`, {
+                body: "Javob berish uchun bosing",
+                tag: `call-${first.callId}`,
+                renotify: true,
+                requireInteraction: true,
+                icon: "/icon-192.png",
+                badge: "/icon-192.png",
+                vibrate: [400, 150, 400, 150, 400, 800],
+                data: { url: `/app/chats?call=${encodeURIComponent(first.callId)}`, callId: first.callId },
+                actions: [
+                  { action: "accept", title: "Javob berish" },
+                  { action: "decline", title: "Rad etish" },
+                ],
+              } as NotificationOptions & { renotify?: boolean }),
+            );
+          }
+          // Push bildirishnomasidagi "Javob berish" bosilgan bo'lsa — darhol qabul.
+          const sp = new URLSearchParams(window.location.search);
+          if (sp.get("call") === first.callId && sp.get("act") === "accept") {
+            setTimeout(() => void acceptRef.current?.(), 200);
+          }
           return;
         }
         setResumable(
@@ -987,10 +1119,22 @@ export function CallProvider({ children }: { children: ReactNode }) {
       } catch { /* ignore */ }
     };
     tick();
-    const t = setInterval(tick, 2500);
+    // Moslashuvchan interval: ko'rinayotgan tabda 2s, fonda 7s (tezlik + batareya)
+    let t: ReturnType<typeof setInterval> | null = null;
+    const startPolling = () => {
+      if (t) clearInterval(t);
+      t = setInterval(tick, document.visibilityState === "visible" ? 2000 : 7000);
+    };
+    startPolling();
+    const onVis = () => {
+      if (document.visibilityState === "visible") void tick();
+      startPolling();
+    };
+    document.addEventListener("visibilitychange", onVis);
     return () => {
       alive = false;
-      clearInterval(t);
+      if (t) clearInterval(t);
+      document.removeEventListener("visibilitychange", onVis);
     };
   }, [cleanup, toast, user]);
 
@@ -1026,7 +1170,11 @@ export function CallProvider({ children }: { children: ReactNode }) {
       setKind(callKind);
       setPhase("outgoing");
       setHeals([]);
-      polite.current = (user?.id ?? "") < (target.id ?? "");
+      // MUHIM: muzokara roli — qo'ng'iroqchi "impolite" (o'z offeri ustun),
+      // qabul qiluvchi "polite". Bir vaqtda relay-fallback offerlari to'qnashsa
+      // rol'lar qat'iy bo'lishi kerak — aks holda deadlock (ikkalasi ham o'zini
+      // kutadi) va qo'ng'iroq ulanmaydi.
+      polite.current = false;
       try {
         const res = await api<{ callId: string; iceServers: RTCIceServer[]; relay: { id: string; name: string } | null; admission: { state: string }; ticket?: string }>(
           "/api/rtc/session",
@@ -1091,6 +1239,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
       setPhase("idle");
     }
   }, [attachLocal, callId, connectSignaling, kind, log, makePc, send, toast]);
+  acceptRef.current = accept;
 
   const reject = useCallback(async () => {
     if (callId) await api("/api/rtc/session", { method: "POST", body: { act: "reject", callId } }).catch(() => undefined);
@@ -1132,7 +1281,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
     peerRef.current = target.peer;
     setKind((target.kind as CallKind) ?? "video");
     setPhase("connecting");
-    polite.current = (user?.id ?? "") < (target.peer?.id ?? "");
+    polite.current = false; // reconnect faqat qo'ng'iroqchi tomonidan boshlanadi
     try {
       const res = await api<{ iceServers: RTCIceServer[]; relay: { id: string; name: string } | null; ticket?: string }>("/api/rtc/session", {
         method: "POST",
@@ -1221,6 +1370,47 @@ export function CallProvider({ children }: { children: ReactNode }) {
       window.removeEventListener("keydown", unlock);
     };
   }, []);
+
+  /* ---------------- Service Worker push → darhol kiruvchi qo'ng'iroq ----------------
+   * Ilova ochiq (hatto fonda tab) bo'lsa SW push xabarini sahifaga yo'naltiradi.
+   * 2.5s polling'ni kutmasdan kiruvchi qo'ng'iroq oynasi DARHOL chiqadi. */
+  useEffect(() => {
+    if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
+    const onMsg = (ev: MessageEvent) => {
+      const d = ev.data as {
+        type?: string;
+        push?: { type?: string; callId?: string; callKind?: string; callerName?: string; chatId?: string; senderName?: string; text?: string };
+        url?: string;
+      } | null;
+      if (!d) return;
+      if (d.type === "navigate" && d.url) {
+        window.location.assign(d.url);
+        return;
+      }
+      if (d.type !== "push" || !d.push) return;
+      const p = d.push;
+      if (p.type === "call" && p.callId && phaseRef.current === "idle") {
+        setCallId(p.callId);
+        callIdRef.current = p.callId;
+        setKind((p.callKind as CallKind) ?? "video");
+        setPeer({ id: "", name: p.callerName ?? "Qo'ng'iroq", avatarUrl: null });
+        peerRef.current = { id: "", name: p.callerName ?? "Qo'ng'iroq", avatarUrl: null };
+        polite.current = true; // qabul qiluvchi — polite
+        setPhase("incoming");
+      }
+      if (p.type === "call-cancelled" && p.callId && callIdRef.current === p.callId && phaseRef.current === "incoming") {
+        cleanup();
+        setCallId(null);
+        setPhase("idle");
+        toast("Qo'ng'iroq bekor qilindi", "info");
+      }
+      if (p.type === "message") {
+        window.dispatchEvent(new CustomEvent("g50-message", { detail: { chatId: p.chatId, senderName: p.senderName, text: p.text } }));
+      }
+    };
+    navigator.serviceWorker.addEventListener("message", onMsg);
+    return () => navigator.serviceWorker.removeEventListener("message", onMsg);
+  }, [cleanup, toast]);
 
   const value = useMemo<CallCtx>(
     () => ({

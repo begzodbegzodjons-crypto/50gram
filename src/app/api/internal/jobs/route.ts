@@ -3,10 +3,12 @@
  * Worker queue consumer'i shu route'ga forward qiladi (lib'ga to'liq kirish uchun).
  * Himoya: x-internal-secret sarlavhasi (INTERNAL_JOB_SECRET ?? RTC_TICKET_SECRET).
  */
-import { sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
+import { chatMembers } from "@/db/schema";
 import { newId } from "@/lib/crypto";
 import { queueBlock } from "@/lib/ledger";
+import { pushConfigured, pushToUsers } from "@/lib/webpush";
 import { retry, withTimeout } from "@/lib/timeout";
 
 export const dynamic = "force-dynamic";
@@ -40,6 +42,7 @@ export async function POST(req: Request) {
       }
 
       // Bildirishnoma fanout — bir INSERT..SELECT (chat a'zolariga)
+      // + Web Push: ilova yopiq/fonda turgan a'zolarga tizim bildirishnomasi.
       case "notification.push": {
         const p = (job.payload ?? {}) as { chatId?: string; senderId?: string; senderName?: string; text?: string };
         if (!p.chatId || !p.senderId) return Response.json({ error: "payload.chatId/senderId kerak" }, { status: 400 });
@@ -48,6 +51,21 @@ export async function POST(req: Request) {
               SELECT ${newId()}, cm.user_id, 'message', ${p.senderName ?? "50gram"}, ${String(p.text ?? "").slice(0, 90)}, ${p.chatId}, NOW(3)
               FROM ng_chat_members cm WHERE cm.chat_id = ${p.chatId} AND cm.user_id <> ${p.senderId}`,
         );
+        // Web Push fanout — ovozsiz rejimdagi (muted) a'zolarga yuborilmaydi.
+        if (pushConfigured()) {
+          const members = await db
+            .select({ userId: chatMembers.userId })
+            .from(chatMembers)
+            .where(and(eq(chatMembers.chatId, p.chatId), sql`${chatMembers.userId} <> ${p.senderId}`, eq(chatMembers.muted, false)))
+            .limit(200);
+          if (members.length) {
+            await pushToUsers(
+              members.map((m) => m.userId),
+              { type: "message", chatId: p.chatId, senderName: p.senderName ?? "50gram", text: String(p.text ?? "").slice(0, 120), ts: Date.now() },
+              { urgency: "normal", ttlSec: 300 },
+            ).catch(() => undefined);
+          }
+        }
         return Response.json({ ok: true });
       }
 
