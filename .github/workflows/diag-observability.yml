@@ -23,17 +23,8 @@ jobs:
                   limit: 10000
                 ) {
                   sum { requests errors subrequests }
-                  quantiles { cpuTimeMs }
+                  quantiles { cpuTimeP50 cpuTimeP75 cpuTimeP99 cpuTimeP999 }
                   dimensions { status scriptName }
-                }
-                workersInvocationsAdaptiveGroups(
-                  filter: { datetimeHour_geq: "${since}", datetimeHour_leq: "${until}" }
-                  limit: 50
-                  orderBy: [datetimeHour_DESC]
-                ) {
-                  dimensions { datetimeHour scriptName status }
-                  sum { requests errors }
-                  quantiles { cpuTimeMs p50CPU: cpuTimeP50 }
                 }
               }
             }
