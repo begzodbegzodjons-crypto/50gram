@@ -645,6 +645,35 @@ const handler = {
     return nextWorker.fetch(request, env, ctx);
   },
 
+  // Scheduled (TASK 8): cron ledger navbatini muhrlash uchun — public health
+  // endi flush QILMAYDI. Cron: har 5 daqiqada bir marta ledger.flush job'i
+  // Next /api/internal/jobs'ga yuboriladi (queue consumer bilan bir xil yo'l).
+  async scheduled(event, env, ctx) {
+    const secret = env.INTERNAL_JOB_SECRET || env.RTC_TICKET_SECRET || "";
+    ctx.waitUntil(
+      (async () => {
+        try {
+          const res = await withTimeout(
+            nextWorker.fetch(
+              new Request("https://internal/api/internal/jobs", {
+                method: "POST",
+                headers: { "content-type": "application/json", "x-internal-secret": secret },
+                body: JSON.stringify({ kind: "ledger.flush" }),
+              }),
+              env,
+              ctx,
+            ),
+            15000,
+            "cron.ledger.flush",
+          );
+          console.log(JSON.stringify({ level: "info", kind: "cron_ledger_flush", status: res.status }));
+        } catch (e) {
+          console.error(JSON.stringify({ level: "warn", kind: "cron_ledger_flush_fail", error: String(e).slice(0, 120) }));
+        }
+      })(),
+    );
+  },
+
   // Queue consumer (TASK 8): job'larni Next serverning /api/internal/jobs
   // route'iga forward qiladi (lib'ga to'liq kirish). Xato bo'lsa msg.retry().
   async queue(batch, env, ctx) {

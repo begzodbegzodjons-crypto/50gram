@@ -45,6 +45,8 @@
     "producers": [{ "binding": "JOBS", "queue": "50gram-jobs" }],
     "consumers": [{ "queue": "50gram-jobs", "max_batch_size": 25, "max_retries": 3 }]
   },
+  // TASK 8 (perf): ledger navbati muhrlash faqat cron orqali (public health flush qilmaydi)
+  "triggers": { "crons": ["*/5 * * * *"] },
   "observability": { "enabled": true }
   // Sirlar (qo'lda, bir marta): wrangler secret put TIDB_DATABASE_URL / OWNER_KEY /
   // TURN_STATIC_AUTH_SECRET / RTC_TICKET_SECRET / CF_TURN_KEY_ID / CF_TURN_KEY_TOKEN

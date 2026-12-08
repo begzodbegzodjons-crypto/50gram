@@ -67,6 +67,10 @@
       }
     ]
   },
+  // TASK 8 (perf): ledger flush faqat cron — public health'da yo'q
+  "triggers": {
+    "crons": ["*/5 * * * *"]
+  },
   "r2_buckets": [
     {
       "binding": "MEDIA",

@@ -7,7 +7,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { chatMembers } from "@/db/schema";
 import { newId } from "@/lib/crypto";
-import { queueBlock } from "@/lib/ledger";
+import { flushBlockQueue, queueBlock } from "@/lib/ledger";
 import { pushConfigured, pushToUser, pushToUsers, type PushOpts, type PushPayload } from "@/lib/webpush";
 import { retry, withTimeout } from "@/lib/timeout";
 
@@ -77,6 +77,14 @@ export async function POST(req: Request) {
         if (!p.userId || !p.push) return Response.json({ error: "rtc.push: userId/push kerak" }, { status: 400 });
         const r = await pushToUser(p.userId, p.push, p.opts ?? {}).catch(() => ({ sent: 0, dead: 0, skipped: 0 }));
         return Response.json({ ok: true, ...r });
+      }
+
+      // Ledger navbatini muhrlash — TASK 1 (perf): public health'dan olib tashlandi.
+      // Endi FAQAT cron (worker scheduled → queue job) yoki owner endpoint chaqiradi.
+      case "ledger.flush": {
+        const r = await withTimeout(flushBlockQueue(200), 12000, "job.ledger.flush").catch(() => ({ sealed: -1 }));
+        console.log(JSON.stringify({ level: "info", kind: "ledger_flush", sealed: (r as { sealed: number }).sealed }));
+        return Response.json({ ok: true, sealed: (r as { sealed: number }).sealed });
       }
 
       // R2 cleanup — o'chirilgan media kalitlari (hozircha log; binding delete media route orqali)

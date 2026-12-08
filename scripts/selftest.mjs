@@ -100,9 +100,15 @@ await test("core", "Landing sahifa", async () => {
 });
 
 await test("core", "Legacy ma'lumotlar bazada (1000+ foydalanuvchi)", async () => {
-  const { body } = await call("/api/health");
+  // TASK 1 (perf): modul count'lari /api/health'dan /api/health/deep'ga ko'chdi
+  // (public health endi cheap). CI'da OWNER_KEY env bor — x-owner-key bilan deep.
+  if (!process.env.OWNER_KEY) {
+    return { ok: true, note: "OWNER_KEY env yo'q — deep tekshiruv o'tkazib yuborildi" };
+  }
+  const res = await fetch(`${BASE}/api/health/deep`, { headers: { "x-owner-key": process.env.OWNER_KEY } });
+  const body = await res.json().catch(() => null);
   const users = body?.modules?.find((m) => m.id === "auth")?.detail?.users ?? 0;
-  return { ok: users >= 1000, note: `${users} foydalanuvchi` };
+  return { ok: res.status === 200 && users >= 1000, note: `deep: HTTP ${res.status}, ${users} foydalanuvchi` };
 });
 
 /* ---------------- autentifikatsiya: telefon + SMS kod ---------------- */
