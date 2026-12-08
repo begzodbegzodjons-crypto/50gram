@@ -8,7 +8,7 @@ import { IconButton } from "@/components/ui/IconButton";
 import { Menu } from "@/components/ui/Menu";
 import { api, formatCount, timeAgo } from "@/lib/client";
 import { perfMarkOnce } from "@/lib/perfmarks";
-import type { PostDTO } from "@/lib/types";
+import type { CommentDTO, PostDTO } from "@/lib/types";
 
 async function uploadMedia(f: File): Promise<string> {
   // 1) presign (to'g'ridan-to'g'ri R2) — imkon qadar; xatolik bo'lsa zaxira yo'l
@@ -113,6 +113,17 @@ export function FeedClient({ initialPosts, stories }: { initialPosts: PostDTO[];
   const [commentFor, setCommentFor] = useState<PostDTO | null>(null);
   const [commentText, setCommentText] = useState("");
   const [busy, setBusy] = useState(false);
+  // TASK 9 (perf): to'liq izohlar FAQAT oyna ochilganda yuklanadi
+  // (ro'yxatda faqat 2 ta preview bor).
+  const [fullComments, setFullComments] = useState<CommentDTO[] | null>(null);
+
+  function openComments(p: PostDTO) {
+    setCommentFor(p);
+    setFullComments(null);
+    void api<{ comments: CommentDTO[] }>(`/api/interactions?commentsOf=${encodeURIComponent(p.id)}`)
+      .then((r) => setFullComments(r.comments ?? []))
+      .catch(() => setFullComments(p.comments ?? []));
+  }
 
   const refresh = useCallback(async () => {
     try {
@@ -131,7 +142,7 @@ export function FeedClient({ initialPosts, stories }: { initialPosts: PostDTO[];
     const onVis = () => { if (document.visibilityState === "visible") void refresh(); };
     document.addEventListener("visibilitychange", onVis);
     return () => document.removeEventListener("visibilitychange", onVis);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [refresh]);
 
   /* TASK 0 (perf): feed birinchi karta chizilishi */
@@ -256,7 +267,7 @@ export function FeedClient({ initialPosts, stories }: { initialPosts: PostDTO[];
               motion={settings.motion}
               mine={p.author.id === user?.id}
               onLike={() => toggleLike(p)}
-              onComment={() => setCommentFor(p)}
+              onComment={() => openComments(p)}
               onShare={async () => {
                 await api("/api/interactions", { method: "POST", body: { action: "share", targetId: p.id } }).catch(() => undefined);
                 setPosts((l) => l.map((x) => (x.id === p.id ? { ...x, sharesCount: x.sharesCount + 1 } : x)));
@@ -337,12 +348,13 @@ export function FeedClient({ initialPosts, stories }: { initialPosts: PostDTO[];
       {viewer !== null && <StoryViewer stories={storyList} index={viewer} onClose={() => setViewer(null)} onIndex={setViewer} />}
 
       {/* IZOH MODALI */}
-      <Modal open={Boolean(commentFor)} onClose={() => setCommentFor(null)} title="Izohlar">
+      <Modal open={Boolean(commentFor)} onClose={() => { setCommentFor(null); setFullComments(null); }} title="Izohlar">
         {commentFor && (
           <div className="space-y-4">
             <div className="scroll-thin max-h-72 space-y-3 overflow-y-auto pr-1">
-              {commentFor.comments.length === 0 && <p className="py-6 text-center text-xs" style={{ color: "var(--text-mute)" }}>Birinchi izohni siz qoldiring</p>}
-              {commentFor.comments.map((c) => (
+              {(fullComments ?? commentFor.comments).length === 0 && <p className="py-6 text-center text-xs" style={{ color: "var(--text-mute)" }}>Birinchi izohni siz qoldiring</p>}
+              {!fullComments && <p className="py-1 text-center text-xs" style={{ color: "var(--text-mute)" }}>Barcha izohlar yuklanmoqda…</p>}
+              {(fullComments ?? commentFor.comments).map((c) => (
                 <div key={c.id} className="flex gap-2.5">
                   <Avatar name={c.user.name} src={c.user.avatarUrl} size={32} />
                   <div className="min-w-0 flex-1 rounded-2xl px-3 py-2" style={{ background: "var(--surface-2)" }}>
@@ -359,8 +371,8 @@ export function FeedClient({ initialPosts, stories }: { initialPosts: PostDTO[];
                           onClick={async () => {
                             try {
                               await api("/api/interactions", { method: "POST", body: { action: "delete_comment", targetId: c.id } });
-                              setCommentFor((cf) => (cf ? { ...cf, comments: cf.comments.filter((x) => x.id !== c.id) } : cf));
-                              setPosts((l) => l.map((x) => (x.id === commentFor?.id ? { ...x, comments: x.comments.filter((y) => y.id !== c.id) } : x)));
+                              setFullComments((fc) => (fc ? fc.filter((x) => x.id !== c.id) : fc));
+                              setPosts((l) => l.map((x) => (x.id === commentFor?.id ? { ...x, comments: x.comments.filter((y) => y.id !== c.id), commentsCount: Math.max(0, x.commentsCount - 1) } : x)));
                               toast("Izoh o'chirildi", "ok");
                             } catch (e) {
                               toast(e instanceof Error ? e.message : "O'chirilmadi", "err");
@@ -404,7 +416,7 @@ export function FeedClient({ initialPosts, stories }: { initialPosts: PostDTO[];
               {mediaUrl.match(/\.(mp4|webm|mov)/i) ? (
                 <video src={mediaUrl} controls className="max-h-64 w-full object-cover" />
               ) : (
-                // eslint-disable-next-line @next/next/no-img-element
+                 
                 <img src={mediaUrl} alt="" className="max-h-64 w-full object-cover" />
               )}
             </div>
@@ -440,7 +452,7 @@ export function FeedClient({ initialPosts, stories }: { initialPosts: PostDTO[];
           <div className="flex flex-wrap gap-1.5">
             {["https://images.pexels.com/photos/39662656/pexels-photo-39662656.jpeg?auto=compress&cs=tinysrgb&h=900&w=1200&fit=crop", "https://images.pexels.com/photos/19439173/pexels-photo-19439173.jpeg?auto=compress&cs=tinysrgb&h=900&w=1200&fit=crop", "https://images.pexels.com/photos/39411321/pexels-photo-39411321.jpeg?auto=compress&cs=tinysrgb&h=900&w=1200&fit=crop"].map((u) => (
               <button key={u} onClick={() => setMediaUrl(u)} className="h-14 w-14 overflow-hidden rounded-lg border" style={{ borderColor: mediaUrl === u ? "var(--accent)" : "var(--border)" }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
+                { }
                 <img src={u} alt="" className="h-full w-full object-cover" />
               </button>
             ))}

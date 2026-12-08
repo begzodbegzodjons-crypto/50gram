@@ -3,7 +3,7 @@ import { db, insertReturning, updateReturning } from "@/db";
 import { comments, follows, likes, notifications, postReactions, posts, users } from "@/db/schema";
 import { isBlockedBetween } from "@/lib/blocks";
 import { requireUser } from "@/lib/auth";
-import { invalidate } from "@/lib/dto";
+import { invalidate, serializePostComments } from "@/lib/dto";
 import { addStoryView } from "@/lib/chats";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +14,24 @@ type Body = {
   targetType?: "post" | "comment";
   body?: string;
 };
+
+/**
+ * TASK 9 (perf): to'liq izohlar — FAQAT izoh oynasi ochilganda so'raladi
+ * (feed/shorts ro'yxatlarida faqat 2 ta preview bor).
+ * GET /api/interactions?commentsOf=<postId>
+ */
+export async function GET(req: Request) {
+  try {
+    const user = await requireUser();
+    const url = new URL(req.url);
+    const postId = url.searchParams.get("commentsOf") ?? "";
+    if (!postId) return Response.json({ comments: [] });
+    const list = await serializePostComments(postId, user.id);
+    return Response.json({ comments: list });
+  } catch (e) {
+    return Response.json({ comments: [], error: String((e as Error)?.message ?? e).slice(0, 120) }, { status: 200 });
+  }
+}
 
 export async function POST(req: Request) {
   try {

@@ -319,7 +319,8 @@ async function fetchChatsRaw(userId: string, opts: { before?: string; limit?: nu
   });
 }
 
-/** Feed cursor paginatsiyasi (TASK 5): offset o'rniga createdAt cursor. */
+/** Feed cursor paginatsiyasi (TASK 5): offset o'rniga createdAt cursor.
+ *  TASK 9 (perf): short/story seriyalari IZOHLARSIZ; feed — 2 ta izoh preview. */
 export async function fetchPostsCursor(
   userId: string,
   kind: "feed" | "short" | "story",
@@ -339,7 +340,8 @@ export async function fetchPostsCursor(
       .limit(limit + 1);
     const hasMore = rows.length > limit;
     const page = hasMore ? rows.slice(0, limit) : rows;
-    const serialized = await serializePostsPage(userId, page);
+    // TASK 9: feed — izohlar preview (max 2); short/story — izohlar umuman yuklanmaydi
+    const serialized = await serializePostsPage(userId, page, { comments: kind === "feed" ? "preview" : "none" });
     return {
       posts: serialized,
       nextCursor: hasMore && page.length ? page[page.length - 1]!.createdAt.toISOString() : null,
@@ -347,33 +349,61 @@ export async function fetchPostsCursor(
   });
 }
 
-async function serializePostsPage(userId: string, rows: (typeof posts.$inferSelect)[]): Promise<PostDTO[]> {
+/** TASK 9 (perf): kuzatuvlar to'plami — foydalanuvchi bo'yicha 30s kesh
+ *  (har feed so'rovida follows so'rovi takrorlanmaydi). */
+const followSetMemo = new Map<string, { at: number; set: Set<string> }>();
+async function followSet(userId: string): Promise<Set<string>> {
+  const hit = followSetMemo.get(userId);
+  if (hit && Date.now() - hit.at < 30_000) return hit.set;
+  const rows = await db.select({ followingId: follows.followingId }).from(follows).where(eq(follows.followerId, userId));
+  const set = new Set(rows.map((r) => r.followingId));
+  followSetMemo.set(userId, { at: Date.now(), set });
+  if (followSetMemo.size > 500) {
+    const oldest = [...followSetMemo.entries()].sort((a, b) => a[1].at - b[1].at).slice(0, 100);
+    for (const [k] of oldest) followSetMemo.delete(k);
+  }
+  return set;
+}
+
+async function serializePostsPage(userId: string, rows: (typeof posts.$inferSelect)[], opts: { comments?: "preview" | "none" } = {}): Promise<PostDTO[]> {
+  const mode = opts.comments ?? "preview";
   if (!rows.length) return [];
   const authorMap = await loadUsers(rows.map((r) => r.authorId));
   const postIds = rows.map((r) => r.id);
-  const [likeRows, followRows, commentRows] = await Promise.all([
+  const [likeRows, followingSet, commentRows] = await Promise.all([
     db.select().from(likes).where(and(inArray(likes.targetId, postIds), eq(likes.userId, userId), eq(likes.targetType, "post"))),
-    db.select().from(follows).where(eq(follows.followerId, userId)),
-    db.select().from(comments).where(inArray(comments.postId, postIds)).orderBy(desc(comments.createdAt)).limit(60),
+    followSet(userId),
+    // TASK 9: izohlar muallifi bilan BITTA join so'rov (aloqhida loadUsers yo'q);
+    // har post uchun eng oxirgi 2 izoh (preview) — JS tomonda kesiladi.
+    mode === "none"
+      ? Promise.resolve([])
+      : db
+          .select({ c: comments, username: users.username, name: users.name, avatarUrl: users.avatarUrl, verified: users.verified, premium: users.premium, status: users.status })
+          .from(comments)
+          .innerJoin(users, eq(users.id, comments.userId))
+          .where(inArray(comments.postId, postIds))
+          .orderBy(desc(comments.createdAt))
+          .limit(postIds.length * 2 + 20),
   ]);
   const likedSet = new Set(likeRows.map((l) => l.targetId));
-  const followingSet = new Set(followRows.map((f) => f.followingId));
-  const commentUsers = await loadUsers(commentRows.map((c) => c.userId));
   const commentMap = new Map<string, CommentDTO[]>();
-  for (const c of commentRows) {
-    const u = commentUsers.get(c.userId);
-    const dto: CommentDTO = {
-      id: c.id,
-      postId: c.postId,
-      body: c.body,
-      likesCount: c.likesCount,
-      liked: false,
-      createdAt: c.createdAt.toISOString(),
-      user: u ? userLite(u) : { id: c.userId, username: "user", name: "Foydalanuvchi", avatarUrl: null, verified: false, premium: false, status: "offline" },
-    };
-    const arr = commentMap.get(c.postId) ?? [];
-    arr.unshift(dto);
-    commentMap.set(c.postId, arr);
+  if (mode !== "none") {
+    for (const r of commentRows) {
+      const c = r.c;
+      const arr = commentMap.get(c.postId) ?? [];
+      if (arr.length >= 2) continue; // preview: max 2
+      const dto: CommentDTO = {
+        id: c.id,
+        postId: c.postId,
+        body: c.body,
+        likesCount: c.likesCount,
+        liked: false,
+        createdAt: c.createdAt.toISOString(),
+        user: { id: c.userId, username: r.username, name: r.name, avatarUrl: r.avatarUrl, verified: Boolean(r.verified), premium: Boolean(r.premium), status: r.status },
+      };
+      arr.unshift(dto);
+      commentMap.set(c.postId, arr);
+    }
   }
   return rows.map<PostDTO>((p) => {
     const author = authorMap.get(p.authorId);
@@ -422,34 +452,44 @@ async function fetchPostsRaw(userId: string, kind: "feed" | "short" | "story", o
     .offset(opts.offset ?? 0);
   if (!rows.length) return [] as PostDTO[];
 
-  const authorMap = await loadUsers(rows.map((r) => r.authorId));
-  const postIds = rows.map((r) => r.id);
+  // TASK 9: story — yengil serializer (2 so'rov: posts + mualliflar);
+  // feed — izoh preview; short — izohsiz (3 so'rov).
+  if (kind === "story") return serializePostsStory(rows);
+  return serializePostsPage(userId, rows, { comments: kind === "feed" ? "preview" : "none" });
+}
 
-  const [likeRows, followRows, commentRows] = await Promise.all([
-    db.select().from(likes).where(and(inArray(likes.targetId, postIds), eq(likes.userId, userId), eq(likes.targetType, "post"))),
-    db.select().from(follows).where(eq(follows.followerId, userId)),
-    db.select().from(comments).where(inArray(comments.postId, postIds)).orderBy(desc(comments.createdAt)),
-  ]);
-  const likedSet = new Set(likeRows.map((l) => l.targetId));
-  const followingSet = new Set(followRows.map((f) => f.followingId));
-  const commentUsers = await loadUsers(commentRows.map((c) => c.userId));
-  const commentMap = new Map<string, CommentDTO[]>();
-  for (const c of commentRows) {
-    const u = commentUsers.get(c.userId);
-    const dto: CommentDTO = {
-      id: c.id,
-      postId: c.postId,
-      body: c.body,
-      likesCount: c.likesCount,
+/**
+ * TASK 9 (perf): bir postning TO'LIQ izohlari (izoh oynasi uchun).
+ * Mualliflar bitta join bilan — alohida loadUsers yo'q.
+ */
+export async function serializePostComments(postId: string, currentUserId: string): Promise<CommentDTO[]> {
+  const rows = await db
+    .select({ c: comments, u: users })
+    .from(comments)
+    .innerJoin(users, eq(users.id, comments.userId))
+    .where(eq(comments.postId, postId))
+    .orderBy(desc(comments.createdAt))
+    .limit(200);
+  return rows
+    .reverse()
+    .map<CommentDTO>((r) => ({
+      id: r.c.id,
+      postId: r.c.postId,
+      body: r.c.body,
+      likesCount: r.c.likesCount,
       liked: false,
-      createdAt: c.createdAt.toISOString(),
-      user: u ? userLite(u) : { id: c.userId, username: "user", name: "Foydalanuvchi", avatarUrl: null, verified: false, premium: false, status: "offline" },
-    };
-    const arr = commentMap.get(c.postId) ?? [];
-    arr.unshift(dto);
-    commentMap.set(c.postId, arr);
-  }
+      createdAt: r.c.createdAt.toISOString(),
+      user: userLite(r.u),
+    }));
+}
 
+/**
+ * TASK 9 (perf): story uchun yengil seriyalizator.
+ * Story kartalarida izoh/layk ko'rsatilmaydi — comments/likes/follows so'rovlari
+ * umuman ishlamaydi. Jami: posts(1) + mualliflar(1) = 2 DB so'rov.
+ */
+async function serializePostsStory(rows: (typeof posts.$inferSelect)[]): Promise<PostDTO[]> {
+  const authorMap = await loadUsers(rows.map((r) => r.authorId));
   return rows.map<PostDTO>((p) => {
     const author = authorMap.get(p.authorId);
     return {
@@ -467,12 +507,12 @@ async function fetchPostsRaw(userId: string, kind: "feed" | "short" | "story", o
       likesCount: p.likesCount,
       commentsCount: p.commentsCount,
       sharesCount: p.sharesCount,
-      liked: likedSet.has(p.id),
+      liked: false,
       saved: false,
       author: author
-        ? userLite(author, { isFollowing: followingSet.has(author.id) })
+        ? userLite(author)
         : { id: p.authorId, username: "user", name: "Foydalanuvchi", avatarUrl: null, verified: false, premium: false, status: "offline" },
-      comments: commentMap.get(p.id) ?? [],
+      comments: [],
       blockHash: p.blockHash,
       createdAt: p.createdAt.toISOString(),
     };
