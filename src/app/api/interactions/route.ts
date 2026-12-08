@@ -4,7 +4,7 @@ import { comments, follows, likes, notifications, postReactions, posts, users } 
 import { isBlockedBetween } from "@/lib/blocks";
 import { requireUser } from "@/lib/auth";
 import { invalidate } from "@/lib/dto";
-import { addStoryView } from "@/lib/legacy";
+import { addStoryView } from "@/lib/chats";
 
 export const dynamic = "force-dynamic";
 

@@ -3,7 +3,7 @@ import { db, insertReturning, updateReturning } from "@/db";
 import { chatMembers, chats, follows, users } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { fetchChats, invalidate, memo } from "@/lib/dto";
-import { ensureChatExists } from "@/lib/legacy";
+import { ensureChatExists } from "@/lib/chats";
 import { suggestedUsers } from "@/lib/suggestions";
 import { createPerf, logRequestDone, timed } from "@/lib/observability";
 import { apiErrorByCode } from "@/lib/api-error";

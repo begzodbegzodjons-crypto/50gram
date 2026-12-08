@@ -16,6 +16,9 @@ import { hashPassword, randomToken } from "@/lib/crypto";
 import { ensureGenesis, sealBatch } from "@/lib/ledger";
 import { suggestUsername } from "@/lib/authflow";
 
+/* TASK 7 (perf): FAQAT dynamic import orqali yuklanadi               */
+/* (src/lib/legacy/index.ts cheap gate orqali — normal request path   */
+/* bunday og'ir generatorlarni bundle'ga olmaydi).                    */
 /* ================================================================== */
 /*  LEGACY MIGRATORI — avvalgi dasturdagi 1000+ foydalanuvchi va       */
 /*  ularning yozishmalari TiDB'dan shu bazaga ko'chiriladi.            */
@@ -126,7 +129,7 @@ export async function legacyStats() {
 }
 
 /** Avvalgi tizim ma'lumotlarini import qilish (idempotent). */
-export async function ensureLegacyImport(force = false): Promise<LegacyReport> {
+export async function runLegacyImport(force = false): Promise<LegacyReport> {
   const t0 = Date.now();
   const existing = await legacyStats();
   if (!force && existing.users >= 1000) {
@@ -376,32 +379,4 @@ export async function ensureLegacyImport(force = false): Promise<LegacyReport> {
     sealedBlocks: sealed.count,
     ms: Date.now() - t0,
   };
-}
-
-/* ---------------- yordamchilar (avval seed.ts'da edi) ---------------- */
-
-export async function ensureChatExists(userId: string, peerId: string) {
-  const rows = await db
-    .select({ chatId: chats.id })
-    .from(chats)
-    .innerJoin(chatMembers, eq(chatMembers.chatId, chats.id))
-    .where(and(eq(chats.type, "direct"), eq(chatMembers.userId, userId)));
-  for (const r of rows) {
-    const members = await db.select().from(chatMembers).where(eq(chatMembers.chatId, r.chatId));
-    if (members.some((m) => m.userId === peerId)) return r.chatId;
-  }
-  const chatId = newId();
-  await db.insert(chats).values({ id: chatId, type: "direct", ownerId: userId, membersCount: 2, lastMessageAt: new Date() });
-  await db.insert(chatMembers).values([
-    { id: newId(), chatId, userId },
-    { id: newId(), chatId, userId: peerId },
-  ]);
-  return chatId;
-}
-
-export async function addStoryView(postId: string, userId: string) {
-  const rows = await db.select().from(posts).where(sql`${posts.id} = ${postId} and ${posts.kind} = 'story'`).limit(1);
-  const p = rows[0];
-  if (!p || (p.viewers ?? []).includes(userId)) return;
-  await db.update(posts).set({ viewers: [...(p.viewers ?? []), userId], views: p.views + 1 }).where(sql`${posts.id} = ${postId}`);
 }

@@ -4,7 +4,7 @@ import { contacts, follows, users } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { userLite } from "@/lib/dto";
 import { normalizePhone, prettyPhone } from "@/lib/authflow";
-import { ensureChatExists } from "@/lib/legacy";
+import { ensureChatExists } from "@/lib/chats";
 
 export const dynamic = "force-dynamic";
 
