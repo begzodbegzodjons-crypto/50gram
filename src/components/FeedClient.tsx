@@ -7,6 +7,7 @@ import { Icon, type IconName } from "@/components/icons";
 import { IconButton } from "@/components/ui/IconButton";
 import { Menu } from "@/components/ui/Menu";
 import { api, formatCount, timeAgo } from "@/lib/client";
+import { perfMarkOnce } from "@/lib/perfmarks";
 import type { PostDTO } from "@/lib/types";
 
 async function uploadMedia(f: File): Promise<string> {
@@ -129,6 +130,11 @@ export function FeedClient({ initialPosts, stories }: { initialPosts: PostDTO[];
     return () => clearInterval(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [refresh]);
+
+  /* TASK 0 (perf): feed birinchi karta chizilishi */
+  useEffect(() => {
+    if (posts.length) perfMarkOnce("feed-card-paint");
+  }, [posts.length]);
 
   async function toggleLike(p: PostDTO) {
     setPosts((list) => list.map((x) => (x.id === p.id ? { ...x, liked: !x.liked, likesCount: x.likesCount + (x.liked ? -1 : 1) } : x)));

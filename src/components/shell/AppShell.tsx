@@ -8,6 +8,7 @@ import {
   Phone, Video, Network, LogOut, ChevronRight, X, Send, User as UserIcon,
 } from "lucide-react";
 import { Icon, type IconName } from "@/components/icons";
+import { perfMark, reportClientPerf } from "@/lib/perfmarks";
 import { Avatar } from "@/components/ui/Avatar";
 import { api, timeAgo } from "@/lib/client";
 import { useApp } from "@/components/providers";
@@ -43,6 +44,12 @@ const TAB_TITLES: Record<string, string> = {
 };
 
 export function AppShell({ children }: { children: ReactNode }) {
+  // TASK 0 (perf): app shell mount belgisi + yagona client perf hisoboti
+  useEffect(() => {
+    perfMark("shell-mounted");
+    const t = setTimeout(reportClientPerf, 4000);
+    return () => clearTimeout(t);
+  }, []);
   const router = useRouter();
   const pathname = usePathname();
   const { user, setUser, update, settings, chatOpen, setSearchOpener, toast } = useApp();

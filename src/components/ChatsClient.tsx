@@ -7,6 +7,7 @@ import {
   X, ChevronLeft, ChevronRight, Plus,
 } from "lucide-react";
 import { api, clockTime, dayLabel, hueFrom, initials } from "@/lib/client";
+import { perfMark, perfMarkOnce } from "@/lib/perfmarks";
 import { useApp } from "@/components/providers";
 import { useCall } from "@/components/CallEngine";
 import type { ChatDTO, MessageDTO, PostDTO, UserLite } from "@/lib/types";
@@ -118,6 +119,11 @@ export function ChatsClient({ initialActiveId }: { initialActiveId?: string }) {
     return () => clearInterval(t);
   }, [loadChats, loadStories]);
 
+  /* TASK 0 (perf): chat ro'yxati birinchi chizilishi */
+  useEffect(() => {
+    if (!loading && chats.length) perfMarkOnce("chat-list-paint");
+  }, [loading, chats.length]);
+
   /* ochiq chat xabarlari + 3s polling (since=) */
   const loadMessages = useCallback(async (chatId: string, since?: string | null) => {
     const url = since ? `/api/chats/${chatId}/messages?since=${encodeURIComponent(since)}&limit=50` : `/api/chats/${chatId}/messages?limit=50`;
@@ -130,6 +136,7 @@ export function ChatsClient({ initialActiveId }: { initialActiveId?: string }) {
       } else {
         setMessages(r.messages ?? []);
         lastMsgId.current = (r.messages ?? []).at(-1)?.id ?? null;
+        perfMarkOnce("messages-paint");
       }
     } catch { /* jim */ }
   }, []);
@@ -184,6 +191,7 @@ export function ChatsClient({ initialActiveId }: { initialActiveId?: string }) {
       createdAt: new Date().toISOString(),
     };
     setMessages((prev) => [...prev, optimistic]);
+    perfMark("optimistic-shown");
     setDraft("");
     setReplyTo(null);
     setEmojiOpen(false);
@@ -315,6 +323,7 @@ export function ChatsClient({ initialActiveId }: { initialActiveId?: string }) {
 
   function openChat(id: string) {
     setActiveId(id);
+    perfMark("chat-opened");
     if (window.innerWidth < 1024) router.push(`/app/chats/${id}`);
   }
 

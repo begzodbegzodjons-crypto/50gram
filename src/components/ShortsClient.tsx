@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Avatar, Modal, useApp } from "@/components/providers";
 import { api, formatCount, timeAgo } from "@/lib/client";
+import { perfMarkOnce } from "@/lib/perfmarks";
 import { Play, Heart, MessageCircle, Share2, Music2, Plus } from "lucide-react";
 import type { PostDTO } from "@/lib/types";
 
@@ -154,6 +155,7 @@ export function ShortsClient({ initial }: { initial: PostDTO[] }) {
                 playsInline
                 muted={muted}
                 preload={settings.dataSaver ? "none" : "metadata"}
+                onLoadedData={() => perfMarkOnce("reels-video-ready")}
                 className="absolute inset-0 h-full w-full object-cover"
                 onClick={() => {
                   const v = refs.current[i];
