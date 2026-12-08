@@ -8,24 +8,12 @@ import { IconButton } from "@/components/ui/IconButton";
 import { Menu } from "@/components/ui/Menu";
 import { api, formatCount, timeAgo } from "@/lib/client";
 import { perfMarkOnce } from "@/lib/perfmarks";
+import { uploadMediaFile } from "@/lib/upload-client";
 import type { CommentDTO, PostDTO } from "@/lib/types";
 
 async function uploadMedia(f: File): Promise<string> {
-  // 1) presign (to'g'ridan-to'g'ri R2) — imkon qadar; xatolik bo'lsa zaxira yo'l
-  try {
-    const pres = await api<{ key: string; url: string; publicUrl: string }>(
-      `/api/media?presign=1&ct=${encodeURIComponent(f.type || "application/octet-stream")}&name=${encodeURIComponent(f.name || "file.bin")}`,
-    );
-    const up = await fetch(pres.url, { method: "PUT", headers: { "Content-Type": f.type || "application/octet-stream" }, body: f });
-    if (up.ok) return pres.publicUrl;
-  } catch {
-    // presign mavjud emas — zaxira yo'lga o'tish
-  }
-  // 2) zaxira: Worker orqali yuklash
-  const fd = new FormData();
-  fd.append("file", f);
-  const r2 = await (await fetch("/api/media", { method: "POST", body: fd })).json() as { url: string };
-  return r2.url;
+  // TASK 10 (perf): umumiy qoidalar — >1MB va video FAQAT R2 presign, Worker POST taqiqlangan.
+  return uploadMediaFile(f);
 }
 
 export function StoryViewer({ stories, index, onClose, onIndex }: { stories: PostDTO[]; index: number; onClose: () => void; onIndex: (i: number) => void }) {
@@ -63,7 +51,7 @@ export function StoryViewer({ stories, index, onClose, onIndex }: { stories: Pos
   return (
     <div className="fixed inset-0 z-95 flex items-center justify-center bg-black/85 p-3 backdrop-blur-md" onClick={onClose}>
       <div className="relative w-full max-w-105 overflow-hidden rounded-lg" style={{ height: "86vh" }} onClick={(e) => e.stopPropagation()}>
-        <img src={story.mediaUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        <img src={story.mediaUrl} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-x-0 top-0 z-10 flex gap-1 p-3">
           {stories.map((_, i) => (
             <span key={i} className="h-1 flex-1 overflow-hidden rounded-full bg-white/30">
@@ -453,7 +441,7 @@ export function FeedClient({ initialPosts, stories }: { initialPosts: PostDTO[];
             {["https://images.pexels.com/photos/39662656/pexels-photo-39662656.jpeg?auto=compress&cs=tinysrgb&h=900&w=1200&fit=crop", "https://images.pexels.com/photos/19439173/pexels-photo-19439173.jpeg?auto=compress&cs=tinysrgb&h=900&w=1200&fit=crop", "https://images.pexels.com/photos/39411321/pexels-photo-39411321.jpeg?auto=compress&cs=tinysrgb&h=900&w=1200&fit=crop"].map((u) => (
               <button key={u} onClick={() => setMediaUrl(u)} className="h-14 w-14 overflow-hidden rounded-lg border" style={{ borderColor: mediaUrl === u ? "var(--accent)" : "var(--border)" }}>
                 { }
-                <img src={u} alt="" className="h-full w-full object-cover" />
+                <img src={u} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
               </button>
             ))}
             <span className="self-center text-xs" style={{ color: "var(--text-mute)" }}>tez tanlov</span>
@@ -549,7 +537,7 @@ function PostCard({
         {p.mediaType === "video" ? (
           <video src={p.mediaUrl} poster={p.thumbUrl ?? undefined} controls={settings.autoplayVideo} autoPlay={settings.autoplayVideo} muted loop playsInline className="h-full w-full object-cover" />
         ) : (
-          <img src={p.mediaUrl} alt={p.caption ?? ""} onDoubleClick={() => !p.liked && onLike()} className="h-full w-full cursor-pointer object-cover" loading="lazy" />
+          <img src={p.thumbUrl ?? p.mediaUrl} alt={p.caption ?? ""} onDoubleClick={() => !p.liked && onLike()} className="h-full w-full cursor-pointer object-cover" loading="lazy" decoding="async" />
         )}
       </div>
 

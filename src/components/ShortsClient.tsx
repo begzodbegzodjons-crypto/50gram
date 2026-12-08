@@ -6,24 +6,12 @@ import { Avatar, Modal, useApp } from "@/components/providers";
 import { api, formatCount, timeAgo } from "@/lib/client";
 import { perfMarkOnce } from "@/lib/perfmarks";
 import { Play, Heart, MessageCircle, Share2, Music2, Plus } from "lucide-react";
+import { uploadMediaFile } from "@/lib/upload-client";
 import type { PostDTO } from "@/lib/types";
 
 async function uploadMedia(f: File): Promise<string> {
-  // 1) presign (to'g'ridan-to'g'ri R2) — imkon qadar; xatolik bo'lsa zaxira yo'l
-  try {
-    const pres = await api<{ key: string; url: string; publicUrl: string }>(
-      `/api/media?presign=1&ct=${encodeURIComponent(f.type || "video/mp4")}&name=${encodeURIComponent(f.name || "short.mp4")}`,
-    );
-    const up = await fetch(pres.url, { method: "PUT", headers: { "Content-Type": f.type || "video/mp4" }, body: f });
-    if (up.ok) return pres.publicUrl;
-  } catch {
-    // presign mavjud emas — zaxira yo'lga o'tish
-  }
-  // 2) zaxira: Worker orqali yuklash
-  const fd = new FormData();
-  fd.append("file", f);
-  const r2 = await (await fetch("/api/media", { method: "POST", body: fd })).json() as { url: string };
-  return r2.url;
+  // TASK 10 (perf): umumiy qoidalar — >1MB va video FAQAT R2 presign, Worker POST taqiqlangan.
+  return uploadMediaFile(f);
 }
 
 /* YANGI DIZAYN — Reels tab (maket: 9:16 kartochkalar grid + yurak portlashi) */
@@ -80,7 +68,7 @@ export function ShortsClient({ initial }: { initial: PostDTO[] }) {
     const onVis = () => { if (document.visibilityState === "visible" && !items.length) void fetchPage(null); };
     document.addEventListener("visibilitychange", onVis);
     return () => document.removeEventListener("visibilitychange", onVis);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [fetchPage]);
 
   /* grid ichida ko'rinayotgan video avto-ijro + visibleIdx kuzatuvi */

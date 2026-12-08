@@ -6,20 +6,12 @@
  * (yozib olish paytida chat ro'yxati qayta render BO'LMAYDI).
  */
 import { useCallback, useRef, useState } from "react";
-import { api } from "@/lib/client";
+import { uploadMediaFile } from "@/lib/upload-client";
 
 type SendFn = (text: string, extra: Partial<{ kind: string; mediaUrl: string }>) => Promise<void>;
 type ToastFn = (text: string, kind?: "ok" | "err" | "info") => void;
 
-/** TASK 10 (perf): 1MB dan katta fayl Worker POST fallback'iga KIRMAYDI. */
-async function uploadFile(file: File): Promise<string> {
-  const ct = file.type || "application/octet-stream";
-  const p = await api<{ url: string; publicUrl: string }>(`/api/media?presign=1&ct=${encodeURIComponent(ct)}&name=${encodeURIComponent(file.name)}`);
-  const res = await fetch(p.url, { method: "PUT", body: file, headers: { "Content-Type": ct } });
-  if (!res.ok) throw new Error("Fayl yuklanmadi");
-  return p.publicUrl;
-}
-
+/** TASK 10 (perf): umumiy yuklash qoidalari — >1MB va video FAQAT R2 presign. */
 export function useRecorder(send: SendFn, toast: ToastFn) {
   const [voiceMode, setVoiceMode] = useState<null | "voice" | "circle">(null);
   const [recSec, setRecSec] = useState(0);
@@ -28,7 +20,7 @@ export function useRecorder(send: SendFn, toast: ToastFn) {
   const recChunks = useRef<Blob[]>([]);
   const recTimer = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  const upload = useCallback((f: File) => uploadFile(f), []);
+  const upload = useCallback((f: File) => uploadMediaFile(f), []);
 
   const stopRec = useCallback((sendIt: boolean) => {
     const mr = recRef.current;
