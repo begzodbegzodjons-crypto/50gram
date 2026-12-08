@@ -9,6 +9,7 @@ import {
 import { api, clockTime, dayLabel, hueFrom, initials } from "@/lib/client";
 import { perfMark, perfMarkOnce } from "@/lib/perfmarks";
 import { useApp } from "@/components/providers";
+import { useRealtime } from "@/components/RealtimeProvider";
 import { useCall } from "@/components/CallEngine";
 import type { ChatDTO, MessageDTO, PostDTO, UserLite } from "@/lib/types";
 
@@ -58,6 +59,7 @@ export function ChatsClient({ initialActiveId }: { initialActiveId?: string }) {
   const router = useRouter();
   const { user, toast, setChatOpen } = useApp();
   const call = useCall();
+  const { status: rtStatus, subscribe } = useRealtime();
 
   const [chats, setChats] = useState<ChatDTO[]>([]);
   const [suggestions, setSuggestions] = useState<UserLite[]>([]);
@@ -92,9 +94,15 @@ export function ChatsClient({ initialActiveId }: { initialActiveId?: string }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const lastMsgId = useRef<string | null>(null);
   const typingSent = useRef(0);
+  const activeIdRef = useRef<string | null>(activeId);
+  const rtStatusRef = useRef(rtStatus);
+  const pendingRef = useRef<{ clientMessageId: string; tmpId: string } | null>(null);
 
   const isThreadRoute = Boolean(initialActiveId);
   const chat = useMemo(() => chats.find((c) => c.id === activeId) ?? null, [chats, activeId]);
+
+  useEffect(() => { activeIdRef.current = activeId; }, [activeId]);
+  useEffect(() => { rtStatusRef.current = rtStatus; }, [rtStatus]);
 
   /* --- ma'lumot yuklash --- */
   const loadChats = useCallback(async () => {
@@ -115,9 +123,12 @@ export function ChatsClient({ initialActiveId }: { initialActiveId?: string }) {
 
   useEffect(() => {
     Promise.all([loadChats(), loadStories()]).finally(() => setLoading(false));
-    const t = setInterval(() => { if (document.visibilityState === "visible") loadChats(); }, 5000);
+    // TASK 3 (perf): polling FAQAT WS uzulgan paytda fallback (15s) — WS
+    // ulangan paytda interval YO'Q (push real-time keladi).
+    if (rtStatus === "connected") return;
+    const t = setInterval(() => { if (document.visibilityState === "visible") loadChats(); }, 15_000);
     return () => clearInterval(t);
-  }, [loadChats, loadStories]);
+  }, [loadChats, loadStories, rtStatus]);
 
   /* TASK 0 (perf): chat ro'yxati birinchi chizilishi */
   useEffect(() => {
@@ -146,11 +157,68 @@ export function ChatsClient({ initialActiveId }: { initialActiveId?: string }) {
     setMessages([]);
     setReplyTo(null);
     void loadMessages(activeId);
+    // TASK 3 (perf): faol chat polling ham FAQAT fallback (5s) — WS ulanganida yo'q.
+    if (rtStatus === "connected") return;
     const t = setInterval(() => {
       if (document.visibilityState === "visible" && lastMsgId.current) void loadMessages(activeId, lastMsgId.current);
-    }, 3000);
+    }, 5000);
     return () => clearInterval(t);
-  }, [activeId, loadMessages]);
+  }, [activeId, rtStatus, loadMessages]);
+
+  /* TASK 3: visibility regain — bir marta darhol fetch, keyin yuqoridagi qoidalar */
+  useEffect(() => {
+    const onVis = () => {
+      if (document.visibilityState !== "visible") return;
+      void loadChats();
+      const aid = activeIdRef.current;
+      if (aid && rtStatusRef.current !== "connected") void loadMessages(aid);
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, [loadChats, loadMessages]);
+
+  /* --- TASK 3: WS real-time eventlar (xabar/typing/read/chat-updated) --- */
+  useEffect(() => {
+    return subscribe((ev) => {
+      if (ev.kind === "message") {
+        const m = ev.message as unknown as MessageDTO;
+        const aid = activeIdRef.current;
+        // faol chatga keldi — dedupe (id yoki clientMessageId) va qo'shish
+        if (aid && ev.chatId === aid) {
+          setMessages((prev) => {
+            if (prev.some((p) => p.id === m.id)) return prev;
+            const pend = pendingRef.current;
+            if (pend && ev.clientMessageId === pend.clientMessageId) {
+              pendingRef.current = null;
+              return prev.map((p) => (p.id === pend.tmpId ? m : p));
+            }
+            // o'z yuborgan xabarim POST javobi bilan allaqachon bor bo'lishi mumkin
+            if (m.senderId === user?.id) {
+              const dup = prev.some((p) => p.body === m.body && p.kind === m.kind && p.senderId === m.senderId && p.id.startsWith("tmp-"));
+              if (dup) return prev.map((p) => (p.id.startsWith("tmp-") && p.body === m.body && p.senderId === m.senderId ? m : p));
+            }
+            lastMsgId.current = m.id;
+            return [...prev, m];
+          });
+          return;
+        }
+        // faol bo'lmagan chat — unread + lastMessage preview yangilash (polling YO'Q)
+        setChats((prev) => prev.map((c) => (c.id === ev.chatId ? { ...c, unread: (c.unread ?? 0) + 1, lastMessage: m, lastMessageAt: m.createdAt } : c)));
+      } else if (ev.kind === "typing") {
+        if (ev.userId === user?.id) return;
+        if (ev.chatId === activeIdRef.current) {
+          setTyping(true);
+          const ms = Math.max(1000, ev.until - Date.now());
+          setTimeout(() => setTyping(false), ms);
+        }
+      } else if (ev.kind === "read") {
+        setChats((prev) => prev.map((c) => (c.id === ev.chatId && ev.userId === user?.id ? { ...c, unread: 0 } : c)));
+      } else if (ev.kind === "chat-updated") {
+        void loadChats();
+      }
+    });
+    // subscribe stable; event ichida ref'lar ishlatiladi (qayta obuna kamayishi uchun)
+  }, [subscribe]);
 
   /* mobil: thread ochilganda chrome'ni yashirish */
   useEffect(() => {
@@ -195,15 +263,19 @@ export function ChatsClient({ initialActiveId }: { initialActiveId?: string }) {
     setDraft("");
     setReplyTo(null);
     setEmojiOpen(false);
+    const clientMessageId = `c-${Date.now()}`;
+    pendingRef.current = { clientMessageId, tmpId: optimistic.id };
     try {
       const r = await api<{ message: MessageDTO }>(`/api/chats/${chatId}/messages`, {
         method: "POST",
-        body: { text, kind, mediaUrl: extra.mediaUrl ?? undefined, replyToId: optimistic.replyToId ?? undefined, clientMessageId: `c-${Date.now()}` },
+        body: { text, kind, mediaUrl: extra.mediaUrl ?? undefined, replyToId: optimistic.replyToId ?? undefined, clientMessageId },
       });
       if (r.message) setMessages((prev) => prev.map((m) => (m.id === optimistic.id ? r.message : m)));
       lastMsgId.current = r.message?.id ?? lastMsgId.current;
+      pendingRef.current = null;
       void loadChats();
     } catch (e) {
+      pendingRef.current = null;
       setMessages((prev) => prev.filter((m) => m.id !== optimistic.id));
       toast((e as Error).message || "Yuborilmadi", "err");
     } finally {

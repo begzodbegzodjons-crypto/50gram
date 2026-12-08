@@ -4,9 +4,10 @@ import { chatMembers, chats, follows, messages, notifications, users } from "@/d
 import { requireUser } from "@/lib/auth";
 import { newId } from "@/lib/crypto";
 import { fetchChatMessages } from "@/lib/dto";
-import { enqueueJob } from "@/lib/jobs";
 import { isBlockedBetween } from "@/lib/blocks";
 import { invalidate, invalidateChatCache, serializeMessages } from "@/lib/dto";
+import { enqueueJob } from "@/lib/jobs";
+import { fanoutLater } from "@/lib/realtime-server";
 import { createPerf, logRequestDone, timed } from "@/lib/observability";
 import { rateLimit, rateLimitedResponse } from "@/lib/ratelimit";
 import { apiErrorByCode } from "@/lib/api-error";
@@ -43,6 +44,13 @@ export async function GET(req: Request, ctx: Ctx) {
 
   if (list.length) {
     await db.update(chatMembers).set({ lastReadAt: new Date() }).where(and(eq(chatMembers.chatId, chatId), eq(chatMembers.userId, user.id)));
+    // TASK 3: o'qilganlik event'i a'zolarga real-time fanout (badge 0'ga tushadi).
+    const others = await db
+      .select({ userId: chatMembers.userId })
+      .from(chatMembers)
+      .where(and(eq(chatMembers.chatId, chatId), sql`${chatMembers.userId} <> ${user.id}`))
+      .limit(200);
+    fanoutLater(others.map((o) => o.userId), { kind: "read", chatId, userId: user.id, messageId: list[list.length - 1]!.id });
   }
 
   const [chat] = await db.select().from(chats).where(eq(chats.id, chatId)).limit(1);
@@ -77,10 +85,21 @@ export async function POST(req: Request, ctx: Ctx) {
   };
 
   if (body.typing) {
+    const until = Date.now() + 4000;
     await db
       .update(chatMembers)
-      .set({ typingUntil: new Date(Date.now() + 4000) })
+      .set({ typingUntil: new Date(until) })
       .where(and(eq(chatMembers.chatId, chatId), eq(chatMembers.userId, user.id)));
+    // TASK 3: typing event'ini WS orqali darhol fanout (queue kechikishiga o'rmaymiz).
+    const members = await db
+      .select({ userId: chatMembers.userId })
+      .from(chatMembers)
+      .where(and(eq(chatMembers.chatId, chatId), sql`${chatMembers.userId} <> ${user.id}`))
+      .limit(200);
+    fanoutLater(
+      members.map((m) => m.userId),
+      { kind: "typing", chatId, userId: user.id, until },
+    );
     return Response.json({ ok: true, typing: true });
   }
 
@@ -171,6 +190,40 @@ export async function POST(req: Request, ctx: Ctx) {
     }).where(eq(chats.id, chatId)),
     enqueueJob({ kind: "notification.push", payload: { chatId, senderId: user.id, senderName: user.name, text: text.slice(0, 90) || (kind === "image" ? "📷 rasm" : "🎬 video") } }),
   ]));
+
+  // TASK 3: WS fanout — xabar a'zolarga real-time yetkaziladi (sender'ning boshqa
+  // qurilmalari ham oladi; klient id bilan dedupe qiladi). Navbat orqali —
+  // fanout muvaffaqiyatsiz bo'lsa ham yuborish muvaffaqiyatli qoladi.
+  void enqueueJob({
+    kind: "realtime.fanout",
+    payload: {
+      chatId,
+      event: {
+        kind: "message",
+        chatId,
+        clientMessageId,
+        message: {
+          id: msgId,
+          chatId,
+          senderId: user.id,
+          sender: { id: user.id, username: user.username, name: user.name, avatarUrl: user.avatarUrl, verified: user.verified, premium: user.premium, status: user.status },
+          kind,
+          body: text || null,
+          mediaUrl: body.mediaUrl ?? null,
+          replyToId: body.replyToId ?? null,
+          replyPreview: null,
+          forwardedFrom: null,
+          views: 0,
+          edited: false,
+          deleted: false,
+          blockHeight: null,
+          blockHash: null,
+          reactions: [],
+          createdAt: new Date().toISOString(),
+        },
+      },
+    },
+  });
 
   invalidateChatCache([user.id], chatId);
   invalidate("chats:");

@@ -34,12 +34,14 @@
   "durable_objects": {
     "bindings": [
       { "name": "CALL_ROOMS", "class_name": "CallRoom" },
-      { "name": "MESH_COORDINATORS", "class_name": "MeshCoordinator" }
+      { "name": "MESH_COORDINATORS", "class_name": "MeshCoordinator" },
+      { "name": "USER_HUB", "class_name": "UserHub" }
     ]
   },
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["CallRoom"] },
-    { "tag": "spider-v1", "new_sqlite_classes": ["MeshCoordinator"] }
+    { "tag": "spider-v1", "new_sqlite_classes": ["MeshCoordinator"] },
+    { "tag": "userhub-v1", "new_sqlite_classes": ["UserHub"] }
   ],
   "queues": {
     "producers": [{ "binding": "JOBS", "queue": "50gram-jobs" }],

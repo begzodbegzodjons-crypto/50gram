@@ -8,6 +8,7 @@ import { db } from "@/db";
 import { chatMembers } from "@/db/schema";
 import { newId } from "@/lib/crypto";
 import { flushBlockQueue, queueBlock } from "@/lib/ledger";
+import { fanoutToUsers, type RealtimeEvent } from "@/lib/realtime-server";
 import { pushConfigured, pushToUser, pushToUsers, type PushOpts, type PushPayload } from "@/lib/webpush";
 import { retry, withTimeout } from "@/lib/timeout";
 
@@ -77,6 +78,25 @@ export async function POST(req: Request) {
         if (!p.userId || !p.push) return Response.json({ error: "rtc.push: userId/push kerak" }, { status: 400 });
         const r = await pushToUser(p.userId, p.push, p.opts ?? {}).catch(() => ({ sent: 0, dead: 0, skipped: 0 }));
         return Response.json({ ok: true, ...r });
+      }
+
+      // App darajasidagi WS fanout — TASK 3: xabar/typing/read/chat-updated
+      // event'lari chat a'zolarining UserHub DO'lariga yuboriladi.
+      case "realtime.fanout": {
+        const p = (job.payload ?? {}) as { userIds?: string[]; chatId?: string; exclude?: string; event?: Record<string, unknown> };
+        if (!p.chatId || !p.event) return Response.json({ error: "payload.chatId/event kerak" }, { status: 400 });
+        let userIds = p.userIds;
+        if (!userIds?.length) {
+          const members = await db
+            .select({ userId: chatMembers.userId })
+            .from(chatMembers)
+            .where(eq(chatMembers.chatId, p.chatId))
+            .limit(200);
+          userIds = members.map((m) => m.userId);
+        }
+        const targets = (userIds ?? []).filter((id) => !p.exclude || id !== p.exclude);
+        if (targets.length) fanoutToUsers(targets, p.event as unknown as RealtimeEvent);
+        return Response.json({ ok: true, delivered: targets.length });
       }
 
       // Ledger navbatini muhrlash — TASK 1 (perf): public health'dan olib tashlandi.

@@ -8,6 +8,7 @@ import { Icon, Logo } from "@/components/icons";
 import { ToastViewport, type ToastItem } from "@/components/ui/Toast";
 import { useDialog } from "@/components/ui/dialog";
 import { initials } from "@/lib/client";
+import { RealtimeProvider } from "@/components/RealtimeProvider";
 
 export type SessionUser = {
   id: string;
@@ -143,8 +144,10 @@ export function AppProvider({ user, children }: { user: SessionUser | null; chil
 
   return (
     <Ctx.Provider value={value}>
-      {children}
-      <ToastViewport toasts={toasts as ToastItem[]} onDismiss={dismiss} />
+      <RealtimeProvider userId={me?.id ?? null}>
+        {children}
+        <ToastViewport toasts={toasts as ToastItem[]} onDismiss={dismiss} />
+      </RealtimeProvider>
     </Ctx.Provider>
   );
 }

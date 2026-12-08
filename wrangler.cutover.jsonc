@@ -33,6 +33,10 @@
       {
         "name": "MESH_COORDINATORS",
         "class_name": "MeshCoordinator"
+      },
+      {
+        "name": "USER_HUB",
+        "class_name": "UserHub"
       }
     ]
   },
@@ -44,6 +48,10 @@
     {
       "tag": "spider-v1",
       "new_sqlite_classes": ["MeshCoordinator"]
+    },
+    {
+      "tag": "userhub-v1",
+      "new_sqlite_classes": ["UserHub"]
     }
   ],
   "kv_namespaces": [

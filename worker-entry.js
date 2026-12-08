@@ -17,6 +17,7 @@ import { connect } from "@tidbcloud/serverless";
 
 export { CallRoom } from "./src/do/CallRoom.ts";
 export { MeshCoordinator } from "./src/do/MeshCoordinator.ts";
+export { UserHub } from "./src/do/UserHub.ts";
 
 /* ---------------- eski DO sinflari (o'chirilmaydi) ---------------- */
 
@@ -577,8 +578,22 @@ async function handleBadges(req, env) {
   return jsonRes({ unreadTotal: Number(unreadTotal[0]?.c ?? 0), unread: Number(unreadNotifs[0]?.c ?? 0) });
 }
 
+/* ---------------- app darajasidagi real-time WS (TASK 3) ---------------- */
+const USERHUB_SCOPE = "userhub";
+
+// GET /api/ws/ticket — sessiyaga asoslangan qisqa umrli WS chipta (10 daqiqa).
+async function handleWsTicket(request, env) {
+  const me = await requireUser(request, env);
+  if (!me) return jsonRes({ error: "unauthorized" }, 401);
+  const secret = env.RTC_TICKET_SECRET || env.TURN_STATIC_AUTH_SECRET || "";
+  if (!secret) return jsonRes({ error: "server not configured" }, 500);
+  const ticket = await signTicket(USERHUB_SCOPE, me.id, secret, 600);
+  return jsonRes({ ticket, u: me.id, scope: USERHUB_SCOPE, expiresIn: 600 });
+}
+
 /* ---------------- fast path yo'naltiruvchi ---------------- */
 const RTC_FAST = /^\/api\/rtc\/(session|signal|incoming|credentials|stats|telemetry)$|^\/api\/badges$/;
+const WS_TICKET_PATH = "/api/ws/ticket";
 
 async function rtcFastPath(request, env, ctx) {
   const url = new URL(request.url);
@@ -595,6 +610,7 @@ async function rtcFastPath(request, env, ctx) {
     if (which === "stats" && method === "POST") return await handleStats(request, env);
     if (which === "telemetry" && method === "POST") return await handleTelemetry(request, env);
     if (url.pathname === "/api/badges" && method === "GET") return await handleBadges(request, env);
+    if (url.pathname === WS_TICKET_PATH && method === "GET") return await handleWsTicket(request, env);
     return null;
   } catch (e) {
     // Fast path xatosi — Next route fallback (javob yo'qolmaydi)
@@ -608,6 +624,26 @@ async function rtcFastPath(request, env, ctx) {
 const handler = {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+
+    // App darajasidagi real-time WS (TASK 3): /api/ws?u=<userId>&t=<ticket>
+    // → UserHub DO (per-user hibernatable oqim). Chipta — /api/ws/ticket'dan.
+    if (url.pathname === "/api/ws") {
+      const userId = url.searchParams.get("u");
+      const ticket = url.searchParams.get("t");
+      if (!userId || !ticket) return new Response("bad request", { status: 400 });
+      const secret = env.RTC_TICKET_SECRET || env.TURN_STATIC_AUTH_SECRET;
+      if (!secret) return new Response("server not configured", { status: 500 });
+      if (!(await verifyTicket(ticket, USERHUB_SCOPE, userId, secret))) {
+        return new Response("unauthorized", { status: 401 });
+      }
+      const id = env.USER_HUB.idFromName(userId);
+      return withTimeout(
+        retry(() => env.USER_HUB.get(id).fetch(request), { attempts: 2, baseMs: 80, label: "userhub-upgrade" }),
+        5000,
+        "userhub-upgrade",
+      );
+    }
+
     if (url.pathname === "/api/rtc/ws") {
       const callId = url.searchParams.get("callId");
       const userId = url.searchParams.get("u");
