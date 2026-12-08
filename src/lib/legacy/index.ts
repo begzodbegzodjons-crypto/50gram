@@ -31,6 +31,7 @@ export type LegacyStats = { users: number; migrated: number; chats: number; mess
 
 /** Bir isolate uchun "ma'lumot allaqachon bor" belgisi — qayta probe QILMAYDI. */
 let seededChecked = false;
+let lastReport: LegacyReport | null = null;
 
 export async function legacyStats(): Promise<LegacyStats> {
   const [row] = await db
@@ -48,26 +49,33 @@ export async function legacyStats(): Promise<LegacyStats> {
 }
 
 /**
- * Idempotent gate: bazada 1000+ foydalanuvchi bor bo'lsa — 1 ta so'rovda qaytadi
- * va isolate xotirasida belgilanadi (keyingi chaqiruvlar bepul). Bazalar bo'sh
- * bo'lsa — og'ir migrator dynamic import bilan yuklanadi va import qilinadi.
+ * Idempotent gate: bazada 1000+ foydalanuvchi bor bo'lsa — birinchi tekshiruvdan
+ * keyin isolate xotirasida belgilanadi va keyingi chaqiruvlar BEPUL (0 DB so'rov).
+ * Bazalar bo'sh bo'lsa — og'ir migrator dynamic import bilan yuklanadi
+ * (lazy modul: normal request path'da hech qachon baholanmaydi).
  */
 export async function ensureLegacyImport(force = false): Promise<LegacyReport> {
+  const cached = lastReport;
+  if (!force && seededChecked && cached) return cached;
   const stats = await legacyStats();
   if (!force && stats.users >= 1000) {
     seededChecked = true;
-    return { imported: false, source: LEGACY_SOURCE, users: stats.users, chats: stats.chats, messages: stats.messages, posts: stats.posts, follows: stats.follows, sealedBlocks: 0, ms: 0 };
+    lastReport = { imported: false, source: LEGACY_SOURCE, users: stats.users, chats: stats.chats, messages: stats.messages, posts: stats.posts, follows: stats.follows, sealedBlocks: 0, ms: 0 };
+    return lastReport;
   }
   if (!force && stats.users > 0) {
     seededChecked = true;
-    return { imported: false, source: LEGACY_SOURCE, ...stats, sealedBlocks: 0, ms: 0 };
+    lastReport = { imported: false, source: LEGACY_SOURCE, ...stats, sealedBlocks: 0, ms: 0 };
+    return lastReport;
   }
-  // Faqat bo'sh bazada: og'ir migrator ( alohida chunk )
+  // Faqat bo'sh bazada: og'ir migrator (lazy chunk — bundle'ga alohida modul)
   if (seededChecked && !force) {
-    return { imported: false, source: LEGACY_SOURCE, ...stats, sealedBlocks: 0, ms: 0 };
+    lastReport = { imported: false, source: LEGACY_SOURCE, ...stats, sealedBlocks: 0, ms: 0 };
+    return lastReport;
   }
   const mod = await import("./importer");
   const report = await mod.runLegacyImport(force);
   seededChecked = true;
+  lastReport = report;
   return report;
 }
