@@ -150,20 +150,23 @@ function rowsOf(raw: unknown): Record<string, unknown>[] {
   return (((x as { rows?: unknown[] })?.rows ?? []) as Record<string, unknown>[]);
 }
 
-/** Xabar yuborilganda faqat 1 INSERT — javob darhol qaytadi. */
+/** Xabar yuborilganda faqat 1 INSERT — javob darhol qaytadi.
+ *  TASK 8 (perf): sql.raw interpolatsiya O'RNI parametrlangan sql`` shablon —
+ *  payload JSON'idagi qo'shtirnoq/SQL metasizmlari endi xavfsiz. */
 export async function queueBlock(tx: Tx) {
   const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
-  await db.execute(
-    sql.raw(
-      `INSERT INTO ${QUEUE} (id, kind, ref_id, payload, created_at) VALUES ('${id}', '${tx.kind}', '${String(tx.refId).replace(/'/g, "")}', '${JSON.stringify(tx.payload ?? {}).replace(/'/g, "''")}', NOW(3))`,
-    ),
-  );
+  const payload = JSON.stringify(tx.payload ?? {});
+  await db.execute(sql`
+    INSERT INTO ${sql.raw(QUEUE)} (id, kind, ref_id, payload, created_at)
+    VALUES (${id}, ${tx.kind}, ${tx.refId}, ${payload}, NOW(3))
+  `);
 }
 
-/** Navbatni ledger'ga muhrlash (health / bootstrap 'seal' chaqiruvlarida). */
+/** Navbatni ledger'ga muhrlash (faqat cron/queue job — public health bundan tashqari).
+ *  TASK 8: DELETE ham parametrlangan (inArray) — ID ro'yxati interpolatsiya qilinmaydi. */
 export async function flushBlockQueue(limit = 200) {
   const rows = rowsOf(
-    await db.execute(sql.raw(`SELECT id, kind, ref_id, payload FROM ${QUEUE} ORDER BY created_at LIMIT ${limit}`)),
+    await db.execute(sql`SELECT id, kind, ref_id, payload FROM ${sql.raw(QUEUE)} ORDER BY created_at LIMIT ${limit}`),
   ) as { id: string; kind: string; ref_id: string; payload: string | object }[];
   if (!rows.length) return { sealed: 0 };
   const sealed = await sealBatch(
@@ -173,8 +176,9 @@ export async function flushBlockQueue(limit = 200) {
       payload: typeof r.payload === "string" ? (JSON.parse(r.payload || "{}") as Record<string, unknown>) : ((r.payload ?? {}) as Record<string, unknown>),
     })),
   );
-  const ids = rows.map((r) => `'${r.id}'`).join(",");
-  await db.execute(sql.raw(`DELETE FROM ${QUEUE} WHERE id IN (${ids})`)).catch(() => undefined);
+  for (const r of rows) {
+    await db.execute(sql`DELETE FROM ${sql.raw(QUEUE)} WHERE id = ${r.id}`).catch(() => undefined);
+  }
   return { sealed: sealed.count };
 }
 
