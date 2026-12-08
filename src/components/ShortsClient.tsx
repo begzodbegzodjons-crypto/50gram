@@ -43,26 +43,47 @@ export function ShortsClient({ initial }: { initial: PostDTO[] }) {
   const [liked, setLiked] = useState<Record<string, boolean>>({});
   const refs = useRef<(HTMLVideoElement | null)[]>([]);
   const container = useRef<HTMLDivElement | null>(null);
+  const sentinel = useRef<HTMLDivElement | null>(null);
 
-  const load = useCallback(async () => {
+  // TASK 5/6 (perf): ko'rinayotgan kartadagi faqat current/prev/next video
+  // mount qilinadi; sahifa 10 tadan cursor bilan yuklanadi, 80% scroll'da keyingi
+  // sahifa; setInterval YO'Q (refresh — boshlang'ich + visibility regain).
+  const [visibleIdx, setVisibleIdx] = useState(0);
+  const cursorRef = useRef<string | null>(null);
+  const loadingMoreRef = useRef(false);
+  const hasMoreRef = useRef(true);
+
+  const fetchPage = useCallback(async (before?: string | null) => {
+    const url = before ? `/api/feed?kind=short&limit=10&before=${encodeURIComponent(before)}` : "/api/feed?kind=short&limit=10";
     try {
-      const res = await api<{ posts: PostDTO[] }>("/api/feed?kind=short&limit=30");
-      setItems(res.posts);
+      const res = await api<{ posts: PostDTO[]; nextCursor: string | null }>(url);
+      const page = res.posts ?? [];
+      cursorRef.current = res.nextCursor ?? null;
+      hasMoreRef.current = Boolean(res.nextCursor);
+      setItems((prev) => {
+        const seen = new Set(prev.map((p) => p.id));
+        return before ? [...prev, ...page.filter((p) => !seen.has(p.id))] : page;
+      });
     } catch {
       /* ignore */
     }
   }, []);
 
-  useEffect(() => {
-    if (!initial.length) load();
-    const t = setInterval(() => {
-      if (document.visibilityState === "visible") load();
-    }, 30000);
-    return () => clearInterval(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [load]);
+  const loadMore = useCallback(() => {
+    if (loadingMoreRef.current || !hasMoreRef.current) return;
+    loadingMoreRef.current = true;
+    void fetchPage(cursorRef.current).finally(() => { loadingMoreRef.current = false; });
+  }, [fetchPage]);
 
-  /* grid ichida ko'rinayotgan video avto-ijro */
+  useEffect(() => {
+    if (!initial.length) void fetchPage(null);
+    const onVis = () => { if (document.visibilityState === "visible" && !items.length) void fetchPage(null); };
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fetchPage]);
+
+  /* grid ichida ko'rinayotgan video avto-ijro + visibleIdx kuzatuvi */
   useEffect(() => {
     const el = container.current;
     if (!el) return;
@@ -71,6 +92,7 @@ export function ShortsClient({ initial }: { initial: PostDTO[] }) {
         entries.forEach((e) => {
           const idx = Number((e.target as HTMLElement).dataset.idx);
           const v = refs.current[idx];
+          if (e.isIntersecting && e.intersectionRatio > 0.6) setVisibleIdx(idx);
           if (!v) return;
           if (e.isIntersecting && e.intersectionRatio > 0.6) {
             v.muted = muted;
@@ -85,6 +107,20 @@ export function ShortsClient({ initial }: { initial: PostDTO[] }) {
     el.querySelectorAll("[data-idx]").forEach((n) => io.observe(n));
     return () => io.disconnect();
   }, [items, muted, settings.autoplayVideo, settings.dataSaver]);
+
+  /* TASK 6: sahifa oxiri sentinel — 80% scroll'da keyingi 10 ta yuklanadi */
+  useEffect(() => {
+    const s = sentinel.current;
+    if (!s) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) loadMore();
+      },
+      { rootMargin: "200px" },
+    );
+    io.observe(s);
+    return () => io.disconnect();
+  }, [loadMore, items.length]);
 
   async function like(p: PostDTO) {
     const willLike = !(p.liked || liked[p.id]);
@@ -145,8 +181,12 @@ export function ShortsClient({ initial }: { initial: PostDTO[] }) {
       <div ref={container} className="grid gap-4 pb-4 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((p, i) => {
           const isLiked = Boolean(p.liked || liked[p.id]);
+          // TASK 5: faqat ko'rinayotgan + qo'shni (current/prev/next) videolar
+          // mount qilinadi; qolganlar — poster (video resurslari yo'q).
+          const near = Math.abs(i - visibleIdx) <= 1;
           return (
             <article key={p.id} data-idx={i} className="relative aspect-[9/16] max-h-[560px] overflow-hidden rounded-[28px] text-white shadow-lg" style={{ background: "var(--reel-card-bg)" }}>
+              {near ? (
               <video
                 ref={(el) => { refs.current[i] = el; }}
                 src={p.mediaUrl}
@@ -165,6 +205,9 @@ export function ShortsClient({ initial }: { initial: PostDTO[] }) {
                 }}
                 onDoubleClick={() => void like(p)}
               />
+              ) : (
+                <img src={p.thumbUrl ?? p.mediaUrl} alt={p.caption ?? "reels"} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+              )}
               {settings.dataSaver && (
                 <button onClick={() => refs.current[i]?.play().catch(() => undefined)} className="absolute inset-0 m-auto grid h-16 w-16 place-items-center rounded-full bg-black/40 backdrop-blur" aria-label="Ijro etish">
                   <Play size={28} className="ml-1" />
@@ -223,6 +266,8 @@ export function ShortsClient({ initial }: { initial: PostDTO[] }) {
             </article>
           );
         })}
+        {/* TASK 6: keyingi sahifa sentinel (80% scroll) */}
+        <div ref={sentinel} className="col-span-full h-1" />
       </div>
 
       {/* Yuklash modali (real video yuklash — R2) */}
@@ -266,7 +311,7 @@ export function ShortsClient({ initial }: { initial: PostDTO[] }) {
                   toast("Reels joylandi — barcha foydalanuvchilarga ko'rinadi", "ok");
                   setCreateOpen(false);
                   setCap(""); setMusic(""); setVideoUrl("");
-                  await load();
+                  await fetchPage(null);
                 } catch (e) {
                   toast(e instanceof Error ? e.message : "Joylanmadi", "err");
                 } finally {

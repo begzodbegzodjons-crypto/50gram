@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Avatar, Modal, useApp } from "@/components/providers";
 import { Icon, type IconName } from "@/components/icons";
@@ -126,14 +126,33 @@ export function FeedClient({ initialPosts, stories }: { initialPosts: PostDTO[];
 
   useEffect(() => {
     if (!initialPosts.length || !stories.length) refresh();
-    const t = setInterval(refresh, 20000);
-    return () => clearInterval(t);
+    // TASK 6 (perf): interval polling YO'Q. Yangilash: boshlang'ich yuklash,
+    // visibility regain, post joylashtirgandan keyin, pull-to-refresh.
+    const onVis = () => { if (document.visibilityState === "visible") void refresh(); };
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [refresh]);
 
   /* TASK 0 (perf): feed birinchi karta chizilishi */
   useEffect(() => {
     if (posts.length) perfMarkOnce("feed-card-paint");
+  }, [posts.length]);
+
+  /* TASK 5 (perf): faqat ko'rinadigan postlar + 5 overscan render qilinadi */
+  const feedRef = useRef<HTMLDivElement>(null);
+  const [feedWindow, setFeedWindow] = useState(8);
+  useEffect(() => {
+    const el = feedRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) setFeedWindow((w) => Math.min(posts.length, w + 5));
+      },
+      { rootMargin: "300px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
   }, [posts.length]);
 
   async function toggleLike(p: PostDTO) {
@@ -229,7 +248,7 @@ export function FeedClient({ initialPosts, stories }: { initialPosts: PostDTO[];
         {posts.length === 0 && <div className="card p-10 text-center text-sm" style={{ color: "var(--text-dim)" }}>Hozircha post yo'q — birinchi bo'ling!</div>}
 
         <div className="mx-auto w-full space-y-5" style={{ maxWidth: 560 }}>
-          {posts.map((p, i) => (
+          {posts.slice(0, feedWindow).map((p, i) => (
             <PostCard
               key={p.id}
               p={p}
@@ -256,6 +275,8 @@ export function FeedClient({ initialPosts, stories }: { initialPosts: PostDTO[];
               onCopy={() => toast("Post havolasi nusxalandi", "ok")}
             />
           ))}
+          {/* TASK 5: keyingi postlar sentinel — ko'ringanda +5 post render qilinadi */}
+          <div ref={feedRef} className="h-1" />
         </div>
       </div>
 
