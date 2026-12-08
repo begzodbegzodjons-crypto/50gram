@@ -8,15 +8,17 @@ import { isBlockedBetween } from "@/lib/blocks";
 import { invalidate, invalidateChatCache, serializeMessages } from "@/lib/dto";
 import { enqueueJob } from "@/lib/jobs";
 import { fanoutLater } from "@/lib/realtime-server";
-import { createPerf, logRequestDone, timed } from "@/lib/observability";
+import { applyPerfDebugHeaders, createPerf, logRequestDone, timed } from "@/lib/observability";
 import { rateLimit, rateLimitedResponse } from "@/lib/ratelimit";
 import { apiErrorByCode } from "@/lib/api-error";
 
-function perfRes(perf: ReturnType<typeof createPerf>, res: Response): Response {
+function perfRes(perf: ReturnType<typeof createPerf>, req: Request, res: Response): Response {
   logRequestDone(perf, res.status);
   const h = new Headers(res.headers);
   h.set("x-request-id", perf.requestId);
-  return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
+  const res2 = new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
+  // TASK 11: PERF_DEBUG=1 + owner kaliti — x-perf-* sarlavhalari
+  return applyPerfDebugHeaders(res2, perf, req);
 }
 
 export const dynamic = "force-dynamic";
@@ -59,7 +61,7 @@ export async function GET(req: Request, ctx: Ctx) {
     .from(chatMembers)
     .where(eq(chatMembers.chatId, chatId));
 
-  return perfRes(perf, Response.json({
+  return perfRes(perf, req, Response.json({
     messages: list,
     chat: chat ? { id: chat.id, type: chat.type, title: chat.title, about: chat.about, membersCount: chat.membersCount } : null,
     typing: typing.some((t) => t.userId !== user.id && t.typingUntil && t.typingUntil.getTime() > Date.now()),
@@ -163,7 +165,7 @@ export async function POST(req: Request, ctx: Ctx) {
       .limit(1);
     if (existing[0]) {
       const [dto] = await serializeMessages(existing, user.id);
-      return perfRes(perf, Response.json({ message: dto, deduplicated: true, sealed: "queued" }));
+      return perfRes(perf, req, Response.json({ message: dto, deduplicated: true, sealed: "queued" }));
     }
   }
 
@@ -228,7 +230,7 @@ export async function POST(req: Request, ctx: Ctx) {
   invalidateChatCache([user.id], chatId);
   invalidate("chats:");
   // Javobda qayta o'qish YO'Q (mijozda optimistic message bor, polling yangilaydi) — 2-3 so'rov tejaldi
-  return perfRes(perf, Response.json({
+  return perfRes(perf, req, Response.json({
     message: {
       id: msgId,
       chatId,

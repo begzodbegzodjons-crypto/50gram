@@ -1,14 +1,16 @@
 import { requireUser } from "@/lib/auth";
 import { mediaKey, mediaUrlFor, R2_LIMITS, r2Config, r2GetStream, r2Head, r2List, r2Put, r2SignedGet, r2SignedPut } from "@/lib/r2";
-import { createPerf, logRequestDone, timed } from "@/lib/observability";
+import { applyPerfDebugHeaders, createPerf, logRequestDone, timed } from "@/lib/observability";
 import { rateLimit, rateLimitedResponse } from "@/lib/ratelimit";
 import { apiErrorByCode } from "@/lib/api-error";
 
-function perfRes(perf: ReturnType<typeof createPerf>, res: Response): Response {
+function perfRes(perf: ReturnType<typeof createPerf>, req: Request, res: Response): Response {
   logRequestDone(perf, res.status);
   const h = new Headers(res.headers);
   h.set("x-request-id", perf.requestId);
-  return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
+  const res2 = new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
+  // TASK 11: PERF_DEBUG=1 + owner kaliti — x-perf-* sarlavhalari
+  return applyPerfDebugHeaders(res2, perf, req);
 }
 
 export const dynamic = "force-dynamic";
@@ -52,7 +54,7 @@ export async function GET(req: Request) {
 
   const prefix = url.searchParams.get("prefix") ?? `media/${me.id}/`;
   const list = await timed(perf, "r2.list", () => r2List(prefix, 100));
-  return perfRes(perf, Response.json({
+  return perfRes(perf, req, Response.json({
     bucket: cfg.bucket,
     prefix,
     count: list.count,

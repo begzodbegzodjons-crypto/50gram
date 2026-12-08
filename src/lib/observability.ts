@@ -71,6 +71,30 @@ export function logRequestDone(perf: PerfMark, status: number) {
   );
 }
 
+/** Eng sekin qadam nomi (x-perf-slowest-step uchun). */
+function slowestStep(perf: PerfMark): { name: string; ms: number } | null {
+  let best: { name: string; ms: number } | null = null;
+  for (const m of perf.marks) if (!best || m.ms > best.ms) best = m;
+  return best;
+}
+
+/**
+ * TASK 11 (perf): PERF_DEBUG=1 va owner kaliti to'g'ri bo'lsa — javobga
+ * `x-perf-total-ms` va `x-perf-slowest-step` sarlavhalari qo'shiladi.
+ * Production'da umumiy foydalanuvchiga KO'RSATILMAYDI (owner-gated).
+ */
+export function applyPerfDebugHeaders(res: Response, perf: PerfMark, req: Request): Response {
+  if (process.env.PERF_DEBUG !== "1") return res;
+  const ownerKey = process.env.OWNER_KEY ?? "";
+  const given = req.headers.get("x-owner-key") ?? "";
+  if (!ownerKey || given !== ownerKey) return res;
+  const h = new Headers(res.headers);
+  h.set("x-perf-total-ms", String(Date.now() - perf.startedAt));
+  const slow = slowestStep(perf);
+  if (slow) h.set("x-perf-slowest-step", `${slow.name}:${slow.ms}ms`);
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
+}
+
 /**
  * Route handler'ni perf bilan o'raydi: kirishda createPerf, chiqishda
  * logRequestDone + `x-request-id` sarlavhasi, xatoda warn log + qayta otish.

@@ -5,14 +5,16 @@ import { requireUser } from "@/lib/auth";
 import { fetchChats, invalidate, memo } from "@/lib/dto";
 import { ensureChatExists } from "@/lib/chats";
 import { suggestedUsers } from "@/lib/suggestions";
-import { createPerf, logRequestDone, timed } from "@/lib/observability";
+import { applyPerfDebugHeaders, createPerf, logRequestDone, timed } from "@/lib/observability";
 import { apiErrorByCode } from "@/lib/api-error";
 
-function perfRes(perf: ReturnType<typeof createPerf>, res: Response): Response {
+function perfRes(perf: ReturnType<typeof createPerf>, req: Request, res: Response): Response {
   logRequestDone(perf, res.status);
   const h = new Headers(res.headers);
   h.set("x-request-id", perf.requestId);
-  return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
+  const res2 = new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
+  // TASK 11: PERF_DEBUG=1 + owner kaliti — x-perf-* sarlavhalari
+  return applyPerfDebugHeaders(res2, perf, req);
 }
 
 export const dynamic = "force-dynamic";
@@ -73,7 +75,7 @@ export async function GET(req: Request) {
 
   const unreadTotal = list.reduce((a, c) => a + c.unread, 0);
   const nextCursor = list.length === pageLimit ? (list[list.length - 1]?.lastMessageAt ?? null) : null;
-  return perfRes(perf, Response.json({ chats: list, suggestions, unreadTotal, nextCursor }));
+  return perfRes(perf, req, Response.json({ chats: list, suggestions, unreadTotal, nextCursor }));
   } catch (e) { logRequestDone(perf, 500); throw e; }
 }
 

@@ -4,13 +4,15 @@ import { posts, users } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { fetchPosts, fetchPostsCursor, invalidate, memo } from "@/lib/dto";
 import { buildLenta } from "@/lib/lenta";
-import { createPerf, logRequestDone, timed } from "@/lib/observability";
+import { applyPerfDebugHeaders, createPerf, logRequestDone, timed } from "@/lib/observability";
 
-function perfRes(perf: ReturnType<typeof createPerf>, res: Response): Response {
+function perfRes(perf: ReturnType<typeof createPerf>, req: Request, res: Response): Response {
   logRequestDone(perf, res.status);
   const h = new Headers(res.headers);
   h.set("x-request-id", perf.requestId);
-  return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
+  const res2 = new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
+  // TASK 11: PERF_DEBUG=1 + owner kaliti — x-perf-* sarlavhalari
+  return applyPerfDebugHeaders(res2, perf, req);
 }
 
 export const dynamic = "force-dynamic";
@@ -25,7 +27,7 @@ export async function GET(req: Request) {
   // LENTA: butun ilova bo'ylab yagona taymlayn (e'lon, maqola, rasm + story + yangi avatar)
   if (kindParam === "lenta") {
     const items = await timed(perf, "db.lenta", () => buildLenta(user.id, Number(url.searchParams.get("limit") ?? 30)));
-    return perfRes(perf, Response.json({ kind: "lenta", items }));
+    return perfRes(perf, req, Response.json({ kind: "lenta", items }));
   }
 
   const kind = kindParam as "feed" | "short" | "story";
@@ -45,7 +47,7 @@ export async function GET(req: Request) {
   // TASK 5: cursor paginatsiya (before=) — offset param qo'llab-quvvatlanadi (moslik)
   const before = url.searchParams.get("before") ?? undefined;
   const list = await timed(perf, "db.feed", () => fetchPostsCursor(user.id, kind, { before, limit, authorId }));
-  return perfRes(perf, Response.json({ posts: list.posts, kind, nextCursor: list.nextCursor }));
+  return perfRes(perf, req, Response.json({ posts: list.posts, kind, nextCursor: list.nextCursor }));
   } catch (e) { logRequestDone(perf, 500); throw e; }
 }
 
