@@ -17,6 +17,24 @@ function perfRes(perf: ReturnType<typeof createPerf>, res: Response): Response {
 
 export const dynamic = "force-dynamic";
 
+type SuggRow = Awaited<ReturnType<typeof suggestedUsers>>[number];
+
+function mapSuggestion(s: SuggRow, isFollowing: boolean, hasChat: boolean) {
+  return {
+    id: s.id,
+    username: s.username,
+    name: s.name,
+    avatarUrl: s.avatarUrl,
+    verified: s.verified,
+    premium: s.premium,
+    status: s.status,
+    bio: s.bio,
+    city: s.city,
+    isFollowing,
+    hasChat,
+  };
+}
+
 export async function GET(req: Request) {
   const perf = createPerf(req);
   try {
@@ -25,40 +43,37 @@ export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const q = searchParams.get("q")?.trim();
   const before = searchParams.get("before") ?? undefined;
+  const includeSuggestions = searchParams.get("includeSuggestions") === "1";
   const pageLimit = Math.min(Math.max(Number(searchParams.get("limit") ?? 100), 1), 200);
-  const list = await timed(perf, "db.chats", () => memo(`chats:${user.id}:${before ?? ""}:${pageLimit}`, 2_000, () => fetchChats(user.id, { before, limit: pageLimit })));
+  // TASK 2 (perf): route darajasidagi ikkinchi memo OLIB TASHLANDI —
+  // fetchChats() ichida 2s isolate kesh bor edi, bu yerda yana 2s edi (double memo).
+  const list = await timed(perf, "db.chats", () => fetchChats(user.id, { before, limit: pageLimit }));
 
-  const suggestions = await timed(perf, "db.suggestions", () =>
-    memo(`suggestions:${user.id}`, 60_000, () => suggestedUsers({ userId: user.id, limit: 12 })));
-
-  const followRows = await timed(perf, "db.social", () => db.select().from(follows).where(eq(follows.followerId, user.id)));
-  const following = new Set(followRows.map((f) => f.followingId));
-  const memberRows = await db.select().from(chatMembers).where(eq(chatMembers.userId, user.id));
-  const myChatIds = memberRows.map((m) => m.chatId);
-  const peerRows = myChatIds.length
-    ? await db.select({ chatId: chatMembers.chatId, userId: chatMembers.userId }).from(chatMembers).where(inArray(chatMembers.chatId, myChatIds))
-    : [];
-  const talked = new Set(peerRows.filter((p) => p.userId !== user.id).map((p) => p.userId));
-
-  const filtered = suggestions
-    .filter((s) => (q ? s.username.includes(q.toLowerCase()) || s.name.toLowerCase().includes(q.toLowerCase()) : true))
-    .map((s) => ({
-      id: s.id,
-      username: s.username,
-      name: s.name,
-      avatarUrl: s.avatarUrl,
-      verified: s.verified,
-      premium: s.premium,
-      status: s.status,
-      bio: s.bio,
-      city: s.city,
-      isFollowing: following.has(s.id),
-      hasChat: talked.has(s.id),
-    }));
+  // TASK 2 (perf): takliflar FAQAT kerak bo'lganda hisoblanadi:
+  //   • chat ro'yxati bo'sh (yangi foydalanuvchi);
+  //   • ?includeSuggestions=1 (UI so'raganida);
+  //   • q bor (qidiruv rejimi).
+  // Default /api/chats?limit=100 — 3 ta ortiqcha so'rov (suggestions + follows + members) YO'Q.
+  const needSuggestions = Boolean(q) || includeSuggestions || list.length === 0;
+  let suggestions: ReturnType<typeof mapSuggestion>[] = [];
+  if (needSuggestions) {
+    const suggRows = await timed(perf, "db.suggestions", () =>
+      memo(`suggestions:${user.id}`, 60_000, () => suggestedUsers({ userId: user.id, limit: 12 })));
+    const followRows = await timed(perf, "db.social", () => db.select().from(follows).where(eq(follows.followerId, user.id)));
+    const following = new Set(followRows.map((f) => f.followingId));
+    const memberRows = await db.select({ chatId: chatMembers.chatId, userId: chatMembers.userId }).from(chatMembers).where(eq(chatMembers.userId, user.id));
+    const peerRows = memberRows.length
+      ? await db.select({ chatId: chatMembers.chatId, userId: chatMembers.userId }).from(chatMembers).where(inArray(chatMembers.chatId, memberRows.map((m) => m.chatId)))
+      : [];
+    const talked = new Set(peerRows.filter((p) => p.userId !== user.id).map((p) => p.userId));
+    suggestions = suggRows
+      .filter((s) => (q ? s.username.includes(q.toLowerCase()) || s.name.toLowerCase().includes(q.toLowerCase()) : true))
+      .map((s) => mapSuggestion(s, following.has(s.id), talked.has(s.id)));
+  }
 
   const unreadTotal = list.reduce((a, c) => a + c.unread, 0);
   const nextCursor = list.length === pageLimit ? (list[list.length - 1]?.lastMessageAt ?? null) : null;
-  return perfRes(perf, Response.json({ chats: list, suggestions: filtered, unreadTotal, nextCursor }));
+  return perfRes(perf, Response.json({ chats: list, suggestions, unreadTotal, nextCursor }));
   } catch (e) { logRequestDone(perf, 500); throw e; }
 }
 

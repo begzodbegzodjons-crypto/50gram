@@ -159,12 +159,32 @@ export async function fetchChats(userId: string, opts: { before?: string; limit?
   return memo(`chats:${userId}:${opts.before ?? ""}:${opts.limit ?? 100}`, ttl, () => fetchChatsRaw(userId, opts));
 }
 
+function rowsOf(raw: unknown): Record<string, unknown>[] {
+  const x = raw as unknown;
+  if (Array.isArray(x)) {
+    if (Array.isArray((x as unknown[])[0])) return (x as unknown as unknown[][])[0] as Record<string, unknown>[];
+    return x as Record<string, unknown>[];
+  }
+  return (((x as { rows?: unknown[] })?.rows ?? []) as Record<string, unknown>[]);
+}
+
+/**
+ * TASK 2 (perf): chat ro'yxati — MAKSIMUM 5 DB so'rov:
+ *   1) mening memberships (1)
+ *   2) ko'rinadigan chat qatorlari (1)
+ *   3) a'zolar — FAQAT ko'rinadigan chatlar, guruh/kanal uchun window fn bilan
+ *      birinchi 3 a'zo (direct'da peer baribir qamrab olinadi) (1)
+ *   4) oxirgi xabar mualliflari — denormalizatsiyalangan lastMessageId orqali (1)
+ *   5) unread — FAQAT ko'rinadigan chatlar (1)
+ * To'liq a'zo ro'yxati faqat chat info sahifasida (action: "members") yuklanadi.
+ */
 async function fetchChatsRaw(userId: string, opts: { before?: string; limit?: number } = {}): Promise<ChatDTO[]> {
   const limit = Math.min(Math.max(opts.limit ?? 100, 1), 200);
   const memberships = await db.select().from(chatMembers).where(eq(chatMembers.userId, userId));
   if (!memberships.length) return [];
-  const chatIds = memberships.map((m) => m.chatId);
-  const chatConds = [inArray(chats.id, chatIds)];
+  const membershipByChatId = new Map(memberships.map((m) => [m.chatId, m]));
+
+  const chatConds = [inArray(chats.id, memberships.map((m) => m.chatId))];
   if (opts.before) chatConds.push(sql`${chats.lastMessageAt} < ${new Date(opts.before)}`);
   const chatRows = await db
     .select()
@@ -172,12 +192,23 @@ async function fetchChatsRaw(userId: string, opts: { before?: string; limit?: nu
     .where(and(...chatConds))
     .orderBy(desc(chats.lastMessageAt))
     .limit(limit);
+  const visibleChatIds = chatRows.map((c) => c.id);
+  if (!visibleChatIds.length) return [];
 
-  const memberRows = await db
-    .select({ m: chatMembers, u: users })
-    .from(chatMembers)
-    .innerJoin(users, eq(users.id, chatMembers.userId))
-    .where(inArray(chatMembers.chatId, chatIds));
+  // A'zolar: faqat ko'rinadigan chatlar, guruh/kanal uchun har biridan birinchi 3 a'zo.
+  const memberRows = rowsOf(
+    await db.execute(sql`
+      select chat_id, user_id, username, name, avatar_url, verified, premium, status
+      from (
+        select cm.chat_id, cm.user_id, u.username, u.name, u.avatar_url, u.verified, u.premium, u.status,
+               row_number() over (partition by cm.chat_id order by cm.joined_at, cm.id) as rn
+        from ng_chat_members cm
+        join users u on u.id = cm.user_id
+        where cm.chat_id in (${sql.join(visibleChatIds.map((id) => sql`${id}`), sql`, `)})
+      ) t
+      where rn <= 3
+    `),
+  ) as { chat_id: string; user_id: string; username: string; name: string; avatar_url: string | null; verified: number | boolean; premium: number | boolean; status: string }[];
 
   // TASK 6: oxirgi xabar chats.last_message_id/preview da denormalizatsiya qilingan —
   // 300 xabar olish o'rniga senderlar bitta inArray so'rovi bilan olinadi.
@@ -202,13 +233,14 @@ async function fetchChatsRaw(userId: string, opts: { before?: string; limit?: nu
     }
   }
 
+  // Unread — FAQAT ko'rinadigan chatlar uchun (barcha chatlar emas).
   const unreadRows = await db
     .select({ chatId: messages.chatId, c: sql<number>`count(*)` })
     .from(messages)
     .innerJoin(chatMembers, and(eq(chatMembers.chatId, messages.chatId), eq(chatMembers.userId, userId)))
     .where(
       and(
-        inArray(messages.chatId, chatIds),
+        inArray(messages.chatId, visibleChatIds),
         sql`${messages.senderId} <> ${userId}`,
         sql`${messages.createdAt} > coalesce(${chatMembers.lastReadAt}, ${chatMembers.joinedAt})`,
       ),
@@ -241,9 +273,30 @@ async function fetchChatsRaw(userId: string, opts: { before?: string; limit?: nu
     } as MessageDTO);
   }
 
+  // A'zolarni chat bo'yicha guruhlash (har chat uchun ko'pi bilan 3 qator kelgan)
+  const membersByChat = new Map<string, UserLite[]>();
+  for (const r of memberRows) {
+    const lite: UserLite = {
+      id: r.user_id,
+      username: r.username,
+      name: r.name,
+      avatarUrl: r.avatar_url,
+      verified: Boolean(r.verified),
+      premium: Boolean(r.premium),
+      status: r.status,
+    };
+    const arr = membersByChat.get(r.chat_id) ?? [];
+    arr.push(lite);
+    membersByChat.set(r.chat_id, arr);
+  }
+
   return chatRows.map((chat) => {
-    const members = memberRows.filter((r) => r.m.chatId === chat.id).map((r) => userLite(r.u));
-    const peer = members.find((m) => m.id !== userId) ?? null;
+    const all = membersByChat.get(chat.id) ?? [];
+    // TASK 2: direct — faqat peer; group/channel — birinchi 3 a'zo
+    // (membersCount chat qatoridan keladi; to'liq ro'yxat info sahifasida).
+    const members = chat.type === "direct" ? all.filter((m) => m.id !== userId) : all.slice(0, 3);
+    const peer = chat.type === "direct" ? (members[0] ?? null) : null;
+    const membership = membershipByChatId.get(chat.id);
     const now = Date.now();
     return {
       id: chat.id,
@@ -257,8 +310,8 @@ async function fetchChatsRaw(userId: string, opts: { before?: string; limit?: nu
       peer,
       lastMessage: lastMap.get(chat.id) ?? null,
       unread: unreadMap.get(chat.id) ?? 0,
-      pinned: memberships.find((m) => m.chatId === chat.id)?.pinned ?? false,
-      muted: memberships.find((m) => m.chatId === chat.id)?.muted ?? false,
+      pinned: membership?.pinned ?? false,
+      muted: membership?.muted ?? false,
       typing: false,
       lastMessageAt: chat.lastMessageAt?.toISOString() ?? null,
       lastActiveAgo: now,
