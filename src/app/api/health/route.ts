@@ -26,9 +26,7 @@ type Detail = Record<string, number | string | boolean | null>;
 
 function workerBindings(): Record<string, unknown> | null {
   try {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const env = (getCloudflareContext() as unknown as { env?: Record<string, unknown> } | null)?.env;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return (env as any) ?? null;
   } catch {
     return null;
