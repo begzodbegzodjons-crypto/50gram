@@ -491,27 +491,36 @@ const seedPause = () => new Promise((r) => setTimeout(r, 400));
 const SEED_STALE_MS = 180_000;
 
 async function claimSeed(): Promise<boolean> {
-  // Atomar claim: mukammal yoki eskirgan holatda jarayonaga o'tkazamiz
-  await db
-    .insert(seedState)
-    .values({ id: 1, status: "jarayonda", updatedAt: new Date() })
-    .onDuplicateKeyUpdate({
-      set: {
-        status: sql`if(status = 'mukammal' or updated_at < now(3) - interval 180 second, 'jarayonda', status)`,
-        updatedAt: sql`if(status = 'mukammal' or updated_at < now(3) - interval 180 second, now(3), updated_at)`,
-      },
-    });
-  const rows = await db.select().from(seedState).where(eq(seedState.id, 1)).limit(1);
-  const state = rows[0];
-  if (!state) return true;
-  if (state.status !== "jarayonda") return false; // mukammal — boshqa holat
-  const age = Date.now() - new Date(state.updatedAt).getTime();
-  if (age > SEED_STALE_MS) return false; // boshqa isolate yangi olgan — biz shu payt yozganmiz deb xato qilamiz
-  return true; // biz claim qildik (yangi jarayonda)
+  // Seed to'liq IDEMPOTENT — lock faqat optimizatsiya (dublikat xavfsizligi uchun emas).
+  // Shuning uchun soddalashtirilgan holat tekshiruvi kifoya.
+  try {
+    const rows = await db.select().from(seedState).where(eq(seedState.id, 1)).limit(1);
+    const state = rows[0];
+    if (state?.status === "mukammal") {
+      // Marker jadvalni ham tekshirish — agar qismiy bo'lsa baribir davom etamiz
+      const marker = await db
+        .select({ id: chats.id })
+        .from(chats)
+        .where(and(eq(chats.kind, "guruh"), eq(chats.title, "50gram jamoasi")))
+        .limit(1);
+      return marker.length === 0;
+    }
+    if (!state) {
+      await db.insert(seedState).values({ id: 1, status: "jarayonda", updatedAt: new Date() });
+      return true;
+    }
+    return true; // jarayonda — lekin idempotent seed xavfsiz davom etadi
+  } catch {
+    return true; // holat aniqlanmasa — baribir urinamiz (idempotent)
+  }
 }
 
 async function finishSeed(): Promise<void> {
-  await db.update(seedState).set({ status: "mukammal", updatedAt: new Date() }).where(eq(seedState.id, 1));
+  try {
+    await db.update(seedState).set({ status: "mukammal", updatedAt: new Date() }).where(eq(seedState.id, 1));
+  } catch {
+    // mukammal belgilanmasa ham keyingi urinish davom etadi
+  }
 }
 
 const DEMO_PASSWORD_HASH =
@@ -883,6 +892,24 @@ let lastSeedAt: string | null = null;
 
 export function getSeedDiagnostics(): { lastError: string | null; lastAt: string | null } {
   return { lastError: lastSeedError, lastAt: lastSeedAt };
+}
+
+/** CI seed: xatoda throw qiladi (deploy workflow tekshiradi). */
+export async function runSeedOnce(): Promise<void> {
+  let lastErr: unknown;
+  for (let attempt = 1; attempt <= 10; attempt++) {
+    try {
+      await seedDatabaseAttempt(attempt);
+      return;
+    } catch (error) {
+      lastErr = error;
+      const transient = isTransientSeedError(error);
+      console.error(`50gram CI seed urinish ${attempt}/10 (transient=${transient}):`, String((error as Error)?.message ?? error).slice(0, 300));
+      if (!transient || attempt === 10) break;
+      await new Promise((r) => setTimeout(r, Math.min(2000 * attempt, 15000)));
+    }
+  }
+  throw lastErr;
 }
 
 /** Seed: tranzient TiDB xatolarida qayta urinish (idempotent yozuvlar tufayli xavfsiz). */
