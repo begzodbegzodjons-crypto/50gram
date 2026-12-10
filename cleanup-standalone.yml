@@ -21,11 +21,10 @@ jobs:
           AUTH=(-H "Authorization: Bearer $CF_API_TOKEN" -H "Content-Type: application/json")
           jqq() { node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{const j=JSON.parse(d);console.log(eval(process.argv[1])??'')}catch(e){console.log('')}})" "$1"; }
 
-          echo "== Worker scripts (yangi 50gram himoyalangan) =="
+          echo "== Worker scripts (barchasi, eski DO'lar bilan) =="
           SCRIPTS=$(curl -fsS --max-time 30 "${AUTH[@]}" "$API/accounts/$CF_ACCOUNT_ID/workers/scripts" | jqq "j.result.map(s=>s.id).join(' ')")
           echo "  topildi: $SCRIPTS"
           for S in $SCRIPTS; do
-            if [ "$S" = "50gram" ]; then echo "  SKIP (yangi app): $S"; continue; fi
             echo "  delete worker: $S"
             curl -sS --max-time 30 "${AUTH[@]}" -XDELETE "$API/accounts/$CF_ACCOUNT_ID/workers/scripts/$S" | jqq "j.success" ; echo
           done
