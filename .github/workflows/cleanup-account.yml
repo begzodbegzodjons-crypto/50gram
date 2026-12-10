@@ -36,6 +36,13 @@ jobs:
             curl -sS --max-time 30 "${AUTH[@]}" -XDELETE "$API/accounts/$CF_ACCOUNT_ID/queues/$Q" | jqq "j.success"; echo
           done
 
+          echo "== Worker custom domains (stale yozuvlar) =="
+          DOMAINS=$(curl -fsS --max-time 30 "${AUTH[@]}" "$API/accounts/$CF_ACCOUNT_ID/workers/domains" | jqq "j.result.map(d=>d.id).join(' ')")
+          for D in $DOMAINS; do
+            echo "  delete custom domain: $D"
+            curl -sS --max-time 30 "${AUTH[@]}" -XDELETE "$API/accounts/$CF_ACCOUNT_ID/workers/domains/$D" | jqq "j.success"; echo
+          done
+
           echo "== Worker scripts (barchasi, eski DO'lar bilan) =="
           SCRIPTS=$(curl -fsS --max-time 30 "${AUTH[@]}" "$API/accounts/$CF_ACCOUNT_ID/workers/scripts" | jqq "j.result.map(s=>s.id).join(' ')")
           echo "  topildi: $SCRIPTS"

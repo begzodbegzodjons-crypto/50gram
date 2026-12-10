@@ -20,6 +20,7 @@ jobs:
           API="https://api.cloudflare.com/client/v4"
           AUTH=(-H "Authorization: Bearer $CF_API_TOKEN" -H "Content-Type: application/json")
           jqq() { node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{const j=JSON.parse(d);console.log(eval(process.argv[1])??'')}catch(e){console.log('')}})" "$1"; }
+          jqq_out() { node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{const j=JSON.parse(d);console.log((j.result||[]).map(o=>o.key).join(' '))}catch(e){console.log('')}})"; }
 
           echo "== Queues (worker consumer'lari avval uziladi) =="
           QUEUES=$(curl -fsS --max-time 30 "${AUTH[@]}" "$API/accounts/$CF_ACCOUNT_ID/queues" | jqq "j.result.map(q=>q.queue_id).join(' ')")
@@ -33,6 +34,13 @@ jobs:
             done
             echo "  queue o'chiriladi: $Q"
             curl -sS --max-time 30 "${AUTH[@]}" -XDELETE "$API/accounts/$CF_ACCOUNT_ID/queues/$Q" | jqq "j.success"; echo
+          done
+
+          echo "== Worker custom domains (stale yozuvlar) =="
+          DOMAINS=$(curl -fsS --max-time 30 "${AUTH[@]}" "$API/accounts/$CF_ACCOUNT_ID/workers/domains" | jqq "j.result.map(d=>d.id).join(' ')")
+          for D in $DOMAINS; do
+            echo "  delete custom domain: $D"
+            curl -sS --max-time 30 "${AUTH[@]}" -XDELETE "$API/accounts/$CF_ACCOUNT_ID/workers/domains/$D" | jqq "j.success"; echo
           done
 
           echo "== Worker scripts (barchasi, eski DO'lar bilan) =="
