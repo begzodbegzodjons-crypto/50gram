@@ -3,6 +3,7 @@ import { users } from "@/db/schema";
 import { eq, sql } from "drizzle-orm";
 import { ensureSeed } from "@/db/seed";
 import { verifyPassword, getSessionUser } from "@/lib/auth";
+import { getSeedDiagnostics } from "@/db/seed";
 
 export const dynamic = "force-dynamic";
 
@@ -63,8 +64,9 @@ export async function GET() {
   });
 
   const okCount = steps.filter((s) => s.ok).length;
+  const seedDiag = getSeedDiagnostics();
   return Response.json(
-    { allOk: okCount === steps.length, steps },
+    { allOk: okCount === steps.length, seed: seedDiag, steps },
     { headers: { "Cache-Control": "no-store" } },
   );
 }

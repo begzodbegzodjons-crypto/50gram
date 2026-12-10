@@ -856,6 +856,14 @@ async function seedDatabaseAttempt(attempt: number): Promise<void> {
 
 let seedPromise: Promise<void> | null = null;
 
+/** Diagnostika: oxirgi seed xatosi (debug route o'qiydi). */
+let lastSeedError: string | null = null;
+let lastSeedAt: string | null = null;
+
+export function getSeedDiagnostics(): { lastError: string | null; lastAt: string | null } {
+  return { lastError: lastSeedError, lastAt: lastSeedAt };
+}
+
 /** Seed: tranzient TiDB xatolarida qayta urinish (idempotent yozuvlar tufayli xavfsiz). */
 export function ensureSeed(): Promise<void> {
   if (!seedPromise) {
@@ -864,9 +872,13 @@ export function ensureSeed(): Promise<void> {
       for (let attempt = 1; attempt <= 5; attempt++) {
         try {
           await seedDatabaseAttempt(attempt);
+          lastSeedError = null;
+          lastSeedAt = new Date().toISOString();
           return;
         } catch (error) {
           lastErr = error;
+          lastSeedError = String((error as Error)?.message ?? error).slice(0, 400);
+          lastSeedAt = new Date().toISOString();
           const transient = isTransientSeedError(error);
           console.error(
             `50gram seed urinish ${attempt}/5 xatosi (transient=${transient}):`,
