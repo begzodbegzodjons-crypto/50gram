@@ -249,3 +249,10 @@ export type Message = typeof messages.$inferSelect;
 export type Reaction = typeof reactions.$inferSelect;
 export type Call = typeof calls.$inferSelect;
 export type LiveStream = typeof liveStreams.$inferSelect;
+
+/** Seed jarayoni lock holati (HTTP drayverda get_lock ishlamaydi — sessiyalar izolyatsiya qilingan). */
+export const seedState = mysqlTable("seed_state", {
+  id: int("id").primaryKey(),
+  status: varchar("status", { length: 16 }).default("jarayonda").notNull(), // jarayonda | mukammal
+  updatedAt: datetime("updated_at", { fsp: 3 }).$defaultFn(() => new Date()).notNull(),
+});

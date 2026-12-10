@@ -10,6 +10,7 @@ import {
   liveViewers,
   messages,
   reactions,
+  seedState,
   userSettings,
   users,
 } from "./schema";
@@ -468,18 +469,45 @@ function isTransientSeedError(e: unknown): boolean {
   return /429|5\d\d|9\d\d\d|Too many|Throttl|fetch failed|timeout|ETIMEDOUT|ECONNRESET/i.test(msg);
 }
 
-/** Barcha seed yozuvlari IDEMPOTENT (dublikat yaratmaydi) — shuning uchun
- *  butun seedni qayta urinish xavfsiz. */
 /**
- * Demo parol xeshi — BUILD vaqtida oldindan hisoblangan (parol: "50gram").
- * Workers BEPUL reja CPU limiti (10ms) uchun seed vaqtida 8 ta pbkdf2
- * hisoblashdan saqlaydi (har biri ~4.7ms bo'lardi).
+ * Seed lock: get_lock HTTP drayverda ishlamaydi (har so'rov alohida sessiya —
+ * lock osilib qoladi). O'rniga seed_state jadvali atomar "claim" mexanizmi:
+ *   • mukammal → seed tugagan, hech narsa qilmaymiz
+ *   • jarayonda + yangi (<90s) → boshqa isolate seedlayapti, kutamiz
+ *   • jarayonda + eski (≥90s) yoki yo'q → o'zimiz olishamiz
  */
+const SEED_STALE_MS = 90_000;
+
+async function claimSeed(): Promise<boolean> {
+  // Atomar claim: mukammal yoki eskirgan holatda jarayonaga o'tkazamiz
+  await db
+    .insert(seedState)
+    .values({ id: 1, status: "jarayonda", updatedAt: new Date() })
+    .onDuplicateKeyUpdate({
+      set: {
+        status: sql`if(status = 'mukammal' or updated_at < now(3) - interval 90 second, 'jarayonda', status)`,
+        updatedAt: sql`if(status = 'mukammal' or updated_at < now(3) - interval 90 second, now(3), updated_at)`,
+      },
+    });
+  const rows = await db.select().from(seedState).where(eq(seedState.id, 1)).limit(1);
+  const state = rows[0];
+  if (!state) return true;
+  if (state.status !== "jarayonda") return false; // mukammal — boshqa holat
+  const age = Date.now() - new Date(state.updatedAt).getTime();
+  if (age > SEED_STALE_MS) return false; // boshqa isolate yangi olgan — biz shu payt yozganmiz deb xato qilamiz
+  return true; // biz claim qildik (yangi jarayonda)
+}
+
+async function finishSeed(): Promise<void> {
+  await db.update(seedState).set({ status: "mukammal", updatedAt: new Date() }).where(eq(seedState.id, 1));
+}
+
 const DEMO_PASSWORD_HASH =
   "pbkdf2$35000$70c9200891a574626f59621c66382e7c$d13f3ac3de2958d0628a5ee7bb86e485f6893a0a599e42acd29ea73632afbf76";
 
 async function seedDatabaseAttempt(attempt: number): Promise<void> {
-  await db.execute(sql`select get_lock('50gram_seed', 30)`);
+  const claimed = await claimSeed();
+  if (!claimed) return;
   try {
     const existing = await db.select({ id: users.id }).from(users).limit(1);
     const marker = existing.length
@@ -490,7 +518,10 @@ async function seedDatabaseAttempt(attempt: number): Promise<void> {
           .limit(1)
       : [];
     // To'liq seedlangan (marker = oxirgi qadamning natijasi) — hech narsa qilmaymiz
-    if (existing.length > 0 && marker.length > 0) return;
+    if (existing.length > 0 && marker.length > 0) {
+      await finishSeed();
+      return;
+    }
     if (existing.length > 0) {
       console.error("50gram seed: qismiy holat aniqlandi — idempotent to'ldirish davom etadi");
     }
@@ -815,8 +846,11 @@ async function seedDatabaseAttempt(attempt: number): Promise<void> {
         .values({ userId: serviceId, contactId: ismoilId, createdAt: minutesAgo(4000) })
         .onDuplicateKeyUpdate({ set: { userId: sql`user_id` } });
     }
-  } finally {
-    await db.execute(sql`select release_lock('50gram_seed')`);
+
+    await finishSeed();
+  } catch (error) {
+    // seed qisman to'xtadi — status 'jarayonda' qoladi (90s dan keyin qayta claim mumkin)
+    throw error;
   }
 }
 
