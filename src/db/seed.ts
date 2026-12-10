@@ -452,6 +452,7 @@ async function insertMessages(chatId: number, seeds: MessageSeed[], userIds: Map
         createdAt: minutesAgo(message.minutesAgo),
       })),
     );
+    await seedPause();
   if (!needIds) return [];
   const inserted = await db
     .select({ id: messages.id })
@@ -463,11 +464,22 @@ async function insertMessages(chatId: number, seeds: MessageSeed[], userIds: Map
 
 /**
  * Tranzient xatolar (TiDB throttling 429, 5xx, tarmoq) — seed uchun qayta urinish mumkin.
+ * Drizzle xatoni o'raydi (DrizzleQueryError) — asl sabab `cause` zanjirida bo'ladi.
  */
 function isTransientSeedError(e: unknown): boolean {
-  const msg = String((e as Error)?.message ?? e);
-  return /429|5\d\d|9\d\d\d|Too many|Throttl|fetch failed|timeout|ETIMEDOUT|ECONNRESET/i.test(msg);
+  const parts: string[] = [];
+  let cur: unknown = e;
+  for (let depth = 0; cur && depth < 5; depth++) {
+    const err = cur as Error;
+    parts.push(String(err.message ?? cur));
+    cur = err.cause;
+  }
+  const msg = parts.join(" | ");
+  return /429|9\d\d\d|Too many|Throttl|fetch failed|timeout|ETIMEDOUT|ECONNRESET|network/i.test(msg);
 }
+
+/** Seed yozuvlari orasida kichik pauza — TiDB Serverless bepul reja rate limitiga yordam. */
+const seedPause = () => new Promise((r) => setTimeout(r, 120));
 
 /**
  * Seed lock: get_lock HTTP drayverda ishlamaydi (har so'rov alohida sessiya —
@@ -538,6 +550,7 @@ async function seedDatabaseAttempt(attempt: number): Promise<void> {
         })),
       )
       .onDuplicateKeyUpdate({ set: { username: sql`username` } });
+    await seedPause();
 
     // Id'lar bazadan o'qiladi (MySQL RETURNING yo'q)
     const allUsers = await db.select({ id: users.id, username: users.username }).from(users);
@@ -554,6 +567,7 @@ async function seedDatabaseAttempt(attempt: number): Promise<void> {
         })),
       )
       .onDuplicateKeyUpdate({ set: { userId: sql`user_id` } });
+    await seedPause();
 
     const serviceId = userIds.get("xodim")!;
 
@@ -578,6 +592,7 @@ async function seedDatabaseAttempt(attempt: number): Promise<void> {
         .insert(chatMembers)
         .values({ chatId: savedId, userId: user.id, role: "egasi" })
         .onDuplicateKeyUpdate({ set: { chatId: sql`chat_id` } });
+      await seedPause();
       if (user.username === "ismoil") {
         await insertMessages(
           savedId,
@@ -661,6 +676,7 @@ async function seedDatabaseAttempt(attempt: number): Promise<void> {
           }),
         )
         .onDuplicateKeyUpdate({ set: { chatId: sql`chat_id` } });
+      await seedPause();
 
       if (seed.key === "jigarbandlar" && messageIds.length > 6) {
         await db
@@ -699,6 +715,7 @@ async function seedDatabaseAttempt(attempt: number): Promise<void> {
           ]);
         }
       }
+      await seedPause();
     }
 
     // Qo'ng'iroqlar tarixi
@@ -744,6 +761,7 @@ async function seedDatabaseAttempt(attempt: number): Promise<void> {
           })),
         )
         .onDuplicateKeyUpdate({ set: { callId: sql`call_id` } });
+      await seedPause();
     }
 
     // Jonli efirlar
@@ -818,7 +836,9 @@ async function seedDatabaseAttempt(attempt: number): Promise<void> {
           .insert(liveViewers)
           .values({ streamId, userId: userIds.get(viewer)!, joinedAt: minutesAgo(20) })
           .onDuplicateKeyUpdate({ set: { streamId: sql`stream_id` } });
+        await seedPause();
       }
+      await seedPause();
     }
 
     // Kontaktlar (unique kalitlar — idempotent)
@@ -828,6 +848,7 @@ async function seedDatabaseAttempt(attempt: number): Promise<void> {
         .insert(contacts)
         .values({ userId: ismoilId, contactId: userIds.get(username)!, createdAt: minutesAgo(4000) })
         .onDuplicateKeyUpdate({ set: { userId: sql`user_id` } });
+      await seedPause();
     }
     await db
       .insert(contacts)
@@ -869,7 +890,7 @@ export function ensureSeed(): Promise<void> {
   if (!seedPromise) {
     seedPromise = (async () => {
       let lastErr: unknown;
-      for (let attempt = 1; attempt <= 5; attempt++) {
+      for (let attempt = 1; attempt <= 8; attempt++) {
         try {
           await seedDatabaseAttempt(attempt);
           lastSeedError = null;
@@ -881,11 +902,11 @@ export function ensureSeed(): Promise<void> {
           lastSeedAt = new Date().toISOString();
           const transient = isTransientSeedError(error);
           console.error(
-            `50gram seed urinish ${attempt}/5 xatosi (transient=${transient}):`,
+            `50gram seed urinish ${attempt}/8 xatosi (transient=${transient}):`,
             String((error as Error)?.message ?? error).slice(0, 200),
           );
-          if (!transient || attempt === 5) break;
-          await new Promise((r) => setTimeout(r, 800 * attempt));
+          if (!transient || attempt === 8) break;
+          await new Promise((r) => setTimeout(r, 1500 * attempt));
         }
       }
       throw lastErr;
