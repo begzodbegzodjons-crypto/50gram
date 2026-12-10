@@ -25,19 +25,7 @@ const client = connect({ url: dsn });
 
 const wipe = process.argv.includes("--wipe");
 
-const tables = [
-  "contacts",
-  "live_viewers",
-  "live_streams",
-  "call_participants",
-  "calls",
-  "reactions",
-  "messages",
-  "chat_members",
-  "chats",
-  "user_settings",
-  "users",
-];
+// Eski jadvallar ro'yxati kerak emas: --wipe dinamik topib o'chiradi
 
 async function exec(sql) {
   const res = await client.execute(sql);
@@ -45,13 +33,18 @@ async function exec(sql) {
 }
 
 if (wipe) {
-  console.log("WIPE: FK tekshiruvi o'chiriladi va barcha jadvallar o'chiriladi...");
+  // Dinamik: bazadagi BARCHA jadvallarni topib o'chiradi (eski ilova qoldiqlari bilan birga)
+  const existingRows = await exec("show tables");
+  const existing = Array.isArray(existingRows)
+    ? existingRows.map((row) => String(Object.values(row)[0]))
+    : [];
+  console.log(`WIPE: ${existing.length} ta jadval topildi, o'chiriladi...`);
   await exec("SET FOREIGN_KEY_CHECKS = 0");
-  for (const table of tables) {
+  for (const table of existing) {
     await exec(`DROP TABLE IF EXISTS \`${table}\``);
+    console.log("  dropped:", table);
   }
   await exec("SET FOREIGN_KEY_CHECKS = 1");
-  console.log("Barcha jadvallar o'chirildi.");
 }
 
 const ddl = readFileSync(join(here, "..", "docs", "tidb-schema.sql"), "utf8");
