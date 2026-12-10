@@ -1,4 +1,4 @@
-import { sql } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import { db } from "./index";
 import {
   callParticipants,
@@ -426,6 +426,13 @@ const chatSeeds: ChatSeed[] = [
 
 async function insertMessages(chatId: number, seeds: MessageSeed[], userIds: Map<string, number>) {
   if (seeds.length === 0) return [] as number[];
+  // Idempotent: chatda xabar bo'lsa — qayta kiritmaymiz, mavjud id'larni qaytaramiz
+  const existingRows = await db
+    .select({ id: messages.id })
+    .from(messages)
+    .where(eq(messages.chatId, chatId))
+    .orderBy(asc(messages.id));
+  if (existingRows.length > 0) return existingRows.map((row) => row.id);
   const ids: number[] = [];
   for (const message of seeds) {
     const id = await insertReturningId(messages, {
@@ -446,6 +453,16 @@ async function insertMessages(chatId: number, seeds: MessageSeed[], userIds: Map
 }
 
 /**
+ * Tranzient xatolar (TiDB throttling 429, 5xx, tarmoq) — seed uchun qayta urinish mumkin.
+ */
+function isTransientSeedError(e: unknown): boolean {
+  const msg = String((e as Error)?.message ?? e);
+  return /429|5\d\d|9\d\d\d|Too many|Throttl|fetch failed|timeout|ETIMEDOUT|ECONNRESET/i.test(msg);
+}
+
+/** Barcha seed yozuvlari IDEMPOTENT (dublikat yaratmaydi) — shuning uchun
+ *  butun seedni qayta urinish xavfsiz. */
+/**
  * Demo parol xeshi — BUILD vaqtida oldindan hisoblangan (parol: "50gram").
  * Workers BEPUL reja CPU limiti (10ms) uchun seed vaqtida 8 ta pbkdf2
  * hisoblashdan saqlaydi (har biri ~4.7ms bo'lardi).
@@ -453,12 +470,22 @@ async function insertMessages(chatId: number, seeds: MessageSeed[], userIds: Map
 const DEMO_PASSWORD_HASH =
   "pbkdf2$35000$70c9200891a574626f59621c66382e7c$d13f3ac3de2958d0628a5ee7bb86e485f6893a0a599e42acd29ea73632afbf76";
 
-async function seedDatabase(): Promise<void> {
-  // MySQL GET_LOCK — pg_advisory_lock o'rniga (TiDB mos)
+async function seedDatabaseAttempt(attempt: number): Promise<void> {
   await db.execute(sql`select get_lock('50gram_seed', 30)`);
   try {
     const existing = await db.select({ id: users.id }).from(users).limit(1);
-    if (existing.length > 0) return;
+    const marker = existing.length
+      ? await db
+          .select({ id: chats.id })
+          .from(chats)
+          .where(and(eq(chats.kind, "guruh"), eq(chats.title, "50gram jamoasi")))
+          .limit(1)
+      : [];
+    // To'liq seedlangan (marker = oxirgi qadamning natijasi) — hech narsa qilmaymiz
+    if (existing.length > 0 && marker.length > 0) return;
+    if (existing.length > 0) {
+      console.error("50gram seed: qismiy holat aniqlandi — idempotent to'ldirish davom etadi");
+    }
 
     for (const user of userSeeds) {
       await db
@@ -490,17 +517,27 @@ async function seedDatabase(): Promise<void> {
 
     const serviceId = userIds.get("xodim")!;
 
-    // Saqlangan xabarlar
+    // Saqlangan xabarlar (har bir foydalanuvchi uchun — idempotent)
     for (const user of allUsers) {
-      const savedId = await insertReturningId(chats, {
-        kind: "saqlangan",
-        title: "Saqlangan xabarlar",
-        description: "Faqat siz ko'radigan shaxsiy xotira.",
-        emoji: "🔖",
-        avatarColor: user.username === "ismoil" ? "#3b9bff" : "#8b5cf6",
-        ownerId: user.id,
-      });
-      await db.insert(chatMembers).values({ chatId: savedId, userId: user.id, role: "egasi" });
+      const savedExisting = await db
+        .select({ id: chats.id })
+        .from(chats)
+        .where(and(eq(chats.kind, "saqlangan"), eq(chats.ownerId, user.id)))
+        .limit(1);
+      const savedId = savedExisting[0]
+        ? savedExisting[0].id
+        : await insertReturningId(chats, {
+            kind: "saqlangan",
+            title: "Saqlangan xabarlar",
+            description: "Faqat siz ko'radigan shaxsiy xotira.",
+            emoji: "🔖",
+            avatarColor: user.username === "ismoil" ? "#3b9bff" : "#8b5cf6",
+            ownerId: user.id,
+          });
+      await db
+        .insert(chatMembers)
+        .values({ chatId: savedId, userId: user.id, role: "egasi" })
+        .onDuplicateKeyUpdate({ set: { chatId: sql`chat_id` } });
       if (user.username === "ismoil") {
         await insertMessages(
           savedId,
@@ -515,20 +552,28 @@ async function seedDatabase(): Promise<void> {
 
     for (const seed of chatSeeds) {
       const ownerId = userIds.get(seed.owner)!;
-      const chatId = await insertReturningId(chats, {
-        kind: seed.kind,
-        title: seed.title,
-        username: seed.username ?? null,
-        description: seed.description ?? "",
-        emoji: seed.emoji,
-        avatarColor: seed.avatarColor,
-        verified: seed.verified ?? false,
-        ownerId,
-        folder: seed.folder ?? "asosiy",
-        isLive: seed.key === "jamoa",
-        liveTitle: seed.key === "jamoa" ? "50gram 1.0 taqdimoti" : null,
-        createdAt: minutesAgo(60 * 24 * 20),
-      });
+      // Chatni kind+title bo'yicha topish — qismiy seed'dan keyin dublikat yaratmaydi
+      const chatExisting = await db
+        .select({ id: chats.id })
+        .from(chats)
+        .where(and(eq(chats.kind, seed.kind), eq(chats.title, seed.title)))
+        .limit(1);
+      const chatId = chatExisting[0]
+        ? chatExisting[0].id
+        : await insertReturningId(chats, {
+            kind: seed.kind,
+            title: seed.title,
+            username: seed.username ?? null,
+            description: seed.description ?? "",
+            emoji: seed.emoji,
+            avatarColor: seed.avatarColor,
+            verified: seed.verified ?? false,
+            ownerId,
+            folder: seed.folder ?? "asosiy",
+            isLive: seed.key === "jamoa",
+            liveTitle: seed.key === "jamoa" ? "50gram 1.0 taqdimoti" : null,
+            createdAt: minutesAgo(60 * 24 * 20),
+          });
 
       const memberRows = [
         ...seed.members.map((member) => ({
@@ -559,41 +604,56 @@ async function seedDatabase(): Promise<void> {
           isMe && seed.messages.length > 0
             ? minutesAgo(Math.max(0, seed.messages[readIndex].minutesAgo - 1))
             : new Date();
-        await db.insert(chatMembers).values({
-          chatId,
-          userId: member.userId,
-          role: member.role,
-          pinned: member.pinned,
-          muted: member.muted,
-          lastReadAt: readAt,
-          joinedAt: minutesAgo(60 * 24 * 19),
-        });
+        await db
+          .insert(chatMembers)
+          .values({
+            chatId,
+            userId: member.userId,
+            role: member.role,
+            pinned: member.pinned,
+            muted: member.muted,
+            lastReadAt: readAt,
+            joinedAt: minutesAgo(60 * 24 * 19),
+          })
+          .onDuplicateKeyUpdate({ set: { chatId: sql`chat_id` } });
       }
 
       if (seed.key === "jigarbandlar" && messageIds.length > 6) {
-        await db.insert(reactions).values([
-          { messageId: messageIds[5], userId: userIds.get("sardor")!, emoji: "🔥" },
-          { messageId: messageIds[5], userId: userIds.get("dilnoza")!, emoji: "❤️" },
-          { messageId: messageIds[1], userId: userIds.get("nodira")!, emoji: "👍" },
-        ]);
+        await db
+          .insert(reactions)
+          .values([
+            { messageId: messageIds[5], userId: userIds.get("sardor")!, emoji: "🔥" },
+            { messageId: messageIds[5], userId: userIds.get("dilnoza")!, emoji: "❤️" },
+            { messageId: messageIds[1], userId: userIds.get("nodira")!, emoji: "👍" },
+          ])
+          .onDuplicateKeyUpdate({ set: { emoji: sql`emoji` } });
       }
       if (seed.key === "jamoa" && messageIds.length > 0) {
-        await db.insert(reactions).values([{ messageId: messageIds[0], userId: userIds.get("nodira")!, emoji: "🔥" }]);
+        await db
+          .insert(reactions)
+          .values([{ messageId: messageIds[0], userId: userIds.get("nodira")!, emoji: "🔥" }])
+          .onDuplicateKeyUpdate({ set: { emoji: sql`emoji` } });
       }
       if (seed.key === "nodira" && messageIds.length > 1) {
-        await db.insert(reactions).values([{ messageId: messageIds[1], userId: userIds.get("ismoil")!, emoji: "❤️" }]);
+        await db
+          .insert(reactions)
+          .values([{ messageId: messageIds[1], userId: userIds.get("ismoil")!, emoji: "❤️" }])
+          .onDuplicateKeyUpdate({ set: { emoji: sql`emoji` } });
       }
       if (seed.key === "sardor") {
-        await db.insert(calls).values([
-          {
-            chatId,
-            initiatorId: userIds.get("sardor")!,
-            kind: "video",
-            status: "o_tkazildi",
-            duration: 0,
-            startedAt: minutesAgo(60 * 30),
-          },
-        ]);
+        const callExisting = await db.select({ id: calls.id }).from(calls).where(eq(calls.chatId, chatId)).limit(1);
+        if (!callExisting[0]) {
+          await db.insert(calls).values([
+            {
+              chatId,
+              initiatorId: userIds.get("sardor")!,
+              kind: "video",
+              status: "o_tkazildi",
+              duration: 0,
+              startedAt: minutesAgo(60 * 30),
+            },
+          ]);
+        }
       }
     }
 
@@ -614,25 +674,32 @@ async function seedDatabase(): Promise<void> {
     for (const call of callSeeds) {
       const chatId = chatByTitle.get(call.title);
       if (!chatId) continue;
-      const callId = await insertReturningId(calls, {
-        chatId,
-        initiatorId: userIds.get(call.initiator)!,
-        kind: call.kind,
-        status: call.status,
-        duration: call.duration,
-        startedAt: minutesAgo(call.minutes),
-        answeredAt: call.status === "tugadi" ? minutesAgo(call.minutes) : null,
-        endedAt: minutesAgo(call.minutes - Math.ceil(call.duration / 60)),
-      });
+      const callExisting = await db.select({ id: calls.id }).from(calls).where(eq(calls.chatId, chatId)).limit(1);
+      let callId = callExisting[0]?.id;
+      if (!callId) {
+        callId = await insertReturningId(calls, {
+          chatId,
+          initiatorId: userIds.get(call.initiator)!,
+          kind: call.kind,
+          status: call.status,
+          duration: call.duration,
+          startedAt: minutesAgo(call.minutes),
+          answeredAt: call.status === "tugadi" ? minutesAgo(call.minutes) : null,
+          endedAt: minutesAgo(call.minutes - Math.ceil(call.duration / 60)),
+        });
+      }
       const callMemberIds = [...new Set([userIds.get(call.initiator)!, userIds.get("ismoil")!])];
-      await db.insert(callParticipants).values(
-        callMemberIds.map((memberId) => ({
-          callId,
-          userId: memberId,
-          status: "chiqdi",
-          joinedAt: minutesAgo(call.minutes),
-        })),
-      );
+      await db
+        .insert(callParticipants)
+        .values(
+          callMemberIds.map((memberId) => ({
+            callId,
+            userId: memberId,
+            status: "chiqdi",
+            joinedAt: minutesAgo(call.minutes),
+          })),
+        )
+        .onDuplicateKeyUpdate({ set: { callId: sql`call_id` } });
     }
 
     // Jonli efirlar
@@ -683,18 +750,25 @@ async function seedDatabase(): Promise<void> {
 
     for (const stream of streamSeeds) {
       if (!stream.chatId) continue;
-      const streamId = await insertReturningId(liveStreams, {
-        slug: stream.slug,
-        chatId: stream.chatId,
-        hostId: stream.hostId,
-        title: stream.title,
-        description: stream.description,
-        coverUrl: stream.coverUrl,
-        status: stream.status,
-        peakViewers: stream.peakViewers,
-        startedAt: stream.startedAt,
-        endedAt: stream.endedAt ?? null,
-      });
+      const streamExisting = await db
+        .select({ id: liveStreams.id })
+        .from(liveStreams)
+        .where(eq(liveStreams.slug, stream.slug))
+        .limit(1);
+      const streamId = streamExisting[0]
+        ? streamExisting[0].id
+        : await insertReturningId(liveStreams, {
+            slug: stream.slug,
+            chatId: stream.chatId,
+            hostId: stream.hostId,
+            title: stream.title,
+            description: stream.description,
+            coverUrl: stream.coverUrl,
+            status: stream.status,
+            peakViewers: stream.peakViewers,
+            startedAt: stream.startedAt,
+            endedAt: stream.endedAt ?? null,
+          });
       for (const viewer of stream.viewers) {
         await db
           .insert(liveViewers)
@@ -703,13 +777,22 @@ async function seedDatabase(): Promise<void> {
       }
     }
 
-    // Kontaktlar
+    // Kontaktlar (unique kalitlar — idempotent)
     const ismoilId = userIds.get("ismoil")!;
     for (const username of ["behruz", "nodira", "sardor", "dilnoza", "jasur", "kamola"]) {
-      await db.insert(contacts).values({ userId: ismoilId, contactId: userIds.get(username)!, createdAt: minutesAgo(4000) });
+      await db
+        .insert(contacts)
+        .values({ userId: ismoilId, contactId: userIds.get(username)!, createdAt: minutesAgo(4000) })
+        .onDuplicateKeyUpdate({ set: { userId: sql`user_id` } });
     }
-    await db.insert(contacts).values({ userId: userIds.get("nodira")!, contactId: ismoilId, createdAt: minutesAgo(4000) });
-    await db.insert(contacts).values({ userId: userIds.get("behruz")!, contactId: ismoilId, createdAt: minutesAgo(4000) });
+    await db
+      .insert(contacts)
+      .values({ userId: userIds.get("nodira")!, contactId: ismoilId, createdAt: minutesAgo(4000) })
+      .onDuplicateKeyUpdate({ set: { userId: sql`user_id` } });
+    await db
+      .insert(contacts)
+      .values({ userId: userIds.get("behruz")!, contactId: ismoilId, createdAt: minutesAgo(4000) })
+      .onDuplicateKeyUpdate({ set: { userId: sql`user_id` } });
 
     // Xizmat hisobi bilan tanishuv suhbati
     const xodimUser = allUsers.find((user) => user.username === "xodim");
@@ -726,11 +809,30 @@ async function seedDatabase(): Promise<void> {
 
 let seedPromise: Promise<void> | null = null;
 
+/** Seed: tranzient TiDB xatolarida qayta urinish (idempotent yozuvlar tufayli xavfsiz). */
 export function ensureSeed(): Promise<void> {
   if (!seedPromise) {
-    seedPromise = seedDatabase().catch((error) => {
+    seedPromise = (async () => {
+      let lastErr: unknown;
+      for (let attempt = 1; attempt <= 5; attempt++) {
+        try {
+          await seedDatabaseAttempt(attempt);
+          return;
+        } catch (error) {
+          lastErr = error;
+          const transient = isTransientSeedError(error);
+          console.error(
+            `50gram seed urinish ${attempt}/5 xatosi (transient=${transient}):`,
+            String((error as Error)?.message ?? error).slice(0, 200),
+          );
+          if (!transient || attempt === 5) break;
+          await new Promise((r) => setTimeout(r, 800 * attempt));
+        }
+      }
+      throw lastErr;
+    })().catch((error) => {
       seedPromise = null;
-      console.error("50gram seed xatosi:", error);
+      console.error("50gram seed yakuniy xato:", String((error as Error)?.message ?? error).slice(0, 300));
     });
   }
   return seedPromise;
