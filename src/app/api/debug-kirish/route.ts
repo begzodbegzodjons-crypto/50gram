@@ -103,7 +103,7 @@ export async function GET() {
       const parts: string[] = [];
       let cur: unknown = e;
       for (let d2 = 0; cur && d2 < 5; d2++) {
-        const err = cur as { message?: string; status?: number; code?: string };
+        const err = cur as { message?: string; status?: number; code?: string; cause?: unknown };
         parts.push(`[${err.status ?? err.code ?? "?"}] ${String(err.message ?? cur).slice(0, 200)}`);
         cur = err.cause;
       }
