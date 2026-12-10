@@ -20,13 +20,29 @@ jobs:
           API="https://api.cloudflare.com/client/v4"
           AUTH=(-H "Authorization: Bearer $CF_API_TOKEN" -H "Content-Type: application/json")
           jqq() { node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{const j=JSON.parse(d);console.log(eval(process.argv[1])??'')}catch(e){console.log('')}})" "$1"; }
+          jqq_out() { node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{const j=JSON.parse(d);console.log((j.result||[]).map(o=>o.key).join(' '))}catch(e){console.log('')}})"; }
+
+          echo "== Queues (worker consumer'lari avval uziladi) =="
+          QUEUES=$(curl -fsS --max-time 30 "${AUTH[@]}" "$API/accounts/$CF_ACCOUNT_ID/queues" | jqq "j.result.map(q=>q.queue_id).join(' ')")
+          for Q in $QUEUES; do
+            echo "  queue: $Q — consumerlar uziladi"
+            curl -sS --max-time 30 "${AUTH[@]}" "$API/accounts/$CF_ACCOUNT_ID/queues/$Q/consumers" | jqq "j.result.map(c=>c.queue_id+'/'+c.consumer_id).join(' ')" > /tmp/consumers
+            for C in $(cat /tmp/consumers); do
+              CID=${C#*/}
+              echo "    consumer: $CID"
+              curl -sS --max-time 30 "${AUTH[@]}" -XDELETE "$API/accounts/$CF_ACCOUNT_ID/queues/$Q/consumers/$CID" | jqq "j.success"; echo
+            done
+            echo "  queue o'chiriladi: $Q"
+            curl -sS --max-time 30 "${AUTH[@]}" -XDELETE "$API/accounts/$CF_ACCOUNT_ID/queues/$Q" | jqq "j.success"; echo
+          done
 
           echo "== Worker scripts (barchasi, eski DO'lar bilan) =="
           SCRIPTS=$(curl -fsS --max-time 30 "${AUTH[@]}" "$API/accounts/$CF_ACCOUNT_ID/workers/scripts" | jqq "j.result.map(s=>s.id).join(' ')")
           echo "  topildi: $SCRIPTS"
           for S in $SCRIPTS; do
             echo "  delete worker: $S"
-            curl -sS --max-time 30 "${AUTH[@]}" -XDELETE "$API/accounts/$CF_ACCOUNT_ID/workers/scripts/$S" | jqq "j.success" ; echo
+            curl -sS --max-time 30 "${AUTH[@]}" -XDELETE "$API/accounts/$CF_ACCOUNT_ID/workers/scripts/$S" > /tmp/delw.json; cat /tmp/delw.json | jqq "j.success" ; echo
+            cat /tmp/delw.json | jqq "JSON.stringify(j.errors || '')"; echo
           done
 
           echo "== Durable Object namespaces =="
@@ -43,11 +59,28 @@ jobs:
             curl -sS --max-time 30 "${AUTH[@]}" -XDELETE "$API/accounts/$CF_ACCOUNT_ID/storage/kv/namespaces/$NS" | jqq "j.success"; echo
           done
 
-          echo "== R2 buckets =="
+          echo "== R2 buckets (obyektlari bilan) =="
           R2_B=$(curl -fsS --max-time 30 "${AUTH[@]}" "$API/accounts/$CF_ACCOUNT_ID/r2/buckets?per_page=100" | jqq "j.result.buckets.map(b=>b.name).join(' ')")
           echo "  topildi: $R2_B"
           for B in $R2_B; do
-            echo "  delete R2 bucket: $B"
+            echo "  R2 bucket: $B — obyektlar bo'shatiladi"
+            CURSOR=""
+            for i in 1 2 3 4 5 6 7 8 9 10; do
+              if [ -n "$CURSOR" ]; then
+                curl -fsS --max-time 60 "${AUTH[@]}" "$API/accounts/$CF_ACCOUNT_ID/r2/buckets/$B/objects?per_page=900&cursor=$CURSOR" > /tmp/objs.json || break
+              else
+                curl -fsS --max-time 60 "${AUTH[@]}" "$API/accounts/$CF_ACCOUNT_ID/r2/buckets/$B/objects?per_page=900" > /tmp/objs.json || break
+              fi
+              KEYS=$(jqq_out < /tmp/objs.json)
+              if [ -n "$KEYS" ]; then
+                echo "    ${i}-part: $(echo $KEYS | wc -w) obyekt o'chiriladi"
+                printf '{"objects":[%s]}' "$(echo $KEYS | sed 's/\([^ ]*\)/{"key":"\1"}/g' | sed 's/ /,/g')" > /tmp/delbody.json
+                curl -sS --max-time 60 "${AUTH[@]}" -XPOST "$API/accounts/$CF_ACCOUNT_ID/r2/buckets/$B/objects/delete" -d @/tmp/delbody.json | jqq "j.success"; echo
+              fi
+              CURSOR=$(node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{const j=JSON.parse(d);console.log(j.result_info?.cursor||'')}catch(e){console.log('')}})" < /tmp/objs.json)
+              [ -z "$CURSOR" ] && break
+            done
+            echo "  bucket o'chiriladi: $B"
             curl -sS --max-time 30 "${AUTH[@]}" -XDELETE "$API/accounts/$CF_ACCOUNT_ID/r2/buckets/$B" | jqq "j.success"; echo
           done
 
