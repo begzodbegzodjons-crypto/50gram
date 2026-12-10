@@ -67,6 +67,27 @@ export async function GET() {
     return rows.map((r) => `${r.id}:${r.status}`).join(",");
   });
 
+  // Burst test: 20 ta ketma-ket so'rov — throttling xususiyatini o'lchash
+  await run("12-burst-20", async () => {
+    let ok = 0;
+    const errors: string[] = [];
+    for (let i = 0; i < 20; i++) {
+      try {
+        await db.execute(sql`select 1`);
+        ok++;
+      } catch (e) {
+        let msg = "";
+        let cur: unknown = e;
+        for (let d2 = 0; cur && d2 < 4; d2++) {
+          msg += " -> " + String((cur as Error)?.message ?? cur).slice(0, 160);
+          cur = (cur as Error)?.cause;
+        }
+        errors.push(msg);
+      }
+    }
+    return `ok=${ok}/20 errors=${JSON.stringify(errors.slice(0, 3))}`;
+  });
+
   const okCount = steps.filter((s) => s.ok).length;
   const seedDiag = getSeedDiagnostics();
   return Response.json(
