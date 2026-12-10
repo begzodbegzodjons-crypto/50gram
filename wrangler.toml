@@ -25,3 +25,11 @@ APP_LOCALE = "uz"
 
 [observability]
 enabled = true
+
+# Statik fayllar (CSS/JS/shriftlar) — OpenNext build natijasidan yuklanadi.
+# Bepul rejadagi Workers Static Assets: so'rovlar Workers limitiga kirmaydi.
+# DIQQAT: [assets] jadvali eng oxirida turishi shart — TOML'da jadvaldan keyingi
+# kalitlar shu jadvalga tegishli bo'lib qoladi.
+[assets]
+directory = ".open-next/assets"
+binding = "ASSETS"
