@@ -2,18 +2,18 @@ import { db } from "@/db";
 import { users } from "@/db/schema";
 import { eq, sql } from "drizzle-orm";
 import { ensureSeed } from "@/db/seed";
-import { verifyPassword } from "@/lib/auth";
+import { verifyPassword, getSessionUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 /** VAQTINCHALIK diagnostika (keyin o'chiriladi). */
 export async function GET() {
-  const steps: Array<{ step: string; ok: boolean; error?: string; data?: unknown }> = [];
+  const steps: Array<{ step: string; ok: boolean; error?: string; data?: string }> = [];
 
   const run = async (name: string, fn: () => Promise<unknown>) => {
     try {
       const data = await fn();
-      steps.push({ step: name, ok: true });
+      steps.push({ step: name, ok: true, data: typeof data === "string" ? data.slice(0, 120) : undefined });
     } catch (e) {
       steps.push({ step: name, ok: false, error: String((e as Error)?.message ?? e).slice(0, 600) });
     }
@@ -34,6 +34,32 @@ export async function GET() {
   await run("7-emoji-full-row", async () => {
     const rows = await db.select().from(users);
     return rows.map((r) => `${r.username}:${r.emoji.length}`).join(",");
+  });
+  await run("8-kirish-exact-select", () =>
+    db
+      .select({
+        id: users.id,
+        username: users.username,
+        name: users.name,
+        emoji: users.emoji,
+        avatarColor: users.avatarColor,
+        bio: users.bio,
+        verified: users.verified,
+      })
+      .from(users),
+  );
+  await run("9-getSessionUser-noDemo", async () => {
+    const u = await getSessionUser({ allowDemo: false });
+    return u ? `user:${u.username}` : "null (cookie yo'q)";
+  });
+  await run("10-getSessionUser-demo", async () => {
+    const u = await getSessionUser();
+    return u ? `user:${u.username}` : "null";
+  });
+  await run("11-seed-state", async () => {
+    const { seedState } = await import("@/db/schema");
+    const rows = await db.select().from(seedState);
+    return rows.map((r) => `${r.id}:${r.status}`).join(",");
   });
 
   const okCount = steps.filter((s) => s.ok).length;
