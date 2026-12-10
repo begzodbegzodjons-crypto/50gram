@@ -24,6 +24,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Drayverni o'rnatish
+        run: npm i @tidbcloud/serverless --no-audit --no-fund --silent
       - name: TiDB sxemani qo'llash
         run: node scripts/tidb-apply.mjs ${{ github.event.inputs.wipe_db == 'true' && '--wipe' || '' }}
         env:
