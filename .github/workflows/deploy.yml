@@ -47,6 +47,29 @@ jobs:
         run: node scripts/use-dialect.mjs mysql && npx opennextjs-cloudflare build
         env:
           AUTH_SECRET: build-vaqtida-kermaydi
+      - name: Custom domain DNS to'qlarini tozalash (A/AAAA/CNAME)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          node --input-type=module -e "
+            const API = 'https://api.cloudflare.com/client/v4';
+            const auth = { Authorization: 'Bearer ' + process.env.CLOUDFLARE_API_TOKEN, 'Content-Type': 'application/json' };
+            const zones = await (await fetch(API + '/zones?name=50gram.uz', { headers: auth })).json();
+            const zoneId = zones.result?.[0]?.id;
+            if (!zoneId) { console.log('zona topilmadi (skip)'); process.exit(0); }
+            for (const host of ['50gram.uz', 'www.50gram.uz']) {
+              const recs = await (await fetch(API + '/zones/' + zoneId + '/dns_records?type=A&name=' + host + '&per_page=100', { headers: auth })).json();
+              for (const type of ['A', 'AAAA', 'CNAME']) {
+                const res = await (await fetch(API + '/zones/' + zoneId + '/dns_records?type=' + type + '&name=' + host + '&per_page=100', { headers: auth })).json();
+                for (const rec of res.result || []) {
+                  const del = await fetch(API + '/zones/' + zoneId + '/dns_records/' + rec.id, { method: 'DELETE', headers: auth });
+                  console.log('  ochirildi:', rec.type, rec.name, '->', del.status);
+                }
+              }
+            }
+            console.log('DNS toza');
+          "
       - name: Wrangler deploy
         run: npx wrangler deploy
         env:
