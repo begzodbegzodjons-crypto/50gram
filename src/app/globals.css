@@ -111,23 +111,17 @@ h1, h2, h3, h4, .font-display {
 .scroll-area::-webkit-scrollbar-track { background: transparent; }
 
 /* ---------- brand ---------- */
+/* 50gram rasmiy logotipi (dumaloq oltin halqa + qalpoqcha) */
 .logo-mark {
-  display: inline-grid;
-  place-items: center;
-  border-radius: 32%;
-  background: linear-gradient(140deg, color-mix(in srgb, var(--accent) 92%, #ffffff) 0%, var(--accent) 45%, var(--accent-2) 100%);
-  color: #fff;
-  box-shadow: 0 10px 30px color-mix(in srgb, var(--accent) 32%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  position: relative;
+  display: inline-block;
+  border-radius: 50%;
+  object-fit: cover;
   flex-shrink: 0;
-}
-.logo-mark::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.18), transparent 55%);
-  pointer-events: none;
+  background: transparent;
+  box-shadow:
+    0 8px 22px color-mix(in srgb, #000 35%, transparent),
+    0 0 0 1px color-mix(in srgb, #fff 12%, transparent);
+  user-select: none;
 }
 .wordmark { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.04em; }
 .wordmark em { font-style: normal; color: var(--accent); }
