@@ -88,6 +88,29 @@ export async function GET() {
     return `ok=${ok}/20 errors=${JSON.stringify(errors.slice(0, 3))}`;
   });
 
+  // Raw drayver testi — aniq xato kodini olish (cause zanjiri bilan)
+  await run("13-raw-claim", async () => {
+    const { pool } = await import("@/db");
+    const raw = pool as unknown as { execute: (q: string, args?: unknown, opts?: { fullResult?: boolean }) => Promise<{ rows: unknown[]; rowsAffected: number | null; lastInsertId: string | null }>; };
+    try {
+      const res = await raw.execute(
+        "insert into seed_state (id, status, updated_at) values (?, ?, ?) on duplicate key update status = if(status = 'mukammal' or updated_at < now(3) - interval 180 second, 'jarayonda', status), updated_at = if(status = 'mukammal' or updated_at < now(3) - interval 180 second, now(3), updated_at)",
+        [1, "jarayonda", new Date()],
+        { fullResult: true },
+      );
+      return `rowsAffected=${res.rowsAffected} lastInsertId=${res.lastInsertId}`;
+    } catch (e) {
+      const parts: string[] = [];
+      let cur: unknown = e;
+      for (let d2 = 0; cur && d2 < 5; d2++) {
+        const err = cur as { message?: string; status?: number; code?: string };
+        parts.push(`[${err.status ?? err.code ?? "?"}] ${String(err.message ?? cur).slice(0, 200)}`);
+        cur = err.cause;
+      }
+      throw new Error(parts.join(" || "));
+    }
+  });
+
   const okCount = steps.filter((s) => s.ok).length;
   const seedDiag = getSeedDiagnostics();
   return Response.json(
