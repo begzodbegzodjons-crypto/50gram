@@ -1,0 +1,105 @@
+name: Cleanup account (one-time wipe)
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  cloudflare:
+    name: Cloudflare resurslarini tozalash
+    runs-on: ubuntu-latest
+    steps:
+      - name: Worker, DO, KV, R2, D1, Pages — barchasini o'chirish
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -u
+          API="https://api.cloudflare.com/client/v4"
+          AUTH=(-H "Authorization: Bearer $CF_API_TOKEN" -H "Content-Type: application/json")
+          jqq() { node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{const j=JSON.parse(d);console.log(eval(process.argv[1])??'')}catch(e){console.log('')}})" "$1"; }
+
+          echo "== Worker scripts (yangi 50gram himoyalangan) =="
+          SCRIPTS=$(curl -fsS --max-time 30 "${AUTH[@]}" "$API/accounts/$CF_ACCOUNT_ID/workers/scripts" | jqq "j.result.map(s=>s.id).join(' ')")
+          echo "  topildi: $SCRIPTS"
+          for S in $SCRIPTS; do
+            if [ "$S" = "50gram" ]; then echo "  SKIP (yangi app): $S"; continue; fi
+            echo "  delete worker: $S"
+            curl -sS --max-time 30 "${AUTH[@]}" -XDELETE "$API/accounts/$CF_ACCOUNT_ID/workers/scripts/$S" | jqq "j.success" ; echo
+          done
+
+          echo "== Durable Object namespaces =="
+          DO_NS=$(curl -fsS --max-time 30 "${AUTH[@]}" "$API/accounts/$CF_ACCOUNT_ID/durable_objects/namespaces" | jqq "j.result.map(n=>n.id).join(' ')")
+          for NS in $DO_NS; do
+            echo "  delete DO namespace: $NS"
+            curl -sS --max-time 30 "${AUTH[@]}" -XDELETE "$API/accounts/$CF_ACCOUNT_ID/durable_objects/namespaces/$NS" | jqq "j.success"; echo
+          done
+
+          echo "== KV namespaces =="
+          KV_NS=$(curl -fsS --max-time 30 "${AUTH[@]}" "$API/accounts/$CF_ACCOUNT_ID/storage/kv/namespaces?per_page=100" | jqq "j.result.map(n=>n.id).join(' ')")
+          for NS in $KV_NS; do
+            echo "  delete KV namespace: $NS"
+            curl -sS --max-time 30 "${AUTH[@]}" -XDELETE "$API/accounts/$CF_ACCOUNT_ID/storage/kv/namespaces/$NS" | jqq "j.success"; echo
+          done
+
+          echo "== R2 buckets =="
+          R2_B=$(curl -fsS --max-time 30 "${AUTH[@]}" "$API/accounts/$CF_ACCOUNT_ID/r2/buckets?per_page=100" | jqq "j.result.buckets.map(b=>b.name).join(' ')")
+          echo "  topildi: $R2_B"
+          for B in $R2_B; do
+            echo "  delete R2 bucket: $B"
+            curl -sS --max-time 30 "${AUTH[@]}" -XDELETE "$API/accounts/$CF_ACCOUNT_ID/r2/buckets/$B" | jqq "j.success"; echo
+          done
+
+          echo "== D1 databases =="
+          D1_B=$(curl -fsS --max-time 30 "${AUTH[@]}" "$API/accounts/$CF_ACCOUNT_ID/d1/database?per_page=100" | jqq "j.result.map(b=>b.database_id).join(' ')")
+          for B in $D1_B; do
+            echo "  delete D1: $B"
+            curl -sS --max-time 30 "${AUTH[@]}" -XDELETE "$API/accounts/$CF_ACCOUNT_ID/d1/database/$B" | jqq "j.success"; echo
+          done
+
+          echo "== Pages projects =="
+          PAGES=$(curl -fsS --max-time 30 "${AUTH[@]}" "$API/accounts/$CF_ACCOUNT_ID/pages/projects" | jqq "j.result.map(b=>b.name).join(' ')")
+          for P in $PAGES; do
+            echo "  delete pages: $P"
+            curl -sS --max-time 30 "${AUTH[@]}" -XDELETE "$API/accounts/$CF_ACCOUNT_ID/pages/projects/$P" | jqq "j.success"; echo
+          done
+
+          echo "== Qoldi tekshiruvi =="
+          curl -fsS --max-time 30 "${AUTH[@]}" "$API/accounts/$CF_ACCOUNT_ID/workers/scripts" | jqq "JSON.stringify(j.result)" ; echo
+
+  tidb:
+    name: TiDB — eski jadvallarni o'chirish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Drop old tables (yangi 50gram jadvallari saqlanadi)
+        env:
+          TIDB_DATABASE_URL: ${{ secrets.TIDB_DATABASE_URL }}
+        run: |
+          mkdir -p /tmp/tidbw && cd /tmp/tidbw
+          npm init -y >/dev/null 2>&1
+          npm i @tidbcloud/serverless --no-audit --no-fund --silent
+          node --input-type=module -e "
+            import { connect } from '@tidbcloud/serverless';
+            const dsn = process.env.TIDB_DATABASE_URL;
+            if (!dsn) { console.error('TIDB_DATABASE_URL yoq'); process.exit(1); }
+            const client = connect({ url: dsn });
+            // Yangi 50gram sxemasi (qo'riqlanadi)
+            const keep = new Set(['contacts','live_viewers','live_streams','call_participants','calls','reactions','messages','chat_members','chats','user_settings','users']);
+            const res = await client.execute('show tables');
+            const existing = Array.isArray(res) ? res.map(r => String(Object.values(r)[0])) : [];
+            const toDrop = existing.filter(t => !keep.has(t));
+            console.log('mavjud:', existing.length, '| ochiriladi:', toDrop.length);
+            await client.execute('SET FOREIGN_KEY_CHECKS = 0');
+            for (const t of toDrop) {
+              await client.execute('DROP TABLE IF EXISTS \`' + t + '\`');
+              console.log('  dropped:', t);
+            }
+            await client.execute('SET FOREIGN_KEY_CHECKS = 1');
+            const after = await client.execute('show tables');
+            console.log('qoldi:', Array.isArray(after) ? after.length : 0, '(yangi 50gram jadvallari)');
+          "

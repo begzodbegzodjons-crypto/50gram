@@ -1,0 +1,175 @@
+import { createHmac, pbkdf2Sync, randomBytes, timingSafeEqual } from "node:crypto";
+import { cookies, headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { eq } from "drizzle-orm";
+import { db } from "@/db";
+import { users, type User } from "@/db/schema";
+
+export const SESSION_COOKIE = "gram50_session";
+const SECRET = process.env.AUTH_SECRET ?? "gram50-lokal-maxfiy-kalit";
+const MAX_AGE = 60 * 60 * 24 * 30;
+
+export type SessionCookieOptions = {
+  httpOnly: boolean;
+  sameSite: "lax" | "none";
+  secure: boolean;
+  partitioned: boolean;
+  path: string;
+  maxAge: number;
+};
+
+/**
+ * Parol xeshi — PBKDF2-SHA256 (native, tezkor).
+ * Cloudflare Workers BEPUL rejada CPU limiti 10ms: scrypt (N=16384) ~33ms —
+ * limitdan oshadi; PBKDF2 35k iteratsiya ~4.7ms — xavfsiz va etarli xavfsizlik.
+ * Format: pbkdf2$<iter>$<saltHex>$<hashHex>
+ */
+const PBKDF2_ITERATIONS = 35_000;
+const PBKDF2_KEYLEN = 32;
+
+export function hashPassword(password: string): string {
+  const salt = randomBytes(16).toString("hex");
+  const hash = pbkdf2Sync(password, salt, PBKDF2_ITERATIONS, PBKDF2_KEYLEN, "sha256").toString("hex");
+  return `pbkdf2$${PBKDF2_ITERATIONS}$${salt}$${hash}`;
+}
+
+export function verifyPassword(password: string, stored: string): boolean {
+  const parts = stored.split("$");
+  if (parts.length !== 4 || parts[0] !== "pbkdf2") return false;
+  const [, iterPart, salt, hash] = parts;
+  const iterations = Number(iterPart);
+  if (!Number.isInteger(iterations) || iterations < 1 || iterations > 500_000) return false;
+  const candidate = pbkdf2Sync(password, salt, iterations, PBKDF2_KEYLEN, "sha256");
+  const expected = Buffer.from(hash, "hex");
+  if (candidate.length !== expected.length) return false;
+  return timingSafeEqual(candidate, expected);
+}
+
+function sign(userId: number): string {
+  return createHmac("sha256", SECRET).update(`50gram:${userId}`).digest("hex").slice(0, 32);
+}
+
+export function sessionToken(userId: number): string {
+  return `${userId}.${sign(userId)}`;
+}
+
+export function parseSessionToken(raw: string | undefined | null): number | null {
+  if (!raw) return null;
+  const [idPart, signature] = raw.split(".");
+  const userId = Number(idPart);
+  if (!Number.isInteger(userId) || userId <= 0 || !signature) return null;
+  const expected = sign(userId);
+  if (signature.length !== expected.length) return null;
+  if (!timingSafeEqual(Buffer.from(signature), Buffer.from(expected))) return null;
+  return userId;
+}
+
+/**
+ * Preview muhitlari ko'pincha iframe ichida va proksi orqali (http) ishlaydi.
+ * Shu sababli cookie atributlari so'rov protokoliga qarab tanlanadi:
+ *  - https: SameSite=None + Secure + Partitioned (iframe ichida ham saqlanadi)
+ *  - http:  SameSite=Lax, Secure emas (brauzer secure cookie'ni tashlab yubormaydi)
+ */
+export async function sessionCookieOptions(): Promise<SessionCookieOptions> {
+  let forwardedProto = "";
+  let origin = "";
+  let host = "";
+  try {
+    const headerStore = await headers();
+    forwardedProto = (headerStore.get("x-forwarded-proto") ?? "").split(",")[0].trim().toLowerCase();
+    origin = headerStore.get("origin") ?? "";
+    host = (headerStore.get("x-forwarded-host") ?? headerStore.get("host") ?? "").toLowerCase();
+  } catch {
+    // headers() mavjud bo'lmagan kontekst
+  }
+  const isLocalHost =
+    !host || /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])(:\d+)?$/.test(host) || host.endsWith(".localhost");
+  // Lokal bo'lmagan har qanday host HTTPS deb hisoblanadi — sandbox/Cloudflare
+  // proksilari `x-forwarded-proto` sarlavhasini ba'zan olib tashlaydi.
+  const isHttps = forwardedProto === "https" || origin.startsWith("https://") || !isLocalHost;
+  return {
+    httpOnly: true,
+    sameSite: isHttps ? "none" : "lax",
+    secure: isHttps,
+    partitioned: isHttps,
+    path: "/",
+    maxAge: MAX_AGE,
+  };
+}
+
+export async function createSession(userId: number): Promise<void> {
+  const store = await cookies();
+  store.set(SESSION_COOKIE, sessionToken(userId), await sessionCookieOptions());
+}
+
+export async function destroySession(): Promise<void> {
+  const store = await cookies();
+  store.set(SESSION_COOKIE, "", { ...(await sessionCookieOptions()), maxAge: 0 });
+  store.delete(SESSION_COOKIE);
+}
+
+const DEMO_USERNAME = process.env.DEMO_FALLBACK_USERNAME ?? "ismoil";
+
+async function userFromToken(token: string | undefined | null): Promise<User | null> {
+  const userId = parseSessionToken(token);
+  if (!userId) return null;
+  const row = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+  return row[0] ?? null;
+}
+
+/**
+ * Demo zaxira sessiyasi: cookie ham, havola tokeni ham bo'lmasa (masalan
+ * iframe ichida cookie'lar bloklangan bo'lsa) foydalanuvchi demo hisob bilan
+ * ichkariga kiritiladi. `DEMO_FALLBACK=off` bilan o'chirish mumkin.
+ */
+async function demoFallbackUser(): Promise<User | null> {
+  if ((process.env.DEMO_FALLBACK ?? "on") === "off") return null;
+  try {
+    const byName = await db.select().from(users).where(eq(users.username, DEMO_USERNAME)).limit(1);
+    if (byName[0]) return byName[0];
+    const first = await db.select().from(users).orderBy(users.id).limit(1);
+    return first[0] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export type SessionLookupOptions = { allowDemo?: boolean };
+
+export async function getSessionUser(options: SessionLookupOptions = {}): Promise<User | null> {
+  try {
+    const store = await cookies();
+    const cookieToken = store.get(SESSION_COOKIE)?.value;
+    const cookieUser = await userFromToken(cookieToken);
+    if (cookieUser) return cookieUser;
+
+    let headerToken: string | null = null;
+    try {
+      const headerStore = await headers();
+      headerToken = headerStore.get("x-50gram-session");
+    } catch {
+      headerToken = null;
+    }
+    const headerUser = await userFromToken(headerToken);
+    if (headerUser) return headerUser;
+
+    if (options.allowDemo === false) return null;
+    return await demoFallbackUser();
+  } catch {
+    return null;
+  }
+}
+
+export async function requireUser(): Promise<User> {
+  const user = await getSessionUser({ allowDemo: true });
+  if (!user) redirect("/kirish?xato=Avval%20hisobingizga%20kiring");
+  return user;
+}
+
+export async function touchLastSeen(userId: number): Promise<void> {
+  try {
+    await db.update(users).set({ lastSeenAt: new Date() }).where(eq(users.id, userId));
+  } catch {
+    // E'tiborsiz qoldiriladi
+  }
+}

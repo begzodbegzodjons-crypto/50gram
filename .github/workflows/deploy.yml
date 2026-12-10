@@ -1,0 +1,82 @@
+name: 50gram Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      wipe_db:
+        description: "Bazani to'liq tozalash (drop all + recreate)"
+        type: boolean
+        required: false
+        default: false
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    name: TiDB sxema
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: TiDB sxemani qo'llash
+        run: node scripts/tidb-apply.mjs ${{ github.event.inputs.wipe_db == 'true' && '--wipe' || '' }}
+        env:
+          TIDB_DATABASE_URL: ${{ secrets.TIDB_DATABASE_URL }}
+
+  deploy:
+    name: Cloudflare Workers
+    needs: migrate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Bog'liqliklarni o'rnatish
+        run: npm ci
+      - name: Production build (Workers)
+        run: node scripts/use-dialect.mjs mysql && npx opennextjs-cloudflare build
+        env:
+          AUTH_SECRET: build-vaqtida-kermaydi
+      - name: Wrangler deploy
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Worker secretlarini yangilash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TIDB_DATABASE_URL: ${{ secrets.TIDB_DATABASE_URL }}
+          AUTH_SECRET: ${{ secrets.AUTH_SECRET }}
+        run: |
+          printf "%s" "$TIDB_DATABASE_URL" | npx wrangler secret put TIDB_DATABASE_URL
+          printf "%s" "$AUTH_SECRET" | npx wrangler secret put AUTH_SECRET
+
+  health:
+    name: Production health gate
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Health tekshiruvi (retry bilan)
+        run: |
+          check() { curl -fsS --max-time 30 "https://www.50gram.uz/api/health" -o /tmp/health.json && node -e "
+            const h = require('/tmp/health.json');
+            if (h.ok) { console.log('health ok, users:', h.users, 'dbMs:', h.dbMs); process.exit(0); }
+            process.exit(1);
+          "; }
+          if ! check; then
+            echo "::warning::health birinchi urinishda yiqildi (cold-start) — 40s kutib qayta urinadi"
+            sleep 40
+            if ! check; then
+              sleep 40
+              check || { echo "::error::health gate FAIL"; exit 1; }
+            fi
+          fi

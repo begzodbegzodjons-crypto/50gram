@@ -1,0 +1,27 @@
+# 50gram · Cloudflare Workers — BEPUL reja konfiguratsiyasi
+# Deploy: npx opennextjs-cloudflare build && npx wrangler deploy
+#
+# Bepul reja bo'yicha hech qanday pullik resurs ISHLATILMAYDI:
+#   • Durable Objects yo'q   • R2 yo'q   • KV yo'q   • Calls/Stream yo'q   • Queues yo'q
+# Ma'lumotlar bazasi: TiDB Cloud Serverless (bepul) — HTTP drayver orqali.
+# Media: brauzerda siqilib, data URL sifatida TiDB'da saqlanadi.
+
+name = "50gram"
+main = ".open-next/worker.js"
+compatibility_date = "2025-12-01"
+compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
+
+workers_dev = true
+
+# Yaroqli domen marshrutlari (Cloudflare zone: 50gram.uz)
+routes = [
+  { pattern = "50gram.uz", custom_domain = true },
+  { pattern = "www.50gram.uz", custom_domain = true },
+]
+
+[vars]
+NEXT_PUBLIC_APP_NAME = "50gram"
+APP_LOCALE = "uz"
+
+[observability]
+enabled = true
