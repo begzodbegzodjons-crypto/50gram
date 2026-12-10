@@ -33,7 +33,7 @@ jobs:
 
   seed:
     name: TiDB demo ma'lumotlar
-    needs: [migrate, seed]
+    needs: migrate
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
