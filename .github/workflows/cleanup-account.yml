@@ -64,22 +64,28 @@ jobs:
           echo "  topildi: $R2_B"
           for B in $R2_B; do
             echo "  R2 bucket: $B — obyektlar bo'shatiladi"
-            CURSOR=""
-            for i in 1 2 3 4 5 6 7 8 9 10; do
-              if [ -n "$CURSOR" ]; then
-                curl -fsS --max-time 60 "${AUTH[@]}" "$API/accounts/$CF_ACCOUNT_ID/r2/buckets/$B/objects?per_page=900&cursor=$CURSOR" > /tmp/objs.json || break
-              else
-                curl -fsS --max-time 60 "${AUTH[@]}" "$API/accounts/$CF_ACCOUNT_ID/r2/buckets/$B/objects?per_page=900" > /tmp/objs.json || break
-              fi
-              KEYS=$(jqq_out < /tmp/objs.json)
-              if [ -n "$KEYS" ]; then
-                echo "    ${i}-part: $(echo $KEYS | wc -w) obyekt o'chiriladi"
-                printf '{"objects":[%s]}' "$(echo $KEYS | sed 's/\([^ ]*\)/{"key":"\1"}/g' | sed 's/ /,/g')" > /tmp/delbody.json
-                curl -sS --max-time 60 "${AUTH[@]}" -XPOST "$API/accounts/$CF_ACCOUNT_ID/r2/buckets/$B/objects/delete" -d @/tmp/delbody.json | jqq "j.success"; echo
-              fi
-              CURSOR=$(node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{const j=JSON.parse(d);console.log(j.result_info?.cursor||'')}catch(e){console.log('')}})" < /tmp/objs.json)
-              [ -z "$CURSOR" ] && break
-            done
+            TOKEN="$CF_API_TOKEN" ACCOUNT="$CF_ACCOUNT_ID" BUCKET="$B" node --input-type=module -e "
+              const API = 'https://api.cloudflare.com/client/v4';
+              const auth = { Authorization: 'Bearer ' + process.env.TOKEN, 'Content-Type': 'application/json' };
+              const bucket = process.env.BUCKET;
+              let cursor = '';
+              let total = 0;
+              for (let round = 0; round < 200; round++) {
+                const url = API + '/accounts/' + process.env.ACCOUNT + '/r2/buckets/' + bucket + '/objects?per_page=900' + (cursor ? '&cursor=' + cursor : '');
+                const listRes = await (await fetch(url, { headers: auth })).json();
+                const objects = listRes.result || [];
+                if (objects.length > 0) {
+                  const body = JSON.stringify({ objects: objects.map((o) => ({ key: o.key })) });
+                  const delRes = await (await fetch(API + '/accounts/' + process.env.ACCOUNT + '/r2/buckets/' + bucket + '/objects/delete', { method: 'POST', headers: auth, body })).json();
+                  total += objects.length;
+                  console.log('    round', round + 1, ':', objects.length, 'obyekt — success:', delRes.success);
+                  if (!delRes.success) console.log('      errors:', JSON.stringify(delRes.errors).slice(0, 300));
+                }
+                cursor = listRes.result_info?.cursor || '';
+                if (!cursor) break;
+              }
+              console.log('    jami ochirildi:', total);
+            "
             echo "  bucket o'chiriladi: $B"
             curl -sS --max-time 30 "${AUTH[@]}" -XDELETE "$API/accounts/$CF_ACCOUNT_ID/r2/buckets/$B" | jqq "j.success"; echo
           done
