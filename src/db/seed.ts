@@ -424,32 +424,40 @@ const chatSeeds: ChatSeed[] = [
   },
 ];
 
-async function insertMessages(chatId: number, seeds: MessageSeed[], userIds: Map<string, number>) {
+async function insertMessages(chatId: number, seeds: MessageSeed[], userIds: Map<string, number>, needIds = false) {
   if (seeds.length === 0) return [] as number[];
-  // Idempotent: chatda xabar bo'lsa — qayta kiritmaymiz, mavjud id'larni qaytaramiz
+  // Idempotent: chatda xabar bo'lsa — qayta kiritmaymiz
   const existingRows = await db
     .select({ id: messages.id })
     .from(messages)
     .where(eq(messages.chatId, chatId))
     .orderBy(asc(messages.id));
-  if (existingRows.length > 0) return existingRows.map((row) => row.id);
-  const ids: number[] = [];
-  for (const message of seeds) {
-    const id = await insertReturningId(messages, {
-      chatId,
-      senderId: message.kind === "tizim" ? null : (userIds.get(message.from) ?? null),
-      body: message.body ?? "",
-      kind: message.kind ?? "matn",
-      mediaUrl: message.mediaUrl ?? null,
-      fileName: message.fileName ?? null,
-      fileSize: message.fileSize ?? null,
-      meta: message.meta ?? null,
-      forwardedFrom: message.forwardedFrom ?? null,
-      createdAt: minutesAgo(message.minutesAgo),
-    });
-    ids.push(id);
-  }
-  return ids;
+  if (existingRows.length > 0) return needIds ? existingRows.map((row) => row.id) : [];
+  // BATCH (atomar): bitta so'rovda barcha xabarlar — TiDB throttling'ga chidamli,
+  // qismiy holat (chatda yarim xabarlar) umuman mumkin emas
+  await db
+    .insert(messages)
+    .values(
+      seeds.map((message) => ({
+        chatId,
+        senderId: message.kind === "tizim" ? null : (userIds.get(message.from) ?? null),
+        body: message.body ?? "",
+        kind: message.kind ?? "matn",
+        mediaUrl: message.mediaUrl ?? null,
+        fileName: message.fileName ?? null,
+        fileSize: message.fileSize ?? null,
+        meta: message.meta ?? null,
+        forwardedFrom: message.forwardedFrom ?? null,
+        createdAt: minutesAgo(message.minutesAgo),
+      })),
+    );
+  if (!needIds) return [];
+  const inserted = await db
+    .select({ id: messages.id })
+    .from(messages)
+    .where(eq(messages.chatId, chatId))
+    .orderBy(asc(messages.id));
+  return inserted.map((row) => row.id);
 }
 
 /**
@@ -487,17 +495,18 @@ async function seedDatabaseAttempt(attempt: number): Promise<void> {
       console.error("50gram seed: qismiy holat aniqlandi — idempotent to'ldirish davom etadi");
     }
 
-    for (const user of userSeeds) {
-      await db
-        .insert(users)
-        .values({
+    // Users — batch (atomar, unique username dublikatdan himoyalangan)
+    await db
+      .insert(users)
+      .values(
+        userSeeds.map((user) => ({
           ...user,
           passwordHash: DEMO_PASSWORD_HASH,
           lastSeenAt: minutesAgo(3),
           createdAt: minutesAgo(60 * 24 * 40),
-        })
-        .onDuplicateKeyUpdate({ set: { username: sql`username` } });
-    }
+        })),
+      )
+      .onDuplicateKeyUpdate({ set: { username: sql`username` } });
 
     // Id'lar bazadan o'qiladi (MySQL RETURNING yo'q)
     const allUsers = await db.select({ id: users.id, username: users.username }).from(users);
@@ -546,6 +555,7 @@ async function seedDatabaseAttempt(attempt: number): Promise<void> {
             { from: "ismoil", kind: "fayl", body: "50gram-arxitektura.pdf", fileName: "50gram-arxitektura.pdf", fileSize: "1.1 MB", minutesAgo: 2000 },
           ],
           userIds,
+          false,
         );
       }
     }
@@ -593,30 +603,33 @@ async function seedDatabaseAttempt(attempt: number): Promise<void> {
         memberRows.push({ chatId, userId: userIds.get("ismoil")!, role: "azo", pinned: false, muted: false, unread: 0 });
       }
 
-      const messageIds = await insertMessages(chatId, seed.messages, userIds);
-      const lastIndex = seed.messages.length - 1;
+      const messageIds = await insertMessages(chatId, seed.messages, userIds, seed.key === "jigarbandlar" || seed.key === "jamoa" || seed.key === "nodira");
 
-      for (const member of memberRows) {
-        const isMe = member.userId === userIds.get("ismoil");
-        const unread = isMe ? (SEED_UNREAD[seed.key] ?? 0) : 0;
-        const readIndex = Math.max(0, lastIndex - unread);
-        const readAt =
-          isMe && seed.messages.length > 0
-            ? minutesAgo(Math.max(0, seed.messages[readIndex].minutesAgo - 1))
-            : new Date();
-        await db
-          .insert(chatMembers)
-          .values({
-            chatId,
-            userId: member.userId,
-            role: member.role,
-            pinned: member.pinned,
-            muted: member.muted,
-            lastReadAt: readAt,
-            joinedAt: minutesAgo(60 * 24 * 19),
-          })
-          .onDuplicateKeyUpdate({ set: { chatId: sql`chat_id` } });
-      }
+      // A'zolar — batch (atomar, unique (chat_id,user_id))
+      await db
+        .insert(chatMembers)
+        .values(
+          memberRows.map((member) => {
+            const isMe = member.userId === userIds.get("ismoil");
+            const unread = isMe ? (SEED_UNREAD[seed.key] ?? 0) : 0;
+            const lastIndex = seed.messages.length - 1;
+            const readIndex = Math.max(0, lastIndex - unread);
+            const readAt =
+              isMe && seed.messages.length > 0
+                ? minutesAgo(Math.max(0, seed.messages[readIndex].minutesAgo - 1))
+                : new Date();
+            return {
+              chatId,
+              userId: member.userId,
+              role: member.role,
+              pinned: member.pinned,
+              muted: member.muted,
+              lastReadAt: readAt,
+              joinedAt: minutesAgo(60 * 24 * 19),
+            };
+          }),
+        )
+        .onDuplicateKeyUpdate({ set: { chatId: sql`chat_id` } });
 
       if (seed.key === "jigarbandlar" && messageIds.length > 6) {
         await db
