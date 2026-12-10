@@ -21,7 +21,7 @@ function fail(message: string): NextResponse {
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
-  await ensureSeed();
+  void ensureSeed(); // fon rejimi
   let formData: FormData;
   try {
     formData = await request.formData();

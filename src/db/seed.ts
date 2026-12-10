@@ -479,7 +479,7 @@ function isTransientSeedError(e: unknown): boolean {
 }
 
 /** Seed yozuvlari orasida kichik pauza — TiDB Serverless bepul reja rate limitiga yordam. */
-const seedPause = () => new Promise((r) => setTimeout(r, 120));
+const seedPause = () => new Promise((r) => setTimeout(r, 400));
 
 /**
  * Seed lock: get_lock HTTP drayverda ishlamaydi (har so'rov alohida sessiya —
@@ -488,7 +488,7 @@ const seedPause = () => new Promise((r) => setTimeout(r, 120));
  *   • jarayonda + yangi (<90s) → boshqa isolate seedlayapti, kutamiz
  *   • jarayonda + eski (≥90s) yoki yo'q → o'zimiz olishamiz
  */
-const SEED_STALE_MS = 90_000;
+const SEED_STALE_MS = 180_000;
 
 async function claimSeed(): Promise<boolean> {
   // Atomar claim: mukammal yoki eskirgan holatda jarayonaga o'tkazamiz
@@ -497,8 +497,8 @@ async function claimSeed(): Promise<boolean> {
     .values({ id: 1, status: "jarayonda", updatedAt: new Date() })
     .onDuplicateKeyUpdate({
       set: {
-        status: sql`if(status = 'mukammal' or updated_at < now(3) - interval 90 second, 'jarayonda', status)`,
-        updatedAt: sql`if(status = 'mukammal' or updated_at < now(3) - interval 90 second, now(3), updated_at)`,
+        status: sql`if(status = 'mukammal' or updated_at < now(3) - interval 180 second, 'jarayonda', status)`,
+        updatedAt: sql`if(status = 'mukammal' or updated_at < now(3) - interval 180 second, now(3), updated_at)`,
       },
     });
   const rows = await db.select().from(seedState).where(eq(seedState.id, 1)).limit(1);
@@ -890,7 +890,7 @@ export function ensureSeed(): Promise<void> {
   if (!seedPromise) {
     seedPromise = (async () => {
       let lastErr: unknown;
-      for (let attempt = 1; attempt <= 8; attempt++) {
+      for (let attempt = 1; attempt <= 12; attempt++) {
         try {
           await seedDatabaseAttempt(attempt);
           lastSeedError = null;
@@ -905,8 +905,8 @@ export function ensureSeed(): Promise<void> {
             `50gram seed urinish ${attempt}/8 xatosi (transient=${transient}):`,
             String((error as Error)?.message ?? error).slice(0, 200),
           );
-          if (!transient || attempt === 8) break;
-          await new Promise((r) => setTimeout(r, 1500 * attempt));
+          if (!transient || attempt === 12) break;
+          await new Promise((r) => setTimeout(r, Math.min(3000 * attempt, 20000)));
         }
       }
       throw lastErr;

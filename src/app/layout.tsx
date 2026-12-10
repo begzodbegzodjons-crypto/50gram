@@ -34,7 +34,9 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  await ensureSeed();
+  // Seed FONDA: TiDB throttling bo'lsa ham sahifalar bloklanmaydi.
+  // Har bir isolate o'z seedPromise'iga ega — birinchi so'rovda ishga tushadi.
+  void ensureSeed();
   const user = await getSessionUser();
   const settings = user ? await getSettings(user.id) : null;
   const accent = getAccent(settings?.accent);

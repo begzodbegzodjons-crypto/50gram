@@ -48,27 +48,33 @@ export default async function LoginPage({
 }: {
   searchParams: Promise<{ xato?: string; royxat?: string; login?: string }>;
 }) {
-  await ensureSeed();
+  void ensureSeed();
   const user = await getSessionUser({ allowDemo: false });
   if (user) redirect("/suhbatlar");
   const params = await searchParams;
   const isRegister = params.royxat === "1";
 
-  const allUsers = await db
-    .select({
-      id: users.id,
-      username: users.username,
-      name: users.name,
-      emoji: users.emoji,
-      avatarColor: users.avatarColor,
-      bio: users.bio,
-      verified: users.verified,
-    })
-    .from(users);
-  const demoAccounts = [...allUsers]
+  let demoAccounts: Array<{ id: number; username: string; name: string; emoji: string; avatarColor: string; bio: string; verified: boolean }> = [];
+  try {
+    const allUsers = await db
+      .select({
+        id: users.id,
+        username: users.username,
+        name: users.name,
+        emoji: users.emoji,
+        avatarColor: users.avatarColor,
+        bio: users.bio,
+        verified: users.verified,
+      })
+      .from(users);
+    demoAccounts = [...allUsers]
     .filter((account) => DEMO_ORDER.includes(account.username))
     .sort((a, b) => DEMO_ORDER.indexOf(a.username) - DEMO_ORDER.indexOf(b.username))
     .slice(0, 5);
+  } catch {
+    // TiDB throttling yoki seed jarayoni — sahifa baribir ochiladi
+    demoAccounts = [];
+  }
 
   return (
     <div className="auth-shell min-h-dvh w-full px-4 py-6 md:px-8 md:py-10">

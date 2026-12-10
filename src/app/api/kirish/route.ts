@@ -21,7 +21,7 @@ function errorUrl(message: string, login = ""): string {
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
-  await ensureSeed();
+  void ensureSeed(); // fon rejimi — so'rovni bloklamaydi
   let formData: FormData;
   try {
     formData = await request.formData();
@@ -38,9 +38,15 @@ export async function POST(request: Request): Promise<NextResponse> {
 
   const digits = identifier.replace(/\D/g, "");
   const usePhone = digits.length >= 9;
-  const rows = usePhone
-    ? await db.select().from(users).where(eq(users.phone, `+${digits}`)).limit(1)
-    : await db.select().from(users).where(sql`${users.username} = ${identifier}`).limit(1);
+  let rows: Array<typeof users.$inferSelect> = [];
+  try {
+    rows = usePhone
+      ? await db.select().from(users).where(eq(users.phone, `+${digits}`)).limit(1)
+      : await db.select().from(users).where(sql`${users.username} = ${identifier}`).limit(1);
+  } catch {
+    // TiDB throttling — foydalanuvchiga aniq xabar
+    return NextResponse.json({ ok: false, xato: "Server band — 10 soniyadan keyin qayta urinib ko'ring" }, { status: 503, headers: { "Cache-Control": "no-store" } });
+  }
 
   const user = rows[0];
   if (!user || !verifyPassword(password, user.passwordHash)) {

@@ -22,7 +22,7 @@ export const dynamic = "force-dynamic";
  *    (cookie bloklangan iframe muhitlari uchun zaxira yo'l)
  */
 export async function GET(request: Request): Promise<NextResponse> {
-  await ensureSeed();
+  void ensureSeed(); // fon rejimi
   const url = new URL(request.url);
   const login = (url.searchParams.get("login") ?? "ismoil").toLowerCase();
   const requestedNext = url.searchParams.get("next") ?? "/suhbatlar";
@@ -30,7 +30,12 @@ export async function GET(request: Request): Promise<NextResponse> {
   const wantsJson =
     url.searchParams.get("format") === "json" || (request.headers.get("accept") ?? "").includes("application/json");
 
-  const rows = await db.select().from(users).where(sql`${users.username} = ${login}`).limit(1);
+  let rows: Array<typeof users.$inferSelect> = [];
+  try {
+    rows = await db.select().from(users).where(sql`${users.username} = ${login}`).limit(1);
+  } catch {
+    return relativeRedirect("/kirish?xato=Server%20band%20%E2%80%94%20bir%20necha%20soniyadan%20keyin%20qayta%20urinib%20ko%27ring");
+  }
   const user = rows[0];
   if (!user || !verifyPassword(APP.demoPassword, user.passwordHash)) {
     if (wantsJson) {
