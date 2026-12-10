@@ -33,18 +33,38 @@ async function exec(sql) {
 }
 
 if (wipe) {
-  // Dinamik: bazadagi BARCHA jadvallarni topib o'chiradi (eski ilova qoldiqlari bilan birga)
+  // HTTP drayver har so'rovda alohida sessiya ochadi → SET FOREIGN_KEY_CHECKS
+  // o'tmaydi. Shuning uchun jadvallar FK bog'liqlik tartibida o'chiriladi:
+  // bolalar → ota-jadvallar (users eng oxirida).
+  const DROP_ORDER = [
+    "contacts",
+    "live_viewers",
+    "live_streams",
+    "call_participants",
+    "calls",
+    "reactions",
+    "messages",
+    "chat_members",
+    "user_settings",
+    "chats",
+    "users",
+  ];
   const existingRows = await exec("show tables");
   const existing = Array.isArray(existingRows)
     ? existingRows.map((row) => String(Object.values(row)[0]))
     : [];
-  console.log(`WIPE: ${existing.length} ta jadval topildi, o'chiriladi...`);
-  await exec("SET FOREIGN_KEY_CHECKS = 0");
-  for (const table of existing) {
-    await exec(`DROP TABLE IF EXISTS \`${table}\``);
-    console.log("  dropped:", table);
+  const existingSet = new Set(existing);
+  const ordered = DROP_ORDER.filter((t) => existingSet.has(t));
+  const leftovers = existing.filter((t) => !DROP_ORDER.includes(t));
+  console.log(`WIPE: ${existing.length} ta jadval (${ordered.length} tartibli + ${leftovers.length} qoldiq)`);
+  for (const table of [...leftovers, ...ordered]) {
+    try {
+      await exec(`DROP TABLE IF EXISTS \`${table}\``);
+      console.log("  dropped:", table);
+    } catch (e) {
+      console.log("  skip:", table, "-", String(e.message).slice(0, 90));
+    }
   }
-  await exec("SET FOREIGN_KEY_CHECKS = 1");
 }
 
 const ddl = readFileSync(join(here, "..", "docs", "tidb-schema.sql"), "utf8");
