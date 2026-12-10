@@ -20,6 +20,10 @@ export async function GET() {
     }
   };
 
+  await run("0-ensureSeed", async () => {
+    await ensureSeed();
+    return "seed promise resolved";
+  });
   await run("1-select1", () => db.execute(sql`select 1`));
   await run("2-users-full", () => db.select().from(users).limit(2));
   await run("3-users-partial", () =>
