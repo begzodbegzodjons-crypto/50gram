@@ -20,7 +20,7 @@ export async function GET(request: Request): Promise<NextResponse> {
   const rows = await broadcastsForUser(user.id, new Date(user.createdAt), false);
   const list = rows.filter((row) => row.id > since);
   if (list.length > 0) {
-    void recordBroadcastDelivery(
+    await recordBroadcastDelivery(
       user.id,
       list.map((row) => row.id),
     );

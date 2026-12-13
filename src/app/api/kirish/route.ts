@@ -83,8 +83,8 @@ export async function POST(request: Request): Promise<NextResponse> {
     return relativeRedirect(errorUrl(msg.slice(0, 180), rawLogin));
   }
 
-  // IP tarixi (davlat o'zgarishi avtomatik yoziladi)
-  void logIpHistory(user.id, geo);
+  // IP tarixi (davlat o'zgarishi avtomatik yoziladi) — await: isolate muzlashidan himoya
+  await logIpHistory(user.id, geo);
 
   await touchLastSeen(user.id);
   const token = sessionToken(user.id);

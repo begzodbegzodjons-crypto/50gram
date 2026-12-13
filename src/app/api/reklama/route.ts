@@ -121,11 +121,14 @@ export async function GET(request: Request): Promise<NextResponse> {
     const pick = candidates[Math.floor(Math.random() * candidates.length)];
     const ad = pick as AdRow & { placement?: string };
 
-    // Ko'rish yozuvi (listener-side counter)
-    void pool
-      .execute("insert into ad_views (ad_id, user_id, chat_id, country, city) values (?, ?, ?, ?, ?)", [ad.id, user.id, chatId, country, city])
-      .then(() => pool.execute("update ads set views_count = views_count + 1 where id = ?", [ad.id]))
-      .catch(() => undefined);
+    // Ko'rish yozuvi — AWAIT qilinadi: Workers'da fire-and-forget yozuvlar
+    // javob qaytgandan keyin isolate muzlashi tufayli YO'QOLISHI mumkin.
+    try {
+      await pool.execute("insert into ad_views (ad_id, user_id, chat_id, country, city) values (?, ?, ?, ?, ?)", [ad.id, user.id, chatId, country, city]);
+      await pool.execute("update ads set views_count = views_count + 1 where id = ?", [ad.id]);
+    } catch {
+      /* statistika yozilmasa reklama baribir ko'rsatiladi */
+    }
 
     return NextResponse.json(
       {

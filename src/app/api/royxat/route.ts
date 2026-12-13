@@ -137,9 +137,9 @@ export async function POST(request: Request): Promise<NextResponse> {
       return NextResponse.json({ ok: false, xato: "Hisob yaratilmadi" }, { status: 500, headers: noStore });
     }
 
-    // ADMIN PANEL: yangi hisob bloklangan IP'dan yaratilgan bo'lsa ham tekshiriladi + IP tarixi
+    // ADMIN PANEL: yangi hisob IP tarixi (await) + bloklangan IP tekshiruvi
     const geo = await getClientGeo(request);
-    void logIpHistory(createdId, geo);
+    await logIpHistory(createdId, geo);
     if (await isIpBlocked(geo.ip)) {
       return NextResponse.json({ ok: false, xato: "Sizning IP manzilingiz bloklangan" }, { status: 403, headers: noStore });
     }
