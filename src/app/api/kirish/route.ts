@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { users } from "@/db/schema";
-import { ensureSeed } from "@/db/seed";
 import { relativeRedirect } from "@/lib/http";
 import {
   SESSION_COOKIE,
@@ -21,7 +20,6 @@ function errorUrl(message: string, login = ""): string {
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
-  void ensureSeed(); // fon rejimi — so'rovni bloklamaydi
   let formData: FormData;
   try {
     formData = await request.formData();

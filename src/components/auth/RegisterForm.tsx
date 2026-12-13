@@ -76,7 +76,7 @@ export function RegisterForm() {
     return () => clearInterval(timer);
   }, [step]);
 
-  async function requestCode(event?: React.FormEvent<HTMLFormElement>) {
+  async function requestCode(event?: React.FormEvent<HTMLFormElement>, isRetry = false) {
     event?.preventDefault();
     setError(null);
     setBusy(true);
@@ -87,8 +87,13 @@ export function RegisterForm() {
         body: JSON.stringify({ step: "sorov", ism, login, telefon, parol }),
         cache: "no-store",
       });
-      const data = (await response.json()) as SorovResponse;
+      const data = (await response.json().catch(() => ({}))) as SorovResponse;
       if (!response.ok || !data.ok || !data.kod || !data.ticket) {
+        // Cloudflare CPU-limit (1102/503) yoki TiDB to'satdan throttling — bitta avtomatik qayta urinish
+        if (!isRetry && (response.status >= 500 || !response.ok)) {
+          await new Promise((resolve) => setTimeout(resolve, 1500));
+          return void requestCode(undefined, true);
+        }
         setError(data.xato ?? "Kod olinmadi. Ma'lumotlarni tekshiring.");
         return;
       }
@@ -98,6 +103,10 @@ export function RegisterForm() {
       setSeconds(600);
       setStep("kod");
     } catch {
+      if (!isRetry) {
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+        return void requestCode(undefined, true);
+      }
       setError("Tarmoqda xatolik. Qayta urinib ko'ring.");
     } finally {
       setBusy(false);

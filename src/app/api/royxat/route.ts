@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import { sql } from "drizzle-orm";
-import { db } from "@/db";
+import { db, withReadRetry } from "@/db";
 import { userSettings, users } from "@/db/schema";
-import { ensureSeed } from "@/db/seed";
 import { relativeRedirect } from "@/lib/http";
 import {
   SESSION_COOKIE,
@@ -43,8 +42,6 @@ const noStore = { "Cache-Control": "no-store" } as const;
  *   2-qadam: step=tasdiqlash → ticket + kod tekshiriladi, hisob yaratiladi
  */
 export async function POST(request: Request): Promise<NextResponse> {
-  await ensureSeed();
-
   let body: Record<string, string> = {};
   const contentType = request.headers.get("content-type") ?? "";
   if (contentType.includes("application/json")) {
@@ -171,11 +168,20 @@ export async function POST(request: Request): Promise<NextResponse> {
   if (password.length < 4) return fail("Parol kamida 4 belgidan iborat bo'lishi kerak");
 
   const phone = `+${phoneDigits}`;
-  const existing = await db
-    .select({ id: users.id })
-    .from(users)
-    .where(sql`${users.username} = ${username} or ${users.phone} = ${phone}`)
-    .limit(1);
+  // TiDB bepul tarifda so'rovlar to'satdan 429/5xx bo'lishi mumkin — qayta urinish
+  let existing: Array<{ id: number }> = [];
+  try {
+    existing = await withReadRetry(() =>
+      db
+        .select({ id: users.id })
+        .from(users)
+        .where(sql`${users.username} = ${username} or ${users.phone} = ${phone}`)
+        .limit(1),
+    );
+  } catch {
+    // Tekshiruv o'tmadi — baribir kod beramiz, tasdiqlashda clash yana tekshiriladi
+    existing = [];
+  }
   if (existing.length > 0) return fail("Bu login yoki telefon allaqachon band");
 
   const code = generateVerifyCode();

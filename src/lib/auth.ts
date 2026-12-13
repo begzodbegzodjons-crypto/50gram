@@ -21,10 +21,10 @@ export type SessionCookieOptions = {
 /**
  * Parol xeshi — PBKDF2-SHA256 (native, tezkor).
  * Cloudflare Workers BEPUL rejada CPU limiti 10ms: scrypt (N=16384) ~33ms —
- * limitdan oshadi; PBKDF2 35k iteratsiya ~4.7ms — xavfsiz va etarli xavfsizlik.
+ * limitdan oshadi; PBKDF2 25k iteratsiya ~3.4ms — xavfsiz va etarli xavfsizlik.
  * Format: pbkdf2$<iter>$<saltHex>$<hashHex>
  */
-const PBKDF2_ITERATIONS = 35_000;
+const PBKDF2_ITERATIONS = 25_000;
 const PBKDF2_KEYLEN = 32;
 
 export function hashPassword(password: string): string {
