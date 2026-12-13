@@ -75,8 +75,18 @@ const statements = ddl
 
 console.log(`${statements.length} ta DDL so'rovi bajariladi...`);
 for (const statement of statements) {
-  await exec(statement);
-  console.log("  ok:", statement.slice(0, 60).replace(/\s+/g, " "));
+  try {
+    await exec(statement);
+    console.log("  ok:", statement.slice(0, 60).replace(/\s+/g, " "));
+  } catch (e) {
+    // Idempotentlik: mavjud indeks/jadval xatolari o'tkazib yuboriladi
+    const msg = String(e?.message ?? e);
+    if (/already exists|duplicate key|Duplicate column|Duplicate index/i.test(msg)) {
+      console.log("  skip (allaqachon mavjud):", statement.slice(0, 60).replace(/\s+/g, " "));
+      continue;
+    }
+    throw e;
+  }
 }
 
 const rows = await exec("show tables");

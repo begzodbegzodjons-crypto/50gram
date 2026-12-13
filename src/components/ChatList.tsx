@@ -23,7 +23,7 @@ import {
 import { Avatar } from "./Avatar";
 import { FOLDERS, getAccent } from "@/lib/constants";
 import { fmtChatTime, fmtTime, messagePreview } from "@/lib/format";
-import { chiqishAction } from "@/lib/actions";
+import { chatgaQoshilishAction, chiqishAction, yangiSuhbatAction } from "@/lib/actions";
 import type { ChatSummary } from "@/lib/data";
 
 type SearchResults = {
@@ -37,6 +37,28 @@ type SearchResults = {
     body: string;
     kind: string;
     at: number;
+  }>;
+  users: Array<{
+    id: number;
+    name: string;
+    username: string;
+    emoji: string;
+    color: string;
+    bio: string;
+    verified: boolean;
+    online: boolean;
+  }>;
+  public: Array<{
+    id: number;
+    title: string;
+    username: string | null;
+    emoji: string;
+    kind: string;
+    color: string;
+    description: string;
+    verified: boolean;
+    isLive: boolean;
+    members: number;
   }>;
 };
 
@@ -333,7 +355,9 @@ function SearchPanel({
   activeChatId: number | null;
 }) {
   const hasResults =
-    localMatches.length > 0 || (results && (results.chats.length > 0 || results.messages.length > 0));
+    localMatches.length > 0 ||
+    (results &&
+      (results.chats.length > 0 || results.messages.length > 0 || results.users.length > 0 || results.public.length > 0));
   return (
     <div className="px-2 py-2">
       <div className="muted px-2 py-1" style={{ fontSize: 10.5, textTransform: "uppercase", letterSpacing: "0.08em" }}>
@@ -380,6 +404,60 @@ function SearchPanel({
                 <div className="chat-preview">{messagePreview(message.kind, message.body)}</div>
               </div>
             </Link>
+          ))}
+        </>
+      ) : null}
+
+      {results && results.users.length > 0 ? (
+        <>
+          <div className="muted px-2 pb-1 pt-3" style={{ fontSize: 10.5, textTransform: "uppercase", letterSpacing: "0.08em" }}>
+            Foydalanuvchilar
+          </div>
+          {results.users.map((person) => (
+            <div key={person.id} className="chat-row" style={{ paddingTop: 6, paddingBottom: 6 }}>
+              <Avatar emoji={person.emoji} color={person.color} size={36} online={person.online} label={person.name} />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5">
+                  <span className="truncate font-medium" style={{ fontSize: 13 }}>{person.name}</span>
+                  {person.verified ? <BadgeCheck size={12} style={{ color: "var(--accent)", flexShrink: 0 }} /> : null}
+                </div>
+                <div className="chat-preview">@{person.username}</div>
+              </div>
+              <form action={yangiSuhbatAction}>
+                <input type="hidden" name="peerId" value={person.id} />
+                <button type="submit" className="btn btn-soft shrink-0" style={{ height: 28, fontSize: 11, padding: "0 10px" }}>
+                  Yozish
+                </button>
+              </form>
+            </div>
+          ))}
+        </>
+      ) : null}
+
+      {results && results.public.length > 0 ? (
+        <>
+          <div className="muted px-2 pb-1 pt-3" style={{ fontSize: 10.5, textTransform: "uppercase", letterSpacing: "0.08em" }}>
+            Ochiq kanallar va guruhlar
+          </div>
+          {results.public.map((chat) => (
+            <div key={chat.id} className="chat-row" style={{ paddingTop: 6, paddingBottom: 6 }}>
+              <Avatar emoji={chat.emoji} color={chat.color} size={36} live={chat.isLive} label={chat.title} />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5">
+                  <span className="truncate font-medium" style={{ fontSize: 13 }}>{chat.title}</span>
+                  {chat.verified ? <BadgeCheck size={12} style={{ color: "var(--accent)", flexShrink: 0 }} /> : null}
+                </div>
+                <div className="chat-preview">
+                  {chat.kind === "kanal" ? "Kanal" : "Guruh"} · {chat.members} a&apos;zo{chat.description ? ` · ${chat.description}` : ""}
+                </div>
+              </div>
+              <form action={chatgaQoshilishAction}>
+                <input type="hidden" name="chatId" value={chat.id} />
+                <button type="submit" className="btn btn-primary shrink-0" style={{ height: 28, fontSize: 11, padding: "0 10px" }}>
+                  Qo&apos;shilish
+                </button>
+              </form>
+            </div>
           ))}
         </>
       ) : null}

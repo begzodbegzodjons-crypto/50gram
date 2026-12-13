@@ -173,3 +173,46 @@ export async function touchLastSeen(userId: number): Promise<void> {
     // E'tiborsiz qoldiriladi
   }
 }
+
+/* ---------- Ro'yxatdan o'tish tasdiqlash kodi (SMS o'rnida ilova ichida) ---------- */
+
+const TICKET_MAX_AGE_MS = 10 * 60_000; // kod 10 daqiqa amal qiladi
+
+type RegisterTicket = {
+  name: string;
+  username: string;
+  phone: string;
+  hash: string;
+  code: string;
+  exp: number;
+};
+
+function b64url(input: Buffer | string): string {
+  return Buffer.from(input).toString("base64url");
+}
+
+/** Tasdiqlash ticketini imzolash — SMS pullik bo'lgani uchun kod ilova ichida ko'rsatiladi. */
+export function createRegisterTicket(data: Omit<RegisterTicket, "exp">): string {
+  const payload: RegisterTicket = { ...data, exp: Date.now() + TICKET_MAX_AGE_MS };
+  const body = b64url(JSON.stringify(payload));
+  const sig = createHmac("sha256", SECRET).update(`royxat:${body}`).digest("base64url").slice(0, 32);
+  return `${body}.${sig}`;
+}
+
+export function verifyRegisterTicket(ticket: string): RegisterTicket | null {
+  const [body, sig] = ticket.split(".");
+  if (!body || !sig) return null;
+  const expected = createHmac("sha256", SECRET).update(`royxat:${body}`).digest("base64url").slice(0, 32);
+  if (sig.length !== expected.length || !timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return null;
+  try {
+    const data = JSON.parse(Buffer.from(body, "base64url").toString("utf8")) as RegisterTicket;
+    if (!data?.code || !data?.username || Date.now() > data.exp) return null;
+    return data;
+  } catch {
+    return null;
+  }
+}
+
+export function generateVerifyCode(): string {
+  return String(randomBytes(3).readUIntBE(0, 3) % 1_000_000).padStart(6, "0");
+}

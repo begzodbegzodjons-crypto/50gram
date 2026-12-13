@@ -85,10 +85,30 @@ export function ChatView({
 
   const load = useCallback(async () => {
     try {
-      const response = await fetch(`/api/chat/${chat.id}/xabarlar`, { cache: "no-store" });
+      // Inkremental: faqat oxirgi yuklangan xabardan keyingilari (tez polling)
+      const after = lastIdRef.current;
+      const url = after > 0 ? `/api/chat/${chat.id}/xabarlar?after=${after}` : `/api/chat/${chat.id}/xabarlar`;
+      const response = await fetch(url, { cache: "no-store" });
       if (!response.ok) return;
-      const json = (await response.json()) as { messages: MessageView[] };
-      setMessages(json.messages);
+      const json = (await response.json()) as {
+        messages: MessageView[];
+        canPost?: boolean;
+        isLive?: boolean;
+        members?: number;
+        incremental?: boolean;
+      };
+      if (json.incremental) {
+        if (json.messages.length > 0) {
+          setMessages((current) => {
+            const known = new Set(current.map((message) => message.id));
+            const fresh = json.messages.filter((message) => !known.has(message.id));
+            if (fresh.length === 0) return current;
+            return [...current, ...fresh];
+          });
+        }
+      } else {
+        setMessages(json.messages);
+      }
     } catch {
       /* tarmoq xatosi */
     }
@@ -99,7 +119,7 @@ export function ChatView({
       void fetch(`/api/chat/${chat.id}/oqi`, { method: "POST" }).catch(() => undefined);
       void load();
     }, 0);
-    const timer = setInterval(() => void load(), 5000);
+    const timer = setInterval(() => void load(), 3000);
     const onFocus = () => void load();
     window.addEventListener("focus", onFocus);
     return () => {

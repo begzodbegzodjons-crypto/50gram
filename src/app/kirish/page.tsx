@@ -2,7 +2,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import {
-  ArrowRight,
   BadgeCheck,
   Cloud,
   Database,
@@ -22,6 +21,7 @@ import { ensureSeed } from "@/db/seed";
 import { getSessionUser } from "@/lib/auth";
 import { Avatar } from "@/components/Avatar";
 import { DemoAccountList, DemoLoginButton, LoginForm } from "@/components/auth/LoginForm";
+import { RegisterForm } from "@/components/auth/RegisterForm";
 import { LogoMark, Wordmark } from "@/components/Logo";
 import { APP } from "@/lib/constants";
 
@@ -174,33 +174,8 @@ export default async function LoginPage({
           ) : (
             <>
               <h2 className="mt-4 font-display font-bold" style={{ fontSize: 20 }}>Yangi hisob yaratish</h2>
-              <p className="muted mt-1" style={{ fontSize: 12.5 }}>Ismingiz, loginingiz va telefon raqamingizni kiriting.</p>
-              <form method="post" action="/api/royxat" className="mt-4 space-y-3">
-                <div>
-                  <label className="label" htmlFor="ism">Ism va familiya</label>
-                  <input id="ism" name="ism" className="input" placeholder="Aziza Rahimova" required />
-                </div>
-                <div className="grid grid-cols-2 gap-2.5">
-                  <div>
-                    <label className="label" htmlFor="yangi-login">Login</label>
-                    <input id="yangi-login" name="login" className="input" placeholder="aziza" pattern="[a-zA-Z0-9_]+" required />
-                  </div>
-                  <div>
-                    <label className="label" htmlFor="telefon">Telefon</label>
-                    <input id="telefon" name="telefon" className="input" placeholder="901234567" required />
-                  </div>
-                </div>
-                <div>
-                  <label className="label" htmlFor="yangi-parol">Parol</label>
-                  <input id="yangi-parol" name="parol" type="password" className="input" placeholder="Kamida 4 belgi" minLength={4} required />
-                </div>
-                <button type="submit" className="btn btn-primary w-full" style={{ height: 44 }}>
-                  Hisob yaratish <ArrowRight size={16} />
-                </button>
-                <p className="muted" style={{ fontSize: 10.5, lineHeight: 1.6 }}>
-                  Hisob yaratish orqali 50gram foydalanish shartlari va maxfiylik siyosatiga rozilik bildirasiz.
-                </p>
-              </form>
+              <p className="muted mt-1" style={{ fontSize: 12.5 }}>Ismingiz, loginingiz va telefon raqamingizni kiriting — tasdiqlash kodi ilovada ko&apos;rinadi.</p>
+              <RegisterForm />
             </>
           )}
 

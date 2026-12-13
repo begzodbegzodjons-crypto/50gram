@@ -392,6 +392,39 @@ export async function qongiroqniQabulQilishAction(formData: FormData): Promise<v
   refresh();
 }
 
+/** Kelayotgan qo'ng'iroq bildirishnomasidan qabul qilish — qo'ng'iroq xonasiga yo'naltiradi. */
+export async function kelmoqdaQabulAction(formData: FormData): Promise<void> {
+  const user = await requireUser();
+  const callId = num(formData, "callId");
+  if (!callId) redirect("/qongiroqlar");
+  await db
+    .insert(callParticipants)
+    .values({ callId, userId: user.id, status: "qoshildi", joinedAt: new Date() })
+    .onDuplicateKeyUpdate({ set: { status: "qoshildi", joinedAt: new Date() } });
+  await db.update(calls).set({ status: "davom", answeredAt: new Date() }).where(eq(calls.id, callId));
+  refresh();
+  redirect(`/qongiroq/${callId}`);
+}
+
+/** Kelayotgan qo'ng'iroqni rad etish (bildirishnoma yopiladi). */
+export async function qongiroqniRadAction(formData: FormData): Promise<void> {
+  const user = await requireUser();
+  const callId = num(formData, "callId");
+  if (!callId) return;
+  await db
+    .update(callParticipants)
+    .set({ status: "rad" })
+    .where(and(eq(callParticipants.callId, callId), eq(callParticipants.userId, user.id)));
+  const left = await db
+    .select({ id: callParticipants.id })
+    .from(callParticipants)
+    .where(and(eq(callParticipants.callId, callId), eq(callParticipants.status, "taklif")));
+  if (left.length === 0) {
+    await db.update(calls).set({ status: "rad", endedAt: new Date() }).where(eq(calls.id, callId));
+  }
+  refresh();
+}
+
 export async function qongiroqniTugatishAction(formData: FormData): Promise<void> {
   const user = await requireUser();
   const callId = num(formData, "callId");

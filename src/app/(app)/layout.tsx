@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { requireUser } from "@/lib/auth";
 import { getChatSummaries, getSettings } from "@/lib/data";
 import { AppShell } from "@/components/AppShell";
+import { IncomingCallWatcher } from "@/components/IncomingCallWatcher";
 
 export const dynamic = "force-dynamic";
 
@@ -11,19 +12,22 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   const unreadTotal = chats.reduce((total, chat) => total + chat.unread, 0);
 
   return (
-    <AppShell
-      user={{
-        id: user.id,
-        name: user.name,
-        username: user.username,
-        emoji: user.emoji,
-        avatarColor: user.avatarColor,
-      }}
-      chats={chats}
-      theme={settings.theme}
-      unreadTotal={unreadTotal}
-    >
-      {children}
-    </AppShell>
+    <>
+      <IncomingCallWatcher />
+      <AppShell
+        user={{
+          id: user.id,
+          name: user.name,
+          username: user.username,
+          emoji: user.emoji,
+          avatarColor: user.avatarColor,
+        }}
+        chats={chats}
+        theme={settings.theme}
+        unreadTotal={unreadTotal}
+      >
+        {children}
+      </AppShell>
+    </>
   );
 }

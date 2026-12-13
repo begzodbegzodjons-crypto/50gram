@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, inArray, like, max, ne, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, inArray, like, max, ne, notInArray, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { insertReturningId } from "@/db/tidb";
 import {
@@ -14,6 +14,7 @@ import {
   userSettings,
   users,
   type Chat,
+  type Message,
   type User,
   type UserSettings,
 } from "@/db/schema";
@@ -186,16 +187,19 @@ export async function getChatSummaries(userId: number): Promise<ChatSummary[]> {
   if (rows.length === 0) return [];
   const chatIds = rows.map((row) => row.chat.id);
 
-  const recentMessages = await db
-    .select()
+  // Har suhbatning oxirgi xabari — MAX(id) bilan bitta tez so'rov
+  // (avval 800 ta xabar o'qilardi — katta bazada bu juda sekin edi)
+  const lastIdRows = await db
+    .select({ chatId: sql<number>`messages.chat_id`, mid: max(messages.id) })
     .from(messages)
     .where(and(inArray(messages.chatId, chatIds), eq(messages.deleted, false)))
-    .orderBy(desc(messages.createdAt), desc(messages.id))
-    .limit(800);
+    .groupBy(messages.chatId);
+  const lastIds = lastIdRows.map((row) => Number(row.mid)).filter((id) => id > 0);
 
-  const lastByChat = new Map<number, (typeof recentMessages)[number]>();
-  for (const message of recentMessages) {
-    if (!lastByChat.has(message.chatId)) lastByChat.set(message.chatId, message);
+  const lastByChat = new Map<number, Message>();
+  if (lastIds.length > 0) {
+    const lastRows = await db.select().from(messages).where(inArray(messages.id, lastIds));
+    for (const message of lastRows) lastByChat.set(message.chatId, message);
   }
 
   let unreadByChat = new Map<number, number>();
@@ -212,7 +216,7 @@ export async function getChatSummaries(userId: number): Promise<ChatSummary[]> {
     const readRows = await db
       .select({ chatId: chatMembers.chatId, lastRead: max(chatMembers.lastReadAt) })
       .from(chatMembers)
-      .where(ne(chatMembers.userId, userId))
+      .where(and(ne(chatMembers.userId, userId), inArray(chatMembers.chatId, chatIds)))
       .groupBy(chatMembers.chatId);
     maxReadByChat = new Map(
       readRows.map((row) => [Number(row.chatId), row.lastRead ? new Date(row.lastRead).getTime() : 0]),
@@ -281,6 +285,104 @@ export async function getUnreadTotal(userId: number): Promise<number> {
   }
 }
 
+export type IncrementalMessages = {
+  messages: MessageView[];
+  canPost: boolean;
+  isLive: boolean;
+  members: number;
+};
+
+/** Polling uchun yengil: faqat `after` id'dan keyingi yangi xabarlar. */
+export async function getNewMessages(
+  chatId: number,
+  userId: number,
+  after: number,
+): Promise<IncrementalMessages | null> {
+  const memberRows = await db
+    .select({ member: chatMembers, user: users })
+    .from(chatMembers)
+    .innerJoin(users, eq(users.id, chatMembers.userId))
+    .where(eq(chatMembers.chatId, chatId));
+  const mine = memberRows.find((row) => row.user.id === userId);
+  if (!mine) return null;
+
+  const chatRows = await db.select().from(chats).where(eq(chats.id, chatId)).limit(1);
+  const chat = chatRows[0];
+  if (!chat) return null;
+
+  const newRows =
+    after > 0
+      ? await db
+          .select()
+          .from(messages)
+          .where(and(eq(messages.chatId, chatId), gt(messages.id, after), eq(messages.deleted, false)))
+          .orderBy(asc(messages.id))
+          .limit(80)
+      : [];
+
+  const ids = newRows.map((message) => message.id);
+  const reactionRows = ids.length > 0 ? await db.select().from(reactions).where(inArray(reactions.messageId, ids)) : [];
+  const reactionMap = new Map<number, ReactionView[]>();
+  for (const reaction of reactionRows) {
+    const list = reactionMap.get(reaction.messageId) ?? [];
+    const existing = list.find((item) => item.emoji === reaction.emoji);
+    if (existing) {
+      existing.count += 1;
+      existing.mine = existing.mine || reaction.userId === userId;
+    } else {
+      list.push({ emoji: reaction.emoji, count: 1, mine: reaction.userId === userId });
+    }
+    reactionMap.set(reaction.messageId, list);
+  }
+
+  const replyIds = [...new Set(newRows.map((message) => message.replyToId).filter((id): id is number => !!id))];
+  const replyRows = replyIds.length > 0 ? await db.select().from(messages).where(inArray(messages.id, replyIds)) : [];
+  const replyMap = new Map(replyRows.map((row) => [row.id, row]));
+
+  const userMap = new Map(memberRows.map((row) => [row.user.id, row.user]));
+  const peer = chat.kind === "dm" ? (memberRows.find((row) => row.user.id !== userId)?.user ?? null) : null;
+
+  const views: MessageView[] = newRows.map((message) => {
+    const sender = message.senderId ? userMap.get(message.senderId) : null;
+    const reply = message.replyToId ? replyMap.get(message.replyToId) : null;
+    const replySender = reply?.senderId ? userMap.get(reply.senderId) : null;
+    return {
+      id: message.id,
+      body: message.body,
+      kind: message.kind,
+      mediaUrl: message.mediaUrl,
+      fileName: message.fileName,
+      fileSize: message.fileSize,
+      meta: message.meta ?? null,
+      createdAt: new Date(message.createdAt).getTime(),
+      senderId: message.senderId,
+      senderName: sender?.name ?? (peer?.name ?? chat.title),
+      senderEmoji: sender?.emoji ?? "👤",
+      senderColor: sender?.avatarColor ?? chat.avatarColor,
+      own: message.senderId === userId,
+      forwardedFrom: message.forwardedFrom,
+      edited: !!message.editedAt,
+      read: false,
+      replyTo: reply
+        ? {
+            name: replySender?.name ?? "Xabar",
+            body: messagePreview(reply.kind, reply.body),
+            kind: reply.kind,
+          }
+        : null,
+      reactions: reactionMap.get(message.id) ?? [],
+    };
+  });
+
+  const myRole = mine.member.role;
+  return {
+    messages: views,
+    canPost: chat.kind === "kanal" || chat.kind === "xizmat" ? myRole === "egasi" || myRole === "admin" : true,
+    isLive: chat.isLive,
+    members: memberRows.length,
+  };
+}
+
 export async function getChatPageData(chatId: number, userId: number): Promise<ChatPageData | null> {
   const chatRows = await db.select().from(chats).where(eq(chats.id, chatId)).limit(1);
   const chat = chatRows[0];
@@ -328,11 +430,13 @@ export async function getChatPageData(chatId: number, userId: number): Promise<C
   const replyMap = new Map(replyRows.map((row) => [row.id, row]));
 
   const userMap = new Map(memberRows.map((row) => [row.user.id, row.user]));
-  for (const message of ordered) {
-    if (message.senderId && !userMap.has(message.senderId)) {
-      const sender = await db.select().from(users).where(eq(users.id, message.senderId)).limit(1);
-      if (sender[0]) userMap.set(sender[0].id, sender[0]);
-    }
+  // Xabar mualliflari bir so'rovda (N+1 so'rov o'rniga — tezlik uchun)
+  const missingSenderIds = [
+    ...new Set(ordered.map((message) => message.senderId).filter((id): id is number => !!id && !userMap.has(id))),
+  ];
+  if (missingSenderIds.length > 0) {
+    const senderRows = await db.select().from(users).where(inArray(users.id, missingSenderIds));
+    for (const sender of senderRows) userMap.set(sender.id, sender);
   }
 
   const peer = chat.kind === "dm" ? (memberRows.find((row) => row.user.id !== userId)?.user ?? null) : null;
@@ -613,6 +717,12 @@ export async function getCallRoom(callId: number, userId: number) {
     initiatorName: row.initiator.name,
     initiatorEmoji: row.initiator.emoji,
     initiatorColor: row.initiator.avatarColor,
+    myStatus: participants.find((entry) => entry.user.id === userId)?.participant.status ?? null,
+    peerId: participants.find((entry) => entry.user.id !== userId)?.user.id ?? null,
+    peerName: participants.find((entry) => entry.user.id !== userId)?.user.name ?? row.initiator.name,
+    peerEmoji: participants.find((entry) => entry.user.id !== userId)?.user.emoji ?? row.initiator.emoji,
+    peerColor:
+      participants.find((entry) => entry.user.id !== userId)?.user.avatarColor ?? row.initiator.avatarColor,
     participants: participants.map(({ user, participant }) => ({
       userId: user.id,
       name: user.name,
@@ -641,30 +751,82 @@ export async function getUsersForCall(userId: number) {
 
 export async function searchEverything(userId: number, query: string) {
   const term = `%${query.trim()}%`;
-  if (query.trim().length < 1) return { chats: [], messages: [] };
+  if (query.trim().length < 1) return { chats: [], messages: [], users: [], public: [] };
   const memberships = await db.select({ chatId: chatMembers.chatId }).from(chatMembers).where(eq(chatMembers.userId, userId));
   const chatIds = memberships.map((row) => row.chatId);
-  if (chatIds.length === 0) return { chats: [], messages: [] };
+  if (chatIds.length === 0) return { chats: [], messages: [], users: [], public: [] };
 
-  const chatRows = await db
-    .select({ id: chats.id, title: chats.title, emoji: chats.emoji, kind: chats.kind, color: chats.avatarColor })
-    .from(chats)
-    .where(and(inArray(chats.id, chatIds), like(chats.title, term)))
-    .limit(12);
+  const [chatRows, messageRows, userRows, publicRows] = await Promise.all([
+    // Mening suhbatlarim ichidan nom bo'yicha
+    db
+      .select({ id: chats.id, title: chats.title, emoji: chats.emoji, kind: chats.kind, color: chats.avatarColor })
+      .from(chats)
+      .where(and(inArray(chats.id, chatIds), like(chats.title, term)))
+      .limit(12),
+    // Mening suhbatlarim ichidan xabar matni bo'yicha
+    db
+      .select({ message: messages, chat: chats })
+      .from(messages)
+      .innerJoin(chats, eq(chats.id, messages.chatId))
+      .where(
+        and(
+          inArray(messages.chatId, chatIds),
+          eq(messages.deleted, false),
+          or(like(messages.body, term), like(messages.fileName, term)),
+        ),
+      )
+      .orderBy(desc(messages.createdAt))
+      .limit(20),
+    // Foydalanuvchilar (ism yoki login bo'yicha) — bir-birini topish uchun
+    db
+      .select({
+        id: users.id,
+        name: users.name,
+        username: users.username,
+        emoji: users.emoji,
+        color: users.avatarColor,
+        bio: users.bio,
+        verified: users.verified,
+        lastSeenAt: users.lastSeenAt,
+      })
+      .from(users)
+      .where(and(ne(users.id, userId), or(like(users.name, term), like(users.username, term))))
+      .orderBy(asc(users.name))
+      .limit(8),
+    // Ochiq kanallar va guruhlar (a'zo bo'lmaganlar) — ochib qo'shilish uchun
+    db
+      .select({
+        id: chats.id,
+        title: chats.title,
+        username: chats.username,
+        emoji: chats.emoji,
+        kind: chats.kind,
+        color: chats.avatarColor,
+        description: chats.description,
+        verified: chats.verified,
+        isLive: chats.isLive,
+      })
+      .from(chats)
+      .where(
+        and(
+          inArray(chats.kind, ["guruh", "kanal"]),
+          notInArray(chats.id, chatIds),
+          or(like(chats.title, term), like(chats.username, term), like(chats.description, term)),
+        ),
+      )
+      .limit(8),
+  ]);
 
-  const messageRows = await db
-    .select({ message: messages, chat: chats })
-    .from(messages)
-    .innerJoin(chats, eq(chats.id, messages.chatId))
-    .where(
-      and(
-        inArray(messages.chatId, chatIds),
-        eq(messages.deleted, false),
-        or(like(messages.body, term), like(messages.fileName, term)),
-      ),
-    )
-    .orderBy(desc(messages.createdAt))
-    .limit(20);
+  const publicIds = publicRows.map((row) => row.id);
+  const memberCounts = new Map<number, number>();
+  if (publicIds.length > 0) {
+    const counts = await db
+      .select({ chatId: chatMembers.chatId, total: count() })
+      .from(chatMembers)
+      .where(inArray(chatMembers.chatId, publicIds))
+      .groupBy(chatMembers.chatId);
+    for (const row of counts) memberCounts.set(Number(row.chatId), Number(row.total));
+  }
 
   return {
     chats: chatRows,
@@ -677,6 +839,28 @@ export async function searchEverything(userId: number, query: string) {
       body: message.body,
       kind: message.kind,
       at: new Date(message.createdAt).getTime(),
+    })),
+    users: userRows.map((user) => ({
+      id: user.id,
+      name: user.name,
+      username: user.username,
+      emoji: user.emoji,
+      color: user.color,
+      bio: user.bio,
+      verified: user.verified,
+      online: isOnline(user.lastSeenAt),
+    })),
+    public: publicRows.map((chat) => ({
+      id: chat.id,
+      title: chat.title,
+      username: chat.username,
+      emoji: chat.emoji,
+      kind: chat.kind,
+      color: chat.color,
+      description: chat.description,
+      verified: chat.verified,
+      isLive: chat.isLive,
+      members: memberCounts.get(chat.id) ?? 0,
     })),
   };
 }

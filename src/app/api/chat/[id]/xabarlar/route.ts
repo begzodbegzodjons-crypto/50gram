@@ -1,22 +1,37 @@
 import { NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { chatMembers, messages, users } from "@/db/schema";
+import { chatMembers, chats, messages, users } from "@/db/schema";
 import { insertReturningId } from "@/db/tidb";
 import { getSessionUser, touchLastSeen } from "@/lib/auth";
-import { getChatPageData, markChatRead } from "@/lib/data";
+import { getChatPageData, getNewMessages, markChatRead } from "@/lib/data";
 import type { MessageView } from "@/lib/data";
 
 type Context = { params: Promise<{ id: string }> };
 
 const ALLOWED_KINDS = new Set(["matn", "rasm", "fayl", "ovoz"]);
+const noStore = { "Cache-Control": "no-store" } as const;
 
-export async function GET(_request: Request, context: Context) {
+export async function GET(request: Request, context: Context) {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ xato: "Kirish talab qilinadi" }, { status: 401 });
   const { id } = await context.params;
   const chatId = Number(id);
   if (!Number.isInteger(chatId)) return NextResponse.json({ xato: "Noto'g'ri suhbat" }, { status: 400 });
+
+  const after = Number(new URL(request.url).searchParams.get("after") ?? 0);
+
+  // INKREMENTAL rejim: faqat yangi xabarlar — polling tez va arzon (bepul reja uchun muhim)
+  if (after > 0) {
+    const fresh = await getNewMessages(chatId, user.id, after);
+    if (!fresh) return NextResponse.json({ xato: "Suhbat topilmadi" }, { status: 404 });
+    if (fresh.messages.length > 0) await markChatRead(chatId, user.id);
+    void touchLastSeen(user.id);
+    return NextResponse.json(
+      { ...fresh, incremental: true },
+      { headers: noStore },
+    );
+  }
 
   const data = await getChatPageData(chatId, user.id);
   if (!data) return NextResponse.json({ xato: "Suhbat topilmadi" }, { status: 404 });
@@ -30,8 +45,9 @@ export async function GET(_request: Request, context: Context) {
       isLive: data.chat.isLive,
       liveStreamId: data.liveStreamId,
       members: data.members.length,
+      incremental: false,
     },
-    { headers: { "Cache-Control": "no-store" } },
+    { headers: noStore },
   );
 }
 
@@ -56,9 +72,21 @@ export async function POST(request: Request, context: Context) {
     return NextResponse.json({ xato: "Ma'lumot noto'g'ri" }, { status: 400 });
   }
 
-  const data = await getChatPageData(chatId, user.id);
-  if (!data) return NextResponse.json({ xato: "Suhbat topilmadi" }, { status: 404 });
-  if (!data.canPost) return NextResponse.json({ xato: "Bu kanalda faqat adminlar yoza oladi" }, { status: 403 });
+  // Yengil rol tekshiruvi (avval butun sahifa ma'lumoti o'qilar edi — sekin)
+  const membershipRows = await db
+    .select({ role: chatMembers.role })
+    .from(chatMembers)
+    .where(and(eq(chatMembers.chatId, chatId), eq(chatMembers.userId, user.id)))
+    .limit(1);
+  const membership = membershipRows[0];
+  if (!membership) return NextResponse.json({ xato: "Suhbat topilmadi" }, { status: 404 });
+
+  // Kanal/xizmatlarda faqat adminlar yozadi (yengil tekshiruv)
+  const kindRows = await db.select({ kind: chats.kind }).from(chats).where(eq(chats.id, chatId)).limit(1);
+  const kind0 = kindRows[0]?.kind;
+  const canPost =
+    kind0 === "kanal" || kind0 === "xizmat" ? membership.role === "egasi" || membership.role === "admin" : true;
+  if (!canPost) return NextResponse.json({ xato: "Bu kanalda faqat adminlar yoza oladi" }, { status: 403 });
 
   const kind = payload.kind && ALLOWED_KINDS.has(payload.kind) ? payload.kind : "matn";
   const body = (payload.body ?? "").trim().slice(0, 4000);
@@ -80,8 +108,7 @@ export async function POST(request: Request, context: Context) {
   });
 
   await markChatRead(chatId, user.id);
-  await touchLastSeen(user.id);
-  await db.update(chatMembers).set({ lastReadAt: new Date() }).where(and(eq(chatMembers.chatId, chatId), eq(chatMembers.userId, user.id)));
+  void touchLastSeen(user.id);
 
   const createdRows = await db.select().from(messages).where(eq(messages.id, messageId)).limit(1);
   const created = createdRows[0];
@@ -121,5 +148,5 @@ export async function POST(request: Request, context: Context) {
     reactions: [],
   };
 
-  return NextResponse.json({ message: view }, { status: 201 });
+  return NextResponse.json({ message: view }, { status: 201, headers: noStore });
 }

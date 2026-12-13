@@ -182,3 +182,20 @@ CREATE TABLE IF NOT EXISTS seed_state (
   status VARCHAR(16) NOT NULL DEFAULT 'jarayonda',
   updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS rtc_signals (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  scope VARCHAR(12) NOT NULL,
+  scope_id INT NOT NULL,
+  from_user_id INT NOT NULL,
+  to_user_id INT NOT NULL,
+  kind VARCHAR(12) NOT NULL,
+  payload MEDIUMTEXT NOT NULL,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  INDEX rtc_signals_lookup (scope, scope_id, to_user_id, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+ALTER TABLE messages ADD INDEX messages_chat_id_idx (chat_id, id);
+ALTER TABLE call_participants ADD INDEX call_participants_user_idx (user_id);
+ALTER TABLE calls ADD INDEX calls_started_idx (started_at);
+ALTER TABLE chats ADD INDEX chats_kind_title_idx (kind, title);

@@ -42,6 +42,19 @@ type LiveStreamView = {
 
 type Person = { userId: number; name: string; emoji: string; avatarColor: string };
 
+const RTC_CONFIG: RTCConfiguration = {
+  iceServers: [
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun1.l.google.com:19302" },
+  ],
+};
+
+/**
+ * Jonli efir — WebRTC (host → tomoshabinlar, P2P mesh).
+ *  • Har tomoshabin "hello" signal yuboradi
+ *  • Host har tomoshabinga alohida RTCPeerConnection ochadi va oqimni yuboradi
+ *  • Signal almashuvi TiDB polling orqali (bepul reja uchun mos yechim)
+ */
 export function LiveRoom({
   stream,
   host,
@@ -68,17 +81,30 @@ export function LiveRoom({
   const [chatOpen, setChatOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [elapsed, setElapsed] = useState(() => Math.max(0, Math.floor(((stream.endedAt ?? Date.now()) - stream.startedAt) / 1000)));
+  const [liveStatus, setLiveStatus] = useState(stream.status);
+  const [streamConnected, setStreamConnected] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement>(null);
+  const remoteVideoRef = useRef<HTMLVideoElement>(null);
   const pipRef = useRef<HTMLVideoElement>(null);
+  const remoteStreamRef = useRef<MediaStream | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const pcsRef = useRef<Map<number, RTCPeerConnection>>(new Map());
+  const lastSignalIdRef = useRef(0);
+  const helloTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const pendingIceRef = useRef<Map<number, RTCIceCandidateInit[]>>(new Map());
+
   const isHost = host.id === me.id;
-  const isLive = stream.status === "jonli";
+  const isLive = liveStatus === "jonli";
   const hlsUrl = process.env.NEXT_PUBLIC_LIVE_HLS_URL;
 
+  /* ---------- host kamerasi ---------- */
   const startCamera = useCallback(async () => {
     try {
-      const media = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 }, audio: true });
+      const media = await navigator.mediaDevices.getUserMedia({
+        video: { width: { ideal: 960 }, height: { ideal: 540 } },
+        audio: { echoCancellation: true, noiseSuppression: true },
+      });
       streamRef.current = media;
       if (videoRef.current) {
         videoRef.current.srcObject = media;
@@ -98,9 +124,13 @@ export function LiveRoom({
   useEffect(() => {
     if (!isHost && !joined) return;
     const kickoff = setTimeout(() => void startCamera(), 0);
+    const pcs = pcsRef.current;
     return () => {
       clearTimeout(kickoff);
       streamRef.current?.getTracks().forEach((track) => track.stop());
+      pcs.forEach((pc) => pc.close());
+      pcs.clear();
+      if (helloTimerRef.current) clearInterval(helloTimerRef.current);
     };
   }, [isHost, joined, startCamera]);
 
@@ -110,6 +140,187 @@ export function LiveRoom({
     return () => clearInterval(timer);
   }, [isLive, stream.startedAt]);
 
+  /* ---------- signal almashinuvi ---------- */
+  const postSignal = useCallback(
+    async (to: number, kind: "hello" | "offer" | "answer" | "ice" | "bye", payload?: unknown) => {
+      try {
+        await fetch(`/api/jonli/${stream.slug}/signal`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ to, kind, payload }),
+        });
+      } catch {
+        /* tarmoq */
+      }
+    },
+    [stream.slug],
+  );
+
+  const flushIce = useCallback(async (pc: RTCPeerConnection, peerId: number) => {
+    const pending = pendingIceRef.current.get(peerId) ?? [];
+    pendingIceRef.current.set(peerId, []);
+    for (const candidate of pending) {
+      try {
+        await pc.addIceCandidate(candidate);
+      } catch {
+        /* eskirgan */
+      }
+    }
+  }, []);
+
+  /* Host: yangi tomoshabinga offer yuborish */
+  const connectViewer = useCallback(
+    async (viewerId: number) => {
+      if (pcsRef.current.get(viewerId)) return;
+      if (!streamRef.current || streamRef.current.getTracks().length === 0) return;
+      try {
+        const pc = new RTCPeerConnection(RTC_CONFIG);
+        pcsRef.current.set(viewerId, pc);
+        streamRef.current.getTracks().forEach((track) => pc.addTrack(track, streamRef.current!));
+        pc.onicecandidate = (event) => {
+          if (event.candidate) void postSignal(viewerId, "ice", event.candidate.toJSON());
+        };
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        await postSignal(viewerId, "offer", { sdp: pc.localDescription?.toJSON() ?? null });
+      } catch {
+        pcsRef.current.delete(viewerId);
+      }
+    },
+    [postSignal],
+  );
+
+  /* Tomoshabin: offer kelganda javob berish */
+  const handleSignal = useCallback(
+    async (signal: { kind: string; from: number; payload: unknown }) => {
+      if (signal.kind === "offer") {
+        const payload = signal.payload as { sdp?: RTCSessionDescriptionInit };
+        if (!payload?.sdp) return;
+        try {
+          const pc = new RTCPeerConnection(RTC_CONFIG);
+          pcsRef.current.set(signal.from, pc);
+          pc.ontrack = (event) => {
+            const [remote] = event.streams;
+            if (remote) {
+              remoteStreamRef.current = remote;
+              setStreamConnected(true);
+            }
+          };
+          pc.onicecandidate = (event) => {
+            if (event.candidate) void postSignal(signal.from, "ice", event.candidate.toJSON());
+          };
+          pc.onconnectionstatechange = () => {
+            if (pc.connectionState === "connected") setStreamConnected(true);
+            if (pc.connectionState === "failed") setStreamConnected(false);
+          };
+          await pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
+          await flushIce(pc, signal.from);
+          const answer = await pc.createAnswer();
+          await pc.setLocalDescription(answer);
+          await postSignal(signal.from, "answer", { sdp: pc.localDescription?.toJSON() ?? null });
+        } catch {
+          /* javob berilmadi */
+        }
+        return;
+      }
+      if (signal.kind === "answer") {
+        const payload = signal.payload as { sdp?: RTCSessionDescriptionInit };
+        const pc = pcsRef.current.get(signal.from);
+        if (!payload?.sdp || !pc) return;
+        try {
+          await pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
+          await flushIce(pc, signal.from);
+        } catch {
+          /* javob qo'llanmadi */
+        }
+        return;
+      }
+      if (signal.kind === "ice") {
+        const candidate = signal.payload as RTCIceCandidateInit;
+        if (!candidate) return;
+        const pc = pcsRef.current.get(signal.from);
+        if (pc?.remoteDescription) {
+          try {
+            await pc.addIceCandidate(candidate);
+          } catch {
+            /* eskirgan */
+          }
+        } else {
+          const list = pendingIceRef.current.get(signal.from) ?? [];
+          list.push(candidate);
+          pendingIceRef.current.set(signal.from, list);
+        }
+      }
+    },
+    [flushIce, postSignal],
+  );
+
+  /* ---------- signal + holat polling (1.5s) ---------- */
+  useEffect(() => {
+    if (!isLive) return;
+    let alive = true;
+    const timer = setInterval(async () => {
+      try {
+        const response = await fetch(`/api/jonli/${stream.slug}/signal?since=${lastSignalIdRef.current}`, {
+          cache: "no-store",
+        });
+        if (!response.ok) return;
+        const json = (await response.json()) as {
+          signals: Array<{ id: number; kind: string; from: number; payload: unknown }>;
+          since: number;
+          status: string;
+        };
+        if (!alive) return;
+        lastSignalIdRef.current = json.since ?? lastSignalIdRef.current;
+        setLiveStatus(json.status);
+        if (json.status !== "jonli") {
+          pcsRef.current.forEach((pc) => pc.close());
+          pcsRef.current.clear();
+          return;
+        }
+        for (const signal of json.signals) {
+          if (isHost) {
+            if (signal.kind === "hello") {
+              void connectViewer(signal.from);
+            } else if (signal.kind === "answer" || signal.kind === "ice") {
+              await handleSignal(signal);
+            }
+          } else {
+            await handleSignal(signal);
+          }
+        }
+      } catch {
+        /* tarmoq */
+      }
+    }, 1500);
+    return () => {
+      alive = false;
+      clearInterval(timer);
+    };
+  }, [connectViewer, handleSignal, isHost, isLive, stream.slug]);
+
+  /* ---------- tomoshabin: hostga "hello" yuborish ---------- */
+  useEffect(() => {
+    if (isHost || !joined || !isLive) return;
+    let attempts = 0;
+    const sendHello = () => {
+      if (streamConnected || attempts > 20) {
+        if (helloTimerRef.current) clearInterval(helloTimerRef.current);
+        helloTimerRef.current = null;
+        return;
+      }
+      attempts += 1;
+      void postSignal(host.id, "hello");
+    };
+    sendHello();
+    helloTimerRef.current = setInterval(sendHello, 3000);
+    return () => {
+      if (helloTimerRef.current) clearInterval(helloTimerRef.current);
+      helloTimerRef.current = null;
+    };
+  }, [host.id, isHost, isLive, joined, postSignal, streamConnected]);
+
+  /* ---------- efir chati polling ---------- */
   useEffect(() => {
     if (!chat) return;
     const timer = setInterval(async () => {
@@ -125,18 +336,19 @@ export function LiveRoom({
     return () => clearInterval(timer);
   }, [chat]);
 
+  /* ---------- masofaviy oqim elementga ulash ---------- */
+  useEffect(() => {
+    if (streamConnected && remoteVideoRef.current && remoteStreamRef.current) {
+      remoteVideoRef.current.srcObject = remoteStreamRef.current;
+      void remoteVideoRef.current.play().catch(() => undefined);
+    }
+  }, [streamConnected]);
+
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(() => setToast(null), 2600);
     return () => clearTimeout(timer);
   }, [toast]);
-
-  useEffect(() => {
-    if (cameraReady && pipRef.current && streamRef.current) {
-      pipRef.current.srcObject = streamRef.current;
-      void pipRef.current.play().catch(() => undefined);
-    }
-  }, [cameraReady, chatOpen]);
 
   const toggleCamera = () => {
     const next = !cameraOn;
@@ -151,12 +363,28 @@ export function LiveRoom({
   const shareScreen = async () => {
     try {
       const display = await navigator.mediaDevices.getDisplayMedia({ video: true });
+      const track = display.getVideoTracks()[0];
       if (videoRef.current) {
         videoRef.current.srcObject = display;
         await videoRef.current.play().catch(() => undefined);
       }
       setShareOn(true);
-      display.getVideoTracks()[0].onended = () => setShareOn(false);
+      // Barcha tomoshabinlarga ekran oqimini almashtirish
+      for (const pc of pcsRef.current.values()) {
+        const sender = pc.getSenders().find((item) => item.track?.kind === "video");
+        if (sender && track) await sender.replaceTrack(track);
+      }
+      track.onended = async () => {
+        setShareOn(false);
+        const cameraTrack = streamRef.current?.getVideoTracks()[0];
+        for (const pc of pcsRef.current.values()) {
+          const sender = pc.getSenders().find((item) => item.track?.kind === "video");
+          if (sender && cameraTrack) await sender.replaceTrack(cameraTrack);
+        }
+        if (videoRef.current && streamRef.current) {
+          videoRef.current.srcObject = streamRef.current;
+        }
+      };
     } catch {
       setToast("Ekran ulashish bekor qilindi");
     }
@@ -194,7 +422,10 @@ export function LiveRoom({
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         <div className="relative flex min-h-[300px] flex-1 flex-col">
           <div className="relative flex-1 overflow-hidden bg-black">
-            {hlsUrl && !isHost ? (
+            {/* Tomoshabin: host oqimi */}
+            {!isHost && streamConnected ? (
+              <video ref={remoteVideoRef} autoPlay playsInline controls className="h-full w-full object-contain" />
+            ) : hlsUrl && !isHost ? (
               <video src={hlsUrl} autoPlay muted playsInline controls className="h-full w-full object-contain" />
             ) : isHost && cameraReady && cameraOn ? (
               <video ref={videoRef} autoPlay muted playsInline className="h-full w-full object-cover" style={{ transform: shareOn ? "none" : "scaleX(-1)" }} />
@@ -205,6 +436,11 @@ export function LiveRoom({
                 <div className="flex flex-col items-center gap-3">
                   <Avatar emoji={host.emoji} color={host.color} size={84} live={isLive} label={host.name} />
                   <span className="font-semibold" style={{ fontSize: 15 }}>{host.name}</span>
+                  {!isHost && joined && isLive ? (
+                    <span className="pill" style={{ background: "rgba(255,255,255,.1)", color: "#fff", fontSize: 10 }}>
+                      {streamConnected ? "Ulandi" : "Efirga ulanmoqda…"}
+                    </span>
+                  ) : null}
                 </div>
               </div>
             )}
@@ -225,7 +461,7 @@ export function LiveRoom({
               </div>
             </div>
 
-            {!isHost && joined ? (
+            {!isHost && joined && !streamConnected ? (
               <div className="absolute bottom-16 right-3 h-24 w-40 overflow-hidden rounded-xl" style={{ border: "1px solid rgba(255,255,255,.2)", background: "#000", boxShadow: "0 10px 30px rgba(0,0,0,.4)" }}>
                 <video ref={pipRef} autoPlay muted playsInline className="h-full w-full object-cover" style={{ transform: "scaleX(-1)" }} />
                 <span className="absolute left-1.5 top-1.5 rounded px-1 py-0.5" style={{ background: "rgba(0,0,0,.55)", fontSize: 9 }}>Siz</span>
@@ -245,7 +481,7 @@ export function LiveRoom({
                   <input type="hidden" name="slug" value={stream.slug} />
                   <Radio size={22} style={{ color: "#ff6b76" }} />
                   <div className="font-semibold" style={{ fontSize: 13 }}>Efirga qo&apos;shilish</div>
-                  <div style={{ fontSize: 11, color: "rgba(255,255,255,.65)" }}>Kamerangizni yoqib efirga qo&apos;shilasiz</div>
+                  <div style={{ fontSize: 11, color: "rgba(255,255,255,.65)" }}>Host oqimini tomosha qilasiz</div>
                   <button type="submit" className="btn btn-primary" style={{ height: 34 }}><Video size={14} /> Qo&apos;shilish</button>
                 </form>
               </div>
@@ -273,8 +509,8 @@ export function LiveRoom({
               <MonitorUp size={18} />
             </button>
             <span className="ml-1 flex items-center gap-1.5" style={{ fontSize: 11, color: "rgba(255,255,255,.65)" }}>
-              <span className="h-1.5 w-1.5 rounded-full" style={{ background: cameraReady ? "#2ecc71" : "#ff9b9b" }} />
-              {cameraReady ? "Kamera ulangan" : "Kamera ulanmagan"}
+              <span className="h-1.5 w-1.5 rounded-full" style={{ background: isHost ? (cameraReady ? "#2ecc71" : "#ff9b9b") : streamConnected ? "#2ecc71" : "#ff9b9b" }} />
+              {isHost ? (cameraReady ? "Kamera ulangan" : "Kamera ulanmagan") : streamConnected ? "Efir ulangan" : "Efirga ulanmoqda"}
             </span>
             <div className="ml-auto flex items-center gap-2">
               {isHost && isLive ? (
@@ -360,8 +596,7 @@ export function LiveRoom({
 
       {isHost ? (
         <div className="flex items-center justify-center gap-2 px-3 py-1.5" style={{ background: "rgba(255,255,255,.04)", fontSize: 10.5, color: "rgba(255,255,255,.55)" }}>
-          <Info size={11} /> Demo rejim: efir oqimi lokal qurilmada ko&apos;rsatiladi. Ishlab chiqarishda Cloudflare Stream yoki WebRTC SFU ulang.
-          <Link href="/jonli" style={{ color: "var(--accent)" }}>Batafsil</Link>
+          <Info size={11} /> WebRTC P2P efir: kamera va ovoz tomoshabinlarga to&apos;g&apos;ridan-to&apos;g&apos;ri yuboriladi
         </div>
       ) : null}
 
