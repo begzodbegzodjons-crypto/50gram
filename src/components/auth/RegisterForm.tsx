@@ -143,7 +143,10 @@ export function RegisterForm() {
       remember(data.token);
       const next = data.keyin ?? "/suhbatlar";
       router.push(data.token ? `${next}?s=${encodeURIComponent(data.token)}` : next);
+      // Birinchi renderda faqat ish maydoni yaratiladi (CPU-limit) — 1.2s dan
+      // keyin yana refresh: suhbatlar to'liq ro'yxati yuklanadi.
       router.refresh();
+      window.setTimeout(() => router.refresh(), 1200);
     } catch {
       if (!isRetry) {
         await new Promise((resolve) => setTimeout(resolve, 1500));

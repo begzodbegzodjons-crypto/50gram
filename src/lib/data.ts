@@ -995,12 +995,15 @@ export async function ensureUserWorkspace(userId: number): Promise<void> {
  * Ro'yxatdan o'tish so'roviga jadval yaratish yuki tegmaydi — ish maydoni
  * birinchi sahifa renderida yaratiladi va isolate ichida keshlanadi:
  *  - tez yo'l: saqlangan suhbat bor → 1 indeksli SELECT, boshqa hech narsa;
- *  - yangi foydalanuvchi: to'liq ensureUserWorkspace (idempotent).
+ *  - yangi foydalanuvchi: 2 ta INSERT (saved chat + a'zolik) — xodim suhbati
+ *    keyingi renderlarda avtomatik qo'shiladi (CPU tenglashtirish uchun bosqichma).
+ * Qaytaradi: { created: true } — faqat shu renderda ish maydoni YARATILDI
+ * (layout shu holatda og'ir so'rovlarni o'tkazib yuboradi).
  */
 const workspaceReady = new Set<number>();
 
-export async function ensureWorkspaceLazy(userId: number): Promise<void> {
-  if (workspaceReady.has(userId)) return;
+export async function ensureWorkspaceLazy(userId: number): Promise<{ created: boolean }> {
+  if (workspaceReady.has(userId)) return { created: false };
   const existing = await db
     .select({ id: chats.id })
     .from(chats)
@@ -1008,8 +1011,9 @@ export async function ensureWorkspaceLazy(userId: number): Promise<void> {
     .limit(1);
   if (existing[0]) {
     workspaceReady.add(userId);
-    return;
+    return { created: false };
   }
-  await ensureUserWorkspace(userId);
+  await getOrCreateSavedChat(userId);
   workspaceReady.add(userId);
+  return { created: true };
 }

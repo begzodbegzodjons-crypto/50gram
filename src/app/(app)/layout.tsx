@@ -9,20 +9,19 @@ export const dynamic = "force-dynamic";
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const user = await requireUser();
-  // Yangi ro'yxatdan o'tgan foydalanuvchi uchun ish maydoni (saqlangan suhbat,
-  // xizmat suhbati) birinchi renderda yaratiladi — ro'yxatdan o'tish so'rovi
-  // Cloudflare bepul reja CPU limitidan o'tishi uchun shu yerga ko'chirildi.
-  // TiDB throttling bo'lsa ham sahifa ochiladi (keyingi renderda qayta uriniladi).
-  try {
-    await ensureWorkspaceLazy(user.id);
-  } catch {
-    /* davom etamiz */
-  }
-  // Suhbat ro'yxati ham throttling'da yiqilmaydi — bo'sh ro'yxat bilan render
+  // Yangi ro'yxatdan o'tgan foydalanuvchi uchun ish maydoni birinchi renderda
+  // yaratiladi. Agar SHU renderda yaratilgan bo'lsa — og'ir so'rovlarni
+  // o'tkazib yuboramiz (Workers bepul reja 10ms CPU limiti 1102 xatosini
+  // beradi); klient darhol router.refresh() qilib to'liq ro'yxatni oladi.
   let chats: Awaited<ReturnType<typeof getChatSummaries>> = [];
   let settings: Awaited<ReturnType<typeof getSettings>> | null = null;
   try {
-    [chats, settings] = await Promise.all([getChatSummaries(user.id), getSettings(user.id)]);
+    const ws = await ensureWorkspaceLazy(user.id);
+    if (!ws.created) {
+      [chats, settings] = await Promise.all([getChatSummaries(user.id), getSettings(user.id)]);
+    } else {
+      settings = await getSettings(user.id);
+    }
   } catch {
     try {
       chats = await getChatSummaries(user.id);

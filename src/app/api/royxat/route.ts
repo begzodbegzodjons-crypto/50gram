@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { sql } from "drizzle-orm";
-import { db, withReadRetry } from "@/db";
-import { userSettings, users } from "@/db/schema";
+import { db, pool, withReadRetry } from "@/db";
+import { users } from "@/db/schema";
 import { relativeRedirect } from "@/lib/http";
 import {
   SESSION_COOKIE,
@@ -74,42 +74,52 @@ export async function POST(request: Request): Promise<NextResponse> {
       return NextResponse.json({ ok: false, xato: "Kod noto'g'ri. Qayta kiriting." }, { status: 400, headers: noStore });
     }
 
-    // Yaratish bloki — TiDB bepul tarifining tranzient xatolarida (429/5xx) qayta urinish.
-    // Qayta urinishda o'zimizning qismiy yozuvimiz topilsa — davom ettiriladi (idempotent).
+    // CPU-LIMIT STRATEGIYASI (Workers bepul: 10ms CPU, 1102 = "server xatoligi"):
+    // drizzle qatlami o'rniga XOM drayver ishlatiladi (har bir drizzle so'rovi
+    // ~0.5-1ms CPU oladi). Faqat 3 ta xom SQL: clash + INSERT + INSERT IGNORE.
+    const client = pool;
     let createdId = 0;
     for (let attempt = 1; attempt <= 3; attempt++) {
       try {
-        const clashRows = await db
-          .select({ id: users.id })
-          .from(users)
-          .where(sql`${users.username} = ${ticket.username} or ${users.phone} = ${ticket.phone}`)
-          .limit(1);
-        if (clashRows[0]) {
+        const clash = (await client.execute(
+          "select id from users where username = ? or phone = ? limit 1",
+          [ticket.username, ticket.phone],
+        )) as unknown as Array<{ id: number }>;
+        if (Array.isArray(clash) && clash[0]) {
           if (attempt === 1) {
             return NextResponse.json({ ok: false, xato: "Bu login yoki telefon allaqachon band" }, { status: 409, headers: noStore });
           }
           // 2-3 urinish: bu bizning qismiy yozuvimiz — shu hisob bilan davom etamiz
-          createdId = Number(clashRows[0].id);
+          createdId = Number(clash[0].id);
           break;
         }
-        const inserted = await db
-          .insert(users)
-          .values({
-            name: ticket.name,
-            username: ticket.username,
-            phone: ticket.phone,
-            passwordHash: ticket.hash,
-            emoji: "🙂",
-            avatarColor: "#3b9bff",
-            bio: "50gram'da yangi a'zo 🚀",
-          })
-          .$returningId();
-        createdId = Number(Object.values(inserted[0] ?? {})[0] ?? 0);
+        const inserted = (await client.execute(
+          "insert into users (username, name, phone, password_hash, bio, emoji, avatar_color) values (?, ?, ?, ?, ?, ?, ?)",
+          [ticket.username, ticket.name, ticket.phone, ticket.hash, "50gram'da yangi a'zo 🚀", "🙂", "#3b9bff"],
+          { fullResult: true },
+        )) as unknown as { lastInsertId?: number | string | null; rowsAffected?: number | null };
+        createdId = Number(inserted?.lastInsertId ?? 0);
         if (createdId) break;
       } catch (createError) {
         const message = String((createError as Error)?.message ?? createError);
-        const transient = /429|too many|5\d\d|fetch failed|ETIMEDOUT|ECONNRESET/i.test(message);
+        const transient = /429|too many|5\d\d|fetch failed|ETIMEDOUT|ECONNRESET|Duplicate entry/i.test(message);
         if (attempt === 3 || !transient) {
+          // "Duplicate entry" — birinchi urinishda yozilgan, id topilmagan holat:
+          // shu login bilan topib davom etamiz.
+          if (/Duplicate entry/i.test(message)) {
+            try {
+              const mine = (await client.execute(
+                "select id from users where username = ? limit 1",
+                [ticket.username],
+              )) as unknown as Array<{ id: number }>;
+              if (Array.isArray(mine) && mine[0]) {
+                createdId = Number(mine[0].id);
+                break;
+              }
+            } catch {
+              /* pastdagi umumiy xatoga tushadi */
+            }
+          }
           const dbg = new URL(request.url).searchParams.get("dbg");
           if (dbg && dbg === (process.env.MIGRATE_KEY ?? "")) {
             return NextResponse.json(
@@ -126,22 +136,13 @@ export async function POST(request: Request): Promise<NextResponse> {
       return NextResponse.json({ ok: false, xato: "Hisob yaratilmadi" }, { status: 500, headers: noStore });
     }
 
-    // Sozlamalar yozuvi — 1 ta INSERT. ISH MAYDONI BU YERDA YARATILMAYDI:
-    // Workers bepul rejasida 10ms CPU limit bor (1102 xatosi = "server xatoligi").
+    // Sozlamalar yozuvi — xom INSERT IGNORE (1 ta statement). ISH MAYDONI BU YERDA
+    // YARATILMAYDI: Workers bepul rejasida 10ms CPU limit bor (1102 = "server xatoligi").
     // ensureWorkspaceLazy() birinchi /suhbatlar renderida o'zi yaratadi.
-    for (let attempt = 1; attempt <= 3; attempt++) {
-      try {
-        await db.insert(userSettings).values({ userId: createdId }).onDuplicateKeyUpdate({ set: { userId: sql`user_id` } });
-        break;
-      } catch (workspaceError) {
-        const message = String((workspaceError as Error)?.message ?? workspaceError);
-        const transient = /429|too many|5\d\d|fetch failed|ETIMEDOUT|ECONNRESET/i.test(message);
-        if (attempt === 3 || !transient) {
-          // Sozlamalar yozuvi muhim emas — getSettings() default qaytaradi. Davom etamiz.
-          break;
-        }
-        await new Promise((resolve) => setTimeout(resolve, 500 * attempt));
-      }
+    try {
+      await client.execute("insert ignore into user_settings (user_id) values (?)", [createdId]);
+    } catch {
+      // getSettings() default qaytaradi — muhim emas
     }
 
     const token = sessionToken(createdId);
