@@ -199,3 +199,257 @@ ALTER TABLE messages ADD INDEX messages_chat_id_idx (chat_id, id);
 ALTER TABLE call_participants ADD INDEX call_participants_user_idx (user_id);
 ALTER TABLE calls ADD INDEX calls_started_idx (started_at);
 ALTER TABLE chats ADD INDEX chats_kind_title_idx (kind, title);
+
+-- ============================================================
+-- 50gram ADMIN PANEL — yangi jadvallar (mavjud messenger jadvallari
+-- O'ZGARTIRILMAYDI — admin panel faqat o'qiydi va YANGI jadvallar qo'shadi)
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS admin_logs (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  action VARCHAR(48) NOT NULL,
+  target_type VARCHAR(24) NOT NULL DEFAULT '',
+  target_id VARCHAR(64) NOT NULL DEFAULT '',
+  reason VARCHAR(280) NOT NULL DEFAULT '',
+  details JSON NULL,
+  ip VARCHAR(64) NOT NULL DEFAULT '',
+  country VARCHAR(8) NOT NULL DEFAULT '',
+  city VARCHAR(80) NOT NULL DEFAULT '',
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  KEY admin_logs_created_idx (created_at),
+  KEY admin_logs_action_idx (action, created_at),
+  KEY admin_logs_target_idx (target_type, target_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS user_bans (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  kind VARCHAR(12) NOT NULL DEFAULT 'ban',
+  reason VARCHAR(280) NOT NULL DEFAULT '',
+  expires_at DATETIME(3) NULL,
+  active TINYINT(1) NOT NULL DEFAULT 1,
+  lifted_at DATETIME(3) NULL,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  KEY user_bans_user_idx (user_id, active, kind),
+  KEY user_bans_status_idx (active, expires_at),
+  KEY user_bans_created_idx (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS user_warnings (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  reason VARCHAR(280) NOT NULL DEFAULT '',
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  KEY user_warnings_user_idx (user_id, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS reports (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  reporter_id INT NULL,
+  target_type VARCHAR(16) NOT NULL,
+  target_id INT NOT NULL,
+  reason VARCHAR(280) NOT NULL,
+  details TEXT NULL,
+  status VARCHAR(16) NOT NULL DEFAULT 'yangi',
+  resolution VARCHAR(280) NULL,
+  resolved_at DATETIME(3) NULL,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  KEY reports_status_idx (status, created_at),
+  KEY reports_target_idx (target_type, target_id),
+  KEY reports_reporter_idx (reporter_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS appeals (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  message TEXT NOT NULL,
+  reply TEXT NULL,
+  status VARCHAR(16) NOT NULL DEFAULT 'ochiq',
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  replied_at DATETIME(3) NULL,
+  KEY appeals_status_idx (status, created_at),
+  KEY appeals_user_idx (user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS broadcasts (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(160) NOT NULL DEFAULT '',
+  body TEXT NOT NULL,
+  audience VARCHAR(16) NOT NULL DEFAULT 'hamma',
+  created_by VARCHAR(64) NOT NULL DEFAULT 'admin',
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  expires_at DATETIME(3) NULL,
+  KEY broadcasts_created_idx (created_at),
+  KEY broadcasts_audience_idx (audience, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS broadcast_deliveries (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  broadcast_id INT NOT NULL,
+  user_id INT NOT NULL,
+  delivered_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  UNIQUE KEY broadcast_deliveries_uq (broadcast_id, user_id),
+  KEY broadcast_deliveries_user_idx (user_id, delivered_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS app_settings (
+  k VARCHAR(64) PRIMARY KEY,
+  v TEXT NOT NULL,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS ads (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  advertiser_name VARCHAR(120) NOT NULL DEFAULT '',
+  advertiser_phone VARCHAR(32) NOT NULL DEFAULT '',
+  media_url LONGTEXT NULL,
+  media_kind VARCHAR(8) NOT NULL DEFAULT 'rasm',
+  body TEXT NULL,
+  link VARCHAR(300) NOT NULL DEFAULT '',
+  start_date DATETIME(3) NOT NULL,
+  end_date DATETIME(3) NOT NULL,
+  price_1_day DECIMAL(12,2) NOT NULL DEFAULT 0,
+  price_7_days DECIMAL(12,2) NOT NULL DEFAULT 0,
+  booked_days INT NOT NULL DEFAULT 1,
+  booked_price DECIMAL(12,2) NOT NULL DEFAULT 0,
+  placement VARCHAR(16) NOT NULL DEFAULT 'hamma',
+  placement_kind VARCHAR(16) NOT NULL DEFAULT 'kanal',
+  target_chat_ids TEXT NULL,
+  audience VARCHAR(16) NOT NULL DEFAULT 'hamma',
+  audience_country VARCHAR(8) NULL,
+  audience_city VARCHAR(80) NULL,
+  auto_mode VARCHAR(16) NOT NULL DEFAULT 'har_5_post',
+  show_in_groups TINYINT(1) NOT NULL DEFAULT 0,
+  status VARCHAR(12) NOT NULL DEFAULT 'faol',
+  views_count INT NOT NULL DEFAULT 0,
+  clicks_count INT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  KEY ads_status_idx (status, start_date, end_date),
+  KEY ads_audience_idx (audience, audience_country),
+  KEY ads_created_idx (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS ad_views (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  ad_id INT NOT NULL,
+  user_id INT NULL,
+  chat_id INT NULL,
+  country VARCHAR(8) NULL,
+  city VARCHAR(80) NULL,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  KEY ad_views_ad_idx (ad_id, created_at),
+  KEY ad_views_chat_idx (chat_id),
+  KEY ad_views_user_idx (user_id, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS ad_clicks (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  ad_id INT NOT NULL,
+  user_id INT NULL,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  KEY ad_clicks_ad_idx (ad_id, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS user_ip_history (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  ip VARCHAR(64) NOT NULL,
+  country VARCHAR(8) NULL,
+  country_name VARCHAR(80) NULL,
+  city VARCHAR(80) NULL,
+  region VARCHAR(80) NULL,
+  latitude DECIMAL(9,5) NULL,
+  longitude DECIMAL(9,5) NULL,
+  asn INT NULL,
+  isp VARCHAR(120) NULL,
+  user_agent VARCHAR(400) NULL,
+  device VARCHAR(120) NULL,
+  app_version VARCHAR(24) NULL,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  KEY iph_user_idx (user_id, created_at),
+  KEY iph_ip_idx (ip, created_at),
+  KEY iph_country_idx (country)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS blocked_ips (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  ip VARCHAR(64) NOT NULL,
+  reason VARCHAR(280) NOT NULL DEFAULT '',
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  UNIQUE KEY blocked_ips_uq (ip)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS login_attempts (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  ip VARCHAR(64) NOT NULL,
+  login VARCHAR(64) NOT NULL DEFAULT '',
+  success TINYINT(1) NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  KEY login_attempts_ip_idx (ip, created_at),
+  KEY login_attempts_login_idx (login, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS session_revocations (
+  user_id INT PRIMARY KEY,
+  revoked_before DATETIME(3) NOT NULL,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS moderation_rules (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  kind VARCHAR(12) NOT NULL,
+  value VARCHAR(300) NOT NULL,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  UNIQUE KEY moderation_rules_uq (kind, value)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS chat_moderation (
+  chat_id INT PRIMARY KEY,
+  state VARCHAR(12) NOT NULL DEFAULT 'erkin',
+  reason VARCHAR(280) NULL,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS reels (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  caption VARCHAR(300) NULL,
+  media_url LONGTEXT NULL,
+  views INT NOT NULL DEFAULT 0,
+  likes INT NOT NULL DEFAULT 0,
+  reports INT NOT NULL DEFAULT 0,
+  status VARCHAR(12) NOT NULL DEFAULT 'faol',
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  KEY reels_user_idx (user_id, created_at),
+  KEY reels_created_idx (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS stories (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  media_url LONGTEXT NULL,
+  kind VARCHAR(8) NOT NULL DEFAULT 'rasm',
+  caption VARCHAR(200) NULL,
+  reports INT NOT NULL DEFAULT 0,
+  status VARCHAR(12) NOT NULL DEFAULT 'faol',
+  expires_at DATETIME(3) NULL,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  KEY stories_user_idx (user_id, created_at),
+  KEY stories_status_idx (status, expires_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS payments (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NULL,
+  amount DECIMAL(12,2) NOT NULL DEFAULT 0,
+  currency VARCHAR(8) NOT NULL DEFAULT 'UZS',
+  method VARCHAR(24) NOT NULL DEFAULT 'payme',
+  purpose VARCHAR(24) NOT NULL DEFAULT 'premium',
+  status VARCHAR(16) NOT NULL DEFAULT 'tolangan',
+  meta JSON NULL,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  KEY payments_user_idx (user_id, created_at),
+  KEY payments_status_idx (status, created_at),
+  KEY payments_purpose_idx (purpose, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

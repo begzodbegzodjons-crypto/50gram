@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import { and, asc, eq, gt, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { calls, callParticipants, chatMembers, chats, liveStreams, messages, users } from "@/db/schema";
-import { getSessionUser, touchLastSeen } from "@/lib/auth";
+import { getSessionUser, parseSessionIssuedAt, SESSION_COOKIE, touchLastSeen } from "@/lib/auth";
+import { isSessionRevoked } from "@/lib/admin-bridge";
 import { getChatSummaries, messageLiteColumns, type MessageView } from "@/lib/data";
 import { listSignals, type SignalScope } from "@/lib/rtc";
 
@@ -124,6 +126,18 @@ export async function GET(request: Request) {
 
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ xato: "Kirish talab qilinadi" }, { status: 401, headers: noStore });
+
+  // ADMIN PANEL: "barcha sessiyalarni uzish" — revocation'dan eski token o'ladi.
+  // 60s kesh bilan (admin-bridge) — har so'rovda DB yurilmaydi.
+  try {
+    const store = await cookies();
+    const issuedAt = parseSessionIssuedAt(store.get(SESSION_COOKIE)?.value);
+    if (await isSessionRevoked(user.id, issuedAt)) {
+      return NextResponse.json({ xato: "Sessiya administrator tomonidan uzilgan", revoked: true }, { status: 401, headers: noStore });
+    }
+  } catch {
+    /* cookie mavjud bo'lmasa (header sessiya) davom */
+  }
 
   let rtcScope: SignalScope | null = null;
   let rtcId = 0;

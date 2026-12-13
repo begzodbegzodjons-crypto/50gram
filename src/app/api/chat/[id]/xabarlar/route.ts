@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
-import { db } from "@/db";
+import { db, pool } from "@/db";
 import { chatMembers, chats, messages, users } from "@/db/schema";
 import { insertReturningId } from "@/db/tidb";
 import { getSessionUser, touchLastSeen } from "@/lib/auth";
 import { getChatPageData, getNewMessages, markChatRead } from "@/lib/data";
+import { checkMessageModeration, getActiveRestriction } from "@/lib/admin-bridge";
 import type { MessageView } from "@/lib/data";
 
 type Context = { params: Promise<{ id: string }> };
@@ -88,12 +89,39 @@ export async function POST(request: Request, context: Context) {
     kind0 === "kanal" || kind0 === "xizmat" ? membership.role === "egasi" || membership.role === "admin" : true;
   if (!canPost) return NextResponse.json({ xato: "Bu kanalda faqat adminlar yoza oladi" }, { status: 403 });
 
+  // ADMIN PANEL: muzlatilgan/yopilgan chat — xabar yozilmaydi
+  try {
+    const modRows = (await pool.execute("select state from chat_moderation where chat_id = ? limit 1", [chatId])) as unknown as Array<Record<string, unknown>>;
+    const state = modRows?.[0] ? String(modRows[0].state) : "erkin";
+    if (state === "muzlatilgan") return NextResponse.json({ xato: "Bu chat administrator tomonidan muzlatilgan" }, { status: 403 });
+    if (state === "yopilgan") return NextResponse.json({ xato: "Bu chat yopilgan — yangi xabarlar qabul qilinmaydi" }, { status: 403 });
+  } catch {
+    /* chat_moderation jadvali bo'lmasa davom */
+  }
+
   const kind = payload.kind && ALLOWED_KINDS.has(payload.kind) ? payload.kind : "matn";
   const body = (payload.body ?? "").trim().slice(0, 4000);
   const mediaUrl = typeof payload.mediaUrl === "string" ? payload.mediaUrl : null;
   if (!body && !mediaUrl) return NextResponse.json({ xato: "Xabar bo'sh" }, { status: 400 });
   if (mediaUrl && mediaUrl.length > 9_000_000) {
     return NextResponse.json({ xato: "Fayl hajmi juda katta (9 MB dan kichik bo'lishi kerak)" }, { status: 413 });
+  }
+
+  // ADMIN PANEL MODERATSIYASI: ovozsiz (mute) foydalanuvchi yozolmaydi
+  const restriction = await getActiveRestriction(user.id);
+  if (restriction && restriction.kind === "mute") {
+    const until = restriction.expiresAt ? new Date(restriction.expiresAt).toLocaleString("ru-RU", { dateStyle: "short", timeStyle: "short" }) : null;
+    return NextResponse.json(
+      { xato: `Siz ovozsiz qilingansiz. Sabab: ${restriction.reason || "—"}${until ? `. Muddati: ${until} gacha` : ""}` },
+      { status: 403 },
+    );
+  }
+  // ADMIN PANEL MODERATSIYASI: ta'qiqlangan so'z/havola + spam avtodeteksiya
+  if (body) {
+    const moderation = await checkMessageModeration(user.id, chatId, body);
+    if (moderation.blocked) {
+      return NextResponse.json({ xato: moderation.reason }, { status: 403 });
+    }
   }
 
   const messageId = await insertReturningId(messages, {

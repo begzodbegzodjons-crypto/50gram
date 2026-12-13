@@ -1,0 +1,28 @@
+# 50gram Admin Panel — Cloudflare Workers (bepul reja)
+# Deploy: npx opennextjs-cloudflare build && npx wrangler deploy
+# Domen: admin.50gram.uz (custom domain — DNS avtomatik yaratiladi)
+#
+# Maxfiy kalitlar wrangler.toml'ga YOZILMAYDI (repo ochiq) — GitHub Actions
+# secrets orqali `wrangler secret put` bilan yuklanadi:
+#   ADMIN_PHONE, ADMIN_PASSWORD_HASH, ADMIN_TOTP_SECRET, ADMIN_JWT_SECRET,
+#   TIDB_DATABASE_URL
+
+name = "50gram-admin"
+main = ".open-next/worker.js"
+compatibility_date = "2025-12-01"
+compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
+
+workers_dev = true
+
+routes = [
+  { pattern = "admin.50gram.uz", custom_domain = true },
+]
+
+[observability]
+enabled = true
+
+# Statik fayllar — Workers Static Assets (limitga kirmaydi).
+# DIQQAT: [assets] jadvali eng OXIRIDA turishi shart (TOML jadval qoidalari).
+[assets]
+directory = ".open-next/assets"
+binding = "ASSETS"

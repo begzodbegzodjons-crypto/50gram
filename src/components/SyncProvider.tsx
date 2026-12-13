@@ -84,6 +84,23 @@ export function SyncProvider({ children }: { children: ReactNode }) {
           if (!alive) break;
 
           if (response.status === 401) {
+            // Admin panel "sessiyalarni uzish" amali — foydalanuvchini chiqarib yuborish
+            let revoked = false;
+            try {
+              const body = (await response.json()) as { revoked?: boolean };
+              revoked = !!body.revoked;
+            } catch {
+              /* body yo'q */
+            }
+            if (revoked) {
+              try {
+                window.sessionStorage.removeItem("gram50_token");
+              } catch {
+                /* ignore */
+              }
+              window.location.href = `/kirish?xato=${encodeURIComponent("Sessiya administrator tomonidan uzilgan")}`;
+              return;
+            }
             setOnlineSafe(false);
             await wait(4_000);
             continue;

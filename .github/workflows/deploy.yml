@@ -108,6 +108,65 @@ jobs:
             echo "MIGRATE_KEY secret yo'q — /api/admin/migrate o'chirlangan holatda qoladi"
           fi
 
+  admin-deploy:
+    name: Admin Panel (admin.50gram.uz)
+    needs: [migrate, seed]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: admin/package-lock.json
+      - name: Admin bog'liqliklarni o'rnatish
+        working-directory: admin
+        run: npm ci
+      - name: Admin tekshiruvlar (typecheck + lint)
+        working-directory: admin
+        run: |
+          npx prisma generate
+          npx tsc --noEmit
+          npx eslint .
+      - name: Admin production build (Workers)
+        working-directory: admin
+        run: npx opennextjs-cloudflare build
+      - name: Admin wrangler deploy
+        working-directory: admin
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Admin worker secretlarini yangilash
+        working-directory: admin
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TIDB_DATABASE_URL: ${{ secrets.TIDB_DATABASE_URL }}
+          ADMIN_PHONE: ${{ secrets.ADMIN_PHONE }}
+          ADMIN_PASSWORD_HASH: ${{ secrets.ADMIN_PASSWORD_HASH }}
+          ADMIN_TOTP_SECRET: ${{ secrets.ADMIN_TOTP_SECRET }}
+          ADMIN_JWT_SECRET: ${{ secrets.ADMIN_JWT_SECRET }}
+        run: |
+          for S in TIDB_DATABASE_URL ADMIN_PHONE ADMIN_PASSWORD_HASH ADMIN_TOTP_SECRET ADMIN_JWT_SECRET; do
+            printf "%s" "${!S}" | npx wrangler secret put "$S"
+          done
+      - name: Admin health gate
+        run: |
+          check() { curl -fsS --max-time 30 "https://admin.50gram.uz/api/health" -o /tmp/admin-health.json && node -e "
+            const h = require('/tmp/admin-health.json');
+            if (h.ok) { console.log('admin health ok, dbMs:', h.dbMs); process.exit(0); }
+            process.exit(1);
+          "; }
+          if ! check; then
+            echo "::warning::admin health birinchi urinishda yiqildi (cold-start/DNS) — 40s kutib qayta urinadi"
+            sleep 40
+            if ! check; then
+              sleep 40
+              check || { echo "::error::admin health gate FAIL"; exit 1; }
+            fi
+          fi
+
   health:
     name: Production health gate
     needs: deploy

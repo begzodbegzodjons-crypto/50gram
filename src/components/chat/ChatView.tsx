@@ -26,6 +26,7 @@ import {
 import { Avatar } from "@/components/Avatar";
 import { LogoMark } from "@/components/Logo";
 import { MessageBubble } from "./MessageBubble";
+import { AdCard } from "./AdCard";
 import { Composer } from "./Composer";
 import { ChatInfoPanel } from "./ChatInfoPanel";
 import type { ChatPageData, MessageView } from "@/lib/data";
@@ -181,6 +182,7 @@ export function ChatView({
     const nodes: ReactNode[] = [];
     let lastDay = "";
     let previous: MessageView | null = null;
+    let bubbleCount = 0;
     for (const message of filtered) {
       const dayKey = new Date(message.createdAt).toDateString();
       if (dayKey !== lastDay) {
@@ -206,9 +208,16 @@ export function ChatView({
         />,
       );
       previous = message;
+      // ADMIN PANEL REKLAMASI: kanal/guruhda har 5-post orasiga (server avto-rejimni hal qiladi)
+      if (chat.kind === "kanal" || chat.kind === "guruh") {
+        bubbleCount += 1;
+        if (bubbleCount % 5 === 0) {
+          nodes.push(<AdCard key={`ad-${chat.id}-${message.id}`} chatId={chat.id} postCount={bubbleCount} />);
+        }
+      }
     }
     return nodes;
-  }, [filtered, isGroup, searchTerm]);
+  }, [filtered, isGroup, searchTerm, chat.kind, chat.id]);
 
   function handleSent(message: MessageView) {
     setMessages((current) => [...current, message]);

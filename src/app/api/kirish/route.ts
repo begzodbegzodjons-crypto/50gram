@@ -4,12 +4,15 @@ import { db } from "@/db";
 import { users } from "@/db/schema";
 import { relativeRedirect } from "@/lib/http";
 import {
+  APPEAL_COOKIE,
   SESSION_COOKIE,
+  appealTicket,
   sessionCookieOptions,
   sessionToken,
   touchLastSeen,
   verifyPassword,
 } from "@/lib/auth";
+import { getActiveRestriction, getClientGeo, isIpBlocked, logIpHistory } from "@/lib/admin-bridge";
 
 export const dynamic = "force-dynamic";
 
@@ -57,11 +60,37 @@ export async function POST(request: Request): Promise<NextResponse> {
     return relativeRedirect(errorUrl(reason, rawLogin));
   }
 
+  // ADMIN PANEL BLOKI: bloklangan IP yoki bloklangan hisob kirishi mumkin emas
+  const geo = await getClientGeo(request);
+  if (await isIpBlocked(geo.ip)) {
+    const msg = "Sizning IP manzilingiz bloklangan. Apellyatsiya uchun qo'llab-quvvatlash bilan bog'laning";
+    if (wantsJson(request)) return NextResponse.json({ ok: false, xato: msg, ipBlocked: true }, { status: 403, headers: { "Cache-Control": "no-store" } });
+    return relativeRedirect(errorUrl(msg, rawLogin));
+  }
+  const restriction = await getActiveRestriction(user.id);
+  if (restriction && restriction.kind === "ban") {
+    const until = restriction.expiresAt ? new Date(restriction.expiresAt).toLocaleString("ru-RU", { dateStyle: "short", timeStyle: "short" }) : null;
+    const msg = `Hisobingiz bloklangan. Sabab: ${restriction.reason || "ko'rsatilmagan"}${until ? `. Blok muddati: ${until} gacha` : " (doimiy)"}`;
+    if (wantsJson(request)) {
+      const response = NextResponse.json(
+        { ok: false, xato: msg, ban: { reason: restriction.reason, expiresAt: restriction.expiresAt } },
+        { status: 403, headers: { "Cache-Control": "no-store" } },
+      );
+      // Apellyatsiya bileti — 30 daqiqa, faqat apellyatsiya uchun (sessiya emas)
+      response.cookies.set(APPEAL_COOKIE, appealTicket(user.id), await sessionCookieOptions());
+      return response;
+    }
+    return relativeRedirect(errorUrl(msg.slice(0, 180), rawLogin));
+  }
+
+  // IP tarixi (davlat o'zgarishi avtomatik yoziladi)
+  void logIpHistory(user.id, geo);
+
   await touchLastSeen(user.id);
   const token = sessionToken(user.id);
-  const wantsJson = (request.headers.get("accept") ?? "").includes("application/json");
+  const acceptJson = (request.headers.get("accept") ?? "").includes("application/json");
 
-  if (wantsJson) {
+  if (acceptJson) {
     const json = NextResponse.json({
       ok: true,
       token,
@@ -79,4 +108,8 @@ export async function POST(request: Request): Promise<NextResponse> {
 
 export async function GET(): Promise<NextResponse> {
   return relativeRedirect("/kirish");
+}
+
+function wantsJson(request: Request): boolean {
+  return (request.headers.get("accept") ?? "").includes("application/json");
 }

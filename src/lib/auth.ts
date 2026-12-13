@@ -45,20 +45,69 @@ export function verifyPassword(password: string, stored: string): boolean {
   return timingSafeEqual(candidate, expected);
 }
 
-function sign(userId: number): string {
-  return createHmac("sha256", SECRET).update(`50gram:${userId}`).digest("hex").slice(0, 32);
+function sign(userId: number, issuedAt?: number): string {
+  const iat = issuedAt ?? Math.floor(Date.now() / 1000);
+  return createHmac("sha256", SECRET).update(`50gram:${userId}:${iat}`).digest("hex").slice(0, 32);
 }
 
+/**
+ * Sessiya tokeni: `userId.iat.sig` — iat (issued-at) admin panelning
+ * "barcha sessiyalarni uzish" amali uchun kerak (revocation'dan eski token
+ * o'lgan hisoblanadi). Eskirgan `userId.sig` formati ham qabul qilinadi
+ * (iat=0) — faqat revocation mavjud bo'lsa rad etiladi.
+ */
 export function sessionToken(userId: number): string {
-  return `${userId}.${sign(userId)}`;
+  const iat = Math.floor(Date.now() / 1000);
+  return `${userId}.${iat}.${sign(userId, iat)}`;
 }
 
 export function parseSessionToken(raw: string | undefined | null): number | null {
   if (!raw) return null;
-  const [idPart, signature] = raw.split(".");
-  const userId = Number(idPart);
-  if (!Number.isInteger(userId) || userId <= 0 || !signature) return null;
-  const expected = sign(userId);
+  const parts = raw.split(".");
+  // Yangi format: userId.iat.sig (3 qism) | eski format: userId.sig (2 qism)
+  if (parts.length !== 2 && parts.length !== 3) return null;
+  const userId = Number(parts[0]);
+  if (!Number.isInteger(userId) || userId <= 0) return null;
+  const iat = parts.length === 3 ? Number(parts[1]) : 0;
+  if (parts.length === 3 && (!Number.isInteger(iat) || iat < 0)) return null;
+  const signature = parts[parts.length - 1];
+  const expected = sign(userId, parts.length === 3 ? iat : undefined);
+  if (signature.length !== expected.length) return null;
+  if (!timingSafeEqual(Buffer.from(signature), Buffer.from(expected))) return null;
+  return userId;
+}
+
+/** Tokenning berilgan vaqti (iat) — sessiya revocation tekshiruvi uchun. */
+export function parseSessionIssuedAt(raw: string | undefined | null): number {
+  if (!raw) return 0;
+  const parts = raw.split(".");
+  if (parts.length !== 3) return 0;
+  const iat = Number(parts[1]);
+  return Number.isInteger(iat) && iat >= 0 ? iat : 0;
+}
+
+/* ---------- Bloklangan foydalanuvchi apellyatsiya bileti ---------- */
+
+export const APPEAL_COOKIE = "gram50_appeal";
+const APPEAL_TICKET_MAX_AGE_SEC = 30 * 60; // 30 daqiqa — apellyatsiya yuborish uchun yetarli
+
+/** Faqat apellyatsiya yuborishga ruxsat beruvchi qisqa umrli bilet (sessiya EMAS). */
+export function appealTicket(userId: number): string {
+  const iat = Math.floor(Date.now() / 1000);
+  const sig = createHmac("sha256", SECRET).update(`apy:${userId}:${iat}`).digest("hex").slice(0, 32);
+  return `apy.${userId}.${iat}.${sig}`;
+}
+
+export function parseAppealTicket(raw: string | undefined | null): number | null {
+  if (!raw) return null;
+  const parts = raw.split(".");
+  if (parts.length !== 4 || parts[0] !== "apy") return null;
+  const userId = Number(parts[1]);
+  const iat = Number(parts[2]);
+  if (!Number.isInteger(userId) || userId <= 0 || !Number.isInteger(iat)) return null;
+  if (Date.now() / 1000 - iat > APPEAL_TICKET_MAX_AGE_SEC) return null;
+  const expected = createHmac("sha256", SECRET).update(`apy:${userId}:${iat}`).digest("hex").slice(0, 32);
+  const signature = parts[3];
   if (signature.length !== expected.length) return null;
   if (!timingSafeEqual(Buffer.from(signature), Buffer.from(expected))) return null;
   return userId;

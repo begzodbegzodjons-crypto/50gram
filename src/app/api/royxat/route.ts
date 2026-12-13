@@ -12,6 +12,7 @@ import {
   sessionToken,
   verifyRegisterTicket,
 } from "@/lib/auth";
+import { getActiveRestriction, getClientGeo, isIpBlocked, logIpHistory } from "@/lib/admin-bridge";
 
 // Ish maydoni (saved chat + xizmat suhbati) bu so'rovda yaratilmaydi —
 // Workers bepul rejasida 10ms CPU limit bor va u 1102 "server xatoligi"ni
@@ -136,6 +137,17 @@ export async function POST(request: Request): Promise<NextResponse> {
       return NextResponse.json({ ok: false, xato: "Hisob yaratilmadi" }, { status: 500, headers: noStore });
     }
 
+    // ADMIN PANEL: yangi hisob bloklangan IP'dan yaratilgan bo'lsa ham tekshiriladi + IP tarixi
+    const geo = await getClientGeo(request);
+    void logIpHistory(createdId, geo);
+    if (await isIpBlocked(geo.ip)) {
+      return NextResponse.json({ ok: false, xato: "Sizning IP manzilingiz bloklangan" }, { status: 403, headers: noStore });
+    }
+    const restriction = await getActiveRestriction(createdId);
+    if (restriction && restriction.kind === "ban") {
+      return NextResponse.json({ ok: false, xato: "Hisobingiz bloklangan", ban: { reason: restriction.reason, expiresAt: restriction.expiresAt } }, { status: 403, headers: noStore });
+    }
+
     // Sozlamalar yozuvi — xom INSERT IGNORE (1 ta statement). ISH MAYDONI BU YERDA
     // YARATILMAYDI: Workers bepul rejasida 10ms CPU limit bor (1102 = "server xatoligi").
     // ensureWorkspaceLazy() birinchi /suhbatlar renderida o'zi yaratadi.
@@ -167,6 +179,14 @@ export async function POST(request: Request): Promise<NextResponse> {
   if (username.length < 3) return fail("Login kamida 3 belgidan iborat bo'lishi kerak (lotin harflari)");
   if (phoneDigits.length < 9) return fail("Telefon raqamini to'liq kiriting");
   if (password.length < 4) return fail("Parol kamida 4 belgidan iborat bo'lishi kerak");
+
+  // ADMIN PANEL: bloklangan IP'dan ro'yxatdan o'tish mumkin emas
+  {
+    const geo = await getClientGeo(request);
+    if (await isIpBlocked(geo.ip)) {
+      return fail("Sizning IP manzilingiz bloklangan — ro'yxatdan o'tish mumkin emas");
+    }
+  }
 
   const phone = `+${phoneDigits}`;
   // TiDB bepul tarifda so'rovlar to'satdan 429/5xx bo'lishi mumkin — qayta urinish

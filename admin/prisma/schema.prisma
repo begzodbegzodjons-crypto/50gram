@@ -1,0 +1,464 @@
+// 50gram Admin Panel — Prisma sxema (TiDB Cloud MySQL).
+// Mavjud messenger jadvallari FAQAT O'QISH uchun (tuzilma o'zgartirilmaydi),
+// admin jadvallari esa bu ilova orqali yoziladi.
+// Prisma Driver Adapter (@tidbcloud/prisma-adapter) + @tidbcloud/serverless —
+// Cloudflare Workers'da HTTP orqali ishlaydi (engine binary kerak emas).
+//
+// Jadvallar docs/tidb-schema.sql bilan bir-biriga mos (D = docs DDL).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------- MESSENGER JADVALLARI (faqat o'qish) ----------
+
+model User {
+  id          Int       @id @default(autoincrement())
+  username    String    @unique @db.VarChar(40) @map("username")
+  name        String    @db.VarChar(90) @map("name")
+  phone       String    @db.VarChar(32) @map("phone")
+  passwordHash String   @map("password_hash") @db.Text
+  bio         String    @default("") @db.VarChar(180)
+  emoji       String    @default("🙂") @db.VarChar(8)
+  avatarColor String    @default("#3b82f6") @db.VarChar(16) @map("avatar_color")
+  avatarUrl   String?   @map("avatar_url") @db.Text
+  verified    Boolean   @default(false) @db.TinyInt
+  lastSeenAt  DateTime  @map("last_seen_at") @db.DateTime(3) @default(now())
+  createdAt   DateTime  @map("created_at") @db.DateTime(3) @default(now())
+
+  @@index([phone])
+  @@index([createdAt])
+  @@index([lastSeenAt])
+  @@map("users")
+}
+
+model Chat {
+  id          Int      @id @default(autoincrement())
+  kind        String   @db.VarChar(16)
+  title       String   @db.VarChar(140)
+  username    String?  @db.VarChar(48)
+  description String   @default("") @db.Text
+  emoji       String   @default("💬") @db.VarChar(8)
+  avatarColor String   @default("#3b82f6") @db.VarChar(16) @map("avatar_color")
+  avatarUrl   String?  @map("avatar_url") @db.Text
+  coverUrl    String?  @map("cover_url") @db.Text
+  ownerId     Int?     @map("owner_id")
+  folder      String   @default("asosiy") @db.VarChar(24)
+  verified    Boolean  @default(false) @db.TinyInt
+  isLive      Boolean  @default(false) @db.TinyInt @map("is_live")
+  liveTitle   String?  @map("live_title") @db.VarChar(160)
+  createdAt   DateTime @map("created_at") @db.DateTime(3) @default(now())
+
+  @@index([kind, title])
+  @@index([createdAt])
+  @@map("chats")
+}
+
+model ChatMember {
+  id         Int      @id @default(autoincrement())
+  chatId     Int      @map("chat_id")
+  userId     Int      @map("user_id")
+  role       String   @default("azo") @db.VarChar(16)
+  pinned     Boolean  @default(false) @db.TinyInt
+  muted      Boolean  @default(false) @db.TinyInt
+  archived   Boolean  @default(false) @db.TinyInt
+  lastReadAt DateTime @map("last_read_at") @db.DateTime(3) @default(now())
+  joinedAt   DateTime @map("joined_at") @db.DateTime(3) @default(now())
+
+  @@unique([chatId, userId])
+  @@index([userId])
+  @@map("chat_members")
+}
+
+model Message {
+  id            Int      @id @default(autoincrement())
+  chatId        Int      @map("chat_id")
+  senderId      Int?     @map("sender_id")
+  body          String   @default("") @db.Text
+  kind          String   @default("matn") @db.VarChar(16)
+  mediaUrl      String?  @map("media_url") @db.LongText
+  fileName      String?  @map("file_name") @db.VarChar(160)
+  fileSize      String?  @map("file_size") @db.VarChar(40)
+  meta          Json?
+  replyToId     Int?     @map("reply_to_id")
+  forwardedFrom String?  @map("forwarded_from") @db.VarChar(140)
+  editedAt      DateTime? @map("edited_at") @db.DateTime(3)
+  deleted       Boolean  @default(false) @db.TinyInt
+  createdAt     DateTime @map("created_at") @db.DateTime(3) @default(now())
+
+  @@index([chatId, createdAt])
+  @@index([chatId, id])
+  @@index([createdAt])
+  @@index([senderId, createdAt])
+  @@map("messages")
+}
+
+model Reaction {
+  id        Int      @id @default(autoincrement())
+  messageId Int      @map("message_id")
+  userId    Int      @map("user_id")
+  emoji     String   @db.VarChar(8)
+  createdAt DateTime @map("created_at") @db.DateTime(3) @default(now())
+
+  @@unique([messageId, userId, emoji])
+  @@map("reactions")
+}
+
+model Call {
+  id          Int       @id @default(autoincrement())
+  chatId      Int       @map("chat_id")
+  initiatorId Int       @map("initiator_id")
+  kind        String    @default("video") @db.VarChar(12)
+  status      String    @default("jiringlamoqda") @db.VarChar(16)
+  duration    Int       @default(0)
+  startedAt   DateTime  @map("started_at") @db.DateTime(3) @default(now())
+  answeredAt  DateTime? @map("answered_at") @db.DateTime(3)
+  endedAt     DateTime? @map("ended_at") @db.DateTime(3)
+
+  @@index([startedAt])
+  @@index([initiatorId, startedAt])
+  @@map("calls")
+}
+
+model CallParticipant {
+  id       Int      @id @default(autoincrement())
+  callId   Int      @map("call_id")
+  userId   Int      @map("user_id")
+  status   String   @default("taklif") @db.VarChar(16)
+  joinedAt DateTime? @map("joined_at") @db.DateTime(3)
+
+  @@unique([callId, userId])
+  @@index([userId])
+  @@map("call_participants")
+}
+
+model LiveStream {
+  id          Int       @id @default(autoincrement())
+  slug        String    @unique @db.VarChar(40)
+  chatId      Int       @map("chat_id")
+  hostId      Int       @map("host_id")
+  title       String    @db.VarChar(160)
+  description String    @default("") @db.Text
+  coverUrl    String?   @map("cover_url") @db.Text
+  status      String    @default("jonli") @db.VarChar(16)
+  quality     String    @default("1080p") @db.VarChar(16)
+  peakViewers Int       @default(0) @map("peak_viewers")
+  startedAt   DateTime  @map("started_at") @db.DateTime(3) @default(now())
+  endedAt     DateTime? @map("ended_at") @db.DateTime(3)
+
+  @@index([status, startedAt])
+  @@map("live_streams")
+}
+
+model LiveViewer {
+  id       Int      @id @default(autoincrement())
+  streamId Int      @map("stream_id")
+  userId   Int      @map("user_id")
+  joinedAt DateTime @map("joined_at") @db.DateTime(3) @default(now())
+
+  @@unique([streamId, userId])
+  @@map("live_viewers")
+}
+
+model Contact {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  contactId Int      @map("contact_id")
+  createdAt DateTime @map("created_at") @db.DateTime(3) @default(now())
+
+  @@unique([userId, contactId])
+  @@map("contacts")
+}
+
+// ---------- ADMIN JADVALLARI (yozish ham shu ilovada) ----------
+
+model AdminLog {
+  id         Int      @id @default(autoincrement())
+  action     String   @db.VarChar(48)
+  targetType String   @default("") @db.VarChar(24) @map("target_type")
+  targetId   String   @default("") @db.VarChar(64) @map("target_id")
+  reason     String   @default("") @db.VarChar(280)
+  details    Json?
+  ip         String   @default("") @db.VarChar(64)
+  country    String   @default("") @db.VarChar(8)
+  city       String   @default("") @db.VarChar(80)
+  createdAt  DateTime @map("created_at") @db.DateTime(3) @default(now())
+
+  @@index([createdAt])
+  @@index([action, createdAt])
+  @@index([targetType, targetId])
+  @@map("admin_logs")
+}
+
+model UserBan {
+  id        Int       @id @default(autoincrement())
+  userId    Int       @map("user_id")
+  kind      String    @default("ban") @db.VarChar(12)
+  reason    String    @default("") @db.VarChar(280)
+  expiresAt DateTime? @map("expires_at") @db.DateTime(3)
+  active    Boolean   @default(true) @db.TinyInt
+  liftedAt  DateTime? @map("lifted_at") @db.DateTime(3)
+  createdAt DateTime  @map("created_at") @db.DateTime(3) @default(now())
+
+  @@index([userId, active, kind])
+  @@index([active, expiresAt])
+  @@index([createdAt])
+  @@map("user_bans")
+}
+
+model UserWarning {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  reason    String   @default("") @db.VarChar(280)
+  createdAt DateTime @map("created_at") @db.DateTime(3) @default(now())
+
+  @@index([userId, createdAt])
+  @@map("user_warnings")
+}
+
+model Report {
+  id         Int       @id @default(autoincrement())
+  reporterId Int?      @map("reporter_id")
+  targetType String    @map("target_type") @db.VarChar(16)
+  targetId   Int       @map("target_id")
+  reason     String    @db.VarChar(280)
+  details    String?   @db.Text
+  status     String    @default("yangi") @db.VarChar(16)
+  resolution String?   @db.VarChar(280)
+  resolvedAt DateTime? @map("resolved_at") @db.DateTime(3)
+  createdAt  DateTime  @map("created_at") @db.DateTime(3) @default(now())
+
+  @@index([status, createdAt])
+  @@index([targetType, targetId])
+  @@index([reporterId])
+  @@map("reports")
+}
+
+model Appeal {
+  id        Int       @id @default(autoincrement())
+  userId    Int       @map("user_id")
+  message   String    @db.Text
+  reply     String?   @db.Text
+  status    String    @default("ochiq") @db.VarChar(16)
+  createdAt DateTime  @map("created_at") @db.DateTime(3) @default(now())
+  repliedAt DateTime? @map("replied_at") @db.DateTime(3)
+
+  @@index([status, createdAt])
+  @@index([userId])
+  @@map("appeals")
+}
+
+model Broadcast {
+  id        Int       @id @default(autoincrement())
+  title     String    @default("") @db.VarChar(160)
+  body      String    @db.Text
+  audience  String    @default("hamma") @db.VarChar(16)
+  createdBy String    @default("admin") @db.VarChar(64) @map("created_by")
+  createdAt DateTime  @map("created_at") @db.DateTime(3) @default(now())
+  expiresAt DateTime? @map("expires_at") @db.DateTime(3)
+
+  @@index([createdAt])
+  @@index([audience, createdAt])
+  @@map("broadcasts")
+}
+
+model BroadcastDelivery {
+  id          Int      @id @default(autoincrement())
+  broadcastId Int      @map("broadcast_id")
+  userId      Int      @map("user_id")
+  deliveredAt DateTime @map("delivered_at") @db.DateTime(3) @default(now())
+
+  @@unique([broadcastId, userId])
+  @@index([userId, deliveredAt])
+  @@map("broadcast_deliveries")
+}
+
+model AppSetting {
+  k         String   @id @db.VarChar(64)
+  v         String   @db.Text
+  updatedAt DateTime @map("updated_at") @db.DateTime(3) @default(now())
+  @@map("app_settings")
+}
+
+model Ad {
+  id              Int      @id @default(autoincrement())
+  name            String   @db.VarChar(120)
+  advertiserName  String   @default("") @db.VarChar(120) @map("advertiser_name")
+  advertiserPhone String   @default("") @db.VarChar(32) @map("advertiser_phone")
+  mediaUrl        String?  @map("media_url") @db.LongText
+  mediaKind       String   @default("rasm") @db.VarChar(8) @map("media_kind")
+  body            String?  @db.Text
+  link            String   @default("") @db.VarChar(300)
+  startDate       DateTime @map("start_date") @db.DateTime(3)
+  endDate         DateTime @map("end_date") @db.DateTime(3)
+  price1Day       Decimal  @default(0) @map("price_1_day") @db.Decimal(12, 2)
+  price7Days      Decimal  @default(0) @map("price_7_days") @db.Decimal(12, 2)
+  bookedDays      Int      @default(1) @map("booked_days")
+  bookedPrice     Decimal  @default(0) @map("booked_price") @db.Decimal(12, 2)
+  placement       String   @default("hamma") @db.VarChar(16)
+  placementKind   String   @default("kanal") @db.VarChar(16) @map("placement_kind")
+  targetChatIds   String?  @map("target_chat_ids") @db.Text
+  audience        String   @default("hamma") @db.VarChar(16)
+  audienceCountry String?  @map("audience_country") @db.VarChar(8)
+  audienceCity    String?  @map("audience_city") @db.VarChar(80)
+  autoMode        String   @default("har_5_post") @db.VarChar(16) @map("auto_mode")
+  showInGroups    Boolean  @default(false) @db.TinyInt @map("show_in_groups")
+  status          String   @default("faol") @db.VarChar(12)
+  viewsCount      Int      @default(0) @map("views_count")
+  clicksCount     Int      @default(0) @map("clicks_count")
+  createdAt       DateTime @map("created_at") @db.DateTime(3) @default(now())
+
+  @@index([status, startDate, endDate])
+  @@index([audience, audienceCountry])
+  @@index([createdAt])
+  @@map("ads")
+}
+
+model AdView {
+  id        Int      @id @default(autoincrement())
+  adId      Int      @map("ad_id")
+  userId    Int?     @map("user_id")
+  chatId    Int?     @map("chat_id")
+  country   String?  @db.VarChar(8)
+  city      String?  @db.VarChar(80)
+  createdAt DateTime @map("created_at") @db.DateTime(3) @default(now())
+
+  @@index([adId, createdAt])
+  @@index([chatId])
+  @@index([userId, createdAt])
+  @@map("ad_views")
+}
+
+model AdClick {
+  id        Int      @id @default(autoincrement())
+  adId      Int      @map("ad_id")
+  userId    Int?     @map("user_id")
+  createdAt DateTime @map("created_at") @db.DateTime(3) @default(now())
+
+  @@index([adId, createdAt])
+  @@map("ad_clicks")
+}
+
+model UserIpHistory {
+  id          Int      @id @default(autoincrement())
+  userId      Int      @map("user_id")
+  ip          String   @db.VarChar(64)
+  country     String?  @db.VarChar(8)
+  countryName String?  @map("country_name") @db.VarChar(80)
+  city        String?  @db.VarChar(80)
+  region      String?  @db.VarChar(80)
+  latitude    Decimal? @map("latitude") @db.Decimal(9, 5)
+  longitude   Decimal? @map("longitude") @db.Decimal(9, 5)
+  asn         Int?
+  isp         String?  @db.VarChar(120)
+  userAgent   String?  @map("user_agent") @db.VarChar(400)
+  device      String?  @db.VarChar(120)
+  appVersion  String?  @map("app_version") @db.VarChar(24)
+  createdAt   DateTime @map("created_at") @db.DateTime(3) @default(now())
+
+  @@index([userId, createdAt])
+  @@index([ip, createdAt])
+  @@index([country])
+  @@map("user_ip_history")
+}
+
+model BlockedIp {
+  id        Int      @id @default(autoincrement())
+  ip        String   @unique @db.VarChar(64)
+  reason    String   @default("") @db.VarChar(280)
+  createdAt DateTime @map("created_at") @db.DateTime(3) @default(now())
+  @@map("blocked_ips")
+}
+
+model LoginAttempt {
+  id        Int      @id @default(autoincrement())
+  ip        String   @db.VarChar(64)
+  login     String   @default("") @db.VarChar(64)
+  success   Boolean  @default(false) @db.TinyInt
+  createdAt DateTime @map("created_at") @db.DateTime(3) @default(now())
+
+  @@index([ip, createdAt])
+  @@index([login, createdAt])
+  @@map("login_attempts")
+}
+
+model SessionRevocation {
+  userId        Int      @id @map("user_id")
+  revokedBefore DateTime @map("revoked_before") @db.DateTime(3) @default(now())
+  updatedAt     DateTime @map("updated_at") @db.DateTime(3) @default(now())
+
+  @@map("session_revocations")
+}
+
+model ModerationRule {
+  id        Int      @id @default(autoincrement())
+  kind      String   @db.VarChar(12)
+  value     String   @db.VarChar(300)
+  createdAt DateTime @map("created_at") @db.DateTime(3) @default(now())
+
+  @@unique([kind, value])
+  @@map("moderation_rules")
+}
+
+model ChatModeration {
+  chatId    Int      @id @map("chat_id")
+  state     String   @default("erkin") @db.VarChar(12)
+  reason    String?  @db.VarChar(280)
+  updatedAt DateTime @map("updated_at") @db.DateTime(3) @default(now())
+
+  @@map("chat_moderation")
+}
+
+model Reel {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  caption   String?  @db.VarChar(300)
+  mediaUrl  String?  @map("media_url") @db.LongText
+  views     Int      @default(0)
+  likes     Int      @default(0)
+  reports   Int      @default(0)
+  status    String   @default("faol") @db.VarChar(12)
+  createdAt DateTime @map("created_at") @db.DateTime(3) @default(now())
+
+  @@index([userId, createdAt])
+  @@index([createdAt])
+  @@map("reels")
+}
+
+model Story {
+  id        Int       @id @default(autoincrement())
+  userId    Int       @map("user_id")
+  mediaUrl  String?   @map("media_url") @db.LongText
+  kind      String    @default("rasm") @db.VarChar(8)
+  caption   String?   @db.VarChar(200)
+  reports   Int       @default(0)
+  status    String    @default("faol") @db.VarChar(12)
+  expiresAt DateTime? @map("expires_at") @db.DateTime(3)
+  createdAt DateTime  @map("created_at") @db.DateTime(3) @default(now())
+
+  @@index([userId, createdAt])
+  @@index([status, expiresAt])
+  @@map("stories")
+}
+
+model Payment {
+  id        Int      @id @default(autoincrement())
+  userId    Int?     @map("user_id")
+  amount    Decimal  @default(0) @db.Decimal(12, 2)
+  currency  String   @default("UZS") @db.VarChar(8)
+  method    String   @default("payme") @db.VarChar(24)
+  purpose   String   @default("premium") @db.VarChar(24)
+  status    String   @default("tolangan") @db.VarChar(16)
+  meta      Json?
+  createdAt DateTime @map("created_at") @db.DateTime(3) @default(now())
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([purpose, createdAt])
+  @@map("payments")
+}

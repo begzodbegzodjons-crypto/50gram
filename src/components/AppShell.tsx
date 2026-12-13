@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { g50On } from "@/lib/sync-events";
 import { MobileNav, Sidebar } from "./Sidebar";
 import { ChatList } from "./ChatList";
+import { BroadcastBanner } from "./BroadcastBanner";
 import type { ChatSummary } from "@/lib/data";
 
 type ShellUser = { id: number; name: string; username: string; emoji: string; avatarColor: string };
@@ -46,6 +47,7 @@ export function AppShell({
       <section
         className={`${isListRoute ? "flex" : "hidden"} panel h-dvh w-full shrink-0 flex-col border-r line pb-[62px] md:flex md:w-[356px] md:pb-0 xl:w-[390px]`}
       >
+        <BroadcastBanner />
         <ChatList user={user} chats={liveChats} activeChatId={activeChatId} unreadTotal={liveUnread} />
       </section>
       <main
