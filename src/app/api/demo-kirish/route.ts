@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { sql } from "drizzle-orm";
+import { asc, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { users } from "@/db/schema";
 import { ensureSeed } from "@/db/seed";
@@ -36,8 +36,18 @@ export async function GET(request: Request): Promise<NextResponse> {
   } catch {
     return relativeRedirect("/kirish?xato=Server%20band%20%E2%80%94%20bir%20necha%20soniyadan%20keyin%20qayta%20urinib%20ko%27ring");
   }
-  const user = rows[0];
+  let user: typeof users.$inferSelect | null = rows[0] ?? null;
   if (!user || !verifyPassword(APP.demoPassword, user.passwordHash)) {
+    // So'ralgan demo login bazada yo'q (masalan eski havola) — demo parolli
+    // birinchi hisobga zaxira kirish (seed versiyasidan qat'iy nazar ishlaydi)
+    try {
+      const fallbackRows = await db.select().from(users).orderBy(asc(users.id)).limit(10);
+      user = fallbackRows.find((row) => verifyPassword(APP.demoPassword, row.passwordHash)) ?? null;
+    } catch {
+      user = null;
+    }
+  }
+  if (!user) {
     if (wantsJson) {
       return NextResponse.json(
         { ok: false, xato: "Demo hisob topilmadi" },

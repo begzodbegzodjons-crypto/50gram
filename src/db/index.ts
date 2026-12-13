@@ -1,39 +1,37 @@
 /**
- * Lokal MySQL/MariaDB drayveri (TCP) — `node scripts/use-dialect.mjs mysql-local`
- * bilan aktivlashtiriladi. LAZY: build vaqtida ulanish ochilmaydi.
- * Production'da src/db/index.ts (TiDB Serverless HTTP) ishlatiladi.
+ * TiDB Cloud Serverless drayveri (Cloudflare Workers — HTTP, bepul reja uchun ideal).
+ * LAZY: build vaqtida ulanish OCHILMAYDI — birinchi so'rovda yaratiladi,
+ * shuning uchun CI'da DATABASE_URL bo'lmasa ham build muvaffaqiyatli o'tadi.
+ *
+ * TCP yo'q: Workers'dan TiDB'ga HTTPS API orqali boradi (bepul reja limitlari
+ * ichida, hyperdrive/socks talab qilmaydi).
  */
-import mysql from "mysql2/promise";
-import { drizzle } from "drizzle-orm/mysql2";
+import { connect } from "@tidbcloud/serverless";
+import { drizzle } from "drizzle-orm/tidb-serverless";
 import * as schema from "./schema";
 
-type Box = { pool: mysql.Pool; db: ReturnType<typeof drizzle<typeof schema>> };
-const g = globalThis as typeof globalThis & { __g50mysql?: Box };
+type Client = ReturnType<typeof connect>;
+type Box = { client: Client; db: ReturnType<typeof drizzle<typeof schema>> };
+const g = globalThis as typeof globalThis & { __g50tidb?: Box };
 
 function init(): Box {
-  if (!g.__g50mysql) {
+  if (!g.__g50tidb) {
     const url = process.env.TIDB_DATABASE_URL || process.env.DATABASE_URL;
-    if (!url) throw new Error("DATABASE_URL (mysql://) is not set");
+    if (!url) throw new Error("TIDB_DATABASE_URL is not set");
     if (url.startsWith("postgres")) {
-      throw new Error("DATABASE_URL must use mysql:// — TiDB does not support the postgres protocol");
+      throw new Error("TIDB_DATABASE_URL must use mysql:// — TiDB does not support the postgres protocol");
     }
-    const pool = mysql.createPool({
-      uri: url,
-      connectionLimit: Number(process.env.MYSQL_POOL_SIZE ?? 8),
-      charset: "utf8mb4_unicode_ci",
-      timezone: "Z",
-      decimalNumbers: true,
-    });
-    const db = drizzle(pool, { schema: schema as never, mode: "default", logger: false }) as unknown as Box["db"];
-    g.__g50mysql = { pool, db };
+    const client = connect({ url });
+    const db = drizzle(client, { schema: schema as never, logger: false }) as unknown as Box["db"];
+    g.__g50tidb = { client, db };
   }
-  return g.__g50mysql!;
+  return g.__g50tidb!;
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-export const pool: mysql.Pool = new Proxy({} as mysql.Pool, {
+export const pool: Client = new Proxy({} as Client, {
   get(_t, prop) {
-    const target = init().pool as any;
+    const target = init().client as any;
     const v = target[prop];
     return typeof v === "function" ? v.bind(target) : v;
   },
@@ -46,7 +44,7 @@ export const db = new Proxy({} as Box["db"], {
   },
 }) as Box["db"];
 
-/** O'qish so'rovlari uchun tranzient xatolarda qayta urinish. */
+/** O'qish so'rovlari uchun tranzient xatolarda qayta urinish (yozishda dublikat xavfi bor). */
 export async function withReadRetry<T>(fn: () => Promise<T>, attempts = 3): Promise<T> {
   let lastErr: unknown;
   for (let i = 0; i < attempts; i++) {
@@ -55,7 +53,7 @@ export async function withReadRetry<T>(fn: () => Promise<T>, attempts = 3): Prom
     } catch (e) {
       lastErr = e;
       const msg = String((e as Error)?.message ?? e);
-      if (!/429|5\d\d|ETIMEDOUT|ECONNRESET|Too many/i.test(msg) || i === attempts - 1) throw e;
+      if (!/429|5\d\d|fetch failed|ETIMEDOUT|ECONNRESET|Too many/i.test(msg) || i === attempts - 1) throw e;
       await new Promise((r) => setTimeout(r, 120 * (i + 1)));
     }
   }

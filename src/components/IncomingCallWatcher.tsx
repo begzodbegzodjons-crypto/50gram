@@ -6,6 +6,7 @@ import { Phone, PhoneOff, Video } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import { kelmoqdaQabulAction, qongiroqniRadAction } from "@/lib/actions";
 import { startRingtone } from "@/lib/ringtone";
+import { g50On } from "@/lib/sync-events";
 
 type IncomingCall = {
   callId: number;
@@ -19,16 +20,16 @@ type IncomingCall = {
 };
 
 /**
- * Har 3.5 sekundda kelayotgan qo'ng'iroqni tekshiradi — topilsa:
- * qo'ng'iroq ovozi chalinadi va ekranda "Qabul qilish / Rad etish" oynasi chiqadi.
- * (Fon rejimida ham xona ichida har sahifada ishlaydi.)
+ * Kelayotgan qo'ng'iroq bildirishnomasi.
+ * Yangilanishlar /api/sync uzun-poll oqimidan "g50:call" hodisasi orqali keladi —
+ * interval polling o'rniga push-style tezlik (Cloudflare bepul reja: DO yo'q).
+ * Sync ishlamasa (offline) — 5s orqali ehtiyot poll qilinadi.
  */
 export function IncomingCallWatcher() {
   const pathname = usePathname();
   const [call, setCall] = useState<IncomingCall | null>(null);
   const [hidden, setHidden] = useState(false);
-  const callRef = useRef<IncomingCall | null>(null);
-  const stopRingRef = useRef<(() => void) | null>(null);
+  const [syncOnline, setSyncOnline] = useState(true);
   const hiddenRef = useRef(false);
 
   useEffect(() => {
@@ -39,43 +40,47 @@ export function IncomingCallWatcher() {
   const onCallPage = pathname.startsWith("/qongiroq/");
 
   useEffect(() => {
-    let alive = true;
+    const offCall = g50On<{ call: IncomingCall | null }>("g50:call", (detail) => {
+      setCall(detail.call ?? null);
+      setHidden(false);
+    });
+    const offStatus = g50On<{ online: boolean }>("g50:sync", (detail) => setSyncOnline(detail.online));
+    return () => {
+      offCall();
+      offStatus();
+    };
+  }, []);
 
-    async function check() {
-      if (document.visibilityState === "hidden" && hiddenRef.current) return;
+  // Ehtiyot fallback: sync uzilganida sekin poll
+  useEffect(() => {
+    if (syncOnline) return;
+    let alive = true;
+    const check = async () => {
       try {
         const response = await fetch("/api/kelayotgan-qongiroq", { cache: "no-store" });
         if (!response.ok) return;
         const json = (await response.json()) as { active: IncomingCall | null };
         if (!alive) return;
-        const next = json.active;
-        callRef.current = next;
-        setCall(next);
+        setCall(json.active ?? null);
         setHidden(false);
       } catch {
         /* tarmoq */
       }
-    }
-
+    };
     void check();
-    const timer = setInterval(() => void check(), 3500);
+    const timer = setInterval(() => void check(), 5000);
     return () => {
       alive = false;
       clearInterval(timer);
     };
-  }, []);
+  }, [syncOnline]);
 
   // Jiringlash (kelayotgan qo'ng'iroq ekranda ko'rinsa)
   useEffect(() => {
     if (call && !hidden && !onCallPage) {
-      stopRingRef.current = startRingtone("incoming");
-      return () => {
-        stopRingRef.current?.();
-        stopRingRef.current = null;
-      };
+      const stop = startRingtone("incoming");
+      return () => stop();
     }
-    stopRingRef.current?.();
-    stopRingRef.current = null;
     return undefined;
   }, [call, hidden, onCallPage]);
 

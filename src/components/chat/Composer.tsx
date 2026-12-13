@@ -28,7 +28,7 @@ async function compressImage(file: File): Promise<{ url: string; name: string; s
     image.onerror = () => reject(new Error("Rasm formati noto'g'ri"));
     image.src = dataUrl;
   });
-  const maxSide = 1400;
+  const maxSide = 1280;
   const scale = Math.min(1, maxSide / Math.max(image.width, image.height));
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(image.width * scale);
@@ -36,7 +36,7 @@ async function compressImage(file: File): Promise<{ url: string; name: string; s
   const context = canvas.getContext("2d");
   if (!context) return { url: dataUrl, name: file.name, size: `${Math.round(file.size / 1024)} KB` };
   context.drawImage(image, 0, 0, canvas.width, canvas.height);
-  const compressed = canvas.toDataURL("image/jpeg", 0.82);
+  const compressed = canvas.toDataURL("image/jpeg", 0.75);
   const approxBytes = Math.round((compressed.length * 3) / 4);
   return { url: compressed, name: file.name, size: `${Math.max(1, Math.round(approxBytes / 1024))} KB` };
 }

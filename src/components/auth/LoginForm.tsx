@@ -24,7 +24,17 @@ function remember(token: string | undefined) {
   }
 }
 
-export function DemoLoginButton({ label = "Demo hisobga bir bosishda kirish" }: { label?: string }) {
+export function DemoLoginButton({
+  label = "Demo hisobga bir bosishda kirish",
+  heroName = "ismoil",
+  heroLogin,
+}: {
+  label?: string;
+  /** Ekranda ko'rinadigan ism */
+  heroName?: string;
+  /** demo-kirish'ga yuboriladigan login (username) */
+  heroLogin?: string;
+}) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -58,7 +68,7 @@ export function DemoLoginButton({ label = "Demo hisobga bir bosishda kirish" }: 
     <div>
       <button
         type="button"
-        onClick={() => void enter("ismoil")}
+        onClick={() => void enter(heroLogin ?? heroName)}
         disabled={loading}
         className="flex w-full items-center gap-3 rounded-2xl p-3 text-left transition-transform hover:-translate-y-0.5 disabled:opacity-70"
         style={{
@@ -75,7 +85,7 @@ export function DemoLoginButton({ label = "Demo hisobga bir bosishda kirish" }: 
             {loading ? "Kirilmoqda…" : label}
           </span>
           <span className="block" style={{ fontSize: 11, opacity: 0.86 }}>
-            Ismoil Karimov · barcha suhbatlar, efir va qo&apos;ng&apos;iroqlar bilan
+            {heroName} · barcha suhbatlar, efir va qo&apos;ng&apos;iroqlar bilan
           </span>
         </span>
         <ArrowRight size={17} />

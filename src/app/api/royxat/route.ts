@@ -15,6 +15,18 @@ import {
 } from "@/lib/auth";
 import { ensureUserWorkspace } from "@/lib/data";
 
+
+function errorChain(error: unknown): string {
+  const parts: string[] = [];
+  let current: unknown = error;
+  for (let depth = 0; current && depth < 5; depth += 1) {
+    const err = current as Error & { cause?: unknown };
+    parts.push(`${err?.name ?? "Error"}: ${String(err?.message ?? current).slice(0, 300)}`);
+    current = err?.cause;
+  }
+  return parts.join("  <<  ");
+}
+
 export const dynamic = "force-dynamic";
 
 const noStore = { "Cache-Control": "no-store" } as const;
@@ -61,35 +73,80 @@ export async function POST(request: Request): Promise<NextResponse> {
       return NextResponse.json({ ok: false, xato: "Kod noto'g'ri. Qayta kiriting." }, { status: 400, headers: noStore });
     }
 
-    // Ticket davomida login band bo'lib qolgan bo'lishi mumkin
-    const clash = await db
-      .select({ id: users.id })
-      .from(users)
-      .where(sql`${users.username} = ${ticket.username} or ${users.phone} = ${ticket.phone}`)
-      .limit(1);
-    if (clash.length > 0) {
-      return NextResponse.json({ ok: false, xato: "Bu login yoki telefon allaqachon band" }, { status: 409, headers: noStore });
+    // Yaratish bloki — TiDB bepul tarifining tranzient xatolarida (429/5xx) qayta urinish.
+    // Qayta urinishda o'zimizning qismiy yozuvimiz topilsa — davom ettiriladi (idempotent).
+    let createdId = 0;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        const clashRows = await db
+          .select({ id: users.id })
+          .from(users)
+          .where(sql`${users.username} = ${ticket.username} or ${users.phone} = ${ticket.phone}`)
+          .limit(1);
+        if (clashRows[0]) {
+          if (attempt === 1) {
+            return NextResponse.json({ ok: false, xato: "Bu login yoki telefon allaqachon band" }, { status: 409, headers: noStore });
+          }
+          // 2-3 urinish: bu bizning qismiy yozuvimiz — shu hisob bilan davom etamiz
+          createdId = Number(clashRows[0].id);
+          break;
+        }
+        const inserted = await db
+          .insert(users)
+          .values({
+            name: ticket.name,
+            username: ticket.username,
+            phone: ticket.phone,
+            passwordHash: ticket.hash,
+            emoji: "🙂",
+            avatarColor: "#3b9bff",
+            bio: "50gram'da yangi a'zo 🚀",
+          })
+          .$returningId();
+        createdId = Number(Object.values(inserted[0] ?? {})[0] ?? 0);
+        if (createdId) break;
+      } catch (createError) {
+        const message = String((createError as Error)?.message ?? createError);
+        const transient = /429|too many|5\d\d|fetch failed|ETIMEDOUT|ECONNRESET/i.test(message);
+        if (attempt === 3 || !transient) {
+          const dbg = new URL(request.url).searchParams.get("dbg");
+          if (dbg && dbg === (process.env.MIGRATE_KEY ?? "")) {
+            return NextResponse.json(
+              { ok: false, xato: "Server xatosi", debug: errorChain(createError).slice(0, 900) },
+              { status: 500, headers: noStore },
+            );
+          }
+          return NextResponse.json({ ok: false, xato: "Hisob yaratilmadi. Qayta urinib ko'ring." }, { status: 500, headers: noStore });
+        }
+        await new Promise((resolve) => setTimeout(resolve, 500 * attempt));
+      }
     }
-
-    const inserted = await db
-      .insert(users)
-      .values({
-        name: ticket.name,
-        username: ticket.username,
-        phone: ticket.phone,
-        passwordHash: ticket.hash,
-        emoji: "🙂",
-        avatarColor: "#3b9bff",
-        bio: "50gram'da yangi a'zo 🚀",
-      })
-      .$returningId();
-    const createdId = Number(Object.values(inserted[0] ?? {})[0] ?? 0);
     if (!createdId) {
       return NextResponse.json({ ok: false, xato: "Hisob yaratilmadi" }, { status: 500, headers: noStore });
     }
 
-    await db.insert(userSettings).values({ userId: createdId }).onDuplicateKeyUpdate({ set: { userId: sql`user_id` } });
-    await ensureUserWorkspace(createdId);
+    // Sozlamalar + ish maydoni (idempotent) — tranzient xatolarda qayta urinish
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        await db.insert(userSettings).values({ userId: createdId }).onDuplicateKeyUpdate({ set: { userId: sql`user_id` } });
+        await ensureUserWorkspace(createdId);
+        break;
+      } catch (workspaceError) {
+        const message = String((workspaceError as Error)?.message ?? workspaceError);
+        const transient = /429|too many|5\d\d|fetch failed|ETIMEDOUT|ECONNRESET/i.test(message);
+        if (attempt === 3 || !transient) {
+          const dbg = new URL(request.url).searchParams.get("dbg");
+          if (dbg && dbg === (process.env.MIGRATE_KEY ?? "")) {
+            return NextResponse.json(
+              { ok: false, xato: "Workspace xatosi", debug: errorChain(workspaceError).slice(0, 900) },
+              { status: 500, headers: noStore },
+            );
+          }
+          throw workspaceError;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 500 * attempt));
+      }
+    }
 
     const token = sessionToken(createdId);
     const response = NextResponse.json({ ok: true, keyin: "/suhbatlar", token }, { headers: noStore });

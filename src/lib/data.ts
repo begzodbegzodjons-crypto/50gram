@@ -49,8 +49,47 @@ export type ChatSummary = {
 
 export type ReactionView = { emoji: string; count: number; mine: boolean };
 
+type MessageLite = {
+  id: number;
+  chatId: number;
+  senderId: number | null;
+  body: string;
+  kind: string;
+  mediaUrl: string | null;
+  fileName: string | null;
+  fileSize: string | null;
+  meta: Record<string, string | number | boolean> | null;
+  replyToId: number | null;
+  forwardedFrom: string | null;
+  editedAt: Date | null;
+  createdAt: Date;
+};
+
+/**
+ * Yengil xabar ustunlari: data URL (5-9 MB base64) so'rov javobida HECH QACHON
+ * to'liq yuborilmaydi — o'rniga /m/<id> havolasi qaytadi (brauzer abadiy keshlaydi).
+ * Polling/sync payload'ini 50-100 baravar kichiklashtiradi — TiDB RU tejamkor.
+ */
+export const messageLiteColumns = {
+  id: messages.id,
+  chatId: messages.chatId,
+  senderId: messages.senderId,
+  body: messages.body,
+  kind: messages.kind,
+  mediaUrl: sql<string | null>`case when ${messages.mediaUrl} is null then null when left(${messages.mediaUrl}, 5) = 'data:' then concat('/m/', ${messages.id}) else ${messages.mediaUrl} end`,
+  fileName: messages.fileName,
+  fileSize: messages.fileSize,
+  meta: messages.meta,
+  replyToId: messages.replyToId,
+  forwardedFrom: messages.forwardedFrom,
+  editedAt: messages.editedAt,
+  createdAt: messages.createdAt,
+};
+
 export type MessageView = {
   id: number;
+  /** Xabar qaysi suhbatga tegishli (sync oqimi uchun) */
+  chatId?: number;
   body: string;
   kind: string;
   mediaUrl: string | null;
@@ -175,7 +214,8 @@ export async function getSettings(userId: number): Promise<UserSettings> {
   }
 }
 
-const isOnline = (lastSeen: Date | null) => !!lastSeen && Date.now() - new Date(lastSeen).getTime() < 4 * 60_000;
+// Sync har ~8 sekundda lastSeen yangilaydi — 90s oyna aniq "online" holat beradi
+const isOnline = (lastSeen: Date | null) => !!lastSeen && Date.now() - new Date(lastSeen).getTime() < 90_000;
 
 export async function getChatSummaries(userId: number): Promise<ChatSummary[]> {
   const rows = await db
@@ -196,9 +236,12 @@ export async function getChatSummaries(userId: number): Promise<ChatSummary[]> {
     .groupBy(messages.chatId);
   const lastIds = lastIdRows.map((row) => Number(row.mid)).filter((id) => id > 0);
 
-  const lastByChat = new Map<number, Message>();
+  const lastByChat = new Map<number, Pick<MessageLite, "id" | "chatId" | "senderId" | "kind" | "body" | "createdAt">>();
   if (lastIds.length > 0) {
-    const lastRows = await db.select().from(messages).where(inArray(messages.id, lastIds));
+    const lastRows = await db
+      .select({ id: messages.id, chatId: messages.chatId, senderId: messages.senderId, kind: messages.kind, body: messages.body, createdAt: messages.createdAt })
+      .from(messages)
+      .where(inArray(messages.id, lastIds));
     for (const message of lastRows) lastByChat.set(message.chatId, message);
   }
 
@@ -313,7 +356,7 @@ export async function getNewMessages(
   const newRows =
     after > 0
       ? await db
-          .select()
+          .select(messageLiteColumns)
           .from(messages)
           .where(and(eq(messages.chatId, chatId), gt(messages.id, after), eq(messages.deleted, false)))
           .orderBy(asc(messages.id))
@@ -336,7 +379,12 @@ export async function getNewMessages(
   }
 
   const replyIds = [...new Set(newRows.map((message) => message.replyToId).filter((id): id is number => !!id))];
-  const replyRows = replyIds.length > 0 ? await db.select().from(messages).where(inArray(messages.id, replyIds)) : [];
+  const replyRows = replyIds.length > 0
+    ? await db
+        .select({ id: messages.id, senderId: messages.senderId, body: messages.body, kind: messages.kind })
+        .from(messages)
+        .where(inArray(messages.id, replyIds))
+    : [];
   const replyMap = new Map(replyRows.map((row) => [row.id, row]));
 
   const userMap = new Map(memberRows.map((row) => [row.user.id, row.user]));
@@ -348,6 +396,7 @@ export async function getNewMessages(
     const replySender = reply?.senderId ? userMap.get(reply.senderId) : null;
     return {
       id: message.id,
+      chatId: chat.id,
       body: message.body,
       kind: message.kind,
       mediaUrl: message.mediaUrl,
@@ -398,7 +447,7 @@ export async function getChatPageData(chatId: number, userId: number): Promise<C
   if (!myMembership) return null;
 
   const rawMessages = await db
-    .select()
+    .select(messageLiteColumns)
     .from(messages)
     .where(and(eq(messages.chatId, chatId), eq(messages.deleted, false)))
     .orderBy(desc(messages.createdAt), desc(messages.id))
@@ -426,7 +475,12 @@ export async function getChatPageData(chatId: number, userId: number): Promise<C
 
   const replyIds = [...new Set(ordered.map((message) => message.replyToId).filter((id): id is number => !!id))];
   const replyRows =
-    replyIds.length > 0 ? await db.select().from(messages).where(inArray(messages.id, replyIds)) : [];
+    replyIds.length > 0
+      ? await db
+          .select({ id: messages.id, senderId: messages.senderId, body: messages.body, kind: messages.kind })
+          .from(messages)
+          .where(inArray(messages.id, replyIds))
+      : [];
   const replyMap = new Map(replyRows.map((row) => [row.id, row]));
 
   const userMap = new Map(memberRows.map((row) => [row.user.id, row.user]));
@@ -453,6 +507,7 @@ export async function getChatPageData(chatId: number, userId: number): Promise<C
     const own = message.senderId === userId;
     return {
       id: message.id,
+      chatId: chat.id,
       body: message.body,
       kind: message.kind,
       mediaUrl: message.mediaUrl,
@@ -765,7 +820,7 @@ export async function searchEverything(userId: number, query: string) {
       .limit(12),
     // Mening suhbatlarim ichidan xabar matni bo'yicha
     db
-      .select({ message: messages, chat: chats })
+      .select({ id: messages.id, chatId: messages.chatId, body: messages.body, kind: messages.kind, createdAt: messages.createdAt, chatTitle: chats.title, chatEmoji: chats.emoji, chatColor: chats.avatarColor })
       .from(messages)
       .innerJoin(chats, eq(chats.id, messages.chatId))
       .where(
@@ -830,12 +885,12 @@ export async function searchEverything(userId: number, query: string) {
 
   return {
     chats: chatRows,
-    messages: messageRows.map(({ message, chat }) => ({
+    messages: messageRows.map((message) => ({
       id: message.id,
-      chatId: chat.id,
-      chatTitle: chat.title,
-      chatEmoji: chat.emoji,
-      chatColor: chat.avatarColor,
+      chatId: message.chatId,
+      chatTitle: message.chatTitle,
+      chatEmoji: message.chatEmoji,
+      chatColor: message.chatColor,
       body: message.body,
       kind: message.kind,
       at: new Date(message.createdAt).getTime(),
@@ -875,6 +930,7 @@ export async function getOrCreateSavedChat(userId: number): Promise<number> {
   const chatId = await insertReturningId(chats, {
     kind: "saqlangan",
     title: "Saqlangan xabarlar",
+    description: "Faqat siz ko'radigan shaxsiy xotira.",
     emoji: "🔖",
     avatarColor: "#3b9bff",
     ownerId: userId,

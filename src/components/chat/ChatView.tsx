@@ -32,6 +32,8 @@ import type { ChatPageData, MessageView } from "@/lib/data";
 import { fmtDayDivider } from "@/lib/format";
 import { DENSITY_GAP, agoLabel } from "@/lib/ui";
 import { qongiroqBoshlashAction, suhbatHolatiAction } from "@/lib/actions";
+import { g50On } from "@/lib/sync-events";
+import { useSync } from "@/components/SyncProvider";
 
 type Candidate = { userId: number; name: string; emoji: string; avatarColor: string };
 
@@ -114,20 +116,47 @@ export function ChatView({
     }
   }, [chat.id]);
 
+  const { online: syncOnline } = useSync();
+  const markReadRef = useRef(0);
+
+  // REAL-VAQT: /api/sync uzun-poll oqimi — yangi xabarlar ~1s ichida yetadi
+  // (Cloudflare bepul rejada WebSocket/DO yo'q — uzun-poll push effekti beradi)
+  useEffect(() => {
+    const off = g50On<MessageView[]>("g50:messages", (incoming) => {
+      const fresh = incoming.filter((message) => message.chatId === chat.id);
+      if (fresh.length === 0) return;
+      setMessages((current) => {
+        const known = new Set(current.map((message) => message.id));
+        const newOnes = fresh.filter((message) => !known.has(message.id));
+        if (newOnes.length === 0) return current;
+        stickRef.current = true;
+        return [...current, ...newOnes];
+      });
+      // O'qilgan deb belgilash (4s throttled — subrequest tejash)
+      const now = Date.now();
+      if (now - markReadRef.current > 4000) {
+        markReadRef.current = now;
+        void fetch(`/api/chat/${chat.id}/oqi`, { method: "POST" }).catch(() => undefined);
+      }
+    });
+    return off;
+  }, [chat.id]);
+
+  // Fallback: sync uzilganida eski 3s polling; fokusda ham yangilanadi
   useEffect(() => {
     const kickoff = setTimeout(() => {
       void fetch(`/api/chat/${chat.id}/oqi`, { method: "POST" }).catch(() => undefined);
       void load();
     }, 0);
-    const timer = setInterval(() => void load(), 3000);
+    const timer = syncOnline ? null : setInterval(() => void load(), 3000);
     const onFocus = () => void load();
     window.addEventListener("focus", onFocus);
     return () => {
       clearTimeout(kickoff);
-      clearInterval(timer);
+      if (timer) clearInterval(timer);
       window.removeEventListener("focus", onFocus);
     };
-  }, [chat.id, load]);
+  }, [chat.id, load, syncOnline]);
 
   useEffect(() => {
     const lastId = messages[messages.length - 1]?.id ?? 0;

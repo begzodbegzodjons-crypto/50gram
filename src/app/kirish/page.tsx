@@ -129,7 +129,7 @@ export default async function LoginPage({
         </section>
 
         <section className="auth-card rounded-3xl p-5 md:p-6 fade-in">
-          <DemoLoginButton />
+          <DemoLoginButton  heroName={demoAccounts[0]?.name ?? "ismoil"} heroLogin={demoAccounts[0]?.username ?? "ismoil"} />
 
           <div className="mt-4 flex rounded-xl p-1" style={{ background: "var(--panel-2)", border: "1px solid var(--border)" }}>
             <Link href="/kirish" className={`flex-1 rounded-lg py-2 text-center ${!isRegister ? "font-semibold" : "muted"}`} style={{ fontSize: 13, background: !isRegister ? "var(--panel)" : "transparent", boxShadow: !isRegister ? "var(--shadow)" : "none" }}>

@@ -24,6 +24,9 @@ import { Composer } from "@/components/chat/Composer";
 import { LogoMark } from "@/components/Logo";
 import { fmtChatTime, fmtCount, fmtDuration } from "@/lib/format";
 import { efirgaQoshilishAction, efirniTugatishAction } from "@/lib/actions";
+import { RTC_CONFIG } from "@/lib/rtc-config";
+import { g50On } from "@/lib/sync-events";
+import { useSync } from "@/components/SyncProvider";
 
 type LiveStreamView = {
   id: number;
@@ -42,18 +45,16 @@ type LiveStreamView = {
 
 type Person = { userId: number; name: string; emoji: string; avatarColor: string };
 
-const RTC_CONFIG: RTCConfiguration = {
-  iceServers: [
-    { urls: "stun:stun.l.google.com:19302" },
-    { urls: "stun:stun1.l.google.com:19302" },
-  ],
-};
-
 /**
  * Jonli efir — WebRTC (host → tomoshabinlar, P2P mesh).
- *  • Har tomoshabin "hello" signal yuboradi
- *  • Host har tomoshabinga alohida RTCPeerConnection ochadi va oqimni yuboradi
- *  • Signal almashuvi TiDB polling orqali (bepul reja uchun mos yechim)
+ *
+ * Tezlik (Cloudflare bepul reja uchun moslashtirilgan):
+ *  • Signalizatsiya /api/sync uzun-poll orqali — hello/offer/answer ~1s ichida.
+ *  • Tomoshabin "hello" tez-ketma-ket yuboradi (1.5s × 8, keyin 3s) — ulanish bir necha soniyada.
+ *  • Bepul TURN relalari — mobil tarmoq/NAT ortida ham efir ulanadi.
+ *  • Ulanish uzilsa — avtomatik qayta ulanish (hello qayta yuboriladi).
+ *  • Efir chati inkremental polling (after=lastId) + sync oqimi — to'liq ro'yxat
+ *    qayta yuklanmaydi (payload 30-50 baravar kichik).
  */
 export function LiveRoom({
   stream,
@@ -70,6 +71,8 @@ export function LiveRoom({
   chat: { id: number; title: string; canPost: boolean; messages: MessageView[] } | null;
   joined: boolean;
 }) {
+  const { setRtc, setSignalCursor, online } = useSync();
+
   const [messages, setMessages] = useState<MessageView[]>(chat?.messages ?? []);
   const [replyTo, setReplyTo] = useState<MessageView | null>(null);
   const [cameraReady, setCameraReady] = useState(false);
@@ -90,13 +93,20 @@ export function LiveRoom({
   const remoteStreamRef = useRef<MediaStream | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const pcsRef = useRef<Map<number, RTCPeerConnection>>(new Map());
-  const lastSignalIdRef = useRef(0);
-  const helloTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const connectedRef = useRef(false);
+  const offerInFlightRef = useRef<Set<number>>(new Set());
+  const lastChatIdRef = useRef(chat?.messages.at(-1)?.id ?? 0);
   const pendingIceRef = useRef<Map<number, RTCIceCandidateInit[]>>(new Map());
+  const lastSignalIdRef = useRef(0);
 
   const isHost = host.id === me.id;
   const isLive = liveStatus === "jonli";
   const hlsUrl = process.env.NEXT_PUBLIC_LIVE_HLS_URL;
+
+  const setConnected = useCallback((value: boolean) => {
+    connectedRef.current = value;
+    setStreamConnected(value);
+  }, []);
 
   /* ---------- host kamerasi ---------- */
   const startCamera = useCallback(async () => {
@@ -130,7 +140,6 @@ export function LiveRoom({
       streamRef.current?.getTracks().forEach((track) => track.stop());
       pcs.forEach((pc) => pc.close());
       pcs.clear();
-      if (helloTimerRef.current) clearInterval(helloTimerRef.current);
     };
   }, [isHost, joined, startCamera]);
 
@@ -147,7 +156,7 @@ export function LiveRoom({
         await fetch(`/api/jonli/${stream.slug}/signal`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ to, kind, payload }),
+          body: JSON.stringify({ to, kind, payload: payload ?? null }),
         });
       } catch {
         /* tarmoq */
@@ -173,6 +182,8 @@ export function LiveRoom({
     async (viewerId: number) => {
       if (pcsRef.current.get(viewerId)) return;
       if (!streamRef.current || streamRef.current.getTracks().length === 0) return;
+      if (offerInFlightRef.current.has(viewerId)) return;
+      offerInFlightRef.current.add(viewerId);
       try {
         const pc = new RTCPeerConnection(RTC_CONFIG);
         pcsRef.current.set(viewerId, pc);
@@ -180,11 +191,24 @@ export function LiveRoom({
         pc.onicecandidate = (event) => {
           if (event.candidate) void postSignal(viewerId, "ice", event.candidate.toJSON());
         };
+        pc.onconnectionstatechange = () => {
+          if (pc.connectionState === "failed" || pc.connectionState === "closed") {
+            // Tomoshabin uzildi — pc'ni tozalash (hello kelsa qayta ulaymiz)
+            try {
+              pc.close();
+            } catch {
+              /* yopilgan */
+            }
+            pcsRef.current.delete(viewerId);
+            offerInFlightRef.current.delete(viewerId);
+          }
+        };
         const offer = await pc.createOffer();
         await pc.setLocalDescription(offer);
         await postSignal(viewerId, "offer", { sdp: pc.localDescription?.toJSON() ?? null });
       } catch {
         pcsRef.current.delete(viewerId);
+        offerInFlightRef.current.delete(viewerId);
       }
     },
     [postSignal],
@@ -193,8 +217,13 @@ export function LiveRoom({
   /* Tomoshabin: offer kelganda javob berish */
   const handleSignal = useCallback(
     async (signal: { kind: string; from: number; payload: unknown }) => {
+      if (!isLive) return;
+      if (signal.kind === "hello" && isHost) {
+        void connectViewer(signal.from);
+        return;
+      }
       if (signal.kind === "offer") {
-        const payload = signal.payload as { sdp?: RTCSessionDescriptionInit };
+        const payload = signal.payload as { sdp?: RTCSessionDescriptionInit } | null;
         if (!payload?.sdp) return;
         try {
           const pc = new RTCPeerConnection(RTC_CONFIG);
@@ -203,15 +232,25 @@ export function LiveRoom({
             const [remote] = event.streams;
             if (remote) {
               remoteStreamRef.current = remote;
-              setStreamConnected(true);
+              setConnected(true);
             }
           };
           pc.onicecandidate = (event) => {
             if (event.candidate) void postSignal(signal.from, "ice", event.candidate.toJSON());
           };
           pc.onconnectionstatechange = () => {
-            if (pc.connectionState === "connected") setStreamConnected(true);
-            if (pc.connectionState === "failed") setStreamConnected(false);
+            if (pc.connectionState === "connected") setConnected(true);
+            if (pc.connectionState === "failed" || pc.connectionState === "closed") {
+              setConnected(false);
+              try {
+                pc.close();
+              } catch {
+                /* yopilgan */
+              }
+              pcsRef.current.delete(signal.from);
+              // Hostga qayta hello — avtomatik qayta ulanish
+              if (!isHost) void postSignal(host.id, "hello");
+            }
           };
           await pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
           await flushIce(pc, signal.from);
@@ -223,8 +262,8 @@ export function LiveRoom({
         }
         return;
       }
-      if (signal.kind === "answer") {
-        const payload = signal.payload as { sdp?: RTCSessionDescriptionInit };
+      if (signal.kind === "answer" && isHost) {
+        const payload = signal.payload as { sdp?: RTCSessionDescriptionInit } | null;
         const pc = pcsRef.current.get(signal.from);
         if (!payload?.sdp || !pc) return;
         try {
@@ -236,7 +275,7 @@ export function LiveRoom({
         return;
       }
       if (signal.kind === "ice") {
-        const candidate = signal.payload as RTCIceCandidateInit;
+        const candidate = signal.payload as RTCIceCandidateInit | null;
         if (!candidate) return;
         const pc = pcsRef.current.get(signal.from);
         if (pc?.remoteDescription) {
@@ -252,89 +291,173 @@ export function LiveRoom({
         }
       }
     },
-    [flushIce, postSignal],
+    [connectViewer, flushIce, host.id, isHost, isLive, postSignal, setConnected],
   );
 
-  /* ---------- signal + holat polling (1.5s) ---------- */
+  /* ---------- sync rejimi + boshlang'ich catch-up ---------- */
   useEffect(() => {
-    if (!isLive) return;
+    setRtc("jonli", stream.id);
+    return () => setRtc(null, null);
+  }, [setRtc, stream.id]);
+
+  useEffect(() => {
     let alive = true;
-    const timer = setInterval(async () => {
+    void (async () => {
       try {
-        const response = await fetch(`/api/jonli/${stream.slug}/signal?since=${lastSignalIdRef.current}`, {
-          cache: "no-store",
-        });
-        if (!response.ok) return;
+        const response = await fetch(`/api/jonli/${stream.slug}/signal?since=0`, { cache: "no-store" });
+        if (!response.ok || !alive) return;
         const json = (await response.json()) as {
           signals: Array<{ id: number; kind: string; from: number; payload: unknown }>;
           since: number;
           status: string;
         };
         if (!alive) return;
-        lastSignalIdRef.current = json.since ?? lastSignalIdRef.current;
-        setLiveStatus(json.status);
-        if (json.status !== "jonli") {
-          pcsRef.current.forEach((pc) => pc.close());
-          pcsRef.current.clear();
-          return;
-        }
+        setSignalCursor(json.since ?? 0);
+        lastSignalIdRef.current = json.since ?? 0;
+        if (json.status) setLiveStatus(json.status);
         for (const signal of json.signals) {
-          if (isHost) {
-            if (signal.kind === "hello") {
-              void connectViewer(signal.from);
-            } else if (signal.kind === "answer" || signal.kind === "ice") {
-              await handleSignal(signal);
+          await handleSignal(signal);
+        }
+      } catch {
+        /* tarmoq */
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stream.slug]);
+
+  useEffect(() => {
+    const off = g50On<{ scope: string; id: number; signals: Array<{ kind: string; from: number; payload: unknown }> }>(
+      "g50:signals",
+      (event) => {
+        if (event.scope !== "jonli" || event.id !== stream.id) return;
+        for (const signal of event.signals) void handleSignal(signal);
+      },
+    );
+    const offLive = g50On<{ streamId: number; status: string }>("g50:livestatus", (event) => {
+      if (event.streamId !== stream.id) return;
+      setLiveStatus(event.status);
+      if (event.status !== "jonli") {
+        pcsRef.current.forEach((pc) => pc.close());
+        pcsRef.current.clear();
+        setConnected(false);
+      }
+    });
+    return () => {
+      off();
+      offLive();
+    };
+  }, [handleSignal, stream.id]);
+
+  /* ---------- tomoshabin: hostga "hello" (tez boshlanish, keyin sekin) ---------- */
+  useEffect(() => {
+    if (isHost || !joined || !isLive) return;
+    let alive = true;
+    let attempts = 0;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const tick = () => {
+      if (!alive) return;
+      if (!connectedRef.current && attempts < 48) {
+        attempts += 1;
+        void postSignal(host.id, "hello");
+        timer = setTimeout(tick, attempts <= 8 ? 1500 : 3000);
+      } else {
+        timer = setTimeout(tick, 2000);
+      }
+    };
+    tick();
+    return () => {
+      alive = false;
+      if (timer) clearTimeout(timer);
+    };
+  }, [host.id, isHost, isLive, joined, postSignal]);
+
+  /* ---------- efir chati: inkremental polling + sync oqimi ---------- */
+  useEffect(() => {
+    const off = g50On<MessageView[]>("g50:messages", (incoming) => {
+      const fresh = incoming.filter((message) => message.chatId === chat?.id);
+      if (fresh.length === 0) return;
+      setMessages((current) => {
+        const known = new Set(current.map((message) => message.id));
+        const newOnes = fresh.filter((message) => !known.has(message.id));
+        if (newOnes.length === 0) return current;
+        lastChatIdRef.current = Math.max(lastChatIdRef.current, ...newOnes.map((message) => message.id));
+        return [...current, ...newOnes];
+      });
+    });
+    return off;
+  }, [chat?.id]);
+
+  useEffect(() => {
+    if (!chat) return;
+    let alive = true;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const poll = async () => {
+      try {
+        const after = lastChatIdRef.current;
+        const url = after > 0 ? `/api/chat/${chat.id}/xabarlar?after=${after}` : `/api/chat/${chat.id}/xabarlar`;
+        const response = await fetch(url, { cache: "no-store" });
+        if (response.ok && alive) {
+          const json = (await response.json()) as { messages: MessageView[]; incremental?: boolean };
+          if (json.incremental) {
+            if (json.messages.length > 0) {
+              setMessages((current) => {
+                const known = new Set(current.map((message) => message.id));
+                const newOnes = json.messages.filter((message) => !known.has(message.id));
+                if (newOnes.length > 0) {
+                  lastChatIdRef.current = Math.max(lastChatIdRef.current, ...newOnes.map((message) => message.id));
+                  return [...current, ...newOnes];
+                }
+                return current;
+              });
             }
           } else {
-            await handleSignal(signal);
+            setMessages(json.messages);
+            lastChatIdRef.current = json.messages.at(-1)?.id ?? 0;
           }
         }
       } catch {
         /* tarmoq */
       }
-    }, 1500);
+      if (alive) timer = setTimeout(() => void poll(), 4000);
+    };
+    void poll();
+    return () => {
+      alive = false;
+      if (timer) clearTimeout(timer);
+    };
+  }, [chat?.id]);
+
+  /* ---------- fallback signal poll (sync offline bo'lsa) ---------- */
+  useEffect(() => {
+    if (!isLive || online) return;
+    let alive = true;
+    const timer = setInterval(async () => {
+      try {
+        const since = lastSignalIdRef.current;
+        const response = await fetch(`/api/jonli/${stream.slug}/signal?since=${since}`, { cache: "no-store" });
+        if (!response.ok || !alive) return;
+        const json = (await response.json()) as {
+          signals: Array<{ id: number; kind: string; from: number; payload: unknown }>;
+          since: number;
+          status: string;
+        };
+        lastSignalIdRef.current = json.since ?? since;
+        if (json.status) setLiveStatus(json.status);
+        for (const signal of json.signals) {
+          await handleSignal(signal);
+        }
+      } catch {
+        /* tarmoq */
+      }
+    }, 6000);
     return () => {
       alive = false;
       clearInterval(timer);
     };
-  }, [connectViewer, handleSignal, isHost, isLive, stream.slug]);
-
-  /* ---------- tomoshabin: hostga "hello" yuborish ---------- */
-  useEffect(() => {
-    if (isHost || !joined || !isLive) return;
-    let attempts = 0;
-    const sendHello = () => {
-      if (streamConnected || attempts > 20) {
-        if (helloTimerRef.current) clearInterval(helloTimerRef.current);
-        helloTimerRef.current = null;
-        return;
-      }
-      attempts += 1;
-      void postSignal(host.id, "hello");
-    };
-    sendHello();
-    helloTimerRef.current = setInterval(sendHello, 3000);
-    return () => {
-      if (helloTimerRef.current) clearInterval(helloTimerRef.current);
-      helloTimerRef.current = null;
-    };
-  }, [host.id, isHost, isLive, joined, postSignal, streamConnected]);
-
-  /* ---------- efir chati polling ---------- */
-  useEffect(() => {
-    if (!chat) return;
-    const timer = setInterval(async () => {
-      try {
-        const response = await fetch(`/api/chat/${chat.id}/xabarlar`, { cache: "no-store" });
-        if (!response.ok) return;
-        const json = (await response.json()) as { messages: MessageView[] };
-        setMessages(json.messages);
-      } catch {
-        /* tarmoq */
-      }
-    }, 5000);
-    return () => clearInterval(timer);
-  }, [chat]);
+  }, [handleSignal, isLive, online, stream.slug]);
 
   /* ---------- masofaviy oqim elementga ulash ---------- */
   useEffect(() => {
@@ -559,7 +682,7 @@ export function LiveRoom({
                             <span style={{ fontSize: 9, opacity: 0.45 }}>{fmtChatTime(message.createdAt)}</span>
                           </div>
                           {message.mediaUrl && message.kind === "rasm" ? (
-                            <img src={message.mediaUrl} alt="" className="mt-1 max-h-32 rounded-lg object-cover" />
+                            <img src={message.mediaUrl} alt="" loading="lazy" className="mt-1 max-h-32 rounded-lg object-cover" />
                           ) : null}
                           <div style={{ fontSize: 11.5, lineHeight: 1.5, color: "rgba(255,255,255,.85)", whiteSpace: "pre-wrap" }}>{message.body}</div>
                         </div>

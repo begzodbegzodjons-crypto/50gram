@@ -123,9 +123,14 @@ export async function POST(request: Request, context: Context) {
 
   const view: MessageView = {
     id: created.id,
+    chatId,
     body: created.body,
     kind: created.kind,
-    mediaUrl: created.mediaUrl,
+    mediaUrl: created.mediaUrl
+      ? created.mediaUrl.startsWith("data:")
+        ? `/m/${created.id}`
+        : created.mediaUrl
+      : null,
     fileName: created.fileName,
     fileSize: created.fileSize,
     meta: created.meta ?? null,

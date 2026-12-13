@@ -497,13 +497,11 @@ async function claimSeed(): Promise<boolean> {
     const rows = await db.select().from(seedState).where(eq(seedState.id, 1)).limit(1);
     const state = rows[0];
     if (state?.status === "mukammal") {
-      // Marker jadvalni ham tekshirish — agar qismiy bo'lsa baribir davom etamiz
-      const marker = await db
-        .select({ id: chats.id })
-        .from(chats)
-        .where(and(eq(chats.kind, "guruh"), eq(chats.title, "50gram jamoasi")))
-        .limit(1);
-      return marker.length === 0;
+      // BEPUL TiDB tarifida muhim optimizatsiya: seed bir marta "mukammal" bo'lgach,
+      // har bir so'rovda to'liq seed qayta ishga tushmaydi (yuzlab yozuv → throttling
+      // → ro'yxatdan o'tish 500 xatolari). CI'da --wipe qilinsa seedState ham bo'shadi
+      // va seed yana bir marta ishlaydi.
+      return false;
     }
     if (!state) {
       await db.insert(seedState).values({ id: 1, status: "jarayonda", updatedAt: new Date() });

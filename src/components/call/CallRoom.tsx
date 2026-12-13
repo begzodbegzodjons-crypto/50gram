@@ -15,12 +15,16 @@ import {
   VideoOff,
   Volume2,
   VolumeX,
+  Wifi,
 } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import { LogoMark, Wordmark } from "@/components/Logo";
 import { fmtDuration } from "@/lib/format";
 import { qongiroqniQabulQilishAction, qongiroqniTugatishAction } from "@/lib/actions";
 import { startRingtone } from "@/lib/ringtone";
+import { RTC_CONFIG } from "@/lib/rtc-config";
+import { g50On } from "@/lib/sync-events";
+import { useSync } from "@/components/SyncProvider";
 
 export type CallRoomData = {
   id: number;
@@ -51,16 +55,22 @@ const STATUS_LABEL: Record<string, string> = {
   rad: "Qo'ng'iroq rad etildi",
 };
 
-const RTC_CONFIG: RTCConfiguration = {
-  iceServers: [
-    { urls: "stun:stun.l.google.com:19302" },
-    { urls: "stun:stun1.l.google.com:19302" },
-  ],
+type SyncRoomLike = {
+  callId: number;
+  status: string;
+  duration: number;
+  participants: Array<{ userId: number; status: string }>;
 };
 
 /**
- * Qo'ng'iroq xonasi — 1:1 WebRTC video/ovoz qo'ng'iroq.
- * Signalizatsiya TiDB orqali polling (Cloudflare bepul reja).
+ * Qo'ng'iroq xonasi — WebRTC video/ovoz (1:1 va guruh mesh).
+ *
+ * Tezlik va ishonchlilik (Cloudflare bepul reja):
+ *  • Signalizatsiya /api/sync uzun-poll orqali — offer/answer/ICE ~1s ichida yetadi
+ *    (avvalgi 1.2s interval polling'dan 3-4 baravar tez).
+ *  • Bepul TURN relalari (openrelay) — NAT/simmetrik firewall ortida ham ulanadi.
+ *  • Guruh mesh: ishtirokchilar juft-juft bog'lanadi (kichik id offer yuboradi).
+ *  • Ulanish uzilsa (failed) — avtomatik qayta urinish (hello nudge).
  */
 export function CallRoom({
   room,
@@ -69,6 +79,8 @@ export function CallRoom({
   room: CallRoomData;
   me: { id: number; name: string; emoji: string; avatarColor: string };
 }) {
+  const { setRtc, setSignalCursor, online } = useSync();
+
   const [status, setStatus] = useState(room.status);
   const [duration, setDuration] = useState(room.duration);
   const [elapsed, setElapsed] = useState(0);
@@ -81,16 +93,17 @@ export function CallRoom({
   const [sharing, setSharing] = useState(false);
   const [peerConnected, setPeerConnected] = useState(false);
   const [peerStream, setPeerStream] = useState<MediaStream | null>(null);
+  const [connectedIds, setConnectedIds] = useState<number[]>([]);
+  const [networkNote, setNetworkNote] = useState<string | null>(null);
 
   const selfVideoRef = useRef<HTMLVideoElement>(null);
   const peerVideoRef = useRef<HTMLVideoElement>(null);
   const peerAudioRef = useRef<HTMLAudioElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
-  const pcRef = useRef<RTCPeerConnection | null>(null);
-  const lastSignalIdRef = useRef(0);
-  const offerSentRef = useRef(false);
-  const pendingIceRef = useRef<RTCIceCandidateInit[]>([]);
-  const peerIdRef = useRef<number | null>(room.peerId ?? null);
+  const pcsRef = useRef<Map<number, RTCPeerConnection>>(new Map());
+  const offerInFlightRef = useRef<Set<number>>(new Set());
+  const pendingIceRef = useRef<Map<number, RTCIceCandidateInit[]>>(new Map());
+  const retriedRef = useRef<Set<number>>(new Set());
   const isVideo = room.kind === "video";
   const isCaller = me.id === room.initiatorId;
   const isGroupCall = room.participants.length > 2;
@@ -123,24 +136,14 @@ export function CallRoom({
     }
   }, [isVideo]);
 
-  useEffect(() => {
-    const kickoff = setTimeout(() => void startMedia(), 0);
-    return () => {
-      clearTimeout(kickoff);
-      streamRef.current?.getTracks().forEach((track) => track.stop());
-      pcRef.current?.close();
-      pcRef.current = null;
-    };
-  }, [startMedia]);
-
-  /* ---------- WebRTC yordamchilari ---------- */
-  const sendSignal = useCallback(
-    async (to: number, kind: "offer" | "answer" | "ice" | "bye", payload: unknown) => {
+  /* ---------- signallarni qayta ishlash ---------- */
+  const postSignal = useCallback(
+    async (to: number, kind: "hello" | "offer" | "answer" | "ice" | "bye", payload?: unknown) => {
       try {
         await fetch(`/api/qongiroq/${room.id}/signal`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ to, kind, payload }),
+          body: JSON.stringify({ to, kind, payload: payload ?? null }),
         });
       } catch {
         /* tarmoq */
@@ -149,48 +152,9 @@ export function CallRoom({
     [room.id],
   );
 
-  const ensurePc = useCallback((): RTCPeerConnection => {
-    if (pcRef.current) return pcRef.current;
-    const pc = new RTCPeerConnection(RTC_CONFIG);
-    pcRef.current = pc;
-
-    streamRef.current?.getTracks().forEach((track) => pc.addTrack(track, streamRef.current!));
-
-    pc.onicecandidate = (event) => {
-      if (event.candidate && peerIdRef.current) {
-        void sendSignal(peerIdRef.current, "ice", event.candidate.toJSON());
-      }
-    };
-    pc.ontrack = (event) => {
-      const [stream] = event.streams;
-      if (stream) {
-        setPeerStream(stream);
-        setPeerConnected(true);
-      }
-    };
-    pc.onconnectionstatechange = () => {
-      if (pc.connectionState === "connected") setPeerConnected(true);
-      if (pc.connectionState === "failed" || pc.connectionState === "closed") setPeerConnected(false);
-    };
-    return pc;
-  }, [sendSignal]);
-
-  const startAsCaller = useCallback(async () => {
-    if (offerSentRef.current || !peerIdRef.current) return;
-    offerSentRef.current = true;
-    const pc = ensurePc();
-    try {
-      const offer = await pc.createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: isVideo });
-      await pc.setLocalDescription(offer);
-      await sendSignal(peerIdRef.current, "offer", { sdp: pc.localDescription?.toJSON() ?? null });
-    } catch {
-      offerSentRef.current = false;
-    }
-  }, [ensurePc, isVideo, sendSignal]);
-
-  const flushPendingIce = useCallback(async (pc: RTCPeerConnection) => {
-    const pending = pendingIceRef.current;
-    pendingIceRef.current = [];
+  const flushPendingIce = useCallback(async (pc: RTCPeerConnection, peerId: number) => {
+    const pending = pendingIceRef.current.get(peerId) ?? [];
+    pendingIceRef.current.set(peerId, []);
     for (const candidate of pending) {
       try {
         await pc.addIceCandidate(candidate);
@@ -200,109 +164,270 @@ export function CallRoom({
     }
   }, []);
 
+  const markConnected = useCallback((peerId: number, connected: boolean) => {
+    setConnectedIds((current) => {
+      const has = current.includes(peerId);
+      if (connected && !has) return [...current, peerId];
+      if (!connected && has) return current.filter((id) => id !== peerId);
+      return current;
+    });
+  }, []);
+
+  const ensurePc = useCallback(
+    (peerId: number): RTCPeerConnection => {
+      const existing = pcsRef.current.get(peerId);
+      if (existing) return existing;
+      const pc = new RTCPeerConnection(RTC_CONFIG);
+      pcsRef.current.set(peerId, pc);
+
+      streamRef.current?.getTracks().forEach((track) => pc.addTrack(track, streamRef.current!));
+
+      pc.onicecandidate = (event) => {
+        if (event.candidate) void postSignal(peerId, "ice", event.candidate.toJSON());
+      };
+      pc.ontrack = (event) => {
+        const [stream] = event.streams;
+        if (stream) {
+          setPeerStream(stream);
+          markConnected(peerId, true);
+        }
+      };
+      pc.onconnectionstatechange = () => {
+        if (pc.connectionState === "connected") {
+          markConnected(peerId, true);
+          setNetworkNote(null);
+        }
+        if (pc.connectionState === "failed") {
+          markConnected(peerId, false);
+          // Avtomatik qayta urinish: pc'ni yopib, hello nudge yuborish
+          if (!retriedRef.current.has(peerId)) {
+            retriedRef.current.add(peerId);
+            try {
+              pc.close();
+            } catch {
+              /* yopilgan */
+            }
+            pcsRef.current.delete(peerId);
+            offerInFlightRef.current.delete(peerId);
+            void postSignal(peerId, "hello");
+            setNetworkNote("Ulanish uzildi — qayta ulanmoqda…");
+          }
+        }
+        if (pc.connectionState === "closed") markConnected(peerId, false);
+      };
+      return pc;
+    },
+    [markConnected, postSignal],
+  );
+
+  /** Offer yuborish — bir vaqtda bitta offer per peer. */
+  const offerPeer = useCallback(
+    async (peerId: number) => {
+      if (offerInFlightRef.current.has(peerId) || pcsRef.current.has(peerId)) return;
+      if (!streamRef.current || streamRef.current.getTracks().length === 0) return;
+      offerInFlightRef.current.add(peerId);
+      try {
+        const pc = ensurePc(peerId);
+        const offer = await pc.createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: isVideo });
+        await pc.setLocalDescription(offer);
+        await postSignal(peerId, "offer", { sdp: pc.localDescription?.toJSON() ?? null });
+      } catch {
+        pcsRef.current.delete(peerId);
+        offerInFlightRef.current.delete(peerId);
+      }
+    },
+    [ensurePc, isVideo, postSignal],
+  );
+
   const handleSignal = useCallback(
     async (signal: { kind: string; from: number; payload: unknown }) => {
+      if (finished) return;
+      if (signal.kind === "hello") {
+        // Kichik id'dagi tomon offer yuboradi — mesh'da aniq rol bo'linishi
+        if (me.id < signal.from) void offerPeer(signal.from);
+        return;
+      }
       if (signal.kind === "offer") {
-        const payload = signal.payload as { sdp?: RTCSessionDescriptionInit };
+        const payload = signal.payload as { sdp?: RTCSessionDescriptionInit } | null;
         if (!payload?.sdp) return;
-        const pc = ensurePc();
         try {
+          const pc = ensurePc(signal.from);
+          offerInFlightRef.current.delete(signal.from);
           await pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
-          await flushPendingIce(pc);
+          await flushPendingIce(pc, signal.from);
           const answer = await pc.createAnswer();
           await pc.setLocalDescription(answer);
-          await sendSignal(signal.from, "answer", { sdp: pc.localDescription?.toJSON() ?? null });
+          await postSignal(signal.from, "answer", { sdp: pc.localDescription?.toJSON() ?? null });
         } catch {
           /* javob berilmadi */
         }
         return;
       }
       if (signal.kind === "answer") {
-        const payload = signal.payload as { sdp?: RTCSessionDescriptionInit };
-        if (!payload?.sdp || !pcRef.current) return;
+        const payload = signal.payload as { sdp?: RTCSessionDescriptionInit } | null;
+        if (!payload?.sdp) return;
+        const pc = pcsRef.current.get(signal.from);
+        if (!pc) return;
         try {
-          await pcRef.current.setRemoteDescription(new RTCSessionDescription(payload.sdp));
-          await flushPendingIce(pcRef.current);
+          await pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
+          await flushPendingIce(pc, signal.from);
         } catch {
           /* javob qo'llanmadi */
         }
         return;
       }
       if (signal.kind === "ice") {
-        const candidate = signal.payload as RTCIceCandidateInit;
+        const candidate = signal.payload as RTCIceCandidateInit | null;
         if (!candidate) return;
-        if (pcRef.current?.remoteDescription) {
+        const pc = pcsRef.current.get(signal.from);
+        if (pc?.remoteDescription) {
           try {
-            await pcRef.current.addIceCandidate(candidate);
+            await pc.addIceCandidate(candidate);
           } catch {
             /* eskirgan candidate */
           }
         } else {
-          pendingIceRef.current.push(candidate);
+          const list = pendingIceRef.current.get(signal.from) ?? [];
+          list.push(candidate);
+          pendingIceRef.current.set(signal.from, list);
         }
       }
     },
-    [ensurePc, flushPendingIce, sendSignal],
+    [ensurePc, finished, flushPendingIce, me.id, offerPeer, postSignal],
   );
 
-  /* ---------- signal polling (1.2s) ---------- */
+  /* ---------- sync rejimi + boshlang'ich signal catch-up ---------- */
   useEffect(() => {
-    if (finished) return;
+    setRtc("qongiroq", room.id);
+    return () => setRtc(null, null);
+  }, [room.id, setRtc]);
+
+  useEffect(() => {
     let alive = true;
-    const timer = setInterval(async () => {
+    void (async () => {
       try {
-        const response = await fetch(`/api/qongiroq/${room.id}/signal?since=${lastSignalIdRef.current}`, {
-          cache: "no-store",
-        });
-        if (!response.ok) return;
+        const response = await fetch(`/api/qongiroq/${room.id}/signal?since=0`, { cache: "no-store" });
+        if (!response.ok || !alive) return;
         const json = (await response.json()) as {
           signals: Array<{ id: number; kind: string; from: number; payload: unknown }>;
           since: number;
         };
         if (!alive) return;
-        lastSignalIdRef.current = json.since ?? lastSignalIdRef.current;
+        setSignalCursor(json.since ?? 0);
         for (const signal of json.signals) {
           await handleSignal(signal);
         }
       } catch {
-        /* tarmoq */
+        /* tarmoq — sync oqimi baribir ishlaydi */
       }
-    }, 1200);
+    })();
     return () => {
       alive = false;
-      clearInterval(timer);
     };
-  }, [finished, handleSignal, room.id]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [room.id]);
 
-  /* ---------- xona holati polling (2.5s) ---------- */
   useEffect(() => {
-    let alive = true;
-    const timer = setInterval(async () => {
-      try {
-        const response = await fetch(`/api/qongiroq/${room.id}`, { cache: "no-store" });
-        if (!response.ok) return;
-        const json = (await response.json()) as CallRoomData;
-        if (!alive) return;
-        setStatus(json.status);
-        setParticipants(json.participants);
-        if (json.duration) setDuration(json.duration);
-        if (json.peerId) peerIdRef.current = json.peerId;
+    const off = g50On<{ scope: string; id: number; signals: Array<{ kind: string; from: number; payload: unknown }> }>(
+      "g50:signals",
+      (event) => {
+        if (event.scope !== "qongiroq" || event.id !== room.id) return;
+        for (const signal of event.signals) void handleSignal(signal);
+      },
+    );
+    return off;
+  }, [handleSignal, room.id]);
 
-        // 1:1 qo'ng'iroq: raqib qo'shilgan bo'lsa — offer yuborish (qo'ng'iroq qiluvchi tomon)
-        const peer = json.participants.find((person) => person.userId !== me.id);
-        const isOneToOne = json.participants.length <= 2;
-        if (isOneToOne && isCaller && !offerSentRef.current && peer?.status === "qoshildi") {
-          void startAsCaller();
+  const refreshRoom = useCallback(async () => {
+    try {
+      const response = await fetch(`/api/qongiroq/${room.id}`, { cache: "no-store" });
+      if (!response.ok) return;
+      const json = (await response.json()) as CallRoomData;
+      setStatus(json.status);
+      setParticipants(json.participants);
+      if (json.duration) setDuration(json.duration);
+    } catch {
+      /* tarmoq */
+    }
+  }, [room.id]);
+
+  /* ---------- xona holati: sync orqali, offline bo'lsa fallback poll ---------- */
+  useEffect(() => {
+    const off = g50On<SyncRoomLike>("g50:room", (next) => {
+      if (next.callId !== room.id) return;
+      setStatus(next.status);
+      if (next.duration) setDuration(next.duration);
+      setParticipants((current) => {
+        if (next.participants.length !== current.length) {
+          // yangi ishtirokchi — serverdan to'liq ma'lumot olish kerak bo'ladi
+          void refreshRoom();
+          return current;
         }
-      } catch {
-        /* tarmoq */
+        return current.map((person) => {
+          const updated = next.participants.find((row) => row.userId === person.userId);
+          return updated ? { ...person, status: updated.status } : person;
+        });
+      });
+    });
+    return off;
+  }, [refreshRoom, room.id]);
+
+  useEffect(() => {
+    if (finished) return;
+    if (online) return; // sync ishlayapti — poll shart emas
+    const timer = setInterval(() => void refreshRoom(), 5000);
+    return () => clearInterval(timer);
+  }, [finished, online, refreshRoom]);
+
+  /* ---------- mesh ulanishlarni boshlash (holat imzosi o'zgarganda) ---------- */
+  const roomSignature = participants.map((person) => `${person.userId}:${person.status}`).join("|");
+  useEffect(() => {
+    if (finished || !cameraReady) return;
+    // Qoidalar: kichik id offer yuboradi, katta id kutadi (hello nudge bilan)
+    for (const person of participants) {
+      if (person.userId === me.id) continue;
+      if (person.status !== "qoshildi") continue;
+      if (pcsRef.current.has(person.userId)) continue;
+      if (me.id < person.userId) {
+        void offerPeer(person.userId);
+      } else {
+        void postSignal(person.userId, "hello");
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [roomSignature, cameraReady, finished]);
+
+  /* ---------- hello nudge davri (ulanmaguncha) ---------- */
+  useEffect(() => {
+    if (finished || !cameraReady) return;
+    let attempts = 0;
+    const timer = setInterval(() => {
+      attempts += 1;
+      if (attempts > 20) return;
+      const targets = participants.filter(
+        (person) => person.userId !== me.id && person.status === "qoshildi" && !connectedIds.includes(person.userId),
+      );
+      for (const person of targets) {
+        if (me.id < person.userId) {
+          void offerPeer(person.userId);
+        } else {
+          void postSignal(person.userId, "hello");
+        }
       }
     }, 2500);
+    return () => clearInterval(timer);
+  }, [cameraReady, connectedIds, finished, me.id, offerPeer, participants, postSignal]);
+
+  /* ---------- lokal media start ---------- */
+  useEffect(() => {
+    const kickoff = setTimeout(() => void startMedia(), 0);
     return () => {
-      alive = false;
-      clearInterval(timer);
+      clearTimeout(kickoff);
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+      pcsRef.current.forEach((pc) => pc.close());
+      pcsRef.current.clear();
     };
-  }, [isCaller, me.id, room.id, startAsCaller]);
+  }, [startMedia]);
 
   /* ---------- davomiylik ---------- */
   useEffect(() => {
@@ -315,10 +440,10 @@ export function CallRoom({
 
   /* ---------- qo'ng'iroq ovozlari ---------- */
   useEffect(() => {
-    if (finished || peerConnected) return;
+    if (finished || peerConnected || isGroupCall) return;
     const stop = startRingtone(isCaller ? "outgoing" : "incoming");
     return () => stop();
-  }, [finished, isCaller, peerConnected]);
+  }, [finished, isCaller, isGroupCall, peerConnected]);
 
   /* ---------- masofaviy oqimni elementlarga ulash ---------- */
   useEffect(() => {
@@ -346,8 +471,10 @@ export function CallRoom({
     try {
       const display = await navigator.mediaDevices.getDisplayMedia({ video: true });
       const track = display.getVideoTracks()[0];
-      const sender = pcRef.current?.getSenders().find((item) => item.track?.kind === "video");
-      if (sender && track) await sender.replaceTrack(track);
+      for (const pc of pcsRef.current.values()) {
+        const sender = pc.getSenders().find((item) => item.track?.kind === "video");
+        if (sender && track) await sender.replaceTrack(track);
+      }
       if (selfVideoRef.current) {
         selfVideoRef.current.srcObject = display;
         await selfVideoRef.current.play().catch(() => undefined);
@@ -356,7 +483,10 @@ export function CallRoom({
       track.onended = async () => {
         setSharing(false);
         const cameraTrack = streamRef.current?.getVideoTracks()[0];
-        if (sender && cameraTrack) await sender.replaceTrack(cameraTrack);
+        for (const pc of pcsRef.current.values()) {
+          const sender = pc.getSenders().find((item) => item.track?.kind === "video");
+          if (sender && cameraTrack) await sender.replaceTrack(cameraTrack);
+        }
         if (selfVideoRef.current && streamRef.current) {
           selfVideoRef.current.srcObject = streamRef.current;
         }
@@ -386,6 +516,9 @@ export function CallRoom({
           </span>
         </div>
         <div className="ml-auto flex items-center gap-2">
+          <span className="pill" style={{ background: "rgba(255,255,255,.08)", color: "#fff" }} title="Signal kanali">
+            <Wifi size={11} /> {online ? "jonli" : "kutish"}
+          </span>
           <span className="pill" style={{ background: "rgba(255,255,255,.08)", color: "#fff" }}>
             <ShieldCheck size={11} /> Shifrlangan
           </span>
@@ -444,6 +577,11 @@ export function CallRoom({
                 <span className="pill" style={{ background: "rgba(59,155,255,.4)", color: "#fff", fontSize: 9.5 }}>Ekran ulashilmoqda</span>
               </div>
             ) : null}
+            {networkNote ? (
+              <div className="absolute left-2.5 top-2.5">
+                <span className="pill" style={{ background: "rgba(245,166,35,.35)", color: "#fff", fontSize: 9.5 }}>{networkNote}</span>
+              </div>
+            ) : null}
           </div>
 
           {/* O'z videomiz — kichik oyna */}
@@ -481,15 +619,20 @@ export function CallRoom({
 
         {isGroupCall ? (
           <div className="mt-4 flex flex-wrap justify-center gap-2">
-            {others.slice(0, 6).map((person) => (
-              <div key={person.userId} className="flex items-center gap-2 rounded-xl px-2.5 py-1.5" style={{ background: "rgba(255,255,255,.06)", border: "1px solid rgba(255,255,255,.08)" }}>
-                <Avatar emoji={person.emoji} color={person.avatarColor} size={26} online={person.status === "qoshildi"} label={person.name} />
-                <span style={{ fontSize: 11.5 }}>{person.name}</span>
-                <span style={{ fontSize: 9.5, color: "rgba(255,255,255,.5)" }}>{person.status === "qoshildi" ? "qo'shildi" : "taklif qilindi"}</span>
-              </div>
-            ))}
+            {others.slice(0, 6).map((person) => {
+              const connected = connectedIds.includes(person.userId);
+              return (
+                <div key={person.userId} className="flex items-center gap-2 rounded-xl px-2.5 py-1.5" style={{ background: "rgba(255,255,255,.06)", border: "1px solid rgba(255,255,255,.08)" }}>
+                  <Avatar emoji={person.emoji} color={person.avatarColor} size={26} online={connected} label={person.name} />
+                  <span style={{ fontSize: 11.5 }}>{person.name}</span>
+                  <span style={{ fontSize: 9.5, color: connected ? "#8ef0c2" : "rgba(255,255,255,.5)" }}>
+                    {connected ? "ulandi" : person.status === "qoshildi" ? "ulanmoqda" : "taklif qilindi"}
+                  </span>
+                </div>
+              );
+            })}
             <div className="rounded-xl px-2.5 py-1.5" style={{ background: "rgba(255,255,255,.04)", fontSize: 10.5, color: "rgba(255,255,255,.55)" }}>
-              Guruh qo&apos;ng&apos;iroqlarida ovoz P2P ulanish orqali boshqa ishtirokchi bilan bog&apos;lanadi
+              Guruh qo&apos;ng&apos;irogi — har bir ishtirokchi bir-biri bilan to&apos;g&apos;ridan-to&apos;g&apos;ri P2P ulanadi
             </div>
           </div>
         ) : null}

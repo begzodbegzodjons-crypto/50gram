@@ -137,7 +137,11 @@ export const messages = mysqlTable(
     deleted: boolean("deleted").default(false).notNull(),
     createdAt: datetime("created_at", { fsp: 3 }).$defaultFn(() => new Date()).notNull(),
   },
-  (table) => [index("messages_chat_created_idx").on(table.chatId, table.createdAt)],
+  (table) => [
+    index("messages_chat_created_idx").on(table.chatId, table.createdAt),
+    // Inkremental polling/sync asosiy indeksi: chat bo'yicha id kursori
+    index("messages_chat_id_idx").on(table.chatId, table.id),
+  ],
 );
 
 export const reactions = mysqlTable(
