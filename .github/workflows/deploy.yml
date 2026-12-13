@@ -98,6 +98,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           TIDB_DATABASE_URL: ${{ secrets.TIDB_DATABASE_URL }}
           AUTH_SECRET: ${{ secrets.AUTH_SECRET }}
+          MIGRATE_KEY: ${{ secrets.MIGRATE_KEY }}
         run: |
           printf "%s" "$TIDB_DATABASE_URL" | npx wrangler secret put TIDB_DATABASE_URL
           printf "%s" "$AUTH_SECRET" | npx wrangler secret put AUTH_SECRET
@@ -106,8 +107,6 @@ jobs:
           else
             echo "MIGRATE_KEY secret yo'q — /api/admin/migrate o'chirlangan holatda qoladi"
           fi
-        env:
-          MIGRATE_KEY: ${{ secrets.MIGRATE_KEY }}
 
   health:
     name: Production health gate
