@@ -101,6 +101,13 @@ jobs:
         run: |
           printf "%s" "$TIDB_DATABASE_URL" | npx wrangler secret put TIDB_DATABASE_URL
           printf "%s" "$AUTH_SECRET" | npx wrangler secret put AUTH_SECRET
+          if [ -n "$MIGRATE_KEY" ]; then
+            printf "%s" "$MIGRATE_KEY" | npx wrangler secret put MIGRATE_KEY
+          else
+            echo "MIGRATE_KEY secret yo'q — /api/admin/migrate o'chirlangan holatda qoladi"
+          fi
+        env:
+          MIGRATE_KEY: ${{ secrets.MIGRATE_KEY }}
 
   health:
     name: Production health gate

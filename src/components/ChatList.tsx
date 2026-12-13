@@ -16,14 +16,16 @@ import {
   Radio,
   Search,
   Settings,
+  UserPlus,
   UserRound,
   Users,
+  Video,
   X,
 } from "lucide-react";
 import { Avatar } from "./Avatar";
 import { FOLDERS, getAccent } from "@/lib/constants";
 import { fmtChatTime, fmtTime, messagePreview } from "@/lib/format";
-import { chatgaQoshilishAction, chiqishAction, yangiSuhbatAction } from "@/lib/actions";
+import { chatgaQoshilishAction, chiqishAction, kontaktQoshishAction, qongiroqBoshlashAction, yangiSuhbatAction } from "@/lib/actions";
 import type { ChatSummary } from "@/lib/data";
 
 type SearchResults = {
@@ -427,6 +429,19 @@ function SearchPanel({
                 <input type="hidden" name="peerId" value={person.id} />
                 <button type="submit" className="btn btn-soft shrink-0" style={{ height: 28, fontSize: 11, padding: "0 10px" }}>
                   Yozish
+                </button>
+              </form>
+              <form action={qongiroqBoshlashAction}>
+                <input type="hidden" name="peerId" value={person.id} />
+                <input type="hidden" name="kind" value="video" />
+                <button type="submit" className="icon-btn shrink-0" style={{ width: 30, height: 30 }} title="Video qo'ng'iroq" aria-label="Video qo'ng'iroq">
+                  <Video size={15} />
+                </button>
+              </form>
+              <form action={kontaktQoshishAction}>
+                <input type="hidden" name="contactId" value={person.id} />
+                <button type="submit" className="icon-btn shrink-0" style={{ width: 30, height: 30 }} title="Kontaktlarga qo'shish" aria-label="Kontaktlarga qo'shish">
+                  <UserPlus size={15} />
                 </button>
               </form>
             </div>

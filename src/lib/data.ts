@@ -806,6 +806,10 @@ export async function getUsersForCall(userId: number) {
 
 export async function searchEverything(userId: number, query: string) {
   const term = `%${query.trim()}%`;
+  // Telefon bo'yicha qidirish: raqam bo'laklari (+998..., 998 90 123 45 67, 901234567)
+  // saqlangan +998901234567 ichida substring sifatida mos keladi.
+  const phoneDigits = query.replace(/\D/g, "");
+  const phoneTerm = phoneDigits.length >= 4 ? `%${phoneDigits}%` : null;
   if (query.trim().length < 1) return { chats: [], messages: [], users: [], public: [] };
   const memberships = await db.select({ chatId: chatMembers.chatId }).from(chatMembers).where(eq(chatMembers.userId, userId));
   const chatIds = memberships.map((row) => row.chatId);
@@ -845,7 +849,16 @@ export async function searchEverything(userId: number, query: string) {
         lastSeenAt: users.lastSeenAt,
       })
       .from(users)
-      .where(and(ne(users.id, userId), or(like(users.name, term), like(users.username, term))))
+      .where(
+        and(
+          ne(users.id, userId),
+          or(
+            like(users.name, term),
+            like(users.username, term),
+            ...(phoneTerm ? [like(users.phone, phoneTerm)] : []),
+          ),
+        ),
+      )
       .orderBy(asc(users.name))
       .limit(8),
     // Ochiq kanallar va guruhlar (a'zo bo'lmaganlar) — ochib qo'shilish uchun

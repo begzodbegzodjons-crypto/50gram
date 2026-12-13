@@ -299,6 +299,18 @@ export async function yangiSuhbatAction(formData: FormData): Promise<void> {
   const peerId = num(formData, "peerId");
   const chatId = peerId ? await getOrCreateDirectChat(user.id, peerId) : null;
   if (!chatId) redirect("/kontaktlar?xato=Foydalanuvchi%20topilmadi");
+  // Suhbat boshlangan odam avtomatik ravishda "Kontaktlarim"ga saqlanadi —
+  // qidiruvdan topib yozgan foydalanuvchi aloqalar ro'yxatida doim ko'rinadi.
+  if (peerId && peerId !== user.id) {
+    try {
+      await db
+        .insert(contacts)
+        .values({ userId: user.id, contactId: peerId })
+        .onDuplicateKeyUpdate({ set: { contactId: sql`contact_id` } });
+    } catch {
+      // kontakt saqlanmasa ham suhbat ochiladi
+    }
+  }
   refresh();
   redirect(`/suhbatlar/${chatId}`);
 }
