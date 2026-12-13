@@ -209,6 +209,10 @@ export async function POST(request: Request) {
            or username like 'aziza\_test\_%'
            or username like 'tek\_test\_%'
            or username like 'oxirgi\_test\_%'
+           or username like 'sardortest%'
+           or username like 'kamolatest%'
+           or username like 'testuser%'
+           or username like 'test_%'
       `)) as unknown as { rows?: Array<{ id: number; username: string }> };
       const rows = result.rows ?? [];
       const ids = rows.map((row) => Number(row.id));
