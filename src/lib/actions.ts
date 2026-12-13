@@ -27,7 +27,6 @@ import {
   verifyPassword,
 } from "./auth";
 import {
-  ensureUserWorkspace,
   getChatPageData,
   getOrCreateDirectChat,
   getOrCreateSavedChat,
@@ -91,7 +90,8 @@ export async function royxatdanOtishAction(formData: FormData): Promise<void> {
   });
 
   await db.insert(userSettings).values({ userId }).onDuplicateKeyUpdate({ set: { userId: sql`user_id` } });
-  await ensureUserWorkspace(userId);
+  // Ish maydoni (app)/layout'da ensureWorkspaceLazy bilan lazy yaratiladi —
+  // bu so'rovda CPU limit (1102) xavfini kamaytirish uchun.
   await createSession(userId);
   refresh();
   redirect("/suhbatlar");

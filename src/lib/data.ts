@@ -989,3 +989,27 @@ export async function ensureUserWorkspace(userId: number): Promise<void> {
     await getOrCreateDirectChat(userId, serviceRows[0].id);
   }
 }
+
+/**
+ * CPU-limitga qarshi lazy ish maydoni (Cloudflare Workers bepul: 10ms CPU/so'rov).
+ * Ro'yxatdan o'tish so'roviga jadval yaratish yuki tegmaydi — ish maydoni
+ * birinchi sahifa renderida yaratiladi va isolate ichida keshlanadi:
+ *  - tez yo'l: saqlangan suhbat bor → 1 indeksli SELECT, boshqa hech narsa;
+ *  - yangi foydalanuvchi: to'liq ensureUserWorkspace (idempotent).
+ */
+const workspaceReady = new Set<number>();
+
+export async function ensureWorkspaceLazy(userId: number): Promise<void> {
+  if (workspaceReady.has(userId)) return;
+  const existing = await db
+    .select({ id: chats.id })
+    .from(chats)
+    .where(and(eq(chats.ownerId, userId), eq(chats.kind, "saqlangan")))
+    .limit(1);
+  if (existing[0]) {
+    workspaceReady.add(userId);
+    return;
+  }
+  await ensureUserWorkspace(userId);
+  workspaceReady.add(userId);
+}

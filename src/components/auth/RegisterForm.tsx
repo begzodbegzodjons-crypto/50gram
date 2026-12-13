@@ -104,7 +104,7 @@ export function RegisterForm() {
     }
   }
 
-  async function confirmCode(event: React.FormEvent<HTMLFormElement>) {
+  async function confirmCode(event: React.FormEvent<HTMLFormElement>, isRetry = false) {
     event.preventDefault();
     if (kod.trim().length < 6) {
       setError("6 raqamli kodni to'liq kiriting");
@@ -119,9 +119,15 @@ export function RegisterForm() {
         body: JSON.stringify({ step: "tasdiqlash", ticket, kod: kod.trim() }),
         cache: "no-store",
       });
-      const data = (await response.json()) as TasdiqlashResponse;
+      const data = (await response.json().catch(() => ({}))) as TasdiqlashResponse;
       if (!response.ok || !data.ok) {
-        setError(data.xato ?? "Tasdiqlanmadi");
+        // Cloudflare bepul reja CPU-limiti (1102) yoki tarmoq to'satdan uzilsa —
+        // bitta AVTOMATIK qayta urinish: xato ko'rsatishdan oldin yana so'raymiz.
+        if (!isRetry && (response.status >= 500 || response.status === 0 || !response.ok)) {
+          await new Promise((resolve) => setTimeout(resolve, 1500));
+          return void confirmCode(event, true);
+        }
+        setError(data.xato ?? "Tasdiqlanmadi. Qayta urinib ko'ring.");
         setVerifying(false);
         return;
       }
@@ -130,6 +136,10 @@ export function RegisterForm() {
       router.push(data.token ? `${next}?s=${encodeURIComponent(data.token)}` : next);
       router.refresh();
     } catch {
+      if (!isRetry) {
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+        return void confirmCode(event, true);
+      }
       setError("Tarmoqda xatolik. Qayta urinib ko'ring.");
       setVerifying(false);
     }

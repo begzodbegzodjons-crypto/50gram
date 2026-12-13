@@ -13,7 +13,11 @@ import {
   sessionToken,
   verifyRegisterTicket,
 } from "@/lib/auth";
-import { ensureUserWorkspace } from "@/lib/data";
+
+// Ish maydoni (saved chat + xizmat suhbati) bu so'rovda yaratilmaydi —
+// Workers bepul rejasida 10ms CPU limit bor va u 1102 "server xatoligi"ni
+// beradi. (app)/layout.tsx ensureWorkspaceLazy() bilan birinchi renderda
+// yaratadi (idempotent + isolate keshi).
 
 
 function errorChain(error: unknown): string {
@@ -125,24 +129,19 @@ export async function POST(request: Request): Promise<NextResponse> {
       return NextResponse.json({ ok: false, xato: "Hisob yaratilmadi" }, { status: 500, headers: noStore });
     }
 
-    // Sozlamalar + ish maydoni (idempotent) — tranzient xatolarda qayta urinish
+    // Sozlamalar yozuvi — 1 ta INSERT. ISH MAYDONI BU YERDA YARATILMAYDI:
+    // Workers bepul rejasida 10ms CPU limit bor (1102 xatosi = "server xatoligi").
+    // ensureWorkspaceLazy() birinchi /suhbatlar renderida o'zi yaratadi.
     for (let attempt = 1; attempt <= 3; attempt++) {
       try {
         await db.insert(userSettings).values({ userId: createdId }).onDuplicateKeyUpdate({ set: { userId: sql`user_id` } });
-        await ensureUserWorkspace(createdId);
         break;
       } catch (workspaceError) {
         const message = String((workspaceError as Error)?.message ?? workspaceError);
         const transient = /429|too many|5\d\d|fetch failed|ETIMEDOUT|ECONNRESET/i.test(message);
         if (attempt === 3 || !transient) {
-          const dbg = new URL(request.url).searchParams.get("dbg");
-          if (dbg && dbg === (process.env.MIGRATE_KEY ?? "")) {
-            return NextResponse.json(
-              { ok: false, xato: "Workspace xatosi", debug: errorChain(workspaceError).slice(0, 900) },
-              { status: 500, headers: noStore },
-            );
-          }
-          throw workspaceError;
+          // Sozlamalar yozuvi muhim emas — getSettings() default qaytaradi. Davom etamiz.
+          break;
         }
         await new Promise((resolve) => setTimeout(resolve, 500 * attempt));
       }
