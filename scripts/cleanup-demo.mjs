@@ -269,6 +269,16 @@ async function main() {
     for (const row of others) {
       console.log(`  id=${row.id} · created=${row.created_at} · last_seen=${row.last_seen_at} · chats=${row.chats} · sent=${row.sent}`);
     }
+    // Saqlangan suhbatlardagi xabar tashxisi (kontent chiqarilmaydi — faqat tuzilish)
+    const savedMsgs = await query(
+      `select m.id, m.kind, char_length(m.body) as bodyLen, m.file_name, m.created_at
+       from messages m join chats c on c.id = m.chat_id
+       where c.kind = 'saqlangan' order by m.id limit 20`,
+    );
+    console.log("--- SAQLANGAN SUHBAT XABARLARI (tuzilish ko'rinishida) ---");
+    for (const m of savedMsgs) {
+      console.log(`  id=${m.id} · kind=${m.kind} · bodyLen=${m.bodyLen} · file=${m.file_name ?? "-"} · created=${m.created_at}`);
+    }
   }
 
   console.log("TAYYOR.");
