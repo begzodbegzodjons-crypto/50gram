@@ -35,6 +35,8 @@ export type CallRoomData = {
   status: string;
   duration: number;
   startedAt: number;
+  /** Qabul qilingan vaqt — taymer SHU vaqtdan hisoblanadi (Telegram mantiqi) */
+  answeredAt?: number | null;
   initiatorId: number;
   initiatorName: string;
   initiatorEmoji: string;
@@ -95,6 +97,9 @@ export function CallRoom({
   const [peerStream, setPeerStream] = useState<MediaStream | null>(null);
   const [connectedIds, setConnectedIds] = useState<number[]>([]);
   const [networkNote, setNetworkNote] = useState<string | null>(null);
+  // MANTIQ: kamera/mikrofon ruxsat etilmasa ham qo'ng'iroq davom etadi (faqat eshitish rejimi).
+  // Mesh ulanishi media holatidan qat'i nazar, max 2.5s ichida boshlanadi.
+  const [mediaSettled, setMediaSettled] = useState(false);
 
   const selfVideoRef = useRef<HTMLVideoElement>(null);
   const peerVideoRef = useRef<HTMLVideoElement>(null);
@@ -133,6 +138,9 @@ export function CallRoom({
           ? "Kamera topilmadi yoki ruxsat berilmadi. Ovozli rejimda davom etishingiz mumkin."
           : "Mikrofon ruxsati berilmadi. Brauzer sozlamalarini tekshiring.",
       );
+    } finally {
+      // MANTIQ: media muvaffaqiyatli bo'lmasa ham qo'ng'iroq oqimi davom etadi
+      setMediaSettled(true);
     }
   }, [isVideo]);
 
@@ -220,11 +228,10 @@ export function CallRoom({
     [markConnected, postSignal],
   );
 
-  /** Offer yuborish — bir vaqtda bitta offer per peer. */
+  /** Offer yuborish — bir vaqtda bitta offer per peer. Media yo'q bo'lsa ham recvonly offer yuboriladi. */
   const offerPeer = useCallback(
     async (peerId: number) => {
       if (offerInFlightRef.current.has(peerId) || pcsRef.current.has(peerId)) return;
-      if (!streamRef.current || streamRef.current.getTracks().length === 0) return;
       offerInFlightRef.current.add(peerId);
       try {
         const pc = ensurePc(peerId);
@@ -382,7 +389,7 @@ export function CallRoom({
   /* ---------- mesh ulanishlarni boshlash (holat imzosi o'zgarganda) ---------- */
   const roomSignature = participants.map((person) => `${person.userId}:${person.status}`).join("|");
   useEffect(() => {
-    if (finished || !cameraReady) return;
+    if (finished || !mediaSettled) return;
     // Qoidalar: kichik id offer yuboradi, katta id kutadi (hello nudge bilan)
     for (const person of participants) {
       if (person.userId === me.id) continue;
@@ -395,11 +402,11 @@ export function CallRoom({
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [roomSignature, cameraReady, finished]);
+  }, [roomSignature, mediaSettled, finished]);
 
   /* ---------- hello nudge davri (ulanmaguncha) ---------- */
   useEffect(() => {
-    if (finished || !cameraReady) return;
+    if (finished || !mediaSettled) return;
     let attempts = 0;
     const timer = setInterval(() => {
       attempts += 1;
@@ -416,27 +423,31 @@ export function CallRoom({
       }
     }, 2500);
     return () => clearInterval(timer);
-  }, [cameraReady, connectedIds, finished, me.id, offerPeer, participants, postSignal]);
+  }, [mediaSettled, connectedIds, finished, me.id, offerPeer, participants, postSignal]);
 
   /* ---------- lokal media start ---------- */
   useEffect(() => {
     const kickoff = setTimeout(() => void startMedia(), 0);
+    // Media ruxsat berilmasa yoki kechiksa — mesh baribir 2.5s dan keyin boshlanadi
+    const settle = setTimeout(() => setMediaSettled(true), 2500);
     return () => {
       clearTimeout(kickoff);
+      clearTimeout(settle);
       streamRef.current?.getTracks().forEach((track) => track.stop());
       pcsRef.current.forEach((pc) => pc.close());
       pcsRef.current.clear();
     };
   }, [startMedia]);
 
-  /* ---------- davomiylik ---------- */
+  /* ---------- davomiylik: QABUL qilingan vaqtdan hisoblanadi (Telegram mantiqi) ---------- */
   useEffect(() => {
     if (status !== "davom") return;
+    const answerTime = room.answeredAt ?? room.startedAt;
     const timer = setInterval(() => {
-      setElapsed(Math.max(0, Math.floor((Date.now() - room.startedAt) / 1000)));
+      setElapsed(Math.max(0, Math.floor((Date.now() - answerTime) / 1000)));
     }, 1000);
     return () => clearInterval(timer);
-  }, [status, room.startedAt]);
+  }, [status, room.answeredAt, room.startedAt]);
 
   /* ---------- qo'ng'iroq ovozlari ---------- */
   useEffect(() => {

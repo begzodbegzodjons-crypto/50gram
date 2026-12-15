@@ -5,7 +5,7 @@ import { db } from "@/db";
 import { calls, callParticipants, chatMembers, chats, liveStreams, messages, users } from "@/db/schema";
 import { getSessionUser, parseSessionIssuedAt, SESSION_COOKIE, touchLastSeen } from "@/lib/auth";
 import { isSessionRevoked } from "@/lib/admin-bridge";
-import { getChatSummaries, messageLiteColumns, type MessageView } from "@/lib/data";
+import { expireStaleCalls, getChatSummaries, messageLiteColumns, type MessageView } from "@/lib/data";
 import { listSignals, type SignalScope } from "@/lib/rtc";
 
 export const dynamic = "force-dynamic";
@@ -58,7 +58,7 @@ async function incomingCallFor(userId: number): Promise<IncomingCallInfo | null>
         eq(callParticipants.userId, userId),
         eq(callParticipants.status, "taklif"),
         eq(calls.status, "jiringlamoqda"),
-        gt(calls.startedAt, new Date(Date.now() - 90_000)),
+        gt(calls.startedAt, new Date(Date.now() - 60_000)),
       ),
     )
     .limit(1);
@@ -155,6 +155,10 @@ export async function GET(request: Request) {
     .from(chatMembers)
     .where(eq(chatMembers.userId, user.id));
   const chatIds = membershipRows.map((row) => row.chatId);
+
+  // Qo'ng'iroq mantiqi (Telegram): javob berilmagan qo'ng'iroqlar 60s dan keyin
+  // avtomatik "o'tkazib yuborilgan" bo'ladi — bu yerda har sync so'rovida tekshiriladi.
+  void expireStaleCalls();
 
   const heartbeat: SyncPayload = {
     ok: true,

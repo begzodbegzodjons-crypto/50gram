@@ -3,17 +3,21 @@ import { and, desc, eq, gt } from "drizzle-orm";
 import { db } from "@/db";
 import { callParticipants, calls, chats, users } from "@/db/schema";
 import { getSessionUser } from "@/lib/auth";
+import { expireStaleCalls } from "@/lib/data";
 
 const noStore = { "Cache-Control": "no-store" } as const;
 
 /**
  * GET /api/kelayotgan-qongiroq — menga kelayotgan qo'ng'iroq bormi?
  * (Jiringlayotgan qo'ng'iroqda men "taklif" holatida ishtirokchiman,
- *  qo'ng'iroq 90 sekunddan yangi bo'lishi kerak.)
+ *  qo'ng'iroq 60 sekunddan yangi bo'lishi kerak — keyinchalik avtomatik "javob berilmadi".)
  */
 export async function GET() {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ active: null }, { headers: noStore });
+
+  // Qo'ng'iroq mantiqi (Telegram): muddati o'tgan jiringlarni avval yopamiz
+  void expireStaleCalls();
 
   const rows = await db
     .select({
@@ -36,7 +40,7 @@ export async function GET() {
         eq(callParticipants.userId, user.id),
         eq(callParticipants.status, "taklif"),
         eq(calls.status, "jiringlamoqda"),
-        gt(calls.startedAt, new Date(Date.now() - 90_000)),
+        gt(calls.startedAt, new Date(Date.now() - 60_000)),
       ),
     )
     .orderBy(desc(calls.startedAt))

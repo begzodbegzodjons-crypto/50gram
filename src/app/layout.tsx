@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     template: "%s · 50gram",
   },
   description:
-    "50gram — tez, xavfsiz va o'zbek tilidagi messenjer. Guruhlar, kanallar, video qo'ng'iroqlar va jonli efirlar. GitHub + TiDB Cloud + Cloudflare uchun mo'ljallangan zamonaviy arxitektura.",
+    "50gram — tez, xavfsiz va o'zbek tilidagi messenjer. Guruhlar, kanallar, video qo'ng'iroqlar va jonli efirlar.",
   applicationName: "50gram",
   keywords: ["50gram", "messenjer", "o'zbekcha messenjer", "video qo'ng'iroq", "jonli efir", "chat"],
   authors: [{ name: "50gram jamoasi" }],

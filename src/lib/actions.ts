@@ -30,6 +30,7 @@ import {
   getChatPageData,
   getOrCreateDirectChat,
   getOrCreateSavedChat,
+  getPrivacyMap,
   getSettings,
 } from "./data";
 import { slugify } from "./format";
@@ -376,6 +377,31 @@ export async function qongiroqBoshlashAction(formData: FormData): Promise<void> 
   if (!targetChat && peerId) targetChat = (await getOrCreateDirectChat(user.id, peerId)) ?? 0;
   if (!targetChat) redirect("/qongiroqlar?xato=Suhbat%20topilmadi");
 
+  // MAXFIYLIK (Telegram mantiqi): "Kim qo'ng'iroq qila oladi" sozlamasi ijro etiladi.
+  const callPeerRows = await db
+    .select({ userId: chatMembers.userId })
+    .from(chatMembers)
+    .where(and(eq(chatMembers.chatId, targetChat), sql`${chatMembers.userId} <> ${user.id}`))
+    .limit(1);
+  const callPeerId = callPeerRows[0]?.userId ?? 0;
+  if (callPeerId) {
+    const privacy = (await getPrivacyMap([callPeerId])).get(callPeerId);
+    const callMode = privacy?.whoCanCall ?? "hamma";
+    if (callMode === "hech_kim") {
+      redirect("/qongiroqlar?xato=Foydalanuvchi%20qo%27ng%27iroqlarni%20o%27chirgan");
+    }
+    if (callMode === "kontaktlar") {
+      const link = await db
+        .select({ id: contacts.id })
+        .from(contacts)
+        .where(and(eq(contacts.userId, callPeerId), eq(contacts.contactId, user.id)))
+        .limit(1);
+      if (link.length === 0) {
+        redirect("/qongiroqlar?xato=Foydalanuvchi%20faqat%20kontaktlaridan%20qo%27ng%27iroq%20qabul%20qiladi");
+      }
+    }
+  }
+
   const callId = await insertReturningId(calls, {
     chatId: targetChat,
     initiatorId: user.id,
@@ -435,7 +461,18 @@ export async function qongiroqniRadAction(formData: FormData): Promise<void> {
     .from(callParticipants)
     .where(and(eq(callParticipants.callId, callId), eq(callParticipants.status, "taklif")));
   if (left.length === 0) {
-    await db.update(calls).set({ status: "rad", endedAt: new Date() }).where(eq(calls.id, callId));
+    const callRows = await db.select().from(calls).where(eq(calls.id, callId)).limit(1);
+    const call = callRows[0];
+    if (call && call.status === "jiringlamoqda") {
+      await db.update(calls).set({ status: "rad", endedAt: new Date() }).where(eq(calls.id, callId));
+      // Telegram mantiqi: rad etilgan qo'ng'iroq suhbat tarixida tizim xabari sifatida qoladi
+      await db.insert(messages).values({
+        chatId: call.chatId,
+        senderId: null,
+        kind: "tizim",
+        body: `${call.kind === "video" ? "Video" : "Ovozli"} qo'ng'iroq rad etildi`,
+      });
+    }
   }
   refresh();
 }

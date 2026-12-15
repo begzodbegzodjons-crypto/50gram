@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, gt, inArray, like, max, ne, notInArray, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, inArray, like, lt, max, ne, notInArray, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { insertReturningId } from "@/db/tidb";
 import {
@@ -133,6 +133,9 @@ export type ChatPageData = {
   messages: MessageView[];
   liveStreamId: number | null;
   liveSlug: string | null;
+  /** DM qarshi tomonining onlayn holati (maxfiylik hisobga olingan) */
+  peerOnline?: boolean | null;
+  peerLastSeen?: number | null;
 };
 
 export type CallSummary = {
@@ -217,6 +220,113 @@ export async function getSettings(userId: number): Promise<UserSettings> {
 // Sync har ~8 sekundda lastSeen yangilaydi — 90s oyna aniq "online" holat beradi
 const isOnline = (lastSeen: Date | null) => !!lastSeen && Date.now() - new Date(lastSeen).getTime() < 90_000;
 
+/* ---------- Maxfiylik sozlamalari (Telegram mantiqi) ---------- */
+
+export type PeerPrivacy = {
+  showLastSeen: string;
+  readReceipts: boolean;
+  whoCanCall: string;
+  whoCanMessage: string;
+};
+
+/** Berilgan foydalanuvchilarning maxfiylik sozlamalari — BITTA so'rov bilan. */
+export async function getPrivacyMap(userIds: number[]): Promise<Map<number, PeerPrivacy>> {
+  const map = new Map<number, PeerPrivacy>();
+  const ids = [...new Set(userIds)].filter((id) => Number.isInteger(id) && id > 0);
+  if (ids.length === 0) return map;
+  try {
+    const rows = await db
+      .select({
+        userId: userSettings.userId,
+        showLastSeen: userSettings.showLastSeen,
+        readReceipts: userSettings.readReceipts,
+        whoCanCall: userSettings.whoCanCall,
+        whoCanMessage: userSettings.whoCanMessage,
+      })
+      .from(userSettings)
+      .where(inArray(userSettings.userId, ids));
+    for (const row of rows) {
+      map.set(row.userId, {
+        showLastSeen: row.showLastSeen,
+        readReceipts: row.readReceipts,
+        whoCanCall: row.whoCanCall,
+        whoCanMessage: row.whoCanMessage,
+      });
+    }
+  } catch {
+    /* sozlama yozuvi yo'q — standart (hamma ko'radi) */
+  }
+  return map;
+}
+
+/**
+ * Telegram mantiqi: "oxirgi faollik" ko'rinishiga qarab onlayn holat yashiriladi.
+ *  - hamma → ko'rinadi; hech_kim → yashirinadi;
+ *  - kontaktlar → faqat qarshi tomon meni kontaktlarida saqlab bo'lsa ko'rinadi.
+ */
+export async function visibleLastSeen(
+  peerId: number,
+  viewerId: number,
+  privacy: PeerPrivacy | undefined,
+): Promise<{ online: boolean; lastSeenAt: number | null }> {
+  const rows = await db.select().from(users).where(eq(users.id, peerId)).limit(1);
+  const peer = rows[0];
+  if (!peer) return { online: false, lastSeenAt: null };
+  const mode = privacy?.showLastSeen ?? "hamma";
+  if (mode === "hech_kim") return { online: false, lastSeenAt: null };
+  if (mode === "kontaktlar") {
+    const link = await db
+      .select({ id: contacts.id })
+      .from(contacts)
+      .where(and(eq(contacts.userId, peerId), eq(contacts.contactId, viewerId)))
+      .limit(1);
+    if (link.length === 0) return { online: false, lastSeenAt: null };
+  }
+  return { online: isOnline(peer.lastSeenAt), lastSeenAt: new Date(peer.lastSeenAt).getTime() };
+}
+
+/* ---------- Qo'ng'iroq mantiqi (Telegram kabi) ---------- */
+
+/** Telegram: javob berilmagan qo'ng'iroq ~60 sekunddan keyin "o'tkazib yuborilgan" bo'ladi. */
+const RINGING_TIMEOUT_MS = 60_000;
+
+/**
+ * Jiringlayotgan (javob berilmagan) qo'ng'iroqlarni avtomatik yopadi:
+ * holat → "o_tkazildi", takliflar → "chiqdi", suhbatga tizim xabari tushadi.
+ * Har bir qo'ng'iroq tekshiruvida (sync / kelayotgan qo'ng'iroq / xona) chaqiriladi.
+ */
+export async function expireStaleCalls(): Promise<void> {
+  try {
+    const stale = await db
+      .select({ id: calls.id, chatId: calls.chatId, kind: calls.kind, initiatorName: users.name })
+      .from(calls)
+      .innerJoin(users, eq(users.id, calls.initiatorId))
+      .where(and(eq(calls.status, "jiringlamoqda"), lt(calls.startedAt, new Date(Date.now() - RINGING_TIMEOUT_MS))))
+      .limit(10);
+    if (stale.length === 0) return;
+    const now = new Date();
+    for (const call of stale) {
+      await db
+        .update(calls)
+        .set({ status: "o_tkazildi", endedAt: now })
+        .where(and(eq(calls.id, call.id), eq(calls.status, "jiringlamoqda")));
+      await db
+        .update(callParticipants)
+        .set({ status: "chiqdi" })
+        .where(and(eq(callParticipants.callId, call.id), eq(callParticipants.status, "taklif")));
+      await db.insert(messages).values({
+        chatId: call.chatId,
+        senderId: null,
+        kind: "tizim",
+        body: `${call.kind === "video" ? "Video" : "Ovozli"} qo'ng'iroqqa javob berilmadi`,
+        createdAt: now,
+      });
+    }
+  } catch {
+    /* tozalash muhim emas */
+  }
+}
+
 export async function getChatSummaries(userId: number): Promise<ChatSummary[]> {
   const rows = await db
     .select({ chat: chats, member: chatMembers })
@@ -259,7 +369,8 @@ export async function getChatSummaries(userId: number): Promise<ChatSummary[]> {
     const readRows = await db
       .select({ chatId: chatMembers.chatId, lastRead: max(chatMembers.lastReadAt) })
       .from(chatMembers)
-      .where(and(ne(chatMembers.userId, userId), inArray(chatMembers.chatId, chatIds)))
+      .innerJoin(userSettings, eq(userSettings.userId, chatMembers.userId))
+      .where(and(ne(chatMembers.userId, userId), inArray(chatMembers.chatId, chatIds), eq(userSettings.readReceipts, true)))
       .groupBy(chatMembers.chatId);
     maxReadByChat = new Map(
       readRows.map((row) => [Number(row.chatId), row.lastRead ? new Date(row.lastRead).getTime() : 0]),
@@ -279,12 +390,31 @@ export async function getChatSummaries(userId: number): Promise<ChatSummary[]> {
     for (const peer of peerRows) peerByChat.set(peer.chatId, peer.user);
   }
 
+  // Maxfiylik: DM qarshi tomonlarining sozlamalari (bitta so'rov) + kim meni kontaktida saqlagan
+  const dmPeerIds = [...new Set([...peerByChat.values()].map((user) => user.id))];
+  const peerPrivacyMap = await getPrivacyMap(dmPeerIds);
+  const peersSeeMe = new Set<number>();
+  if (dmPeerIds.length > 0) {
+    try {
+      const linkRows = await db
+        .select({ userId: contacts.userId })
+        .from(contacts)
+        .where(and(eq(contacts.contactId, userId), inArray(contacts.userId, dmPeerIds)));
+      for (const row of linkRows) peersSeeMe.add(row.userId);
+    } catch {
+      /* kontakt jadvali bo'lmasa — hammasi ko'rinadi */
+    }
+  }
+
   const summaries = rows.map(({ chat, member }) => {
     const last = lastByChat.get(chat.id);
     const peer = peerByChat.get(chat.id) ?? null;
     const at = last ? new Date(last.createdAt).getTime() : new Date(chat.createdAt).getTime();
     const ownLast = !!last && last.senderId === userId;
     const maxRead = maxReadByChat.get(chat.id) ?? 0;
+    // Maxfiylik: qarshi tomon "oxirgi faollik"ni yashirgan bo'lsa — onlayn holat ko'rinmaydi
+    const peerPrivacy = peerPrivacyMap.get(peer?.id ?? 0);
+    const lastSeenVisible = !peer || (peerPrivacy?.showLastSeen ?? "hamma") === "hamma" || (peerPrivacy?.showLastSeen === "kontaktlar" && peersSeeMe.has(peer.id));
     return {
       id: chat.id,
       kind: chat.kind,
@@ -308,8 +438,8 @@ export async function getChatSummaries(userId: number): Promise<ChatSummary[]> {
       ownLast,
       readLast: ownLast ? maxRead >= at : false,
       peerId: peer?.id ?? null,
-      peerOnline: peer ? isOnline(peer.lastSeenAt) : false,
-      peerLastSeen: peer ? new Date(peer.lastSeenAt).getTime() : null,
+      peerOnline: peer && lastSeenVisible ? isOnline(peer.lastSeenAt) : false,
+      peerLastSeen: peer && lastSeenVisible ? new Date(peer.lastSeenAt).getTime() : null,
     } satisfies ChatSummary;
   });
 
@@ -390,6 +520,15 @@ export async function getNewMessages(
   const userMap = new Map(memberRows.map((row) => [row.user.id, row.user]));
   const peer = chat.kind === "dm" ? (memberRows.find((row) => row.user.id !== userId)?.user ?? null) : null;
 
+  // O'qilganlik belgisi (Telegram mantiqi): o'z xabarlarim o'qilganini faqat
+  // qarshi tomon "o'qilganlik belgisi"ni yoqgan bo'lsa ko'rsatamiz.
+  const othersForRead = memberRows.filter((row) => row.user.id !== userId);
+  const readPrivacy = await getPrivacyMap(othersForRead.map((row) => row.user.id));
+  const otherReadTimes = othersForRead
+    .filter((row) => readPrivacy.get(row.user.id)?.readReceipts !== false)
+    .map((row) => new Date(row.member.lastReadAt).getTime());
+  const maxOtherRead = otherReadTimes.length > 0 ? Math.max(...otherReadTimes) : 0;
+
   const views: MessageView[] = newRows.map((message) => {
     const sender = message.senderId ? userMap.get(message.senderId) : null;
     const reply = message.replyToId ? replyMap.get(message.replyToId) : null;
@@ -411,7 +550,7 @@ export async function getNewMessages(
       own: message.senderId === userId,
       forwardedFrom: message.forwardedFrom,
       edited: !!message.editedAt,
-      read: false,
+      read: message.senderId === userId ? maxOtherRead >= new Date(message.createdAt).getTime() : false,
       replyTo: reply
         ? {
             name: replySender?.name ?? "Xabar",
@@ -494,10 +633,22 @@ export async function getChatPageData(chatId: number, userId: number): Promise<C
   }
 
   const peer = chat.kind === "dm" ? (memberRows.find((row) => row.user.id !== userId)?.user ?? null) : null;
-  const otherReads = memberRows
-    .filter((row) => row.user.id !== userId)
+
+  // Maxfiylik (Telegram mantiqi):
+  //  - o'qilganlik belgisi — faqat qarshi tomon "o'qilganlik"ni yoqgan bo'lsa ko'rinadi;
+  //  - DM nomi — qarshi tomonning JORIY ismi (o'zgartirilgan bo'lsa darhol ko'rinadi);
+  //  - onlayn holat — "oxirgi faollik" sozlamasiga bog'liq.
+  const others = memberRows.filter((row) => row.user.id !== userId);
+  const privacyMap = await getPrivacyMap(others.map((row) => row.user.id));
+  const readReceiptIds = new Set(others.filter((row) => privacyMap.get(row.user.id)?.readReceipts !== false).map((row) => row.user.id));
+  const otherReads = others
+    .filter((row) => readReceiptIds.has(row.user.id))
     .map((row) => new Date(row.member.lastReadAt).getTime());
   const maxOtherRead = otherReads.length > 0 ? Math.max(...otherReads) : 0;
+  const peerPrivacy = peer ? privacyMap.get(peer.id) : undefined;
+  const peerSeenVisible = !peer || (peerPrivacy?.showLastSeen ?? "hamma") === "hamma" || (peerPrivacy?.showLastSeen === "kontaktlar" ? await iAmInContactsOf(peer.id, userId) : false);
+  // DM sarlavhasi doim yangi ism bilan ko'rsatiladi
+  const chatView = chat.kind === "dm" && peer ? { ...chat, title: peer.name, emoji: peer.emoji, avatarColor: peer.avatarColor, description: peer.bio } : chat;
 
   const views: MessageView[] = ordered.map((message) => {
     const sender = message.senderId ? userMap.get(message.senderId) : null;
@@ -546,7 +697,7 @@ export async function getChatPageData(chatId: number, userId: number): Promise<C
     .limit(1);
 
   return {
-    chat,
+    chat: chatView,
     members: memberRows.map(({ member, user }) => ({
       userId: user.id,
       name: user.name,
@@ -556,8 +707,8 @@ export async function getChatPageData(chatId: number, userId: number): Promise<C
       role: member.role,
       bio: user.bio,
       verified: user.verified,
-      lastSeenAt: new Date(user.lastSeenAt).getTime(),
-      online: isOnline(user.lastSeenAt),
+      lastSeenAt: user.id === userId || (privacyMap.get(user.id)?.showLastSeen ?? "hamma") === "hamma" ? new Date(user.lastSeenAt).getTime() : 0,
+      online: user.id === userId || (privacyMap.get(user.id)?.showLastSeen ?? "hamma") === "hamma" ? isOnline(user.lastSeenAt) : false,
     })),
     myRole,
     canPost,
@@ -567,7 +718,23 @@ export async function getChatPageData(chatId: number, userId: number): Promise<C
     messages: views,
     liveStreamId: liveRow[0]?.id ?? null,
     liveSlug: liveRow[0]?.slug ?? null,
+    peerOnline: peer ? (peerSeenVisible ? isOnline(peer.lastSeenAt) : false) : null,
+    peerLastSeen: peer ? (peerSeenVisible ? new Date(peer.lastSeenAt).getTime() : null) : null,
   };
+}
+
+/** Men peer ning kontaktlari ichidamanmi (peer menyuni saqlagan)? */
+async function iAmInContactsOf(peerId: number, viewerId: number): Promise<boolean> {
+  try {
+    const rows = await db
+      .select({ id: contacts.id })
+      .from(contacts)
+      .where(and(eq(contacts.userId, peerId), eq(contacts.contactId, viewerId)))
+      .limit(1);
+    return rows.length > 0;
+  } catch {
+    return false;
+  }
 }
 
 export async function markChatRead(chatId: number, userId: number): Promise<void> {
@@ -768,6 +935,8 @@ export async function getCallRoom(callId: number, userId: number) {
     status: row.call.status,
     duration: row.call.duration,
     startedAt: new Date(row.call.startedAt).getTime(),
+    /** Suhbat qabul qilingan vaqt — taymer SHU vaqtdan boshlanadi (Telegram mantiqi) */
+    answeredAt: row.call.answeredAt ? new Date(row.call.answeredAt).getTime() : null,
     initiatorId: row.call.initiatorId,
     initiatorName: row.initiator.name,
     initiatorEmoji: row.initiator.emoji,
@@ -805,22 +974,44 @@ export async function getUsersForCall(userId: number) {
 }
 
 export async function searchEverything(userId: number, query: string) {
-  const term = `%${query.trim()}%`;
+  const trimmed = query.trim();
+  if (trimmed.length < 1) return { chats: [], messages: [], users: [], public: [] };
+
+  // MANTIQ (Telegram kabi): qidiruv KATTA-KICHIK harfga bog'liq emas.
+  // TiDB'da ba'zi jadvallar utf8mb4_bin collation'da yaratilgan bo'lishi mumkin —
+  // shuning uchun har doim `lower(kolonna) like lower('%term%')` qo'llanadi.
+  const termL = `%${trimmed.toLowerCase()}%`;
   // Telefon bo'yicha qidirish: raqam bo'laklari (+998..., 998 90 123 45 67, 901234567)
   // saqlangan +998901234567 ichida substring sifatida mos keladi.
-  const phoneDigits = query.replace(/\D/g, "");
+  const phoneDigits = trimmed.replace(/\D/g, "");
   const phoneTerm = phoneDigits.length >= 4 ? `%${phoneDigits}%` : null;
-  if (query.trim().length < 1) return { chats: [], messages: [], users: [], public: [] };
+
   const memberships = await db.select({ chatId: chatMembers.chatId }).from(chatMembers).where(eq(chatMembers.userId, userId));
   const chatIds = memberships.map((row) => row.chatId);
   if (chatIds.length === 0) return { chats: [], messages: [], users: [], public: [] };
 
-  const [chatRows, messageRows, userRows, publicRows] = await Promise.all([
+  const chatTitleSel = {
+    id: chats.id,
+    title: chats.title,
+    emoji: chats.emoji,
+    kind: chats.kind,
+    color: chats.avatarColor,
+  };
+
+  const [chatRows, dmPeerRows, messageRows, userRows, publicRows] = await Promise.all([
     // Mening suhbatlarim ichidan nom bo'yicha
     db
-      .select({ id: chats.id, title: chats.title, emoji: chats.emoji, kind: chats.kind, color: chats.avatarColor })
+      .select(chatTitleSel)
       .from(chats)
-      .where(and(inArray(chats.id, chatIds), like(chats.title, term)))
+      .where(and(inArray(chats.id, chatIds), like(sql`lower(${chats.title})`, termL)))
+      .limit(12),
+    // DM suhbatlar qarshi tomonning JORIY ismi bo'yicha (ismni o'zgartirsa ham topiladi)
+    db
+      .select({ ...chatTitleSel, peerName: users.name, peerEmoji: users.emoji, peerColor: users.avatarColor })
+      .from(chats)
+      .innerJoin(chatMembers, and(eq(chatMembers.chatId, chats.id), ne(chatMembers.userId, userId)))
+      .innerJoin(users, eq(users.id, chatMembers.userId))
+      .where(and(inArray(chats.id, chatIds), eq(chats.kind, "dm"), like(sql`lower(${users.name})`, termL)))
       .limit(12),
     // Mening suhbatlarim ichidan xabar matni bo'yicha
     db
@@ -831,12 +1022,15 @@ export async function searchEverything(userId: number, query: string) {
         and(
           inArray(messages.chatId, chatIds),
           eq(messages.deleted, false),
-          or(like(messages.body, term), like(messages.fileName, term)),
+          or(
+            like(sql`lower(${messages.body})`, termL),
+            like(sql`lower(coalesce(${messages.fileName}, ''))`, termL),
+          ),
         ),
       )
       .orderBy(desc(messages.createdAt))
       .limit(20),
-    // Foydalanuvchilar (ism yoki login bo'yicha) — bir-birini topish uchun
+    // Foydalanuvchilar (ism, login yoki telefon bo'yicha) — bir-birini topish uchun
     db
       .select({
         id: users.id,
@@ -853,14 +1047,14 @@ export async function searchEverything(userId: number, query: string) {
         and(
           ne(users.id, userId),
           or(
-            like(users.name, term),
-            like(users.username, term),
+            like(sql`lower(${users.name})`, termL),
+            like(sql`lower(${users.username})`, termL),
             ...(phoneTerm ? [like(users.phone, phoneTerm)] : []),
           ),
         ),
       )
       .orderBy(asc(users.name))
-      .limit(8),
+      .limit(24),
     // Ochiq kanallar va guruhlar (a'zo bo'lmaganlar) — ochib qo'shilish uchun
     db
       .select({
@@ -879,11 +1073,39 @@ export async function searchEverything(userId: number, query: string) {
         and(
           inArray(chats.kind, ["guruh", "kanal"]),
           notInArray(chats.id, chatIds),
-          or(like(chats.title, term), like(chats.username, term), like(chats.description, term)),
+          or(
+            like(sql`lower(${chats.title})`, termL),
+            like(sql`lower(coalesce(${chats.username}, ''))`, termL),
+            like(sql`lower(${chats.description})`, termL),
+          ),
         ),
       )
       .limit(8),
   ]);
+
+  // RELEVANS (Telegram mantiqi): aniq moslik → boshlanishi → ichida mavjud.
+  const relevance = (text: string) => {
+    const value = text.toLowerCase();
+    const term = trimmed.toLowerCase();
+    if (value === term) return 0;
+    if (value.startsWith(term)) return 1;
+    return 2;
+  };
+
+  // Suhbatlar: nom bo'yicha topilganlar + qarshi tomon ismi bo'yicha topilgan DM'lar (dublikatsiz)
+  const chatMap = new Map<number, (typeof chatRows)[number]>();
+  for (const row of chatRows) chatMap.set(row.id, row);
+  for (const row of dmPeerRows) {
+    if (chatMap.has(row.id)) continue;
+    chatMap.set(row.id, {
+      id: row.id,
+      title: row.peerName || row.title,
+      emoji: row.peerEmoji || row.emoji,
+      kind: row.kind,
+      color: row.peerColor || row.color,
+    });
+  }
+  const chatResults = [...chatMap.values()].sort((a, b) => relevance(a.title) - relevance(b.title)).slice(0, 12);
 
   const publicIds = publicRows.map((row) => row.id);
   const memberCounts = new Map<number, number>();
@@ -897,7 +1119,7 @@ export async function searchEverything(userId: number, query: string) {
   }
 
   return {
-    chats: chatRows,
+    chats: chatResults,
     messages: messageRows.map((message) => ({
       id: message.id,
       chatId: message.chatId,
@@ -908,16 +1130,22 @@ export async function searchEverything(userId: number, query: string) {
       kind: message.kind,
       at: new Date(message.createdAt).getTime(),
     })),
-    users: userRows.map((user) => ({
-      id: user.id,
-      name: user.name,
-      username: user.username,
-      emoji: user.emoji,
-      color: user.color,
-      bio: user.bio,
-      verified: user.verified,
-      online: isOnline(user.lastSeenAt),
-    })),
+    users: userRows
+      .map((user) => ({
+        id: user.id,
+        name: user.name,
+        username: user.username,
+        emoji: user.emoji,
+        color: user.color,
+        bio: user.bio,
+        verified: user.verified,
+        online: isOnline(user.lastSeenAt),
+      }))
+      .sort((a, b) => {
+        const diff = Math.min(relevance(a.name), relevance(a.username)) - Math.min(relevance(b.name), relevance(b.username));
+        return diff !== 0 ? diff : a.name.localeCompare(b.name);
+      })
+      .slice(0, 10),
     public: publicRows.map((chat) => ({
       id: chat.id,
       title: chat.title,

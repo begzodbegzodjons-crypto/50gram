@@ -492,7 +492,7 @@ export function SettingsView({
                       <div className="flex items-center justify-between">
                         <div>
                           <div className="font-semibold" style={{ fontSize: 12.5 }}>Kesh va vaqtinchalik fayllar</div>
-                          <div className="muted" style={{ fontSize: 11 }}>Media keshi 24.6 MB · xabarlar 3.1 MB</div>
+                          <div className="muted" style={{ fontSize: 11 }}>Kesh avtomatik boshqariladi — qurilma xotirasi tejaydi</div>
                         </div>
                         <button type="button" className="btn btn-ghost" style={{ height: 34 }} onClick={() => { setCleared(true); setTimeout(() => setCleared(false), 2600); }}>
                           <Trash2 size={14} /> Tozalash
@@ -502,31 +502,7 @@ export function SettingsView({
                     </div>
                     <div className="soft-card mt-3 flex items-start gap-2 p-3" style={{ fontSize: 11.5, lineHeight: 1.6 }}>
                       <Info size={14} className="mt-0.5 shrink-0" style={{ color: "var(--accent)" }} />
-                      50gram xabarlarni PostgreSQL/TiDB ma&apos;lumotlar bazasida saqlaydi. Rasmlar siqilgan holda yuboriladi — bu tezlikni oshiradi.
-                    </div>
-                    <div className="card mt-3 p-3.5">
-                      <div className="font-semibold" style={{ fontSize: 12.5 }}>Platforma integratsiyasi</div>
-                      <p className="muted mt-0.5" style={{ fontSize: 10.5 }}>GitHub + TiDB Cloud + Cloudflare uchun tayyor konfiguratsiya</p>
-                      <div className="mt-2.5 space-y-2">
-                        {[
-                          { title: "GitHub", text: "CI workflow, himoyalangan main branch", value: "Tayyor" },
-                          { title: "TiDB Cloud", text: "MySQL sxema · docs/tidb-schema.sql", value: "Tayyor" },
-                          { title: "Cloudflare", text: "Workers + R2 + Calls/Stream namunasi", value: "Tayyor" },
-                          { title: "Ma'lumotlar bazasi", text: "Drizzle ORM · indekslangan so'rovlar", value: "Faol" },
-                        ].map((row) => (
-                          <div key={row.title} className="flex items-center gap-2.5">
-                            <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: "#2ecc71" }} />
-                            <span className="min-w-0 flex-1">
-                              <span className="block font-medium" style={{ fontSize: 11.5 }}>{row.title}</span>
-                              <span className="muted block" style={{ fontSize: 10 }}>{row.text}</span>
-                            </span>
-                            <span className="pill pill-accent" style={{ height: 20, fontSize: 9.5 }}>{row.value}</span>
-                          </div>
-                        ))}
-                      </div>
-                      <p className="muted mt-2.5" style={{ fontSize: 10, lineHeight: 1.6 }}>
-                        Ushbu preview PostgreSQL&apos;da ishlaydi. TiDB Cloud va Cloudflare&apos;ga chiqarish bo&apos;yicha to&apos;liq yo&apos;riqnoma README va docs/DEPLOY.md fayllarida.
-                      </p>
+                      Suhbatlar va media fayllar xavfsiz muhitda saqlanadi. Rasmlar siqilgan holda yuboriladi — bu tezlikni oshiradi va trafikni tejaydi.
                     </div>
                   </div>
 

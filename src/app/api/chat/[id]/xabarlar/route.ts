@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { and, eq } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
 import { db, pool } from "@/db";
-import { chatMembers, chats, messages, users } from "@/db/schema";
+import { chatMembers, chats, contacts, messages, users } from "@/db/schema";
 import { insertReturningId } from "@/db/tidb";
 import { getSessionUser, touchLastSeen } from "@/lib/auth";
-import { getChatPageData, getNewMessages, markChatRead } from "@/lib/data";
+import { getChatPageData, getNewMessages, getPrivacyMap, markChatRead } from "@/lib/data";
 import { checkMessageModeration, getActiveRestriction } from "@/lib/admin-bridge";
 import type { MessageView } from "@/lib/data";
 
@@ -88,6 +88,36 @@ export async function POST(request: Request, context: Context) {
   const canPost =
     kind0 === "kanal" || kind0 === "xizmat" ? membership.role === "egasi" || membership.role === "admin" : true;
   if (!canPost) return NextResponse.json({ xato: "Bu kanalda faqat adminlar yoza oladi" }, { status: 403 });
+
+  // MAXFIYLIK (Telegram mantiqi): "Kim xabar yubora oladi" sozlamasi ijro etiladi (DM).
+  if (kind0 === "dm") {
+    const peerRows = await db
+      .select({ userId: chatMembers.userId })
+      .from(chatMembers)
+      .where(and(eq(chatMembers.chatId, chatId), ne(chatMembers.userId, user.id)))
+      .limit(1);
+    const peerId = peerRows[0]?.userId ?? 0;
+    if (peerId) {
+      const privacy = (await getPrivacyMap([peerId])).get(peerId);
+      const messageMode = privacy?.whoCanMessage ?? "hamma";
+      if (messageMode === "hech_kim") {
+        return NextResponse.json({ xato: "Bu foydalanuvchi xabarlarni yopib qo'ygan" }, { status: 403 });
+      }
+      if (messageMode === "kontaktlar") {
+        const link = await db
+          .select({ id: contacts.id })
+          .from(contacts)
+          .where(and(eq(contacts.userId, peerId), eq(contacts.contactId, user.id)))
+          .limit(1);
+        if (link.length === 0) {
+          return NextResponse.json(
+            { xato: "Bu foydalanuvchi faqat kontaktlaridan xabar qabul qiladi" },
+            { status: 403 },
+          );
+        }
+      }
+    }
+  }
 
   // ADMIN PANEL: muzlatilgan/yopilgan chat — xabar yozilmaydi
   try {

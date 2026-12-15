@@ -3,9 +3,6 @@ import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import {
   BadgeCheck,
-  Cloud,
-  Database,
-  GitBranch,
   KeyRound,
   Megaphone,
   Radio,
@@ -92,10 +89,8 @@ export default async function LoginPage({
           </div>
 
           <div className="mt-6 flex flex-wrap items-center gap-2">
-            <span className="pill"><GitBranch size={12} /> GitHub</span>
-            <span className="pill"><Database size={12} /> TiDB Cloud</span>
-            <span className="pill"><Cloud size={12} /> Cloudflare</span>
-            <span className="pill pill-accent"><Zap size={12} /> 24 ms javob</span>
+            <span className="pill pill-accent"><Zap size={12} /> Tez va xavfsiz</span>
+            <span className="pill"><ShieldCheck size={12} /> Shifrlangan qo&apos;ng&apos;iroqlar</span>
             <span className="pill"><BadgeCheck size={12} /> v{APP.version}</span>
           </div>
         </section>
@@ -148,7 +143,7 @@ export default async function LoginPage({
           © {new Date().getFullYear()} 50gram · Barcha huquqlar himoyalangan
         </span>
         <span className="muted" style={{ fontSize: 11 }}>
-          Next.js · Drizzle ORM · TiDB Cloud · Cloudflare
+          Tez · xavfsiz · o&apos;zbek tilida
         </span>
       </footer>
     </div>

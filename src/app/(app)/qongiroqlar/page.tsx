@@ -53,7 +53,9 @@ export default async function CallsPage() {
                 <p className="muted p-4" style={{ fontSize: 12.5 }}>Hali qo&apos;ng&apos;iroq qilinmagan. O&apos;ng tomondan boshlang.</p>
               ) : (
                 calls.map((call) => {
-                  const failed = call.status === "o_tkazildi" || call.status === "rad";
+                  const isMissed = call.status === "o_tkazildi";
+                  const isDeclined = call.status === "rad";
+                  const failed = isMissed || isDeclined;
                   return (
                     <div key={call.id} className="flex flex-wrap items-center gap-2.5 px-3 py-2.5">
                       <Avatar emoji={call.emoji} color={call.avatarColor} size={38} label={call.title} />
@@ -64,7 +66,7 @@ export default async function CallsPage() {
                         </div>
                         <div className="muted flex items-center gap-1" style={{ fontSize: 10.5, color: failed ? "#ff9b9b" : undefined }}>
                           {failed ? <PhoneMissed size={11} /> : call.outgoing ? <ArrowUpRight size={11} /> : <Phone size={11} />}
-                          {failed ? "O'tkazib yuborilgan" : call.outgoing ? "Chiquvchi" : "Kiruvchi"}
+                          {isMissed ? (call.outgoing ? "Javob berilmadi" : "Siz o'tkazib yubordingiz") : isDeclined ? "Rad etilgan" : call.outgoing ? "Chiquvchi" : "Kiruvchi"}
                           {call.duration > 0 ? ` · ${fmtDurationUz(call.duration)}` : ""}
                         </div>
                       </div>

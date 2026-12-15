@@ -2,9 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   Bookmark,
-  Cloud,
-  Database,
-  GitBranch,
   Keyboard,
   Lock,
   Megaphone,
@@ -12,13 +9,14 @@ import {
   PhoneCall,
   Radio,
   Settings2,
+  ShieldCheck,
   Sparkles,
   Users,
   Video,
   Zap,
 } from "lucide-react";
 import { requireUser } from "@/lib/auth";
-import { getChatSummaries, getLiveStreams } from "@/lib/data";
+import { getChatSummaries, getCallsForUser, getLiveStreams } from "@/lib/data";
 import { LogoMark, Wordmark } from "@/components/Logo";
 import { Avatar } from "@/components/Avatar";
 import { fmtCount } from "@/lib/format";
@@ -32,7 +30,7 @@ export const metadata: Metadata = {
 
 export default async function ChatsHomePage() {
   const user = await requireUser();
-  const [chats, streams] = await Promise.all([getChatSummaries(user.id), getLiveStreams()]);
+  const [chats, streams, calls] = await Promise.all([getChatSummaries(user.id), getLiveStreams(), getCallsForUser(user.id)]);
   const unread = chats.reduce((total, chat) => total + chat.unread, 0);
   const activeLive = streams.filter((stream) => stream.status === "jonli");
   const pinned = chats.filter((chat) => chat.pinned).slice(0, 3);
@@ -126,8 +124,8 @@ export default async function ChatsHomePage() {
 
         <section className="grid gap-2.5 md:grid-cols-3">
           {[
-            { icon: Zap, title: "Tezkor", text: "Server komponentlar va indekslangan so'rovlar bilan bir zumda ochiladi." },
-            { icon: Lock, title: "Xavfsiz", text: "Har bir sessiya imzolangan cookie va scrypt parol xeshi bilan himoyalangan." },
+            { icon: Zap, title: "Tezkor", text: "Xabarlar bir zumda yetib boradi — hech narsa kutmaydi." },
+            { icon: Lock, title: "Xavfsiz", text: "Har bir sessiya imzolangan cookie bilan himoyalangan." },
             { icon: Settings2, title: "Moslashuvchan", text: "Mavzu, rang, shrift, fon va bildirishnomalar — barchasi sizga mos." },
           ].map((item) => {
             const Icon = item.icon;
@@ -155,7 +153,7 @@ export default async function ChatsHomePage() {
             {[
               { label: "Suhbatlar", value: chats.length, icon: MessageSquarePlus },
               { label: "O'qilmagan", value: unread, icon: Bookmark },
-              { label: "Qo'ng'iroqlar", value: 4, icon: PhoneCall },
+              { label: "Qo'ng'iroqlar", value: calls.length, icon: PhoneCall },
               { label: "Jonli efir", value: fmtCount(streams.length), icon: Radio },
             ].map((stat) => (
               <div key={stat.label} className="rounded-xl px-3 py-2.5" style={{ background: "var(--panel-2)", border: "1px solid var(--border)" }}>
@@ -168,9 +166,7 @@ export default async function ChatsHomePage() {
         </section>
 
         <div className="flex flex-wrap items-center gap-3 pb-6">
-          <span className="pill"><GitBranch size={11} /> GitHub</span>
-          <span className="pill"><Database size={11} /> TiDB Cloud</span>
-          <span className="pill"><Cloud size={11} /> Cloudflare</span>
+          <span className="pill"><ShieldCheck size={11} /> Shifrlangan qo&apos;ng&apos;iroqlar</span>
           <span className="pill"><Keyboard size={11} /> Ctrl + K — qidiruv</span>
         </div>
       </div>

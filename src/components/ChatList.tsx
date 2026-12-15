@@ -295,10 +295,7 @@ export function ChatList({
       </div>
 
       <footer className="flex items-center justify-between border-t line px-4 py-2" style={{ fontSize: 10.5, color: "var(--muted)" }}>
-        <span className="flex items-center gap-1.5">
-          <span className="h-1.5 w-1.5 rounded-full" style={{ background: "#2ecc71" }} />
-          {chats.length} suhbat · onlayn
-        </span>
+        <span>{chats.length} ta suhbat</span>
         <span>{unreadTotal > 0 ? `${unreadTotal} o'qilmagan` : "Hammasi o'qilgan"}</span>
       </footer>
     </div>
