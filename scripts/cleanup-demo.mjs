@@ -232,6 +232,15 @@ async function main() {
     // seed qo'yilgan jonli efirlar (slug'lari seed'dan ma'lum)
     await del(`delete from live_streams where slug in ('50gram-taqdimoti','ai-unumdorlik','taekvondo-texnikasi')`, "seed jonli efirlar");
     await del(`delete from live_streams where host_id not in (select id from users)`, "host'siz efirlar");
+
+    // 10) Test davrida qolgan demo kontent (sinov efiri "11111", test broadcast "Xush kelibsiz!",
+    //     seed nomli guruh — egasi eski demo akkaunt (ismoil) bo'lgan va faqat sinov xabarlari qolgan)
+    console.log("10) Sinov davri qoldiqlari:");
+    await del(`delete from chats where title = '50gram jamoasi'`, "seed nomli test guruh");
+    await del(`delete from live_streams where title = '11111' or lower(title) like '%sinov%' or lower(title) like '%test%'`, "sinov jonli efir");
+    await del(`delete from broadcasts where title = 'Xush kelibsiz!' and body like '%boshqaruv paneliga ega%'`, "test broadcast (Xush kelibsiz!)").catch(() => console.log("  - broadcast: jadval yo'q"));
+    await del(`delete from broadcast_deliveries where broadcast_id not in (select id from broadcasts)`, "broadcast yetkazishlari (yetim)").catch(() => {});
+    await del(`delete from live_viewers where stream_id not in (select id from live_streams)`, "efir tomoshabinlari (yetim)");
   }
 
   // Yakuniy holat
@@ -242,8 +251,9 @@ async function main() {
   const kanal = await scalar(`select count(*) from chats where kind = 'kanal'`);
   const dm = await scalar(`select count(*) from chats where kind = 'dm'`);
   const saqlangan = await scalar(`select count(*) from chats where kind = 'saqlangan'`);
+  const live2 = await scalar("select count(*) from live_streams");
   console.log("--- YAKUNIY HOLAT ---");
-  console.log(`users: ${users2} · chats: ${chats2} (dm: ${dm}, saqlangan: ${saqlangan}, guruh: ${guruh}, kanal: ${kanal}) · messages: ${msgs2}`);
+  console.log(`users: ${users2} · chats: ${chats2} (dm: ${dm}, saqlangan: ${saqlangan}, guruh: ${guruh}, kanal: ${kanal}) · messages: ${msgs2} · live_streams: ${live2}`);
 
   if (mode === "inventory") {
     // Demo/testdan tashqari foydalanuvchilar faoliyati (username CHIQARILMAYDI — repo ommaviy)
