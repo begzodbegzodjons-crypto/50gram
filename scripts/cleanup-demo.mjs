@@ -90,6 +90,7 @@ const patternList = TEST_PATTERNS.map((p) => `username like '${p}'`).join("\n   
 const idListExpr = `(
   select coalesce(group_concat(id), '') from users
   where username in (${demoList}) or username in (${extraList}) or ${patternList}
+     or lower(name) like 'sinova%' or lower(name) like 'sinovb%'
 )`;
 
 async function scalar(sql) {
