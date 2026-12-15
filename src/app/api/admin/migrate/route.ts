@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
  *   POST /api/admin/migrate?key=<MIGRATE_KEY>
  *
  * Kod Drizzle sxemasi bilan sinxron bo'lishi uchun:
- *  1. Yetishmayotgan JADVALLAR yaratiladi (rtc_signals, user_settings, contacts, seed_state...)
+ *  1. Yetishmayotgan JADVALLAR yaratiladi (rtc_signals, user_settings, contacts...)
  *  2. Yetishmayotgan USTUNLAR qo'shiladi (chats.folder, chats.is_live, messages.meta...)
  *  3. Yetishmayotgan INDEKSLAR qo'shiladi (messages_chat_id_idx ...)
  * Har doim xavfsiz qayta ishga tushiriladi — kerakli o'zgarishlarni topib, qolganini o'tkazib yuboradi.
@@ -32,15 +32,6 @@ const TABLES: TableSpec[] = [
       payload mediumtext not null,
       created_at datetime(3) not null default current_timestamp(3),
       index rtc_signals_lookup (scope, scope_id, to_user_id, id)
-    )`,
-  },
-  {
-    table: "seed_state",
-    ddl: `create table seed_state (
-      id int autoincrement primary key,
-      version varchar(40) not null,
-      applied_at datetime(3) not null default current_timestamp(3),
-      unique key seed_state_version_uq (version)
     )`,
   },
 ];

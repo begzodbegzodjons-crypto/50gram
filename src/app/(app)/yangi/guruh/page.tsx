@@ -36,7 +36,7 @@ export default async function NewGroupPage({ searchParams }: { searchParams: Pro
             <div className="card space-y-3 p-4">
               <div>
                 <label className="label" htmlFor="title">Guruh nomi</label>
-                <input id="title" name="title" className="input" placeholder="Masalan: JIGARBANDLARIM" maxLength={140} required />
+                <input id="title" name="title" className="input" placeholder="Masalan: Oyu qizlar’ klubi" maxLength={140} required />
               </div>
               <div>
                 <label className="label" htmlFor="description">Tavsif</label>

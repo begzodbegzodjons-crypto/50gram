@@ -8,7 +8,7 @@ const noStore = { "Cache-Control": "no-store" } as const;
 
 /** Kim apellyatsiya yuborayotganini aniqlash: sessiya YOKI blok ekran bileti. */
 async function appealUserId(): Promise<number | null> {
-  const user = await getSessionUser({ allowDemo: false });
+  const user = await getSessionUser();
   if (user) return user.id;
   try {
     const store = await cookies();

@@ -226,14 +226,6 @@ export function SettingsView({
                       </div>
                       <span className="pill pill-accent">Joriy</span>
                     </div>
-                    <div className="flex items-center gap-3 p-3.5">
-                      <Smartphone size={17} className="muted" />
-                      <div className="min-w-0 flex-1">
-                        <div className="font-semibold" style={{ fontSize: 12.5 }}>Telefon (demo)</div>
-                        <div className="muted" style={{ fontSize: 11 }}>Oxirgi faollik: 2 kun oldin</div>
-                      </div>
-                      <span className="pill">Faol emas</span>
-                    </div>
                   </div>
                   <div className="soft-card p-3.5">
                     <div className="flex items-center gap-2 font-semibold" style={{ fontSize: 12.5 }}>

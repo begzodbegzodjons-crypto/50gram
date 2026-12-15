@@ -15,12 +15,8 @@ import {
   Video,
   Zap,
 } from "lucide-react";
-import { db } from "@/db";
-import { users } from "@/db/schema";
-import { ensureSeed } from "@/db/seed";
 import { getSessionUser } from "@/lib/auth";
-import { Avatar } from "@/components/Avatar";
-import { DemoAccountList, DemoLoginButton, LoginForm } from "@/components/auth/LoginForm";
+import { LoginForm } from "@/components/auth/LoginForm";
 import { RegisterForm } from "@/components/auth/RegisterForm";
 import { LogoMark, Wordmark } from "@/components/Logo";
 import { APP } from "@/lib/constants";
@@ -38,43 +34,18 @@ const FEATURES = [
   { icon: Users, title: "Guruhlar va kanallar", text: "Cheksiz a'zolar, adminlar va boshqaruv vositalari." },
   { icon: Sparkles, title: "Keng sozlamalar", text: "Mavzu, rang, shrift, fon, maxfiylik — hammasi sizga mos." },
   { icon: Zap, title: "Yashin tezligida", text: "Server komponentlar va optimallashtirilgan so'rovlar." },
-  { icon: ShieldCheck, title: "Xavfsiz sessiya", text: "scrypt parol xeshi va imzolangan httpOnly cookie." },
+  { icon: ShieldCheck, title: "Xavfsiz sessiya", text: "Parol xeshi va imzolangan httpOnly cookie." },
 ];
-
-const DEMO_ORDER = ["ismoil", "behruz", "nodira", "sardor", "dilnoza", "jasur", "kamola"];
 
 export default async function LoginPage({
   searchParams,
 }: {
   searchParams: Promise<{ xato?: string; royxat?: string; login?: string }>;
 }) {
-  void ensureSeed();
-  const user = await getSessionUser({ allowDemo: false });
+  const user = await getSessionUser();
   if (user) redirect("/suhbatlar");
   const params = await searchParams;
   const isRegister = params.royxat === "1";
-
-  let demoAccounts: Array<{ id: number; username: string; name: string; emoji: string; avatarColor: string; bio: string; verified: boolean }> = [];
-  try {
-    const allUsers = await db
-      .select({
-        id: users.id,
-        username: users.username,
-        name: users.name,
-        emoji: users.emoji,
-        avatarColor: users.avatarColor,
-        bio: users.bio,
-        verified: users.verified,
-      })
-      .from(users);
-    demoAccounts = [...allUsers]
-    .filter((account) => DEMO_ORDER.includes(account.username))
-    .sort((a, b) => DEMO_ORDER.indexOf(a.username) - DEMO_ORDER.indexOf(b.username))
-    .slice(0, 5);
-  } catch {
-    // TiDB throttling yoki seed jarayoni — sahifa baribir ochiladi
-    demoAccounts = [];
-  }
 
   return (
     <div className="auth-shell min-h-dvh w-full px-4 py-6 md:px-8 md:py-10">
@@ -129,9 +100,7 @@ export default async function LoginPage({
         </section>
 
         <section className="auth-card rounded-3xl p-5 md:p-6 fade-in">
-          <DemoLoginButton  heroName={demoAccounts[0]?.name ?? "ismoil"} heroLogin={demoAccounts[0]?.username ?? "ismoil"} />
-
-          <div className="mt-4 flex rounded-xl p-1" style={{ background: "var(--panel-2)", border: "1px solid var(--border)" }}>
+          <div className="flex rounded-xl p-1" style={{ background: "var(--panel-2)", border: "1px solid var(--border)" }}>
             <Link href="/kirish" className={`flex-1 rounded-lg py-2 text-center ${!isRegister ? "font-semibold" : "muted"}`} style={{ fontSize: 13, background: !isRegister ? "var(--panel)" : "transparent", boxShadow: !isRegister ? "var(--shadow)" : "none" }}>
               Kirish
             </Link>
@@ -152,24 +121,6 @@ export default async function LoginPage({
               <p className="muted mt-1" style={{ fontSize: 12.5 }}>Login (yoki telefon) va parolni kiriting.</p>
 
               <LoginForm />
-
-              <div className="my-4 flex items-center gap-3">
-                <span className="h-px flex-1" style={{ background: "var(--border)" }} />
-                <span className="muted" style={{ fontSize: 11 }}>Demo hisoblar · parol: {APP.demoPassword}</span>
-                <span className="h-px flex-1" style={{ background: "var(--border)" }} />
-              </div>
-
-              {demoAccounts.length === 0 ? (
-                <div className="rounded-xl px-3 py-2.5" style={{ background: "var(--panel-2)", border: "1px solid var(--border)", fontSize: 12 }}>
-                  Demo hisoblar hali tayyorlanmoqda. Yuqoridagi <b>«Demo hisobga bir bosishda kirish»</b> tugmasidan foydalaning.
-                </div>
-              ) : (
-                <DemoAccountList accounts={demoAccounts} />
-              )}
-
-              <div className="mt-3 rounded-xl px-3 py-2" style={{ background: "var(--panel-2)", border: "1px solid var(--border)", fontSize: 10.8, lineHeight: 1.6 }}>
-                Kirish ishlamayaptimi? Yuqoridagi yashil <b>«Demo hisobga bir bosishda kirish»</b> tugmasini bosing — u cookie sozlamalaridan qat&apos;i nazar ishlaydi. So&apos;ngra <Link href="/suhbatlar" className="accent font-semibold">to&apos;g&apos;ridan-to&apos;g&apos;ri suhbatlarga o&apos;tish</Link> ham mumkin.
-              </div>
             </>
           ) : (
             <>

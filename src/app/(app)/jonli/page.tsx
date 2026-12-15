@@ -210,7 +210,7 @@ export default async function LivePage({
 
             <div className="soft-card flex items-start gap-2 p-3" style={{ fontSize: 11.5, lineHeight: 1.6 }}>
               <Info size={14} className="mt-0.5 shrink-0" style={{ color: "var(--accent)" }} />
-              Demo muhitda kamera oqimi faqat sizning qurilmangizda ko&apos;rinadi. Ishlab chiqarishda Cloudflare Stream yoki WebRTC SFU ulanadi — batafsil README&apos;da.
+              Kamera oqimi hozircha faqat sizning qurilmangizda ko&apos;rinadi — keyingi versiyalarda to&apos;liq efir oqimi ulanadi.
             </div>
           </div>
         </div>

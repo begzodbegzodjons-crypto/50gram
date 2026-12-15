@@ -984,10 +984,6 @@ export async function getOrCreateDirectChat(userId: number, peerId: number): Pro
 
 export async function ensureUserWorkspace(userId: number): Promise<void> {
   await getOrCreateSavedChat(userId);
-  const serviceRows = await db.select().from(users).where(eq(users.username, "xodim")).limit(1);
-  if (serviceRows[0]) {
-    await getOrCreateDirectChat(userId, serviceRows[0].id);
-  }
 }
 
 /**
@@ -995,8 +991,7 @@ export async function ensureUserWorkspace(userId: number): Promise<void> {
  * Ro'yxatdan o'tish so'roviga jadval yaratish yuki tegmaydi — ish maydoni
  * birinchi sahifa renderida yaratiladi va isolate ichida keshlanadi:
  *  - tez yo'l: saqlangan suhbat bor → 1 indeksli SELECT, boshqa hech narsa;
- *  - yangi foydalanuvchi: 2 ta INSERT (saved chat + a'zolik) — xodim suhbati
- *    keyingi renderlarda avtomatik qo'shiladi (CPU tenglashtirish uchun bosqichma).
+ *  - yangi foydalanuvchi: 2 ta INSERT (saved chat + a'zolik).
  * Qaytaradi: { created: true } — faqat shu renderda ish maydoni YARATILDI
  * (layout shu holatda og'ir so'rovlarni o'tkazib yuboradi).
  */

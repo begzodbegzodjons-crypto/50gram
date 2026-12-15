@@ -11,7 +11,7 @@ const noStore = { "Cache-Control": "no-store" } as const;
  * GET: foydalanuvchiga tegishli xabarlar + yetkazish yozuvi.
  */
 export async function GET(request: Request): Promise<NextResponse> {
-  const user = await getSessionUser({ allowDemo: false });
+  const user = await getSessionUser();
   if (!user) return NextResponse.json({ ok: false, xato: "Kirish talab qilinadi" }, { status: 401, headers: noStore });
 
   const url = new URL(request.url);

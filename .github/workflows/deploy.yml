@@ -31,26 +31,9 @@ jobs:
         env:
           TIDB_DATABASE_URL: ${{ secrets.TIDB_DATABASE_URL }}
 
-  seed:
-    name: TiDB demo ma'lumotlar
-    needs: migrate
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - name: Bog'liqliklarni o'rnatish
-        run: npm ci
-      - name: CI seed (idempotent, TiDB throttling'ga chidamli)
-        run: node scripts/use-dialect.mjs mysql && npx tsx scripts/seed-run.ts
-        env:
-          TIDB_DATABASE_URL: ${{ secrets.TIDB_DATABASE_URL }}
-
   deploy:
     name: Cloudflare Workers
-    needs: [migrate, seed]
+    needs: [migrate]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -110,7 +93,7 @@ jobs:
 
   admin-deploy:
     name: Admin Panel (admin.50gram.uz)
-    needs: [migrate, seed]
+    needs: [migrate]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

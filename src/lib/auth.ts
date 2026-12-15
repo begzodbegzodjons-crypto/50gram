@@ -157,8 +157,6 @@ export async function destroySession(): Promise<void> {
   store.delete(SESSION_COOKIE);
 }
 
-const DEMO_USERNAME = process.env.DEMO_FALLBACK_USERNAME ?? "ismoil";
-
 async function userFromToken(token: string | undefined | null): Promise<User | null> {
   const userId = parseSessionToken(token);
   if (!userId) return null;
@@ -166,26 +164,7 @@ async function userFromToken(token: string | undefined | null): Promise<User | n
   return row[0] ?? null;
 }
 
-/**
- * Demo zaxira sessiyasi: cookie ham, havola tokeni ham bo'lmasa (masalan
- * iframe ichida cookie'lar bloklangan bo'lsa) foydalanuvchi demo hisob bilan
- * ichkariga kiritiladi. `DEMO_FALLBACK=off` bilan o'chirish mumkin.
- */
-async function demoFallbackUser(): Promise<User | null> {
-  if ((process.env.DEMO_FALLBACK ?? "on") === "off") return null;
-  try {
-    const byName = await db.select().from(users).where(eq(users.username, DEMO_USERNAME)).limit(1);
-    if (byName[0]) return byName[0];
-    const first = await db.select().from(users).orderBy(users.id).limit(1);
-    return first[0] ?? null;
-  } catch {
-    return null;
-  }
-}
-
-export type SessionLookupOptions = { allowDemo?: boolean };
-
-export async function getSessionUser(options: SessionLookupOptions = {}): Promise<User | null> {
+export async function getSessionUser(): Promise<User | null> {
   try {
     const store = await cookies();
     const cookieToken = store.get(SESSION_COOKIE)?.value;
@@ -202,15 +181,14 @@ export async function getSessionUser(options: SessionLookupOptions = {}): Promis
     const headerUser = await userFromToken(headerToken);
     if (headerUser) return headerUser;
 
-    if (options.allowDemo === false) return null;
-    return await demoFallbackUser();
+    return null;
   } catch {
     return null;
   }
 }
 
 export async function requireUser(): Promise<User> {
-  const user = await getSessionUser({ allowDemo: true });
+  const user = await getSessionUser();
   if (!user) redirect("/kirish?xato=Avval%20hisobingizga%20kiring");
   return user;
 }

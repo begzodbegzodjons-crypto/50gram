@@ -35,13 +35,13 @@ export default async function NewChannelPage({ searchParams }: { searchParams: P
             <div className="card space-y-3 p-4">
               <div>
                 <label className="label" htmlFor="title">Kanal nomi</label>
-                <input id="title" name="title" className="input" placeholder="Masalan: AI Simplify" maxLength={140} required />
+                <input id="title" name="title" className="input" placeholder="Masalan: Texnologiyalar" maxLength={140} required />
               </div>
               <div>
                 <label className="label" htmlFor="username">Kanal havolasi</label>
                 <div className="flex items-center gap-2">
                   <span className="muted" style={{ fontSize: 12 }}>50gram.uz/</span>
-                  <input id="username" name="username" className="input" placeholder="ai_simplify" pattern="[a-zA-Z0-9_ ]+" />
+                  <input id="username" name="username" className="input" placeholder="masalan: sport_uz" pattern="[a-zA-Z0-9_ ]+" />
                 </div>
                 <p className="field-hint">Faqat lotin harflari, raqamlar va pastki chiziq.</p>
               </div>

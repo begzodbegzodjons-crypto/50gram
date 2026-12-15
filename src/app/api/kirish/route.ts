@@ -52,8 +52,8 @@ export async function POST(request: Request): Promise<NextResponse> {
   const user = rows[0];
   if (!user || !verifyPassword(password, user.passwordHash)) {
     const reason = user
-      ? "Parol noto'g'ri. Demo hisoblar uchun parol: 50gram"
-      : "Bunday login topilmadi. Demo hisobni tanlang";
+      ? "Parol noto'g'ri"
+      : "Bunday login topilmadi. Hisobingiz yo'q bo'lsa ro'yxatdan o'ting";
     if ((request.headers.get("accept") ?? "").includes("application/json")) {
       return NextResponse.json({ ok: false, xato: reason }, { status: 401, headers: { "Cache-Control": "no-store" } });
     }

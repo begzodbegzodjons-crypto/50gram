@@ -1,0 +1,46 @@
+name: 50gram Demo Cleanup
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "inventory — faqat hisobot; cleanup — demo/test ma'lumotlarni o'chirish"
+        type: choice
+        required: true
+        default: inventory
+        options:
+          - inventory
+          - cleanup
+      confirm:
+        description: "cleanup uchun TOZALASH yozing (tasdiqlash)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cleanup-production
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    name: TiDB demo ma'lumotlarni tozalash
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: HTTP drayverni o'rnatish
+        run: npm i @tidbcloud/serverless --no-audit --no-fund --silent
+      - name: Cleanup
+        if: ${{ github.event.inputs.mode == 'cleanup' && github.event.inputs.confirm == 'TOZALASH' }}
+        run: node scripts/cleanup-demo.mjs cleanup --yes
+        env:
+          TIDB_DATABASE_URL: ${{ secrets.TIDB_DATABASE_URL }}
+      - name: Inventory (faqat hisobot)
+        if: ${{ github.event.inputs.mode != 'cleanup' }}
+        run: node scripts/cleanup-demo.mjs inventory
+        env:
+          TIDB_DATABASE_URL: ${{ secrets.TIDB_DATABASE_URL }}

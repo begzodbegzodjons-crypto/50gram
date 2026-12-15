@@ -7,7 +7,7 @@ const noStore = { "Cache-Control": "no-store" } as const;
 
 /** Reklama bosilishi (click tracking) — admin panelda statistika. */
 export async function POST(request: Request): Promise<NextResponse> {
-  const user = await getSessionUser({ allowDemo: false });
+  const user = await getSessionUser();
   if (!user) return NextResponse.json({ ok: false, xato: "Kirish talab qilinadi" }, { status: 401, headers: noStore });
 
   let body: { adId?: number };

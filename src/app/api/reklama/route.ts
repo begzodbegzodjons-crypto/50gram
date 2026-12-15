@@ -25,7 +25,7 @@ type AdRow = {
  *   - Ko'rsatilganda ad_views + ads.views_count hisoblanadi.
  */
 export async function GET(request: Request): Promise<NextResponse> {
-  const user = await getSessionUser({ allowDemo: false });
+  const user = await getSessionUser();
   if (!user) return NextResponse.json({ ok: false, xato: "Kirish talab qilinadi" }, { status: 401, headers: noStore });
 
   const url = new URL(request.url);

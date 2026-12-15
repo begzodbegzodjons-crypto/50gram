@@ -4,7 +4,6 @@ import "./globals.css";
 import { getSessionUser } from "@/lib/auth";
 import { getSettings } from "@/lib/data";
 import { getAccent } from "@/lib/constants";
-import { ensureSeed } from "@/db/seed";
 import { SessionKeeper } from "@/components/auth/SessionKeeper";
 
 export const dynamic = "force-dynamic";
@@ -34,9 +33,6 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  // Seed FONDA: TiDB throttling bo'lsa ham sahifalar bloklanmaydi.
-  // Har bir isolate o'z seedPromise'iga ega — birinchi so'rovda ishga tushadi.
-  void ensureSeed();
   const user = await getSessionUser();
   const settings = user ? await getSettings(user.id) : null;
   const accent = getAccent(settings?.accent);

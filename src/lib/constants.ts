@@ -80,7 +80,6 @@ export const APP = {
   name: "50gram",
   tagline: "Tez, xavfsiz va o'zbek tilidagi messenjer",
   version: "1.0.0",
-  demoPassword: "50gram",
 };
 
 export function onlineFromLastSeen(lastSeenAt: number | Date | null | undefined): boolean {
