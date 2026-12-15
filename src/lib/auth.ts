@@ -45,6 +45,23 @@ export function verifyPassword(password: string, stored: string): boolean {
   return timingSafeEqual(candidate, expected);
 }
 
+/**
+ * Parolsiz hisoblar (telefon + ilova ichidagi kod bilan ro'yxatdan o'tganlar).
+ * `verifyPassword` format mos kelmasligi tufayli darhol false qaytaradi (CPU yo'q).
+ */
+export const PASSWORDLESS_HASH = "parolsiz:telefon-kod-bilan-kirish";
+
+/**
+ * Telefon raqamini yagona ko'rinishga keltirish: `+998901234567`.
+ * 9 xonali lokal raqam (901234567) → oldiga 998 qo'shiladi.
+ * Natija: normalizePhone("90 123 45 67") === normalizePhone("+998901234567")
+ */
+export function normalizePhone(raw: string): string {
+  let digits = (raw ?? "").replace(/\D/g, "");
+  if (digits.length === 9 && digits.startsWith("9")) digits = `998${digits}`;
+  return `+${digits}`;
+}
+
 function sign(userId: number, issuedAt?: number): string {
   const iat = issuedAt ?? Math.floor(Date.now() / 1000);
   return createHmac("sha256", SECRET).update(`50gram:${userId}:${iat}`).digest("hex").slice(0, 32);
@@ -242,4 +259,30 @@ export function verifyRegisterTicket(ticket: string): RegisterTicket | null {
 
 export function generateVerifyCode(): string {
   return String(randomBytes(3).readUIntBE(0, 3) % 1_000_000).padStart(6, "0");
+}
+
+/* ---------- Kirish tasdiqlash kodi (telefon + ilova ichida ko'rsatilgan kod) ---------- */
+
+type LoginTicket = { phone: string; code: string; exp: number };
+
+/** Kirish ticketini imzolash — SMS pullik, kod ilova ichida qizil ko'rsatiladi. */
+export function createLoginTicket(phone: string, code: string): string {
+  const payload: LoginTicket = { phone, code, exp: Date.now() + TICKET_MAX_AGE_MS };
+  const body = b64url(JSON.stringify(payload));
+  const sig = createHmac("sha256", SECRET).update(`kirish:${body}`).digest("base64url").slice(0, 32);
+  return `${body}.${sig}`;
+}
+
+export function verifyLoginTicket(ticket: string): LoginTicket | null {
+  const [body, sig] = ticket.split(".");
+  if (!body || !sig) return null;
+  const expected = createHmac("sha256", SECRET).update(`kirish:${body}`).digest("base64url").slice(0, 32);
+  if (sig.length !== expected.length || !timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return null;
+  try {
+    const data = JSON.parse(Buffer.from(body, "base64url").toString("utf8")) as LoginTicket;
+    if (!data?.code || !data?.phone || Date.now() > data.exp) return null;
+    return data;
+  } catch {
+    return null;
+  }
 }

@@ -34,18 +34,19 @@ const FEATURES = [
   { icon: Users, title: "Guruhlar va kanallar", text: "Cheksiz a'zolar, adminlar va boshqaruv vositalari." },
   { icon: Sparkles, title: "Keng sozlamalar", text: "Mavzu, rang, shrift, fon, maxfiylik — hammasi sizga mos." },
   { icon: Zap, title: "Yashin tezligida", text: "Server komponentlar va optimallashtirilgan so'rovlar." },
-  { icon: ShieldCheck, title: "Xavfsiz sessiya", text: "Parol xeshi va imzolangan httpOnly cookie." },
+  { icon: ShieldCheck, title: "Xavfsiz sessiya", text: "Imzolangan httpOnly cookie va tasdiqlash kodli kirish." },
 ];
 
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ xato?: string; royxat?: string; login?: string }>;
+  searchParams: Promise<{ xato?: string; royxat?: string; login?: string; kod?: string; telefon?: string }>;
 }) {
   const user = await getSessionUser();
   if (user) redirect("/suhbatlar");
   const params = await searchParams;
   const isRegister = params.royxat === "1";
+  const initialPhone = (params.telefon ?? "").replace(/\D/g, "").slice(0, 15);
 
   return (
     <div className="auth-shell min-h-dvh w-full px-4 py-6 md:px-8 md:py-10">
@@ -118,14 +119,18 @@ export default async function LoginPage({
           {!isRegister ? (
             <>
               <h2 className="mt-4 font-display font-bold" style={{ fontSize: 20 }}>Hisobingizga kiring</h2>
-              <p className="muted mt-1" style={{ fontSize: 12.5 }}>Login (yoki telefon) va parolni kiriting.</p>
+              <p className="muted mt-1" style={{ fontSize: 12.5 }}>
+                Telefon raqamingizni kiriting — tasdiqlash kodi ilovada qizil rangda ko&apos;rinadi. Parolli eski hisoblar «Parol bilan» rejimidan foydalanadi.
+              </p>
 
-              <LoginForm />
+              <LoginForm initialPhone={initialPhone} />
             </>
           ) : (
             <>
               <h2 className="mt-4 font-display font-bold" style={{ fontSize: 20 }}>Yangi hisob yaratish</h2>
-              <p className="muted mt-1" style={{ fontSize: 12.5 }}>Ismingiz, loginingiz va telefon raqamingizni kiriting — tasdiqlash kodi ilovada ko&apos;rinadi.</p>
+              <p className="muted mt-1" style={{ fontSize: 12.5 }}>
+                Ism va familiya hamda telefon raqamingizni kiriting — tasdiqlash kodi ilovada qizil rangda ko&apos;rinadi.
+              </p>
               <RegisterForm />
             </>
           )}

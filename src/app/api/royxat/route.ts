@@ -4,10 +4,11 @@ import { db, pool, withReadRetry } from "@/db";
 import { users } from "@/db/schema";
 import { relativeRedirect } from "@/lib/http";
 import {
+  PASSWORDLESS_HASH,
   SESSION_COOKIE,
   createRegisterTicket,
   generateVerifyCode,
-  hashPassword,
+  normalizePhone,
   sessionCookieOptions,
   sessionToken,
   verifyRegisterTicket,
@@ -38,9 +39,12 @@ const noStore = { "Cache-Control": "no-store" } as const;
 /**
  * Ro'yxatdan o'tish — IKKI qadam (SMS pullik, shuning uchun tasdiqlash kodi
  * ILOVA ICHIDA qizil raqamlar bilan ko'rsatiladi):
- *   1-qadam: step=sorov  → ma'lumotlar tekshiriladi, kod generatsiya qilinadi,
+ *   1-qadam: step=sorov  → ism + telefon tekshiriladi, kod generatsiya qilinadi,
  *            javobda { kod, ticket } qaytadi (kod foydalanuvchiga qizil ko'rsatiladi)
  *   2-qadam: step=tasdiqlash → ticket + kod tekshiriladi, hisob yaratiladi
+ *
+ * FORMA FAQAT: ism familiya + telefon. Login avtomatik generatsiya qilinadi
+ * (u<telefon>), parol berilmaydi — bunday hisoblar TELEFON + KOD bilan kiradi.
  */
 export async function POST(request: Request): Promise<NextResponse> {
   let body: Record<string, string> = {};
@@ -165,9 +169,8 @@ export async function POST(request: Request): Promise<NextResponse> {
 
   // 1-qadam: ma'lumotlarni tekshirish va kod chiqarish
   const name = String(body.ism ?? "").trim();
-  const username = String(body.login ?? "").toLowerCase().replace(/[^a-z0-9_]/g, "");
-  const phoneDigits = String(body.telefon ?? "").replace(/\D/g, "");
-  const password = String(body.parol ?? "");
+  const phone = normalizePhone(String(body.telefon ?? ""));
+  const phoneDigits = phone.slice(1);
 
   const fail = (message: string): NextResponse => {
     if (wantsJson) return NextResponse.json({ ok: false, xato: message }, { status: 400, headers: noStore });
@@ -176,9 +179,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   };
 
   if (name.length < 2) return fail("Ism kamida 2 belgidan iborat bo'lishi kerak");
-  if (username.length < 3) return fail("Login kamida 3 belgidan iborat bo'lishi kerak (lotin harflari)");
   if (phoneDigits.length < 9) return fail("Telefon raqamini to'liq kiriting");
-  if (password.length < 4) return fail("Parol kamida 4 belgidan iborat bo'lishi kerak");
 
   // ADMIN PANEL: bloklangan IP'dan ro'yxatdan o'tish mumkin emas
   {
@@ -188,29 +189,48 @@ export async function POST(request: Request): Promise<NextResponse> {
     }
   }
 
-  const phone = `+${phoneDigits}`;
-  // TiDB bepul tarifda so'rovlar to'satdan 429/5xx bo'lishi mumkin — qayta urinish
-  let existing: Array<{ id: number }> = [];
+  // Telefon band yoki username clash — bitta so'rov bilan tekshiriladi.
+  // TiDB bepul tarifda so'rovlar to'satdan 429/5xx bo'lishi mumkin — qayta urinish.
+  let username = `u${phoneDigits}`.slice(0, 40);
+  let existing: Array<{ phone: string; username: string }> = [];
   try {
     existing = await withReadRetry(() =>
       db
-        .select({ id: users.id })
+        .select({ phone: users.phone, username: users.username })
         .from(users)
-        .where(sql`${users.username} = ${username} or ${users.phone} = ${phone}`)
+        .where(sql`${users.phone} = ${phone} or ${users.username} = ${username}`)
         .limit(1),
     );
   } catch {
     // Tekshiruv o'tmadi — baribir kod beramiz, tasdiqlashda clash yana tekshiriladi
     existing = [];
   }
-  if (existing.length > 0) return fail("Bu login yoki telefon allaqachon band");
+  if (existing.length > 0) {
+    const row = existing[0];
+    if (row.phone === phone) {
+      if (wantsJson) {
+        return NextResponse.json(
+          { ok: false, xato: "Bu telefon allaqachon ro'yxatdan o'tgan — kod bilan kiring", telefonBand: true },
+          { status: 409, headers: noStore },
+        );
+      }
+      const params = new URLSearchParams({
+        xato: "Bu telefon allaqachon ro'yxatdan o'tgan — «Kod bilan kirish»dan foydalaning",
+        kod: "1",
+        telefon: phoneDigits,
+      });
+      return relativeRedirect(`/kirish?${params.toString()}`);
+    }
+    // Telefon bo'sh, lekin u<telefon> username band — qo'shimcha raqam bilan generatsiya
+    username = `u${phoneDigits}${Math.floor(Math.random() * 90 + 10)}`.slice(0, 40);
+  }
 
   const code = generateVerifyCode();
   const ticket = createRegisterTicket({
     name,
     username,
     phone,
-    hash: hashPassword(password),
+    hash: PASSWORDLESS_HASH,
     code,
   });
 
