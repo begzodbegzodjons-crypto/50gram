@@ -80,7 +80,7 @@ const TEST_PATTERNS = [
 ];
 
 /** Aniq username'lar (noto'g'ri telefon bilan sinov ro'yxatdan o'tish qoldig'i, 0 faollik) */
-const EXTRA_DELETE_USERNAMES = ["begzod"];
+const EXTRA_DELETE_USERNAMES = ["begzod", "u998900000001", "u998900000002"];
 
 const esc = (s) => String(s).replace(/'/g, "''");
 const demoList = DEMO_USERNAMES.map((u) => `'${esc(u)}'`).join(", ");

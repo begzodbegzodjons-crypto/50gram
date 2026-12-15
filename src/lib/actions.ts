@@ -99,7 +99,10 @@ export async function royxatdanOtishAction(formData: FormData): Promise<void> {
 
 export async function chiqishAction(): Promise<void> {
   await destroySession();
-  refresh();
+  // refresh()/revalidatePath("/", "layout") OLIB TASHLANDI: Cloudflare Workers
+  // bepul rejasida u butun incremental cache'ni tozalaydi va 1102 CPU-limitga
+  // uchraydi (chiqish amal qilmay qoladi). Cookie yo'qolgach har bir sahifa
+  // o'zi requireUser() orqali /kirish'ga qaytaradi.
   redirect("/kirish");
 }
 
