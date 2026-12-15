@@ -75,15 +75,21 @@ const TEST_PATTERNS = [
   "verify\\_%",
   "nahz\\_%",
   "ozbek\\_test%",
+  "sinov%",
+  "aziza\\_50gram%",
 ];
+
+/** Aniq username'lar (noto'g'ri telefon bilan sinov ro'yxatdan o'tish qoldig'i, 0 faollik) */
+const EXTRA_DELETE_USERNAMES = ["begzod"];
 
 const esc = (s) => String(s).replace(/'/g, "''");
 const demoList = DEMO_USERNAMES.map((u) => `'${esc(u)}'`).join(", ");
+const extraList = EXTRA_DELETE_USERNAMES.map((u) => `'${esc(u)}'`).join(", ");
 const patternList = TEST_PATTERNS.map((p) => `username like '${p}'`).join("\n           or ");
 
 const idListExpr = `(
   select coalesce(group_concat(id), '') from users
-  where username in (${demoList}) or ${patternList}
+  where username in (${demoList}) or username in (${extraList}) or ${patternList}
 )`;
 
 async function scalar(sql) {
@@ -106,11 +112,14 @@ async function main() {
   console.log(`=== 50gram demo cleanup · rejim: ${mode} ===`);
 
   const total = await scalar("select count(*) from users");
-  const demoCount = await scalar(`select count(*) from users where username in (${demoList})`);
-  const testCount = await scalar(`select count(*) from users where not (username in (${demoList})) and (${patternList})`);
+  const demoCount = await scalar(`select count(*) from users where username in (${demoList}) or username in (${extraList})`);
+  const testCount = await scalar(`select count(*) from users where not (username in (${demoList}) or username in (${extraList})) and (${patternList})`);
   const chatCount = await scalar("select count(*) from chats");
   const msgCount = await scalar("select count(*) from messages");
-  console.log(`users: ${total} (demo: ${demoCount}, test: ${testCount}) · chats: ${chatCount} · messages: ${msgCount}`);
+  const adCount = await scalar("select count(*) from ads");
+  const bcCount = await scalar("select count(*) from broadcasts").catch(() => -1);
+  const liveCount = await scalar("select count(*) from live_streams");
+  console.log(`users: ${total} (demo/test: ${demoCount + (testCount > 0 ? testCount : 0)}) · chats: ${chatCount} · messages: ${msgCount} · ads: ${adCount} · broadcasts: ${bcCount} · live_streams: ${liveCount}`);
 
   if (mode === "cleanup") {
     const idsRaw = await scalar(`select length(${idListExpr})`);
@@ -133,6 +142,8 @@ async function main() {
       // 1) Demo test xabar matnlari (real akkauntlardan ham yuborilgan bo'lishi mumkin)
       console.log("1) Test xabar matnlari:");
       await del(`delete from messages where body like '%real-vaqt yetkazish testi%' or body like '%tezlik sinovi%'`, "test matnli xabarlar");
+      // seed qo'yilgan "Saqlangan xabarlar" demo yozuvlari (real egasi qolgan suhbatda)
+      await del(`delete from messages where file_name = '50gram-arxitektura.pdf' or body like '%50gram g''oyalari va muhim havolalar%'`, "seed saqlangan xabarlar");
 
       // 2) O'chiriladigan suhbatlar:
       //    a) demo ishtirokchisi bor dm (jufti demo bo'lgan shaxsiy suhbatlar)
@@ -153,10 +164,14 @@ async function main() {
         const hasDemo = flags.includes("1");
         const hasReal = flags !== "" && flags.split(",").some((f) => f === "0");
         const demoOwned = ids.includes(String(row.owner_id));
-        if ((hasDemo && !hasReal) || (demoOwned && (row.kind === "saqlangan" || row.kind === "dm"))) {
+        // dm/xizmat: demo ishtirokchi bo'lsa o'chiriladi (jufti demo — suhbat ma'nosiz qoladi)
+        if (hasDemo && (row.kind === "dm" || row.kind === "xizmat")) {
           chatIds.push(Number(row.id));
-        } else if (demoOwned && (row.kind === "guruh" || row.kind === "kanal")) {
-          // demo egasidagi guruh/kanal: real a'zolar bo'lsa ham o'chiriladi (demo kanal chalg'itmasin)
+        } else if (hasDemo && !hasReal) {
+          // a'zolari FAQAT demo/test bo'lgan har qanday suhbat
+          chatIds.push(Number(row.id));
+        } else if (demoOwned && (row.kind === "saqlangan" || row.kind === "guruh" || row.kind === "kanal")) {
+          // demo egasidagi guruh/kanal/saqlangan: real a'zolar bo'lsa ham o'chiriladi (demo kontent chalg'itmasin)
           chatIds.push(Number(row.id));
         }
       }
@@ -210,8 +225,13 @@ async function main() {
 
     // Test reklama/efir qoldiqlari (agar admin panel testlarida yaratilgan bo'lsa)
     console.log("9) Test reklama/efirlar:");
-    await del(`delete from ads where lower(name) like '%test%' or lower(advertiser_name) like '%test%'`, "test reklama");
-    await del(`delete from live_streams where host_id not in (select id from users)`, "ho'stisisiz efirlar");
+    await del(`delete from ads where lower(name) like '%sinov%' or lower(name) like '%test%' or lower(advertiser_name) like '%sinov%' or lower(advertiser_name) like '%test%'`, "test reklama");
+    await del(`delete from ad_views where ad_id not in (select id from ads)`, "reklama ko'rishlari (yetim)");
+    await del(`delete from ad_clicks where ad_id not in (select id from ads)`, "reklama kliklari (yetim)");
+    await del(`delete from broadcasts where lower(title) like '%sinov%' or lower(title) like '%test%' or lower(body) like '%sinov%' or lower(body) like '%test%'`, "test broadcast").catch(() => console.log("  - broadcast: jadval yo'q"));
+    // seed qo'yilgan jonli efirlar (slug'lari seed'dan ma'lum)
+    await del(`delete from live_streams where slug in ('50gram-taqdimoti','ai-unumdorlik','taekvondo-texnikasi')`, "seed jonli efirlar");
+    await del(`delete from live_streams where host_id not in (select id from users)`, "host'siz efirlar");
   }
 
   // Yakuniy holat
@@ -232,7 +252,7 @@ async function main() {
               (select count(*) from chat_members m where m.user_id = u.id) as chats,
               (select count(*) from messages s where s.sender_id = u.id) as sent
        from users u
-       where not (u.username in (${demoList})) and not (${patternList.replace(/username/g, "u.username")})
+       where not (u.username in (${demoList}) or u.username in (${extraList})) and not (${patternList.replace(/username/g, "u.username")})
        order by u.id limit 30`,
     );
     console.log("--- REAL FOYDALANUVCHILAR (username chiqarilmaydi) ---");
