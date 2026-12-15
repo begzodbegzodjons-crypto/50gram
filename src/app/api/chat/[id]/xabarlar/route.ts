@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { and, eq, ne } from "drizzle-orm";
 import { db, pool } from "@/db";
-import { chatMembers, chats, contacts, messages, users } from "@/db/schema";
+import { chatMembers, chats, messages, users } from "@/db/schema";
 import { insertReturningId } from "@/db/tidb";
 import { getSessionUser, touchLastSeen } from "@/lib/auth";
-import { getChatPageData, getNewMessages, getPrivacyMap, markChatRead } from "@/lib/data";
+import { getChatPageData, getNewMessages, getPrivacyMap, isContactOf, markChatRead } from "@/lib/data";
 import { checkMessageModeration, getActiveRestriction } from "@/lib/admin-bridge";
 import type { MessageView } from "@/lib/data";
 
@@ -104,12 +104,8 @@ export async function POST(request: Request, context: Context) {
         return NextResponse.json({ xato: "Bu foydalanuvchi xabarlarni yopib qo'ygan" }, { status: 403 });
       }
       if (messageMode === "kontaktlar") {
-        const link = await db
-          .select({ id: contacts.id })
-          .from(contacts)
-          .where(and(eq(contacts.userId, peerId), eq(contacts.contactId, user.id)))
-          .limit(1);
-        if (link.length === 0) {
+        const ok = await isContactOf(peerId, user.id);
+        if (!ok) {
           return NextResponse.json(
             { xato: "Bu foydalanuvchi faqat kontaktlaridan xabar qabul qiladi" },
             { status: 403 },

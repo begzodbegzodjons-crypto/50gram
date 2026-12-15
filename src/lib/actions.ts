@@ -32,6 +32,7 @@ import {
   getOrCreateSavedChat,
   getPrivacyMap,
   getSettings,
+  isContactOf,
 } from "./data";
 import { slugify } from "./format";
 
@@ -391,12 +392,8 @@ export async function qongiroqBoshlashAction(formData: FormData): Promise<void> 
       redirect("/qongiroqlar?xato=Foydalanuvchi%20qo%27ng%27iroqlarni%20o%27chirgan");
     }
     if (callMode === "kontaktlar") {
-      const link = await db
-        .select({ id: contacts.id })
-        .from(contacts)
-        .where(and(eq(contacts.userId, callPeerId), eq(contacts.contactId, user.id)))
-        .limit(1);
-      if (link.length === 0) {
+      const ok = await isContactOf(callPeerId, user.id);
+      if (!ok) {
         redirect("/qongiroqlar?xato=Foydalanuvchi%20faqat%20kontaktlaridan%20qo%27ng%27iroq%20qabul%20qiladi");
       }
     }

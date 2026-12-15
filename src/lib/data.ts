@@ -1,5 +1,5 @@
 import { and, asc, count, desc, eq, gt, inArray, like, lt, max, ne, notInArray, or, sql } from "drizzle-orm";
-import { db } from "@/db";
+import { db, pool } from "@/db";
 import { insertReturningId } from "@/db/tidb";
 import {
   callParticipants,
@@ -229,34 +229,48 @@ export type PeerPrivacy = {
   whoCanMessage: string;
 };
 
-/** Berilgan foydalanuvchilarning maxfiylik sozlamalari — BITTA so'rov bilan. */
+/** Berilgan foydalanuvchilarning maxfiylik sozlamalari — BITTA XOM so'rov (CPU-limitga mos). */
 export async function getPrivacyMap(userIds: number[]): Promise<Map<number, PeerPrivacy>> {
   const map = new Map<number, PeerPrivacy>();
   const ids = [...new Set(userIds)].filter((id) => Number.isInteger(id) && id > 0);
   if (ids.length === 0) return map;
   try {
-    const rows = await db
-      .select({
-        userId: userSettings.userId,
-        showLastSeen: userSettings.showLastSeen,
-        readReceipts: userSettings.readReceipts,
-        whoCanCall: userSettings.whoCanCall,
-        whoCanMessage: userSettings.whoCanMessage,
-      })
-      .from(userSettings)
-      .where(inArray(userSettings.userId, ids));
-    for (const row of rows) {
-      map.set(row.userId, {
-        showLastSeen: row.showLastSeen,
-        readReceipts: row.readReceipts,
-        whoCanCall: row.whoCanCall,
-        whoCanMessage: row.whoCanMessage,
+    const placeholders = ids.map(() => "?").join(",");
+    const rows = (await pool.execute(
+      `select user_id, show_last_seen, read_receipts, who_can_call, who_can_message from user_settings where user_id in (${placeholders})`,
+      ids,
+    )) as unknown as Array<{
+      user_id: number;
+      show_last_seen: string;
+      read_receipts: number | boolean;
+      who_can_call: string;
+      who_can_message: string;
+    }>;
+    for (const row of rows ?? []) {
+      map.set(Number(row.user_id), {
+        showLastSeen: row.show_last_seen,
+        readReceipts: !!row.read_receipts,
+        whoCanCall: row.who_can_call,
+        whoCanMessage: row.who_can_message,
       });
     }
   } catch {
     /* sozlama yozuvi yo'q — standart (hamma ko'radi) */
   }
   return map;
+}
+
+/** Kontakt bog'lanish tekshiruvi — xom SQL (CPU-limitga mos). */
+export async function isContactOf(ownerId: number, contactId: number): Promise<boolean> {
+  try {
+    const rows = (await pool.execute("select 1 from contacts where user_id = ? and contact_id = ? limit 1", [
+      ownerId,
+      contactId,
+    ])) as unknown as Array<unknown>;
+    return Array.isArray(rows) && rows.length > 0;
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -366,14 +380,16 @@ export async function getChatSummaries(userId: number): Promise<ChatSummary[]> {
       .groupBy(messages.chatId);
     unreadByChat = new Map(unreadRows.map((row) => [Number(row.chatId), Number(row.cnt)]));
 
-    const readRows = await db
-      .select({ chatId: chatMembers.chatId, lastRead: max(chatMembers.lastReadAt) })
-      .from(chatMembers)
-      .innerJoin(userSettings, eq(userSettings.userId, chatMembers.userId))
-      .where(and(ne(chatMembers.userId, userId), inArray(chatMembers.chatId, chatIds), eq(userSettings.readReceipts, true)))
-      .groupBy(chatMembers.chatId);
+    // O'qilganlik belgisi: faqat "o'qilganlik"ni yoqqan a'zolar hisobga olinadi — XOM SQL (CPU-limitga mos)
+    const phAll = chatIds.map(() => "?").join(",");
+    const readRows = (await pool.execute(
+      `select m.chat_id, max(m.last_read_at) as last_read from chat_members m
+        join user_settings s on s.user_id = m.user_id and s.read_receipts = 1
+       where m.user_id <> ? and m.chat_id in (${phAll}) group by m.chat_id`,
+      [userId, ...chatIds],
+    )) as unknown as Array<{ chat_id: number; last_read: string | Date }>;
     maxReadByChat = new Map(
-      readRows.map((row) => [Number(row.chatId), row.lastRead ? new Date(row.lastRead).getTime() : 0]),
+      (readRows ?? []).map((row) => [Number(row.chat_id), row.last_read ? new Date(row.last_read).getTime() : 0]),
     );
   } catch {
     // statistika mavjud bo'lmasa ham ro'yxat ishlaydi
@@ -390,19 +406,32 @@ export async function getChatSummaries(userId: number): Promise<ChatSummary[]> {
     for (const peer of peerRows) peerByChat.set(peer.chatId, peer.user);
   }
 
-  // Maxfiylik: DM qarshi tomonlarining sozlamalari (bitta so'rov) + kim meni kontaktida saqlagan
+  // Maxfiylik: DM qarshi tomonlari — BITTA XOM so'rov (sozlama + kim meni kontaktida saqlagan)
   const dmPeerIds = [...new Set([...peerByChat.values()].map((user) => user.id))];
-  const peerPrivacyMap = await getPrivacyMap(dmPeerIds);
+  const peerPrivacyMap = new Map<number, PeerPrivacy>();
   const peersSeeMe = new Set<number>();
   if (dmPeerIds.length > 0) {
     try {
-      const linkRows = await db
-        .select({ userId: contacts.userId })
-        .from(contacts)
-        .where(and(eq(contacts.contactId, userId), inArray(contacts.userId, dmPeerIds)));
-      for (const row of linkRows) peersSeeMe.add(row.userId);
+      const phPeers = dmPeerIds.map(() => "?").join(",");
+      const rows = (await pool.execute(
+        `select u.id as user_id, coalesce(s.show_last_seen, 'hamma') as show_last_seen,
+                exists(select 1 from contacts c where c.user_id = u.id and c.contact_id = ?) as sees_me
+           from users u left join user_settings s on s.user_id = u.id
+          where u.id in (${phPeers})`,
+        [userId, ...dmPeerIds],
+      )) as unknown as Array<{ user_id: number; show_last_seen: string; sees_me: number | boolean }>;
+      for (const row of rows ?? []) {
+        const pid = Number(row.user_id);
+        peerPrivacyMap.set(pid, {
+          showLastSeen: row.show_last_seen,
+          readReceipts: true,
+          whoCanCall: "hamma",
+          whoCanMessage: "hamma",
+        });
+        if (row.sees_me) peersSeeMe.add(pid);
+      }
     } catch {
-      /* kontakt jadvali bo'lmasa — hammasi ko'rinadi */
+      /* kontakt/sozlama jadvallari bo'lmasa — standart ko'rinish */
     }
   }
 
@@ -520,14 +549,29 @@ export async function getNewMessages(
   const userMap = new Map(memberRows.map((row) => [row.user.id, row.user]));
   const peer = chat.kind === "dm" ? (memberRows.find((row) => row.user.id !== userId)?.user ?? null) : null;
 
-  // O'qilganlik belgisi (Telegram mantiqi): o'z xabarlarim o'qilganini faqat
-  // qarshi tomon "o'qilganlik belgisi"ni yoqgan bo'lsa ko'rsatamiz.
-  const othersForRead = memberRows.filter((row) => row.user.id !== userId);
-  const readPrivacy = await getPrivacyMap(othersForRead.map((row) => row.user.id));
-  const otherReadTimes = othersForRead
-    .filter((row) => readPrivacy.get(row.user.id)?.readReceipts !== false)
-    .map((row) => new Date(row.member.lastReadAt).getTime());
-  const maxOtherRead = otherReadTimes.length > 0 ? Math.max(...otherReadTimes) : 0;
+  // O'qilganlik belgisi (Telegram mantiqi) — faqat YANGI XABAR bor bo'lsa hisoblanadi (CPU tejamkor);
+  // qarshi tomon "o'qilganlik belgisi"ni o'chirgan bo'lsa — uning o'qishi ko'rsatilmaydi.
+  let maxOtherRead = 0;
+  if (newRows.length > 0) {
+    const otherIds = memberRows.filter((row) => row.user.id !== userId).map((row) => row.user.id);
+    if (otherIds.length > 0) {
+      try {
+        const phOther = otherIds.map(() => "?").join(",");
+        const readRows = (await pool.execute(
+          `select m.last_read_at as last_read from chat_members m
+            join user_settings s on s.user_id = m.user_id and s.read_receipts = 1
+           where m.chat_id = ? and m.user_id in (${phOther})`,
+          [chatId, ...otherIds],
+        )) as unknown as Array<{ last_read: string | Date }>;
+        for (const row of readRows ?? []) {
+          const time = row.last_read ? new Date(row.last_read).getTime() : 0;
+          if (time > maxOtherRead) maxOtherRead = time;
+        }
+      } catch {
+        /* standart: o'qilmagan */
+      }
+    }
+  }
 
   const views: MessageView[] = newRows.map((message) => {
     const sender = message.senderId ? userMap.get(message.senderId) : null;
@@ -634,19 +678,56 @@ export async function getChatPageData(chatId: number, userId: number): Promise<C
 
   const peer = chat.kind === "dm" ? (memberRows.find((row) => row.user.id !== userId)?.user ?? null) : null;
 
-  // Maxfiylik (Telegram mantiqi):
+  // Maxfiylik (Telegram mantiqi) — BITTA XOM so'rov (CPU-limitga mos):
   //  - o'qilganlik belgisi — faqat qarshi tomon "o'qilganlik"ni yoqgan bo'lsa ko'rinadi;
-  //  - DM nomi — qarshi tomonning JORIY ismi (o'zgartirilgan bo'lsa darhol ko'rinadi);
+  //  - DM nomi — qarshi tomonning JORIY ismi;
   //  - onlayn holat — "oxirgi faollik" sozlamasiga bog'liq.
   const others = memberRows.filter((row) => row.user.id !== userId);
-  const privacyMap = await getPrivacyMap(others.map((row) => row.user.id));
-  const readReceiptIds = new Set(others.filter((row) => privacyMap.get(row.user.id)?.readReceipts !== false).map((row) => row.user.id));
-  const otherReads = others
-    .filter((row) => readReceiptIds.has(row.user.id))
-    .map((row) => new Date(row.member.lastReadAt).getTime());
-  const maxOtherRead = otherReads.length > 0 ? Math.max(...otherReads) : 0;
+  const privacyMap = new Map<number, PeerPrivacy>();
+  let maxOtherRead = 0;
+  let peerSeenVisible = false;
+  if (others.length > 0) {
+    try {
+      const otherIds = others.map((row) => row.user.id);
+      const phOthers = otherIds.map(() => "?").join(",");
+      const rows = (await pool.execute(
+        `select u.id as user_id, coalesce(s.show_last_seen, 'hamma') as show_last_seen,
+                coalesce(s.read_receipts, 1) as read_receipts,
+                exists(select 1 from contacts c where c.user_id = u.id and c.contact_id = ?) as sees_me,
+                m.last_read_at as last_read_at
+           from users u
+           left join user_settings s on s.user_id = u.id
+           left join chat_members m on m.user_id = u.id and m.chat_id = ?
+          where u.id in (${phOthers})`,
+        [userId, chatId, ...otherIds],
+      )) as unknown as Array<{
+        user_id: number;
+        show_last_seen: string;
+        read_receipts: number | boolean;
+        sees_me: number | boolean;
+        last_read_at: string | Date | null;
+      }>;
+      const peerId0 = peer?.id ?? 0;
+      for (const row of rows ?? []) {
+        const pid = Number(row.user_id);
+        privacyMap.set(pid, {
+          showLastSeen: row.show_last_seen,
+          readReceipts: !!row.read_receipts,
+          whoCanCall: "hamma",
+          whoCanMessage: "hamma",
+        });
+        if (row.read_receipts && row.last_read_at) {
+          const time = new Date(row.last_read_at).getTime();
+          if (time > maxOtherRead) maxOtherRead = time;
+        }
+        if (pid === peerId0 && row.sees_me) peerSeenVisible = true;
+      }
+    } catch {
+      /* sozlama bo'lmasa — standart */
+    }
+  }
   const peerPrivacy = peer ? privacyMap.get(peer.id) : undefined;
-  const peerSeenVisible = !peer || (peerPrivacy?.showLastSeen ?? "hamma") === "hamma" || (peerPrivacy?.showLastSeen === "kontaktlar" ? await iAmInContactsOf(peer.id, userId) : false);
+  peerSeenVisible = !!peer && ((peerPrivacy?.showLastSeen ?? "hamma") === "hamma" || (peerPrivacy?.showLastSeen === "kontaktlar" && peerSeenVisible));
   // DM sarlavhasi doim yangi ism bilan ko'rsatiladi
   const chatView = chat.kind === "dm" && peer ? { ...chat, title: peer.name, emoji: peer.emoji, avatarColor: peer.avatarColor, description: peer.bio } : chat;
 
@@ -721,20 +802,6 @@ export async function getChatPageData(chatId: number, userId: number): Promise<C
     peerOnline: peer ? (peerSeenVisible ? isOnline(peer.lastSeenAt) : false) : null,
     peerLastSeen: peer ? (peerSeenVisible ? new Date(peer.lastSeenAt).getTime() : null) : null,
   };
-}
-
-/** Men peer ning kontaktlari ichidamanmi (peer menyuni saqlagan)? */
-async function iAmInContactsOf(peerId: number, viewerId: number): Promise<boolean> {
-  try {
-    const rows = await db
-      .select({ id: contacts.id })
-      .from(contacts)
-      .where(and(eq(contacts.userId, peerId), eq(contacts.contactId, viewerId)))
-      .limit(1);
-    return rows.length > 0;
-  } catch {
-    return false;
-  }
 }
 
 export async function markChatRead(chatId: number, userId: number): Promise<void> {
