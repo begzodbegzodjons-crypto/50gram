@@ -988,7 +988,11 @@ export async function searchEverything(userId: number, query: string) {
 
   const memberships = await db.select({ chatId: chatMembers.chatId }).from(chatMembers).where(eq(chatMembers.userId, userId));
   const chatIds = memberships.map((row) => row.chatId);
-  if (chatIds.length === 0) return { chats: [], messages: [], users: [], public: [] };
+
+  // MANTIQ (Telegram): global qidiruv HAR DOIM ishlaydi — hatto foydalanuvchida
+  // hali bitta suhbat bo'lmasa ham (yangi ro'yxatdan o'tganlar darhol do'stlarini topadi).
+  // Suhbat/xabar qidiruvi faqat a'zoliklar mavjud bo'lsa bajariladi.
+  const hasChats = chatIds.length > 0;
 
   const chatTitleSel = {
     id: chats.id,
@@ -998,38 +1002,47 @@ export async function searchEverything(userId: number, query: string) {
     color: chats.avatarColor,
   };
 
+  const emptyChats: Array<{ id: number; title: string; emoji: string; kind: string; color: string }> = [];
+  const emptyMessages: Array<{ id: number; chatId: number; body: string; kind: string; createdAt: Date; chatTitle: string; chatEmoji: string; chatColor: string }> = [];
+
   const [chatRows, dmPeerRows, messageRows, userRows, publicRows] = await Promise.all([
     // Mening suhbatlarim ichidan nom bo'yicha
-    db
-      .select(chatTitleSel)
-      .from(chats)
-      .where(and(inArray(chats.id, chatIds), like(sql`lower(${chats.title})`, termL)))
-      .limit(12),
+    hasChats
+      ? db
+          .select(chatTitleSel)
+          .from(chats)
+          .where(and(inArray(chats.id, chatIds), like(sql`lower(${chats.title})`, termL)))
+          .limit(12)
+      : Promise.resolve(emptyChats),
     // DM suhbatlar qarshi tomonning JORIY ismi bo'yicha (ismni o'zgartirsa ham topiladi)
-    db
-      .select({ ...chatTitleSel, peerName: users.name, peerEmoji: users.emoji, peerColor: users.avatarColor })
-      .from(chats)
-      .innerJoin(chatMembers, and(eq(chatMembers.chatId, chats.id), ne(chatMembers.userId, userId)))
-      .innerJoin(users, eq(users.id, chatMembers.userId))
-      .where(and(inArray(chats.id, chatIds), eq(chats.kind, "dm"), like(sql`lower(${users.name})`, termL)))
-      .limit(12),
+    hasChats
+      ? db
+          .select({ ...chatTitleSel, peerName: users.name, peerEmoji: users.emoji, peerColor: users.avatarColor })
+          .from(chats)
+          .innerJoin(chatMembers, and(eq(chatMembers.chatId, chats.id), ne(chatMembers.userId, userId)))
+          .innerJoin(users, eq(users.id, chatMembers.userId))
+          .where(and(inArray(chats.id, chatIds), eq(chats.kind, "dm"), like(sql`lower(${users.name})`, termL)))
+          .limit(12)
+      : Promise.resolve(emptyChats),
     // Mening suhbatlarim ichidan xabar matni bo'yicha
-    db
-      .select({ id: messages.id, chatId: messages.chatId, body: messages.body, kind: messages.kind, createdAt: messages.createdAt, chatTitle: chats.title, chatEmoji: chats.emoji, chatColor: chats.avatarColor })
-      .from(messages)
-      .innerJoin(chats, eq(chats.id, messages.chatId))
-      .where(
-        and(
-          inArray(messages.chatId, chatIds),
-          eq(messages.deleted, false),
-          or(
-            like(sql`lower(${messages.body})`, termL),
-            like(sql`lower(coalesce(${messages.fileName}, ''))`, termL),
-          ),
-        ),
-      )
-      .orderBy(desc(messages.createdAt))
-      .limit(20),
+    hasChats
+      ? db
+          .select({ id: messages.id, chatId: messages.chatId, body: messages.body, kind: messages.kind, createdAt: messages.createdAt, chatTitle: chats.title, chatEmoji: chats.emoji, chatColor: chats.avatarColor })
+          .from(messages)
+          .innerJoin(chats, eq(chats.id, messages.chatId))
+          .where(
+            and(
+              inArray(messages.chatId, chatIds),
+              eq(messages.deleted, false),
+              or(
+                like(sql`lower(${messages.body})`, termL),
+                like(sql`lower(coalesce(${messages.fileName}, ''))`, termL),
+              ),
+            ),
+          )
+          .orderBy(desc(messages.createdAt))
+          .limit(20)
+      : Promise.resolve(emptyMessages),
     // Foydalanuvchilar (ism, login yoki telefon bo'yicha) — bir-birini topish uchun
     db
       .select({
@@ -1072,7 +1085,7 @@ export async function searchEverything(userId: number, query: string) {
       .where(
         and(
           inArray(chats.kind, ["guruh", "kanal"]),
-          notInArray(chats.id, chatIds),
+          ...(hasChats ? [notInArray(chats.id, chatIds)] : []),
           or(
             like(sql`lower(${chats.title})`, termL),
             like(sql`lower(coalesce(${chats.username}, ''))`, termL),
@@ -1093,9 +1106,9 @@ export async function searchEverything(userId: number, query: string) {
   };
 
   // Suhbatlar: nom bo'yicha topilganlar + qarshi tomon ismi bo'yicha topilgan DM'lar (dublikatsiz)
-  const chatMap = new Map<number, (typeof chatRows)[number]>();
+  const chatMap = new Map<number, { id: number; title: string; emoji: string; kind: string; color: string }>();
   for (const row of chatRows) chatMap.set(row.id, row);
-  for (const row of dmPeerRows) {
+  for (const row of dmPeerRows as Array<{ id: number; title: string; emoji: string; kind: string; color: string; peerName: string; peerEmoji: string; peerColor: string }>) {
     if (chatMap.has(row.id)) continue;
     chatMap.set(row.id, {
       id: row.id,
