@@ -170,8 +170,11 @@ export async function createSession(userId: number): Promise<void> {
 
 export async function destroySession(): Promise<void> {
   const store = await cookies();
-  store.set(SESSION_COOKIE, "", { ...(await sessionCookieOptions()), maxAge: 0 });
-  store.delete(SESSION_COOKIE);
+  // FAQAT `set` (maxAge 0, to'liq atributlar bilan): `delete()` yuborilgan
+  // Set-Cookie'da `Partitioned` bo'lmaydi — CHIPS rejimidagi (SameSite=None;
+  // Partitioned) cookie'ga mos kelmaydi va brauzer cookie'ni o'chirmay qoladi
+  // (nologin qilgach ham sessiya "tirilaydi").
+  store.set(SESSION_COOKIE, "", { ...(await sessionCookieOptions()), maxAge: 0, expires: new Date(0) });
 }
 
 async function userFromToken(token: string | undefined | null): Promise<User | null> {
