@@ -16,7 +16,7 @@ import {
   Zap,
 } from "lucide-react";
 import { requireUser } from "@/lib/auth";
-import { getChatSummaries, getCallsForUser, getLiveStreams } from "@/lib/data";
+import { getCallCountForUser, getChatSummaries, getLiveStreams } from "@/lib/data";
 import { LogoMark, Wordmark } from "@/components/Logo";
 import { Avatar } from "@/components/Avatar";
 import { fmtCount } from "@/lib/format";
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
 
 export default async function ChatsHomePage() {
   const user = await requireUser();
-  const [chats, streams, calls] = await Promise.all([getChatSummaries(user.id), getLiveStreams(), getCallsForUser(user.id)]);
+  const [chats, streams, callCount] = await Promise.all([getChatSummaries(user.id), getLiveStreams(), getCallCountForUser(user.id)]);
   const unread = chats.reduce((total, chat) => total + chat.unread, 0);
   const activeLive = streams.filter((stream) => stream.status === "jonli");
   const pinned = chats.filter((chat) => chat.pinned).slice(0, 3);
@@ -153,7 +153,7 @@ export default async function ChatsHomePage() {
             {[
               { label: "Suhbatlar", value: chats.length, icon: MessageSquarePlus },
               { label: "O'qilmagan", value: unread, icon: Bookmark },
-              { label: "Qo'ng'iroqlar", value: calls.length, icon: PhoneCall },
+              { label: "Qo'ng'iroqlar", value: callCount, icon: PhoneCall },
               { label: "Jonli efir", value: fmtCount(streams.length), icon: Radio },
             ].map((stat) => (
               <div key={stat.label} className="rounded-xl px-3 py-2.5" style={{ background: "var(--panel-2)", border: "1px solid var(--border)" }}>

@@ -832,6 +832,19 @@ export async function getCallsForUser(userId: number): Promise<CallSummary[]> {
   }));
 }
 
+/** Jami qo'ng'iroqlar soni — XOM SQL (CPU-limitga mos, sahifa statistikasi uchun). */
+export async function getCallCountForUser(userId: number): Promise<number> {
+  try {
+    const rows = (await pool.execute(
+      "select count(*) as total from calls c join chat_members m on m.chat_id = c.chat_id where m.user_id = ?",
+      [userId],
+    )) as unknown as Array<{ total: number | string }>;
+    return Number(rows?.[0]?.total ?? 0);
+  } catch {
+    return 0;
+  }
+}
+
 export async function getContactsForUser(userId: number): Promise<MemberView[]> {
   const rows = await db
     .select({ user: users })
