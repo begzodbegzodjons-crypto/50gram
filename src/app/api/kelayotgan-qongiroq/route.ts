@@ -17,7 +17,7 @@ export async function GET() {
   if (!user) return NextResponse.json({ active: null }, { headers: noStore });
 
   // Qo'ng'iroq mantiqi (Telegram): muddati o'tgan jiringlarni avval yopamiz
-  void expireStaleCalls();
+  await expireStaleCalls();
 
   const rows = await db
     .select({

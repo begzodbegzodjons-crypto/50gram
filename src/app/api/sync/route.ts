@@ -158,7 +158,7 @@ export async function GET(request: Request) {
 
   // Qo'ng'iroq mantiqi (Telegram): javob berilmagan qo'ng'iroqlar 60s dan keyin
   // avtomatik "o'tkazib yuborilgan" bo'ladi — bu yerda har sync so'rovida tekshiriladi.
-  void expireStaleCalls();
+  await expireStaleCalls();
 
   const heartbeat: SyncPayload = {
     ok: true,

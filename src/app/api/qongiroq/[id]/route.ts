@@ -11,7 +11,7 @@ export async function GET(_request: Request, context: Context) {
   const callId = Number(id);
   if (!Number.isInteger(callId)) return NextResponse.json({ xato: "Noto'g'ri qo'ng'iroq" }, { status: 400 });
   // Qo'ng'iroq mantiqi (Telegram): muddati o'tgan jiringlar avval yopiladi
-  void expireStaleCalls();
+  await expireStaleCalls();
   const room = await getCallRoom(callId, user.id);
   if (!room) return NextResponse.json({ xato: "Qo'ng'iroq topilmadi" }, { status: 404 });
   return NextResponse.json(room, { headers: { "Cache-Control": "no-store" } });

@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, gt, inArray, like, lt, max, ne, notInArray, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, inArray, like, max, ne, notInArray, or, sql } from "drizzle-orm";
 import { db, pool } from "@/db";
 import { insertReturningId } from "@/db/tidb";
 import {
@@ -301,40 +301,33 @@ export async function visibleLastSeen(
 
 /* ---------- Qo'ng'iroq mantiqi (Telegram kabi) ---------- */
 
-/** Telegram: javob berilmagan qo'ng'iroq ~60 sekunddan keyin "o'tkazib yuborilgan" bo'ladi. */
-const RINGING_TIMEOUT_MS = 60_000;
-
 /**
  * Jiringlayotgan (javob berilmagan) qo'ng'iroqlarni avtomatik yopadi:
  * holat → "o_tkazildi", takliflar → "chiqdi", suhbatga tizim xabari tushadi.
- * Har bir qo'ng'iroq tekshiruvida (sync / kelayotgan qo'ng'iroq / xona) chaqiriladi.
+ * XOM SQL + AWAIT qilib chaqiriladi — Workers'da kutilmagan promislar javob
+ * bilan bekor qilinadi, shuning uchun await SHART (Telegram mantiqi).
  */
 export async function expireStaleCalls(): Promise<void> {
   try {
-    const stale = await db
-      .select({ id: calls.id, chatId: calls.chatId, kind: calls.kind, initiatorName: users.name })
-      .from(calls)
-      .innerJoin(users, eq(users.id, calls.initiatorId))
-      .where(and(eq(calls.status, "jiringlamoqda"), lt(calls.startedAt, new Date(Date.now() - RINGING_TIMEOUT_MS))))
-      .limit(10);
-    if (stale.length === 0) return;
-    const now = new Date();
+    const stale = (await pool.execute(
+      `select c.id, c.chat_id, c.kind from calls c
+       where c.status = 'jiringlamoqda' and c.started_at < now(3) - interval 60 second
+       limit 10`,
+    )) as unknown as Array<{ id: number; chat_id: number; kind: string }>;
+    if (!Array.isArray(stale) || stale.length === 0) return;
     for (const call of stale) {
-      await db
-        .update(calls)
-        .set({ status: "o_tkazildi", endedAt: now })
-        .where(and(eq(calls.id, call.id), eq(calls.status, "jiringlamoqda")));
-      await db
-        .update(callParticipants)
-        .set({ status: "chiqdi" })
-        .where(and(eq(callParticipants.callId, call.id), eq(callParticipants.status, "taklif")));
-      await db.insert(messages).values({
-        chatId: call.chatId,
-        senderId: null,
-        kind: "tizim",
-        body: `${call.kind === "video" ? "Video" : "Ovozli"} qo'ng'iroqqa javob berilmadi`,
-        createdAt: now,
-      });
+      await pool.execute(
+        "update calls set status = 'o_tkazildi', ended_at = now(3) where id = ? and status = 'jiringlamoqda'",
+        [call.id],
+      );
+      await pool.execute(
+        "update call_participants set status = 'chiqdi' where call_id = ? and status = 'taklif'",
+        [call.id],
+      );
+      await pool.execute(
+        "insert into messages (chat_id, sender_id, kind, body, created_at) values (?, null, 'tizim', ?, now(3))",
+        [call.chat_id, `${call.kind === "video" ? "Video" : "Ovozli"} qo'ng'iroqqa javob berilmadi`],
+      );
     }
   } catch {
     /* tozalash muhim emas */
