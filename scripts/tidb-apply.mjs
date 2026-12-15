@@ -67,7 +67,7 @@ if (wipe) {
   }
 }
 
-const ddl = readFileSync(join(here, "..", "docs", "tidb-schema.sql"), "utf8");
+const ddl = readFileSync(join(here, "schema.sql"), "utf8");
 const statements = ddl
   .split(/;\s*\n/)
   .map((s) => s.replace(/^\s*--.*$/gm, "").trim())
