@@ -96,6 +96,38 @@ qo'llab-quvvatlashini bekor qildi (rasmiy yo'l — Workers + OpenNext). Shu saba
 admin panel Workers'da ishlaydi — xuddi Pages kabi bepul, statik asset'lar limitga
 kirmaydin, custom domain admin.50gram.uz bir xil sozlanadi.
 
+## Brend va dizayn (Settings → "Brend va dizayn")
+
+| Sozlama | app_settings kaliti | Ta'siri |
+|---|---|---|
+| Ilova nomi | `brand_app_name` | Sidebar, kirish sahifasi (login) |
+| Admin nomi | `brand_admin_name` | Yuqori panel chip'i (`/api/auth/me`) |
+| Logotip | `brand_logo` | data-URL (256px gacha kichraytiriladi); bo'sh bo'lsa `/logo.png` |
+| Asosiy rang | `panel_accent` | Hex — CSS var'lar orqali butun panelga darhol qo'llanadi |
+| Standart mavzu | `panel_default_theme` | `dark`/`light` — yangi qurilmalar uchun |
+
+- Omaviy endpoint: `GET /api/branding` — login sahifasi ham ishlatadi (middleware'da ommaviy).
+- Accent mexanikasi: tailwind'dagi `brand-*` palitrasi `rgb(var(--brand-N) / alpha)`
+  formatida; `shadesFromHex()` asosiy rangdan 10 bosqichli paletra yasaydi.
+- To'liq saqlash BITTA multi-row upsert (`INSERT ... ON DUPLICATE KEY UPDATE`)
+  — Workers bepul tarifdagi 50 subrequest chegarasi uchun.
+
+## Tushum analitikasi (To'lovlar)
+
+- `/api/payments` javobida `analytics` bloki: `series` (30 kunlik kunlik tushum,
+  Tashkent vaqti bo'yicha), `byPurpose` (premium/stars/reklama), `paidCount30`,
+  `bestDay`.
+- UI: "Tushum dinamikasi (to'langan)" interaktiv LineChart (7/30 kun toggle +
+  hover tooltip), "Tushum turlari bo'yicha" BarsChart, O'rtacha chek, To'langan
+  operatsiyalar, Eng yuqori kun ko'rsatkichlari.
+
+## Foydalanuvchi ma'lumotlarini tahrirlash
+
+- `POST /api/users/[id]/action` → `op: "tahrirlash"`: `name`, `username`
+  (3-32, a-z 0-9 _, bandlik tekshiruvi), `bio`, `emoji`, `avatarColor` (#rrggbb),
+  `verified`. Har bir o'zgarish admin_logs'ga yoziladi.
+- UI: foydalanuvchi profilidagi "Tahrirlash" tugmasi → modal forma.
+
 ## Xavfsizlik
 
 - Parollar UI'da HECH QACHON ko'rsatilmaydi
