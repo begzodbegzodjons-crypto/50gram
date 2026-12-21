@@ -2,8 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { Pencil } from "lucide-react";
 import { api, useLang } from "@/components/providers";
-import { Btn, Card, CardTitle, Empty, Field, Spinner, Badge, Avatar } from "@/components/ui";
+import { Btn, Card, CardTitle, Empty, Field, Modal, Spinner, Badge, Avatar, Toggle } from "@/components/ui";
 import { ConfirmDialog, ReasonDialog, Toast, useAction } from "@/components/kit";
 import { countryFlag } from "@/lib/countries";
 
@@ -32,6 +33,9 @@ export default function UserDetailPage() {
   const [confirm, setConfirm] = useState<{ kind: "disconnect" | "delete" } | null>(null);
   const [reasonFor, setReasonFor] = useState<string | null>(null);
   const [showMap, setShowMap] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const [editForm, setEditForm] = useState({ name: "", username: "", bio: "", emoji: "", avatarColor: "#3b82f6", verified: false });
+  const [editError, setEditError] = useState("");
   const { run, toast } = useAction();
 
   useEffect(() => {
@@ -62,6 +66,34 @@ export default function UserDetailPage() {
     return done;
   };
 
+  const openEdit = () => {
+    if (!profile) return;
+    setEditForm({
+      name: profile.user.name,
+      username: profile.user.username,
+      bio: profile.user.bio ?? "",
+      emoji: profile.user.emoji ?? "🙂",
+      avatarColor: profile.user.avatarColor || "#3b82f6",
+      verified: profile.user.verified,
+    });
+    setEditError("");
+    setEditOpen(true);
+  };
+
+  const saveEdit = async () => {
+    setEditError("");
+    const done = await act("tahrirlash", {
+      name: editForm.name,
+      username: editForm.username,
+      bio: editForm.bio,
+      emoji: editForm.emoji,
+      avatarColor: editForm.avatarColor,
+      verified: editForm.verified,
+    });
+    if (done) setEditOpen(false);
+    else setEditError(t("user_edit_check"));
+  };
+
   if (!profile) return <Spinner label={t("loading")} />;
   const u = profile.user;
   const mapSrc =
@@ -76,9 +108,17 @@ export default function UserDetailPage() {
       <Toast message={toast.message} tone={toast.tone} />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-lg font-bold">{t("user_profile")}</h1>
-        <Btn size="sm" tone="slate" onClick={() => router.push("/users")}>
-          ← {t("back")}
-        </Btn>
+        <div className="flex gap-2">
+          <Btn size="sm" onClick={openEdit}>
+            <span className="inline-flex items-center gap-1.5">
+              <Pencil size={14} />
+              {t("edit")}
+            </span>
+          </Btn>
+          <Btn size="sm" tone="slate" onClick={() => router.push("/users")}>
+            ← {t("back")}
+          </Btn>
+        </div>
       </div>
 
       {/* Profil kartasi */}
@@ -310,6 +350,45 @@ export default function UserDetailPage() {
           )}
         </Card>
       </div>
+
+      {/* Tahrirlash oynasi */}
+      <Modal open={editOpen} onClose={() => setEditOpen(false)} title={t("user_edit_title")}>
+        <div className="space-y-3">
+          <Field label={t("user_edit_name")}>
+            <input value={editForm.name} onChange={(e) => setEditForm((p) => ({ ...p, name: e.target.value }))} maxLength={90} className="w-full" />
+          </Field>
+          <Field label={t("user_edit_username")} hint={t("user_edit_username_hint")}>
+            <input value={editForm.username} onChange={(e) => setEditForm((p) => ({ ...p, username: e.target.value }))} maxLength={32} className="w-full font-mono" />
+          </Field>
+          <Field label={t("user_edit_bio")}>
+            <textarea value={editForm.bio} onChange={(e) => setEditForm((p) => ({ ...p, bio: e.target.value }))} rows={2} maxLength={180} className="w-full resize-none" />
+          </Field>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label={t("user_edit_emoji")}>
+              <input value={editForm.emoji} onChange={(e) => setEditForm((p) => ({ ...p, emoji: e.target.value }))} maxLength={8} className="w-full text-center text-lg" />
+            </Field>
+            <Field label={t("user_edit_color")}>
+              <input
+                type="color"
+                value={/^#[0-9a-fA-F]{6}$/.test(editForm.avatarColor) ? editForm.avatarColor : "#3b82f6"}
+                onChange={(e) => setEditForm((p) => ({ ...p, avatarColor: e.target.value }))}
+                className="h-10 w-full cursor-pointer rounded-lg border border-slate-300 bg-white p-1 dark:border-slate-700 dark:bg-slate-900"
+              />
+            </Field>
+          </div>
+          <div className="flex items-center gap-2 rounded-lg bg-slate-50 px-3 py-2.5 dark:bg-slate-800/60">
+            <Toggle checked={editForm.verified} onChange={(v) => setEditForm((p) => ({ ...p, verified: v }))} />
+            <span className="text-sm font-medium">✓ {t("user_edit_verified")}</span>
+          </div>
+          {editError ? <p className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-600 dark:bg-rose-500/10 dark:text-rose-300">{editError}</p> : null}
+          <div className="flex items-center justify-end gap-2 pt-1">
+            <Btn tone="slate" onClick={() => setEditOpen(false)}>
+              {t("cancel")}
+            </Btn>
+            <Btn onClick={() => void saveEdit()}>{t("save")}</Btn>
+          </div>
+        </div>
+      </Modal>
 
       {/* Oynalar */}
       <ReasonDialog

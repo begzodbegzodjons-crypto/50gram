@@ -3,12 +3,13 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ShieldCheck } from "lucide-react";
-import { api, LangProvider, ThemeProvider, useLang } from "@/components/providers";
+import { api, BrandingProvider, LangProvider, ThemeProvider, useBranding, useLang } from "@/components/providers";
 import { LangSwitcher, ThemeToggle } from "@/components/kit";
 import { Btn, Field } from "@/components/ui";
 
 function LoginInner() {
   const { t } = useLang();
+  const branding = useBranding();
   const router = useRouter();
   const [step, setStep] = useState<"creds" | "2fa">("creds");
   const [phone, setPhone] = useState("");
@@ -73,9 +74,9 @@ function LoginInner() {
         <div className="mb-6 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo.png" alt="50gram" width={44} height={44} className="rounded-2xl shadow" />
+            <img src={branding.logo || "/logo.png"} alt={branding.appName} width={44} height={44} className="rounded-2xl shadow" />
             <div>
-              <p className="text-lg font-bold">{t("login_title")}</p>
+              <p className="text-lg font-bold">{branding.appName}</p>
               <p className="text-xs text-slate-400">{t("login_subtitle")}</p>
             </div>
           </div>
@@ -145,10 +146,12 @@ function LoginInner() {
 
 export default function LoginPage() {
   return (
-    <ThemeProvider>
-      <LangProvider>
-        <LoginInner />
-      </LangProvider>
-    </ThemeProvider>
+    <BrandingProvider>
+      <ThemeProvider>
+        <LangProvider>
+          <LoginInner />
+        </LangProvider>
+      </ThemeProvider>
+    </BrandingProvider>
   );
 }

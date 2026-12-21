@@ -33,7 +33,12 @@ export function LineChart({ points, height = 180, color = "#1a7cff" }: { points:
       <path d={path} fill="none" stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
       {coords.map((c, i) => (
         <g key={i}>
-          <circle cx={c.x} cy={c.y} r="2.6" fill={color} />
+          <circle cx={c.x} cy={c.y} r="2.6" fill={color}>
+            <title>{`${c.d}: ${c.c.toLocaleString("ru-RU")}`}</title>
+          </circle>
+          <circle cx={c.x} cy={c.y} r="9" fill="transparent">
+            <title>{`${c.d}: ${c.c.toLocaleString("ru-RU")}`}</title>
+          </circle>
           {i % labelEvery === 0 || i === coords.length - 1 ? (
             <text x={c.x} y={h - 6} textAnchor="middle" fontSize="9.5" fill="currentColor" className="text-slate-400">
               {c.d.slice(5)}

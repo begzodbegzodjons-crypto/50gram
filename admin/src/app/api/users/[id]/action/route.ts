@@ -16,7 +16,8 @@ type Ops =
   | "unban"
   | "sessiya_uzish"
   | "parol_tiklash"
-  | "hisob_ochirish";
+  | "hisob_ochirish"
+  | "tahrirlash";
 
 /**
  * Foydalanuvchi ustida barcha amallar BITTA joyda.
@@ -29,9 +30,19 @@ export async function POST(request: Request, context: Ctx) {
   const userId = Number(id);
   if (!Number.isInteger(userId) || userId <= 0) return fail("Noto'g'ri ID");
 
-  let body: { op?: string; reason?: string; password?: string };
+  let body: {
+    op?: string;
+    reason?: string;
+    password?: string;
+    name?: string;
+    username?: string;
+    bio?: string;
+    emoji?: string;
+    avatarColor?: string;
+    verified?: boolean;
+  };
   try {
-    body = (await request.json()) as { op?: string; reason?: string; password?: string };
+    body = (await request.json()) as typeof body;
   } catch {
     return fail("Ma'lumot noto'g'ri");
   }
@@ -105,6 +116,38 @@ export async function POST(request: Request, context: Ctx) {
         await prisma.appeal.deleteMany({ where: { userId } });
         await prisma.broadcastDelivery.deleteMany({ where: { userId } });
         await prisma.user.delete({ where: { id: userId } });
+        break;
+      }
+      case "tahrirlash": {
+        // Profil ma'lumotlarini admin tomonidan tahrirlash
+        const data: Record<string, unknown> = {};
+        if (typeof body.name === "string") {
+          const name = body.name.trim();
+          if (name.length < 2 || name.length > 90) return fail("Ism 2-90 belgi bo'lishi kerak");
+          data.name = name;
+        }
+        if (typeof body.username === "string") {
+          const username = body.username.trim().toLowerCase().replace(/^@/, "");
+          if (!/^[a-z0-9_]{3,32}$/.test(username)) return fail("Login: 3-32 belgi, faqat a-z 0-9 _");
+          const taken = await prisma.user.findFirst({ where: { username, id: { not: userId } }, select: { id: true } });
+          if (taken) return fail("Bu login boshqa foydalanuvchida");
+          data.username = username;
+        }
+        if (typeof body.bio === "string") {
+          data.bio = body.bio.trim().slice(0, 180);
+        }
+        if (typeof body.emoji === "string") {
+          data.emoji = body.emoji.slice(0, 8) || "🙂";
+        }
+        if (typeof body.avatarColor === "string") {
+          if (!/^#[0-9a-fA-F]{6}$/.test(body.avatarColor)) return fail("Rang formati: #rrggbb");
+          data.avatarColor = body.avatarColor;
+        }
+        if (body.verified !== undefined) {
+          data.verified = !!body.verified;
+        }
+        if (Object.keys(data).length === 0) return fail("O'zgartirish uchun hech narsa yuborilmadi");
+        await prisma.user.update({ where: { id: userId }, data });
         break;
       }
       default:

@@ -16,6 +16,12 @@ const ALLOWED_KEYS = new Set([
   "ads_revenue_share_pct",
   "maintenance_mode",
   "maintenance_message",
+  // Brend va dizayn
+  "brand_app_name",
+  "brand_admin_name",
+  "brand_logo",
+  "panel_accent",
+  "panel_default_theme",
 ]);
 
 const DEFAULTS: Record<string, string> = {
@@ -29,7 +35,16 @@ const DEFAULTS: Record<string, string> = {
   ads_revenue_share_pct: "70",
   maintenance_mode: "0",
   maintenance_message: "Ilova texnik ishlar holatida — tez orada qaytamiz!",
+  brand_app_name: "50gram",
+  brand_admin_name: "Admin",
+  brand_logo: "",
+  panel_accent: "",
+  panel_default_theme: "dark",
 };
+
+/** Brend logotip uchun maxsus chegaralar. */
+const LOGO_MAX_CHARS = 260_000;
+const LOGO_RE = /^data:image\/(png|jpe?g|webp|gif|svg\+xml);base64,[A-Za-z0-9+/=]+$/;
 
 /** Tizim sozlamalari (app_settings KV). */
 export async function GET(request: Request) {
@@ -58,6 +73,18 @@ export async function PUT(request: Request) {
   const updates: Array<{ k: string; v: string }> = [];
   for (const [k, rawValue] of Object.entries(incoming)) {
     if (!ALLOWED_KEYS.has(k)) continue;
+    // Logotip: katta data-URL, alohida chegaravi tekshiruv
+    if (k === "brand_logo") {
+      const value = String(rawValue ?? "");
+      if (value === "") {
+        updates.push({ k, v: "" }); // standart logotipga qaytarish
+        continue;
+      }
+      if (value.length > LOGO_MAX_CHARS) return fail("Logotip juda katta — 256px gacha kichraytiring");
+      if (!LOGO_RE.test(value)) return fail("Logotip formati: data:image/png;base64,...");
+      updates.push({ k, v: value });
+      continue;
+    }
     const value = String(rawValue).slice(0, 4000);
     if (k === "default_group_permissions") {
       try {
@@ -69,6 +96,10 @@ export async function PUT(request: Request) {
     }
     if ((k === "app_latest_version" || k === "app_min_version") && !/^\d+\.\d+(\.\d+)?$/.test(value)) return fail("Versiya formati: 1.2 yoki 1.2.3");
     if ((k === "ads_revenue_share_pct" || k === "spam_same_text_limit") && (Number(value) < 0 || Number(value) > 100)) return fail(k === "spam_same_text_limit" ? "Limit 1-50 orasida" : "Ulush 0-100 orasida");
+    if (k === "brand_app_name" && value.trim().length > 40) return fail("Ilova nomi 40 belgidan oshmasligi kerak");
+    if (k === "brand_admin_name" && value.trim().length > 40) return fail("Admin nomi 40 belgidan oshmasligi kerak");
+    if (k === "panel_accent" && value !== "" && !/^#[0-9a-fA-F]{6}$/.test(value)) return fail("Rang formati: #rrggbb");
+    if (k === "panel_default_theme" && value !== "dark" && value !== "light") return fail("Mavzu: dark yoki light");
     updates.push({ k, v: value });
   }
   try {

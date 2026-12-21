@@ -17,12 +17,13 @@ import {
   Radio,
   Send,
   Settings,
+  Shield,
   ShieldAlert,
   Video,
   Users,
   Megaphone,
 } from "lucide-react";
-import { api, LangProvider, ThemeProvider, useLang } from "@/components/providers";
+import { api, BrandingProvider, LangProvider, ThemeProvider, useBranding, useLang } from "@/components/providers";
 import { LangSwitcher, ThemeToggle } from "@/components/kit";
 import { Avatar } from "@/components/ui";
 
@@ -78,14 +79,15 @@ function isActive(pathname: string, href: string): boolean {
 
 function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const { t } = useLang();
+  const branding = useBranding();
   const pathname = usePathname();
   return (
     <aside className="flex h-full w-60 shrink-0 flex-col border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
       <div className="flex items-center gap-2.5 px-4 py-4">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo.png" alt="50gram" width={34} height={34} className="rounded-xl" />
+        <img src={branding.logo || "/logo.png"} alt={branding.appName} width={34} height={34} className="rounded-xl" />
         <div className="min-w-0">
-          <p className="truncate text-sm font-bold">{t("app_name")}</p>
+          <p className="truncate text-sm font-bold">{branding.appName}</p>
           <p className="text-[10px] uppercase tracking-widest text-slate-400">admin.50gram.uz</p>
         </div>
       </div>
@@ -124,10 +126,12 @@ function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
   const { t } = useLang();
   const router = useRouter();
   const [expires, setExpires] = useState("");
+  const [adminName, setAdminName] = useState("");
 
   useEffect(() => {
-    void api<{ admin?: { expires: string } }>("/api/auth/me")
+    void api<{ admin?: { name?: string; expires: string } }>("/api/auth/me")
       .then((data) => {
+        if (data.admin?.name) setAdminName(data.admin.name);
         if (data.admin?.expires) setExpires(new Date(data.admin.expires).toLocaleString("ru-RU", { dateStyle: "short", timeStyle: "short" }));
       })
       .catch(() => undefined);
@@ -149,6 +153,12 @@ function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
         ☰
       </button>
       <div className="min-w-0 flex-1" />
+      {adminName ? (
+        <span className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500/10 px-2.5 py-1.5 text-sm font-semibold text-brand-700 dark:bg-brand-500/15 dark:text-brand-200">
+          <Shield size={14} />
+          <span className="hidden sm:inline">{adminName}</span>
+        </span>
+      ) : null}
       <span className="hidden truncate text-xs text-slate-400 md:block">{t("session_valid_until")}: {expires}</span>
       <LangSwitcher />
       <ThemeToggle />
@@ -163,27 +173,29 @@ function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
 export function Shell({ children }: { children: React.ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   return (
-    <ThemeProvider>
-      <LangProvider>
-        <div className="flex h-screen overflow-hidden">
-          <div className="hidden lg:block">
-            <Sidebar />
-          </div>
-          {menuOpen ? (
-            <div className="fixed inset-0 z-40 lg:hidden">
-              <div className="absolute inset-0 bg-black/40" onClick={() => setMenuOpen(false)} />
-              <div className="absolute inset-y-0 left-0 w-60 shadow-2xl">
-                <Sidebar onNavigate={() => setMenuOpen(false)} />
-              </div>
+    <BrandingProvider>
+      <ThemeProvider>
+        <LangProvider>
+          <div className="flex h-screen overflow-hidden">
+            <div className="hidden lg:block">
+              <Sidebar />
             </div>
-          ) : null}
-          <div className="flex min-w-0 flex-1 flex-col">
-            <Topbar onOpenMenu={() => setMenuOpen(true)} />
-            <main className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-5">{children}</main>
+            {menuOpen ? (
+              <div className="fixed inset-0 z-40 lg:hidden">
+                <div className="absolute inset-0 bg-black/40" onClick={() => setMenuOpen(false)} />
+                <div className="absolute inset-y-0 left-0 w-60 shadow-2xl">
+                  <Sidebar onNavigate={() => setMenuOpen(false)} />
+                </div>
+              </div>
+            ) : null}
+            <div className="flex min-w-0 flex-1 flex-col">
+              <Topbar onOpenMenu={() => setMenuOpen(true)} />
+              <main className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-5">{children}</main>
+            </div>
           </div>
-        </div>
-      </LangProvider>
-    </ThemeProvider>
+        </LangProvider>
+      </ThemeProvider>
+    </BrandingProvider>
   );
 }
 
