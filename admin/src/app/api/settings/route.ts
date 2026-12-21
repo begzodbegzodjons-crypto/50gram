@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { Prisma } from "@prisma/client";
 import { guardAdmin } from "@/lib/admin-auth";
 import { audit } from "@/lib/audit";
 import { fail, ok } from "@/lib/paging";
@@ -103,12 +104,13 @@ export async function PUT(request: Request) {
     updates.push({ k, v: value });
   }
   try {
-    for (const u of updates) {
-      await prisma.appSetting.upsert({
-        where: { k: u.k },
-        create: { k: u.k, v: u.v, updatedAt: new Date() },
-        update: { v: u.v, updatedAt: new Date() },
-      });
+    // BITTA multi-row upsert — Workers bepul tarifda 50 subrequest chegarasi
+    // bor (har Prisma so'rovi = TiDB HTTP subrequest), shuning uchun barcha
+    // kalitlar bitta SQL'da yoziladi.
+    if (updates.length > 0) {
+      const rows = updates.map((u) => Prisma.sql`(${u.k}, ${u.v}, ${new Date()})`);
+      const values = Prisma.join(rows);
+      await prisma.$executeRaw`INSERT INTO app_settings (k, v, updated_at) VALUES ${values} ON DUPLICATE KEY UPDATE v = VALUES(v), updated_at = VALUES(updated_at)`;
     }
     await audit({ action: "sozlama_yangilash", targetType: "settings", details: { keys: updates.map((u) => u.k) }, request });
     return ok({ done: true, count: updates.length });
