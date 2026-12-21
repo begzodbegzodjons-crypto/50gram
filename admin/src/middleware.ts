@@ -5,7 +5,7 @@ import { NextRequest, NextResponse } from "next/server";
  * To'liq JWT tekshiruvi har bir API'da (guardAdmin) bajariladi — middleware
  * edge runtime'da ishlaydi va faqat cookie mavjudligini tekshiradi.
  */
-const PUBLIC_PATHS = ["/login", "/api/auth/login", "/api/auth/2fa", "/api/health"];
+const PUBLIC_PATHS = ["/login", "/api/auth/login", "/api/auth/2fa", "/api/health", "/api/branding", "/logo.png", "/favicon.ico", "/icon.png", "/apple-icon.png"];
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
