@@ -33,6 +33,7 @@ import {
   getPrivacyMap,
   getSettings,
   invalidateMyChatIds,
+  invalidateSettingsCache,
   isContactOf,
 } from "./data";
 import { slugify } from "./format";
@@ -144,6 +145,7 @@ export async function sozlamalarniSaqlashAction(formData: FormData): Promise<voi
     .update(userSettings)
     .set(update)
     .where(eq(userSettings.userId, user.id));
+  invalidateSettingsCache(user.id);
   refresh();
 }
 
@@ -153,6 +155,7 @@ export async function mavzuniAlmashtirishAction(formData: FormData): Promise<voi
   const requested = str(formData, "theme");
   const next = requested || (settings.theme === "dark" ? "light" : "dark");
   await db.update(userSettings).set({ theme: next, updatedAt: new Date() }).where(eq(userSettings.userId, user.id));
+  invalidateSettingsCache(user.id);
   refresh();
 }
 

@@ -201,17 +201,33 @@ const DEFAULT_SETTINGS = (userId: number): UserSettings => ({
   updatedAt: new Date(),
 });
 
+/** Sozlamalar keshi (isolate, 10s) — layout har renderda so'raydi. */
+const settingsCache = new Map<number, { value: UserSettings; exp: number }>();
+
+/** Sozlamalar saqlanganda keshni darhol tozalash. */
+export function invalidateSettingsCache(userId: number): void {
+  settingsCache.delete(userId);
+}
+
 export async function getSettings(userId: number): Promise<UserSettings> {
+  // 10s isolate kesh — layout har renderda sozlamalarni so'raydi (CPU himoyasi)
+  const cached = settingsCache.get(userId);
+  if (cached && cached.exp > Date.now()) return cached.value;
   try {
     const rows = await db.select().from(userSettings).where(eq(userSettings.userId, userId)).limit(1);
-    if (rows[0]) return rows[0];
+    if (rows[0]) {
+      settingsCache.set(userId, { value: rows[0], exp: Date.now() + 10_000 });
+      return rows[0];
+    }
     // INSERT IGNORE ekvivalenti (MySQL): dublikat bo'lsa mavjud qator qoladi
     await db
       .insert(userSettings)
       .values({ userId })
       .onDuplicateKeyUpdate({ set: { userId: sql`user_id` } });
     const created = await db.select().from(userSettings).where(eq(userSettings.userId, userId)).limit(1);
-    return created[0] ?? DEFAULT_SETTINGS(userId);
+    const value = created[0] ?? DEFAULT_SETTINGS(userId);
+    settingsCache.set(userId, { value, exp: Date.now() + 10_000 });
+    return value;
   } catch {
     return DEFAULT_SETTINGS(userId);
   }
@@ -368,7 +384,25 @@ export async function expireStaleCalls(): Promise<void> {
   }
 }
 
+/**
+ * SUHBAT RO'YXATI KESHI (isolate, 4s) — getChatSummaries har SSR sahifa
+ * renderida (layout), har server action javobida va sync yangi xabar
+ * payloadida chaqiriladi. 4s kesh takroriy hisoblashni butunlay yo'q qiladi
+ * (Workers bepul reja CPU limitiga qarshi). Yangililik: yangi xabar
+ * kelganda keyingi sync (~1.5s) ro'yxatni to'liq yangilab beradi.
+ */
+const chatSummaryCache = new Map<number, { data: ChatSummary[]; exp: number }>();
+
 export async function getChatSummaries(userId: number): Promise<ChatSummary[]> {
+  const cached = chatSummaryCache.get(userId);
+  if (cached && cached.exp > Date.now()) return cached.data;
+  const data = await computeChatSummaries(userId);
+  if (chatSummaryCache.size > 200) chatSummaryCache.clear();
+  chatSummaryCache.set(userId, { data, exp: Date.now() + 4_000 });
+  return data;
+}
+
+async function computeChatSummaries(userId: number): Promise<ChatSummary[]> {
   const rows = await db
     .select({ chat: chats, member: chatMembers })
     .from(chatMembers)
