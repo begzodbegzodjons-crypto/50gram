@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { and, eq, ne } from "drizzle-orm";
 import { sql } from "drizzle-orm";
-import { db } from "@/db";
+import { db, pool } from "@/db";
 import { chatMembers, chats, contacts, users } from "@/db/schema";
 import { insertReturningId } from "@/db/tidb";
 import { getSessionUser } from "@/lib/auth";
@@ -72,6 +72,44 @@ export async function GET(request: Request) {
       .values({ userId: user.id, contactId: peerId })
       .onDuplicateKeyUpdate({ set: { contactId: sql`contact_id` } });
     return NextResponse.json({ ok: true, qadam, ms: Date.now() - t0 });
+  }
+
+  // $returningId'SIZ: oddiy INSERT, id'ni alohida SELECT bilan
+  if (qadam === "insertchat2") {
+    await db.insert(chats).values({
+      kind: "dm",
+      title: "Debug2",
+      emoji: "🙂",
+      avatarColor: "#3b9bff",
+      ownerId: user.id,
+      description: "",
+    });
+    const rows = await db
+      .select({ id: chats.id })
+      .from(chats)
+      .where(and(eq(chats.ownerId, user.id), eq(chats.title, "Debug2")))
+      .limit(1);
+    return NextResponse.json({ ok: true, qadam, ms: Date.now() - t0, chatId: rows[0]?.id ?? 0 });
+  }
+
+  // XOM SQL INSERT (drizzle'siz) — driver darajasini tekshirish
+  if (qadam === "insertchat3") {
+    const r1 = (await pool.execute(
+      "insert into chats (kind, title, emoji, avatar_color, owner_id, description, is_live, verified, archived) values ('dm', 'Debug3', '🙂', '#3b9bff', ?, '', 0, 0, 0)",
+      [user.id],
+    )) as unknown as Record<string, unknown>;
+    const r2 = (await pool.execute("select last_insert_id() as id")) as unknown as Array<{ id: number }>;
+    return NextResponse.json({ ok: true, qadam, ms: Date.now() - t0, chatId: Number(r2?.[0]?.id ?? 0), r1keys: Object.keys(r1 ?? {}) });
+  }
+
+  // XOM SQL INSERT + last_insert_id BITTA so'rovda (multi-statement tekshiruvi)
+  if (qadam === "insertchat4") {
+    const r1 = (await pool.execute(
+      "insert into chats (kind, title, emoji, avatar_color, owner_id, description, is_live, verified, archived) values ('dm', 'Debug4', '🙂', '#3b9bff', ?, '', 0, 0, 0); select last_insert_id() as id",
+      [user.id],
+    )) as unknown as Array<Record<string, unknown>>;
+    const last = Array.isArray(r1) ? r1[r1.length - 1] : null;
+    return NextResponse.json({ ok: true, qadam, ms: Date.now() - t0, result: last ?? null });
   }
 
   return NextResponse.json({ xato: "qadam noma'lum" }, { status: 400 });
