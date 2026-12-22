@@ -424,7 +424,7 @@ export async function qongiroqBoshlashAction(formData: FormData): Promise<void> 
     { callId, userId: user.id, status: "qoshildi", joinedAt: new Date() },
     ...peers.slice(0, 8).map((peer) => ({ callId, userId: peer.userId, status: "taklif" })),
   ]);
-  refresh();
+  // redirect yangi sahifani FRESH render qiladi — refresh() ortiqcha CPU (1102 xavfi)
   redirect(`/qongiroq/${callId}`);
 }
 
@@ -450,7 +450,6 @@ export async function kelmoqdaQabulAction(formData: FormData): Promise<void> {
     .values({ callId, userId: user.id, status: "qoshildi", joinedAt: new Date() })
     .onDuplicateKeyUpdate({ set: { status: "qoshildi", joinedAt: new Date() } });
   await db.update(calls).set({ status: "davom", answeredAt: new Date() }).where(eq(calls.id, callId));
-  refresh();
   redirect(`/qongiroq/${callId}`);
 }
 
@@ -507,7 +506,6 @@ export async function qongiroqniTugatishAction(formData: FormData): Promise<void
     kind: "tizim",
     body: `${call.kind === "video" ? "Video" : "Ovozli"} qo'ng'iroq yakunlandi · ${Math.floor(duration / 60)} daq ${duration % 60} son`,
   });
-  refresh();
   redirect(`/suhbatlar/${call.chatId}`);
 }
 
