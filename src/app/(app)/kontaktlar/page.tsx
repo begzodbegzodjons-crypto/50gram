@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, BadgeCheck, MessageSquarePlus, Phone, Plus, Search, UserPlus, Users, Video } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Phone, Plus, Search, UserPlus, Users, Video } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { getContactsForUser, getDiscoverUsers } from "@/lib/data";
 import { Avatar } from "@/components/Avatar";
+import { YozishTugmasi } from "@/components/YozishTugmasi";
 import {
   barchaKontaktlarniQoshishAction,
   kontaktQoshishAction,
   qongiroqBoshlashAction,
-  yangiSuhbatAction,
 } from "@/lib/actions";
 
 export const dynamic = "force-dynamic";
@@ -83,10 +83,7 @@ export default async function ContactsPage({
                     </div>
                   </div>
                   <div className="flex items-center gap-1">
-                    <form action={yangiSuhbatAction}>
-                      <input type="hidden" name="peerId" value={contact.userId} />
-                      <button type="submit" className="icon-btn" title="Xabar yozish" aria-label="Xabar yozish"><MessageSquarePlus size={17} /></button>
-                    </form>
+                    <YozishTugmasi peerId={contact.userId} className="icon-btn" style={{ width: 34, height: 34 }} />
                     <form action={qongiroqBoshlashAction}>
                       <input type="hidden" name="peerId" value={contact.userId} />
                       <input type="hidden" name="kind" value="ovoz" />
@@ -127,10 +124,7 @@ export default async function ContactsPage({
                     <UserPlus size={13} /> Qo&apos;shish
                   </button>
                 </form>
-                <form action={yangiSuhbatAction}>
-                  <input type="hidden" name="peerId" value={person.userId} />
-                  <button type="submit" className="icon-btn" style={{ width: 30, height: 30 }} aria-label="Yozish"><MessageSquarePlus size={16} /></button>
-                </form>
+                <YozishTugmasi peerId={person.userId} className="icon-btn" style={{ width: 30, height: 30 }} />
               </div>
             ))}
           </div>

@@ -76,6 +76,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
         }
 
         try {
+          const startedAt = Date.now();
           const response = await fetch(`/api/sync?${params.toString()}`, {
             cache: "no-store",
             signal: controller.signal,
@@ -151,6 +152,20 @@ export function SyncProvider({ children }: { children: ReactNode }) {
           }
           if (json.live && rtc) {
             g50Emit("g50:livestatus", { streamId: rtc.id, status: json.live.status });
+          }
+
+          // BO'RONGA QARSHI DÄMPFER: juda tez kelgan BO'SH javobdan keyin darhol
+          // qayta so'ramaymiz (server'da vaqtincha tez bo'sh javob qaytsa ham
+          // klient kuniga ~7k so'rovda qoladi — bepul reja limitlari buzilmaydi).
+          const hasPayload =
+            (json.messages && json.messages.length > 0) ||
+            !!json.chats ||
+            !!json.call ||
+            (json.signals && json.signals.length > 0) ||
+            !!json.room ||
+            !!json.live;
+          if (!hasPayload && Date.now() - startedAt < 800) {
+            await wait(1_500);
           }
         } catch {
           controllerRef.current = null;

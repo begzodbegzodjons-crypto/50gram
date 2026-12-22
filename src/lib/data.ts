@@ -1384,14 +1384,14 @@ export async function getOrCreateSavedChat(userId: number): Promise<number> {
 }
 
 export async function getOrCreateDirectChat(userId: number, peerId: number): Promise<number | null> {
-  const mine = await db.select({ chatId: chatMembers.chatId }).from(chatMembers).where(eq(chatMembers.userId, userId));
-  const myChatIds = mine.map((row) => row.chatId);
-  if (myChatIds.length > 0) {
+  // A'zoliklar keshdan (15s) — DM yaratish har qidiruv "Yozish" bosilganda ishlaydi
+  const mineIds = await myChatIds(userId);
+  if (mineIds.length > 0) {
     const existing = await db
       .select({ id: chats.id })
       .from(chats)
       .innerJoin(chatMembers, eq(chatMembers.chatId, chats.id))
-      .where(and(eq(chats.kind, "dm"), inArray(chats.id, myChatIds), eq(chatMembers.userId, peerId)))
+      .where(and(eq(chats.kind, "dm"), inArray(chats.id, mineIds), eq(chatMembers.userId, peerId)))
       .limit(1);
     if (existing[0]) return existing[0].id;
   }

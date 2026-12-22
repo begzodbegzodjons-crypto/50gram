@@ -192,14 +192,25 @@ export async function GET(request: Request) {
   // Onlayn holat: keshlangan yangilash (30s da bir marta DB'ga yoziladi)
   touchLastSeenThrottled(user.id);
 
-  if (chatIds.length === 0) {
-    return NextResponse.json(heartbeat, { headers: noStore });
-  }
-
   // Subrequest byudjeti: har invocation ~20-24 so'rov — xavfsiz chegarada.
   // Klient javob olish bilanoq darhol qayta so'raydi — push-effekt saqlanadi.
   const deadline = started + 10_500;
   const step = 1_500;
+
+  if (chatIds.length === 0) {
+    // MUHIM (so'rov bo'roniga qarshi): suhbatsiz foydalanuvchi uchun bo'sh
+    // heartbeatni DARHOL qaytarmaymiz — klient javob bilanoq darhol qayta
+    // so'raydi va bepul rejadagi CPU limiti tugaydi (1102 → barcha so'rovlar
+    // 503 bo'ladi). Shuning uchun deadline'gacha kichik uyqu bilan kutamiz:
+    // uzun-poll bir xil tezlikda ishlaydi, foydalanuvchi kuniga ~7k so'rovda qoladi.
+    while (Date.now() < deadline) {
+      const remaining = deadline - Date.now();
+      if (remaining <= 0) break;
+      await new Promise((resolve) => setTimeout(resolve, Math.min(step, remaining)));
+    }
+    return NextResponse.json(heartbeat, { headers: noStore });
+  }
+
   let iter = 0;
 
   while (Date.now() < deadline) {

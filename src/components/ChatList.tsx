@@ -25,7 +25,8 @@ import {
 import { Avatar } from "./Avatar";
 import { FOLDERS, getAccent } from "@/lib/constants";
 import { fmtChatTime, fmtTime, messagePreview } from "@/lib/format";
-import { chatgaQoshilishAction, chiqishAction, kontaktQoshishAction, qongiroqBoshlashAction, yangiSuhbatAction } from "@/lib/actions";
+import { chatgaQoshilishAction, chiqishAction, kontaktQoshishAction, qongiroqBoshlashAction } from "@/lib/actions";
+import { YozishTugmasi } from "./YozishTugmasi";
 import type { ChatSummary } from "@/lib/data";
 
 type SearchResults = {
@@ -460,12 +461,7 @@ function SearchPanel({
                 </div>
                 <div className="chat-preview">@{person.username}</div>
               </div>
-              <form action={yangiSuhbatAction}>
-                <input type="hidden" name="peerId" value={person.id} />
-                <button type="submit" className="btn btn-soft shrink-0" style={{ height: 28, fontSize: 11, padding: "0 10px" }}>
-                  Yozish
-                </button>
-              </form>
+              <YozishTugmasi peerId={person.id} className="btn btn-soft shrink-0" style={{ height: 28, fontSize: 11, padding: "0 10px" }} />
               <form action={qongiroqBoshlashAction}>
                 <input type="hidden" name="peerId" value={person.id} />
                 <input type="hidden" name="kind" value="video" />
