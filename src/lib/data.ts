@@ -306,8 +306,18 @@ export async function visibleLastSeen(
  * holat → "o_tkazildi", takliflar → "chiqdi", suhbatga tizim xabari tushadi.
  * XOM SQL + AWAIT qilib chaqiriladi — Workers'da kutilmagan promislar javob
  * bilan bekor qilinadi, shuning uchun await SHART (Telegram mantiqi).
+ *
+ * TEZLIK HIMoyasi: bu tozalash HAR sync so'rovida DB'ga yurmasligi kerak —
+ * isolate xotirasida 12s da bir marta bajariladi (qo'ng'iroq 60s muddati
+ * bilan solishtirganda ≤12s kechikish sezilmaydi, CPU/DB yuklamasi keskin tushadi).
  */
+const STALE_SWEEP_INTERVAL_MS = 12_000;
+let lastStaleSweepAt = 0;
+
 export async function expireStaleCalls(): Promise<void> {
+  const now = Date.now();
+  if (now - lastStaleSweepAt < STALE_SWEEP_INTERVAL_MS) return;
+  lastStaleSweepAt = now;
   try {
     const stale = (await pool.execute(
       `select c.id, c.chat_id, c.kind from calls c

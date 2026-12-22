@@ -37,6 +37,25 @@ type IncomingCallInfo = {
   initiatorColor: string;
 };
 
+/**
+ * LASTSEEN YANGILASH KESHI (isolate, 30s): har sync so'rovida UPDATE yurilmaydi.
+ * Onlayn chegarasi 90s — 30s da bir yangilash "onlayn" holatni uzluksiz saqlaydi,
+ * DB yozuvlari ~3 baravar kamayadi (bepul reja limitlaridan himoya).
+ */
+const lastSeenTouchMap = new Map<number, number>();
+
+function touchLastSeenThrottled(userId: number): void {
+  const now = Date.now();
+  const last = lastSeenTouchMap.get(userId) ?? 0;
+  if (now - last < 30_000) return;
+  if (lastSeenTouchMap.size > 500) {
+    const oldest = lastSeenTouchMap.keys().next();
+    if (!oldest.done) lastSeenTouchMap.delete(oldest.value);
+  }
+  lastSeenTouchMap.set(userId, now);
+  void touchLastSeen(userId).catch(() => undefined);
+}
+
 async function incomingCallFor(userId: number): Promise<IncomingCallInfo | null> {
   const rows = await db
     .select({
@@ -173,12 +192,12 @@ export async function GET(request: Request) {
     live: null,
   };
 
+  // Onlayn holat: keshlangan yangilash (30s da bir marta DB'ga yoziladi)
+  touchLastSeenThrottled(user.id);
+
   if (chatIds.length === 0) {
     return NextResponse.json(heartbeat, { headers: noStore });
   }
-
-  void touchLastSeen(user.id).catch(() => undefined);
-  let lastTouch = Date.now();
 
   // Subrequest byudjeti: har invocation ~20-24 so'rov — xavfsiz chegarada.
   // Klient javob olish bilanoq darhol qayta so'raydi — push-effekt saqlanadi.
@@ -304,11 +323,8 @@ export async function GET(request: Request) {
       }
     }
 
-    // Onlayn holatni davriy yangilash (har ~8s)
-    if (Date.now() - lastTouch > 8_000) {
-      lastTouch = Date.now();
-      void touchLastSeen(user.id).catch(() => undefined);
-    }
+    // Onlayn holatni davriy yangilash (keshlangan — 30s da bir marta DB'ga yozadi)
+    touchLastSeenThrottled(user.id);
 
     const remaining = deadline - Date.now();
     if (remaining <= 0) break;

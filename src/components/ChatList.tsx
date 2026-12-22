@@ -77,8 +77,10 @@ export function ChatList({
 }) {
   const [tab, setTab] = useState("hammasi");
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<SearchResults | null>(null);
+  const [results, setResults] = useState<{ q: string; data: SearchResults } | null>(null);
   const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [retryTick, setRetryTick] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
 
@@ -88,32 +90,52 @@ export function ChatList({
     const timer = setTimeout(async () => {
       if (trimmed.length < 1) {
         setResults(null);
+        setFailed(false);
         setLoading(false);
         return;
       }
       setLoading(true);
+      setFailed(false);
       try {
-        // MANTIQ: Workers ba'zan CPU-limit (1102) tufayli vaqtinchalik 503 beradi —
-        // bitta xato qidiruv natijasini "topilmadi" qilib qo'ymasligi uchun
-        // 502/503/504 holatlarda 2 marta qayta so'raladi.
+        // MANTIQ: server vaqtincha band bo'lsa (503) bu "topilmadi" DEGISI —
+        // eksponensial kutish bilan 5 marta qayta so'raladi (0.4s → 0.8s → 1.6s → 3s).
+        // 5 urinish ham muvaffaqiyatsiz bo'lsa foydalanuvchi "Xatolik + Qayta urinish"
+        // ko'radi — natijalar hech qachon noto'g'ri "topilmadi" bilan almashtirilmaydi.
         let response: Response | null = null;
-        for (let attempt = 0; attempt < 3; attempt += 1) {
-          if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 350 * attempt));
-          response = await fetch(`/api/qidiruv?q=${encodeURIComponent(trimmed)}`, { signal: controller.signal });
-          if (response.ok || ![502, 503, 504].includes(response.status)) break;
+        let ok = false;
+        for (let attempt = 0; attempt < 5; attempt += 1) {
+          if (controller.signal.aborted) return;
+          if (attempt > 0) {
+            await new Promise((resolve) => setTimeout(resolve, Math.min(400 * 2 ** (attempt - 1), 3_000)));
+            if (controller.signal.aborted) return;
+          }
+          try {
+            response = await fetch(`/api/qidiruv?q=${encodeURIComponent(trimmed)}`, { signal: controller.signal });
+            ok = response.ok;
+          } catch {
+            if (controller.signal.aborted) return;
+            ok = false;
+          }
+          if (ok) break;
         }
-        if (response?.ok) setResults((await response.json()) as SearchResults);
-      } catch {
-        /* bekor qilingan */
+        if (controller.signal.aborted) return;
+        if (ok && response) {
+          const data = (await response.json()) as SearchResults;
+          setResults({ q: trimmed, data });
+          setFailed(false);
+        } else {
+          // Xato holati: eski natija qoladi, "topilmadi" ko'rsatilmaydi
+          setFailed(true);
+        }
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     }, 280);
     return () => {
       controller.abort();
       clearTimeout(timer);
     };
-  }, [query]);
+  }, [query, retryTick]);
 
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
@@ -145,6 +167,8 @@ export function ChatList({
       (chat) => chat.title.toLowerCase().includes(term) || chat.preview.toLowerCase().includes(term),
     );
   }, [chats, query]);
+
+  const activeResults = results && results.q === query.trim() ? results.data : null;
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -252,7 +276,9 @@ export function ChatList({
           <SearchPanel
             query={query}
             loading={loading}
-            results={results}
+            results={activeResults}
+            failed={failed}
+            onRetry={() => setRetryTick((tick) => tick + 1)}
             localMatches={localMatches}
             activeChatId={activeChatId}
           />
@@ -352,12 +378,16 @@ function SearchPanel({
   query,
   loading,
   results,
+  failed,
+  onRetry,
   localMatches,
   activeChatId,
 }: {
   query: string;
   loading: boolean;
   results: SearchResults | null;
+  failed: boolean;
+  onRetry: () => void;
   localMatches: ChatSummary[];
   activeChatId: number | null;
 }) {
@@ -482,7 +512,22 @@ function SearchPanel({
         </>
       ) : null}
 
-      {!loading && !hasResults ? (
+      {!loading && failed ? (
+        <div className="flex flex-col items-center gap-2.5 px-6 py-8 text-center">
+          <span className="grid h-12 w-12 place-items-center rounded-2xl" style={{ background: "var(--panel-2)" }}>
+            <Search size={20} style={{ color: "var(--muted)" }} />
+          </span>
+          <p className="font-semibold" style={{ fontSize: 13.5 }}>Qidiruv hozir javob bermadi</p>
+          <p className="muted" style={{ fontSize: 12, lineHeight: 1.6 }}>
+            Tizim vaqtincha band — iltimos, qayta urinib ko&apos;ring yoki birozdan so&apos;ng qayta kiring.
+          </p>
+          <button type="button" className="btn btn-primary" style={{ height: 34 }} onClick={onRetry}>
+            Qayta urinish
+          </button>
+        </div>
+      ) : null}
+
+      {!loading && !failed && !hasResults ? (
         <p className="muted px-2 py-4" style={{ fontSize: 12 }}>
           «{query}» bo&apos;yicha hech narsa topilmadi.
         </p>
