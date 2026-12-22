@@ -132,5 +132,45 @@ export async function GET(request: Request) {
     });
   }
 
+  // fullResults: true — drayver meta ma'lumotlari (lastInsertId?) tekshiruvi
+  if (qadam === "insertchat6") {
+    const qb = db.insert(chats).values({
+      kind: "dm",
+      title: "Debug6",
+      emoji: "🙂",
+      avatarColor: "#3b9bff",
+      ownerId: user.id,
+      description: "",
+    });
+    const built = qb.toSQL();
+    const result = (await pool.execute(built.sql, built.params, { fullResults: true })) as unknown as Record<string, unknown>;
+    return NextResponse.json({
+      ok: true,
+      qadam,
+      ms: Date.now() - t0,
+      keys: Object.keys(result ?? {}),
+      lastInsertId: (result as { lastInsertId?: unknown })?.lastInsertId ?? null,
+      rowsAffected: (result as { rowsAffected?: unknown })?.rowsAffected ?? null,
+    });
+  }
+
+  // TRANZAKSIYA: begin + insert + LAST_INSERT_ID + commit (sessiya bir xil bo'lsa ishonchli)
+  if (qadam === "insertchat7") {
+    const qb = db.insert(chats).values({
+      kind: "dm",
+      title: "Debug7",
+      emoji: "🙂",
+      avatarColor: "#3b9bff",
+      ownerId: user.id,
+      description: "",
+    });
+    const built = qb.toSQL();
+    const tx = await pool.begin();
+    await tx.execute(built.sql, built.params);
+    const rows = (await tx.execute("select last_insert_id() as id")) as unknown as Array<{ id: number }>;
+    await tx.commit();
+    return NextResponse.json({ ok: true, qadam, ms: Date.now() - t0, chatId: Number(rows?.[0]?.id ?? 0) });
+  }
+
   return NextResponse.json({ xato: "qadam noma'lum" }, { status: 400 });
 }
