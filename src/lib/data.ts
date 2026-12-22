@@ -220,6 +220,30 @@ export async function getSettings(userId: number): Promise<UserSettings> {
 // Sync har ~8 sekundda lastSeen yangilaydi — 90s oyna aniq "online" holat beradi
 const isOnline = (lastSeen: Date | null) => !!lastSeen && Date.now() - new Date(lastSeen).getTime() < 90_000;
 
+/**
+ * A'ZOLIKLAR KESHI (isolate, 15s) — eng ko'p takrorlanadigan so'rov:
+ * sync uzun-poll (har ~11s har foydalanuvchi) va qidiruv har marta
+ * chat_members jadvalini yuradi. 15s kesh bu so'rovni sezilarli kamaytiradi.
+ * Yangi suhbat ochilganda server action sahifani yangilaydi — 15s kechikish
+ * faqat polling ko'rinishiga ta'sir qiladi, funksionallik buzilmaydi.
+ */
+const membershipCache = new Map<number, { ids: number[]; exp: number }>();
+
+export async function myChatIds(userId: number): Promise<number[]> {
+  const cached = membershipCache.get(userId);
+  if (cached && cached.exp > Date.now()) return cached.ids;
+  const rows = await db.select({ chatId: chatMembers.chatId }).from(chatMembers).where(eq(chatMembers.userId, userId));
+  const ids = rows.map((row) => row.chatId);
+  if (membershipCache.size > 500) membershipCache.clear();
+  membershipCache.set(userId, { ids, exp: Date.now() + 15_000 });
+  return ids;
+}
+
+/** Yangi a'zolik qo'shilganda/chiquvda keshni DARHOL tozalash (polling kutmasin). */
+export function invalidateMyChatIds(userId: number): void {
+  membershipCache.delete(userId);
+}
+
 /* ---------- Maxfiylik sozlamalari (Telegram mantiqi) ---------- */
 
 export type PeerPrivacy = {
@@ -815,8 +839,7 @@ export async function markChatRead(chatId: number, userId: number): Promise<void
 }
 
 export async function getCallsForUser(userId: number): Promise<CallSummary[]> {
-  const memberships = await db.select({ chatId: chatMembers.chatId }).from(chatMembers).where(eq(chatMembers.userId, userId));
-  const chatIds = memberships.map((row) => row.chatId);
+  const chatIds = await myChatIds(userId);
   if (chatIds.length === 0) return [];
   const rows = await db
     .select({ call: calls, chat: chats, initiator: users })
@@ -1119,8 +1142,8 @@ export async function searchEverything(userId: number, query: string) {
     };
   }
 
-  const memberships = await db.select({ chatId: chatMembers.chatId }).from(chatMembers).where(eq(chatMembers.userId, userId));
-  const chatIds = memberships.map((row) => row.chatId);
+  // A'zoliklar keshdan (15s isolate keshi) — har qidiruvda DB yurilmaydi (CPU himoyasi)
+  const chatIds = await myChatIds(userId);
 
   // MANTIQ (Telegram): global qidiruv HAR DOIM ishlaydi — hatto foydalanuvchida
   // hali bitta suhbat bo'lmasa ham (yangi ro'yxatdan o'tganlar darhol do'stlarini topadi).
@@ -1145,7 +1168,7 @@ export async function searchEverything(userId: number, query: string) {
           .select(chatTitleSel)
           .from(chats)
           .where(and(inArray(chats.id, chatIds), like(sql`lower(${chats.title})`, termL)))
-          .limit(12)
+          .limit(8)
       : Promise.resolve(emptyChats),
     // DM suhbatlar qarshi tomonning JORIY ismi bo'yicha (ismni o'zgartirsa ham topiladi)
     hasChats
@@ -1155,7 +1178,7 @@ export async function searchEverything(userId: number, query: string) {
           .innerJoin(chatMembers, and(eq(chatMembers.chatId, chats.id), ne(chatMembers.userId, userId)))
           .innerJoin(users, eq(users.id, chatMembers.userId))
           .where(and(inArray(chats.id, chatIds), eq(chats.kind, "dm"), like(sql`lower(${users.name})`, termL)))
-          .limit(12)
+          .limit(8)
       : Promise.resolve(emptyChats),
     // Mening suhbatlarim ichidan xabar matni bo'yicha
     hasChats
@@ -1174,7 +1197,7 @@ export async function searchEverything(userId: number, query: string) {
             ),
           )
           .orderBy(desc(messages.createdAt))
-          .limit(20)
+          .limit(12)
       : Promise.resolve(emptyMessages),
     // Foydalanuvchilar (ism, login yoki telefon bo'yicha) — bir-birini topish uchun
     db
@@ -1353,6 +1376,8 @@ export async function getOrCreateDirectChat(userId: number, peerId: number): Pro
     { chatId, userId, role: "egasi" },
     { chatId, userId: peerId, role: "azo" },
   ]);
+  invalidateMyChatIds(userId);
+  invalidateMyChatIds(peerId);
   return chatId;
 }
 

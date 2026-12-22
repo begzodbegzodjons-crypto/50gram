@@ -32,6 +32,7 @@ import {
   getOrCreateSavedChat,
   getPrivacyMap,
   getSettings,
+  invalidateMyChatIds,
   isContactOf,
 } from "./data";
 import { slugify } from "./format";
@@ -207,6 +208,8 @@ export async function guruhYaratishAction(formData: FormData): Promise<void> {
     { chatId, userId: user.id, role: "egasi", lastReadAt: new Date() },
     ...uniqueMembers.map((id) => ({ chatId, userId: id, role: "azo", lastReadAt: new Date() })),
   ]);
+  invalidateMyChatIds(user.id);
+  for (const id of uniqueMembers) invalidateMyChatIds(id);
   await db
     .insert(messages)
     .values({ chatId, senderId: null, kind: "tizim", body: `${user.name} guruhni yaratdi`, createdAt: new Date() });
@@ -229,6 +232,7 @@ export async function kanalYaratishAction(formData: FormData): Promise<void> {
     ownerId: user.id,
   });
   await db.insert(chatMembers).values({ chatId, userId: user.id, role: "egasi", lastReadAt: new Date() });
+  invalidateMyChatIds(user.id);
   await db
     .insert(messages)
     .values({ chatId, senderId: null, kind: "tizim", body: `${user.name} kanalni yaratdi`, createdAt: new Date() });
@@ -337,6 +341,7 @@ export async function azolarQoshishAction(formData: FormData): Promise<void> {
       .insert(chatMembers)
       .values({ chatId, userId: id, role: "azo", lastReadAt: new Date() })
       .onDuplicateKeyUpdate({ set: { chatId: sql`chat_id` } });
+    invalidateMyChatIds(id);
   }
   const chatRows = await db.select({ title: chats.title }).from(chats).where(eq(chats.id, chatId)).limit(1);
   await db.insert(messages).values({
@@ -353,6 +358,7 @@ export async function chatdanChiqishAction(formData: FormData): Promise<void> {
   const chatId = num(formData, "chatId");
   if (!chatId) return;
   await db.delete(chatMembers).where(and(eq(chatMembers.chatId, chatId), eq(chatMembers.userId, user.id)));
+  invalidateMyChatIds(user.id);
   refresh();
   redirect("/suhbatlar");
 }
@@ -365,6 +371,7 @@ export async function chatgaQoshilishAction(formData: FormData): Promise<void> {
     .insert(chatMembers)
     .values({ chatId, userId: user.id, role: "azo", lastReadAt: new Date() })
     .onDuplicateKeyUpdate({ set: { chatId: sql`chat_id` } });
+  invalidateMyChatIds(user.id);
   refresh();
   redirect(`/suhbatlar/${chatId}`);
 }
@@ -670,6 +677,7 @@ export async function guruhniTarkEtishAction(formData: FormData): Promise<void> 
     await db.delete(chats).where(eq(chats.id, chatId));
   } else {
     await db.delete(chatMembers).where(and(eq(chatMembers.chatId, chatId), eq(chatMembers.userId, user.id)));
+    invalidateMyChatIds(user.id);
   }
   refresh();
   redirect("/suhbatlar");
