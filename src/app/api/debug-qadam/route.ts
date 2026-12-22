@@ -92,24 +92,44 @@ export async function GET(request: Request) {
     return NextResponse.json({ ok: true, qadam, ms: Date.now() - t0, chatId: rows[0]?.id ?? 0 });
   }
 
-  // XOM SQL INSERT (drizzle'siz) — driver darajasini tekshirish
+  // XOM SQL INSERT (drizzle'siz) — drayver natijasi to'liq ko'rsatiladi
   if (qadam === "insertchat3") {
     const r1 = (await pool.execute(
-      "insert into chats (kind, title, emoji, avatar_color, owner_id, description, is_live, verified, archived) values ('dm', 'Debug3', '🙂', '#3b9bff', ?, '', 0, 0, 0)",
+      "insert into chats (kind, title, description, emoji, avatar_color, owner_id) values ('dm', 'Debug3', '', '🙂', '#3b9bff', ?)",
       [user.id],
     )) as unknown as Record<string, unknown>;
-    const r2 = (await pool.execute("select last_insert_id() as id")) as unknown as Array<{ id: number }>;
-    return NextResponse.json({ ok: true, qadam, ms: Date.now() - t0, chatId: Number(r2?.[0]?.id ?? 0), r1keys: Object.keys(r1 ?? {}) });
+    return NextResponse.json({ ok: true, qadam, ms: Date.now() - t0, resultKeys: Object.keys(r1 ?? {}), result: JSON.parse(JSON.stringify(r1 ?? {})) });
   }
 
   // XOM SQL INSERT + last_insert_id BITTA so'rovda (multi-statement tekshiruvi)
   if (qadam === "insertchat4") {
     const r1 = (await pool.execute(
-      "insert into chats (kind, title, emoji, avatar_color, owner_id, description, is_live, verified, archived) values ('dm', 'Debug4', '🙂', '#3b9bff', ?, '', 0, 0, 0); select last_insert_id() as id",
+      "insert into chats (kind, title, description, emoji, avatar_color, owner_id) values ('dm', 'Debug4', '', '🙂', '#3b9bff', ?)",
       [user.id],
     )) as unknown as Array<Record<string, unknown>>;
-    const last = Array.isArray(r1) ? r1[r1.length - 1] : null;
-    return NextResponse.json({ ok: true, qadam, ms: Date.now() - t0, result: last ?? null });
+    return NextResponse.json({ ok: true, qadam, ms: Date.now() - t0, isArray: Array.isArray(r1) });
+  }
+
+  // DRAIZZLE toSQL() + pool.execute — yakuniy yechim kandidati
+  if (qadam === "insertchat5") {
+    const qb = db.insert(chats).values({
+      kind: "dm",
+      title: "Debug5",
+      emoji: "🙂",
+      avatarColor: "#3b9bff",
+      ownerId: user.id,
+      description: "",
+    });
+    const built = qb.toSQL();
+    const result = (await pool.execute(built.sql, built.params)) as unknown as Record<string, unknown>;
+    return NextResponse.json({
+      ok: true,
+      qadam,
+      ms: Date.now() - t0,
+      keys: Object.keys(result ?? {}),
+      lastInsertId: (result as { lastInsertId?: unknown })?.lastInsertId ?? null,
+      rowsAffected: (result as { rowsAffected?: unknown })?.rowsAffected ?? null,
+    });
   }
 
   return NextResponse.json({ xato: "qadam noma'lum" }, { status: 400 });
