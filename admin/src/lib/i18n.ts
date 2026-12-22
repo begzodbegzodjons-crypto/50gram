@@ -208,7 +208,7 @@ const uz: Dict = {
   ip_coords: "Koordinata",
   ip_device: "Qurilma",
   ip_user: "Foydalanuvchi",
-  ip_auto_note: "IP Cloudflare CF-Connecting-IP sarlavhasidan olinadi — soxtalashtirib bo'lmaydi. Foydalanuvchi boshqa davlatdan kirsа, yangi davlat tarixga avtomatik yoziladi.",
+  ip_auto_note: "IP server tomonidan so'rov sarlavhasidan aniqlanadi — soxtalashtirib bo'lmaydi. Foydalanuvchi boshqa davlatdan kirsа, yangi davlat tarixga avtomatik yoziladi.",
 
   // guruh/kanallar
   chats_title: "Guruh va kanallar",
@@ -718,7 +718,7 @@ const ru: Dict = {
   ip_coords: "Координаты",
   ip_device: "Устройство",
   ip_user: "Пользователь",
-  ip_auto_note: "IP берётся из заголовка Cloudflare CF-Connecting-IP — подделать нельзя. При смене страны новая страна автоматически пишется в историю.",
+  ip_auto_note: "IP определяется сервером из заголовков запроса — подделать нельзя. При смене страны новая страна автоматически пишется в историю.",
 
   chats_title: "Группы и каналы",
   chats_kind_guruh: "Группа",
@@ -1217,7 +1217,7 @@ const en: Dict = {
   ip_coords: "Coordinates",
   ip_device: "Device",
   ip_user: "User",
-  ip_auto_note: "IP comes from Cloudflare CF-Connecting-IP header — cannot be spoofed. When a user changes country, the new country is saved to history automatically.",
+  ip_auto_note: "The IP is determined by the server from request headers — cannot be spoofed. When a user changes country, the new country is saved to history automatically.",
 
   chats_title: "Groups & channels",
   chats_kind_guruh: "Group",

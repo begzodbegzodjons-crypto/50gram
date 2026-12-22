@@ -25,7 +25,7 @@ export function useSync(): SyncContextValue {
 const MAX_BACKOFF = 8_000;
 
 /**
- * UZUN-POLL SYNC KLIENTI — Cloudflare bepul reja uchun "jonli" kanal.
+ * UZUN-POLL SYNC KLIENTI — ilovaning "jonli" kanali.
  * Bir vaqtda BITTA /api/sync uzun-poll ulanishi: yangi xabar, suhbat ro'yxati,
  * kelayotgan qo'ng'iroq, WebRTC signalari — barchasi bitta oqimdan.
  * Javob kelganda darhol navbatdagi so'rov yuboriladi (push-like tezlik).

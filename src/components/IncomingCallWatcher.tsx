@@ -22,7 +22,7 @@ type IncomingCall = {
 /**
  * Kelayotgan qo'ng'iroq bildirishnomasi.
  * Yangilanishlar /api/sync uzun-poll oqimidan "g50:call" hodisasi orqali keladi —
- * interval polling o'rniga push-style tezlik (Cloudflare bepul reja: DO yo'q).
+ * interval polling o'rniga push-style tezlik.
  * Sync ishlamasa (offline) — 5s orqali ehtiyot poll qilinadi.
  */
 export function IncomingCallWatcher() {

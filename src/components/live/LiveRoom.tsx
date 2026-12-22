@@ -48,7 +48,7 @@ type Person = { userId: number; name: string; emoji: string; avatarColor: string
 /**
  * Jonli efir — WebRTC (host → tomoshabinlar, P2P mesh).
  *
- * Tezlik (Cloudflare bepul reja uchun moslashtirilgan):
+ * Tezlik:
  *  • Signalizatsiya /api/sync uzun-poll orqali — hello/offer/answer ~1s ichida.
  *  • Tomoshabin "hello" tez-ketma-ket yuboradi (1.5s × 8, keyin 3s) — ulanish bir necha soniyada.
  *  • Bepul TURN relalari — mobil tarmoq/NAT ortida ham efir ulanadi.

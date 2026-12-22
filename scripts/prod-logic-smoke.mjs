@@ -143,7 +143,10 @@ console.log("3) Maxfiylik — sahifalarda tizim ma'lumotlari:");
 console.log("4) API holatlari:");
 {
   const h = await api("/api/health");
-  step(h.json?.ok === true, `health ok (users=${h.json?.users}, dbMs=${h.json?.dbMs})`);
+  step(h.json?.ok === true, `health ok (dbMs=${h.json?.dbMs})`);
+  const healthLower = JSON.stringify(h.json ?? {}).toLowerCase();
+  const leaks = INFRA_WORDS.filter((word) => healthLower.includes(word));
+  step(leaks.length === 0, `health javobida tizim ma'lumotlari yo'q${leaks.length ? ` (${leaks.join(", ")})` : ""}`);
 }
 {
   const call = await api("/api/kelayotgan-qongiroq", { jar: A.jar });

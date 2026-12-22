@@ -1,15 +1,14 @@
 /**
- * WebRTC konfiguratsiya — bepul STUN/TURN serverlari.
- * Cloudflare bepul rejada TURN/Calls yo'q → ochiq (free) TURN relalar ishlatiladi:
+ * WebRTC konfiguratsiya — ochiq (free) STUN/TURN serverlari.
  *   • Open Relay Project (metered.ca) — bepul TURN, UDP 80 + TCP 443 (NAT orqali ham ulanadi)
- *   • Google/Cloudflare STUN — server refleksiyasi
+ *   • Google STUN — server refleksiyasi
  * Bu NAT/simmetrik firewall ortidagi qurilmalarda ham qo'ng'iroq/efir ulanishini ta'minlaydi.
  */
 export const RTC_CONFIG: RTCConfiguration = {
   iceServers: [
     { urls: "stun:stun.l.google.com:19302" },
     { urls: "stun:stun1.l.google.com:19302" },
-    { urls: "stun:stun.cloudflare.com:3478" },
+    { urls: "stun:stun2.l.google.com:19302" },
     {
       urls: [
         "turn:openrelay.metered.ca:80",

@@ -67,7 +67,7 @@ type SyncRoomLike = {
 /**
  * Qo'ng'iroq xonasi — WebRTC video/ovoz (1:1 va guruh mesh).
  *
- * Tezlik va ishonchlilik (Cloudflare bepul reja):
+ * Tezlik va ishonchlilik:
  *  • Signalizatsiya /api/sync uzun-poll orqali — offer/answer/ICE ~1s ichida yetadi
  *    (avvalgi 1.2s interval polling'dan 3-4 baravar tez).
  *  • Bepul TURN relalari (openrelay) — NAT/simmetrik firewall ortida ham ulanadi.

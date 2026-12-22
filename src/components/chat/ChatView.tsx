@@ -121,7 +121,7 @@ export function ChatView({
   const markReadRef = useRef(0);
 
   // REAL-VAQT: /api/sync uzun-poll oqimi — yangi xabarlar ~1s ichida yetadi
-  // (Cloudflare bepul rejada WebSocket/DO yo'q — uzun-poll push effekti beradi)
+  // (uzun-poll push effekti beradi)
   useEffect(() => {
     const off = g50On<MessageView[]>("g50:messages", (incoming) => {
       const fresh = incoming.filter((message) => message.chatId === chat.id);

@@ -64,7 +64,7 @@ export function RegisterForm() {
       });
       const data = (await response.json().catch(() => ({}))) as SorovResponse;
       if (!response.ok || !data.ok || !data.kod || !data.ticket) {
-        // Cloudflare CPU-limit (1102/503) yoki TiDB to'satdan throttling — bitta avtomatik qayta urinish
+        // Server vaqtincha band (503) yoki tarmoq uzilishi — bitta avtomatik qayta urinish
         if (!isRetry && (response.status >= 500 || !response.ok)) {
           await new Promise((resolve) => setTimeout(resolve, 1500));
           return void requestCode(undefined, true);
@@ -106,7 +106,7 @@ export function RegisterForm() {
       });
       const data = (await response.json().catch(() => ({}))) as TasdiqlashResponse;
       if (!response.ok || !data.ok) {
-        // Cloudflare bepul reja CPU-limiti (1102) yoki tarmoq to'satdan uzilsa —
+        // Server vaqtincha band yoki tarmoq to'satdan uzilsa —
         // bitta AVTOMATIK qayta urinish: xato ko'rsatishdan oldin yana so'raymiz.
         if (!isRetry && (response.status >= 500 || response.status === 0 || !response.ok)) {
           await new Promise((resolve) => setTimeout(resolve, 1500));
