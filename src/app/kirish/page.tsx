@@ -1,9 +1,8 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import {
   BadgeCheck,
-  KeyRound,
   Megaphone,
   Radio,
   ShieldCheck,
@@ -12,13 +11,16 @@ import {
   Video,
   Zap,
 } from "lucide-react";
-import { getSessionUser } from "@/lib/auth";
-import { LoginForm } from "@/components/auth/LoginForm";
-import { RegisterForm } from "@/components/auth/RegisterForm";
+import { KirishClient } from "@/components/auth/KirishClient";
 import { LogoMark, Wordmark } from "@/components/Logo";
 import { APP } from "@/lib/constants";
 
-export const dynamic = "force-dynamic";
+/**
+ * STATIK sahifa: har qanday holatda bir xil render bo'ladi (URL parametrlari
+ * KirishClient klientida o'qiladi). Shu tufayli prerender qilinadi va CDN
+ * asset qatlamidan xizmat qiladi — kirish sahifasi hech qachon server CPU
+ * limitiga tekib 503 bermaydi, ochilishi ham zudlik bilan bo'ladi.
+ */
 
 export const metadata: Metadata = {
   title: "Kirish",
@@ -34,17 +36,7 @@ const FEATURES = [
   { icon: ShieldCheck, title: "Xavfsiz sessiya", text: "Imzolangan httpOnly cookie va tasdiqlash kodli kirish." },
 ];
 
-export default async function LoginPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ xato?: string; royxat?: string; login?: string; kod?: string; telefon?: string }>;
-}) {
-  const user = await getSessionUser();
-  if (user) redirect("/suhbatlar");
-  const params = await searchParams;
-  const isRegister = params.royxat === "1";
-  const initialPhone = (params.telefon ?? "").replace(/\D/g, "").slice(0, 15);
-
+export default function LoginPage() {
   return (
     <div className="auth-shell min-h-dvh w-full px-4 py-6 md:px-8 md:py-10">
       <div className="mx-auto grid w-full max-w-6xl items-center gap-8 lg:grid-cols-[1.05fr_0.95fr]">
@@ -96,39 +88,9 @@ export default async function LoginPage({
         </section>
 
         <section className="auth-card rounded-3xl p-5 md:p-6 fade-in">
-          <div className="flex rounded-xl p-1" style={{ background: "var(--panel-2)", border: "1px solid var(--border)" }}>
-            <Link href="/kirish" className={`flex-1 rounded-lg py-2 text-center ${!isRegister ? "font-semibold" : "muted"}`} style={{ fontSize: 13, background: !isRegister ? "var(--panel)" : "transparent", boxShadow: !isRegister ? "var(--shadow)" : "none" }}>
-              Kirish
-            </Link>
-            <Link href="/kirish?royxat=1" className={`flex-1 rounded-lg py-2 text-center ${isRegister ? "font-semibold" : "muted"}`} style={{ fontSize: 13, background: isRegister ? "var(--panel)" : "transparent", boxShadow: isRegister ? "var(--shadow)" : "none" }}>
-              Ro&apos;yxatdan o&apos;tish
-            </Link>
-          </div>
-
-          {params.xato ? (
-            <div className="mt-3 rounded-xl px-3 py-2" style={{ background: "color-mix(in srgb, #ef4444 16%, transparent)", color: "#ff9b9b", fontSize: 12.5, lineHeight: 1.5 }}>
-              {params.xato}
-            </div>
-          ) : null}
-
-          {!isRegister ? (
-            <>
-              <h2 className="mt-4 font-display font-bold" style={{ fontSize: 20 }}>Hisobingizga kiring</h2>
-              <p className="muted mt-1" style={{ fontSize: 12.5 }}>
-                Telefon raqamingizni kiriting — tasdiqlash kodi ilovada qizil rangda ko&apos;rinadi. Parolli eski hisoblar «Parol bilan» rejimidan foydalanadi.
-              </p>
-
-              <LoginForm initialPhone={initialPhone} />
-            </>
-          ) : (
-            <>
-              <h2 className="mt-4 font-display font-bold" style={{ fontSize: 20 }}>Yangi hisob yaratish</h2>
-              <p className="muted mt-1" style={{ fontSize: 12.5 }}>
-                Ism va familiya hamda telefon raqamingizni kiriting — tasdiqlash kodi ilovada qizil rangda ko&apos;rinadi.
-              </p>
-              <RegisterForm />
-            </>
-          )}
+          <Suspense fallback={<div className="muted" style={{ fontSize: 12 }}>Yuklanmoqda…</div>}>
+            <KirishClient />
+          </Suspense>
 
           <div className="mt-4 flex items-center justify-center gap-3 border-t line pt-3">
             <span className="muted flex items-center gap-1" style={{ fontSize: 10.5 }}><Megaphone size={11} /> Kanallar</span>

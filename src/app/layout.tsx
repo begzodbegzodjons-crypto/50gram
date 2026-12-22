@@ -1,12 +1,14 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import { getSessionUser } from "@/lib/auth";
-import { getSettings } from "@/lib/data";
-import { getAccent } from "@/lib/constants";
 import { SessionKeeper } from "@/components/auth/SessionKeeper";
 
-export const dynamic = "force-dynamic";
+/**
+ * Ildiz layaut STATIK: bu yerda sessiya/sozlamalar so'ralmaydi. Sahifa
+ * mavzusi autentifikatsiyalangan bo'limlarda (app)/layout tomonidan
+ * pre-paint skript bilan qo'llanadi — natijada kirish sahifasi kabi
+ * umumiy sahifalar prerender bo'lib, CDN'dan xizmat qiladi.
+ */
 
 export const metadata: Metadata = {
   title: {
@@ -32,21 +34,9 @@ export const viewport: Viewport = {
   themeColor: "#0b131c",
 };
 
-export default async function RootLayout({ children }: { children: ReactNode }) {
-  const user = await getSessionUser();
-  const settings = user ? await getSettings(user.id) : null;
-  const accent = getAccent(settings?.accent);
-  const theme = settings?.theme === "light" ? "light" : "dark";
-
-  const themeStyle = {
-    "--accent": accent.color,
-    "--accent-2": accent.color2,
-    "--radius": `${settings?.bubbleRadius ?? 18}px`,
-    "--msg-font": `${settings?.fontSize ?? 15}px`,
-  } as CSSProperties;
-
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="uz" data-theme={theme} data-anim={settings && !settings.animations ? "off" : "on"} style={themeStyle}>
+    <html lang="uz" data-theme="dark" data-anim="on">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
