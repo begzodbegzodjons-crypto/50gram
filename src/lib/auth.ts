@@ -177,11 +177,29 @@ export async function destroySession(): Promise<void> {
   store.set(SESSION_COOKIE, "", { ...(await sessionCookieOptions()), maxAge: 0, expires: new Date(0) });
 }
 
+/**
+ * SESSIYA USERI KESHI (isolate ichida, 15s):
+ * har bir API so'rovida `select * from users` yurilmaydi — token imzosi
+ * tekshirilgach user xotiradan olinadi. Hisob o'chirilishi/bloklanishi
+ * 15s ichida qo'llanadi (admin revocation tekshiruvi alohida keshlanadi).
+ */
+const SESSION_USER_TTL_MS = 15_000;
+const sessionUserCache = new Map<number, { user: User; exp: number }>();
+
+function cacheSessionUser(user: User): User {
+  if (sessionUserCache.size > 400) sessionUserCache.clear();
+  sessionUserCache.set(user.id, { user, exp: Date.now() + SESSION_USER_TTL_MS });
+  return user;
+}
+
 async function userFromToken(token: string | undefined | null): Promise<User | null> {
   const userId = parseSessionToken(token);
   if (!userId) return null;
+  const cached = sessionUserCache.get(userId);
+  if (cached && cached.exp > Date.now()) return cached.user;
   const row = await db.select().from(users).where(eq(users.id, userId)).limit(1);
-  return row[0] ?? null;
+  const user = row[0];
+  return user ? cacheSessionUser(user) : null;
 }
 
 export async function getSessionUser(): Promise<User | null> {
