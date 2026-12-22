@@ -143,7 +143,7 @@ export async function GET(request: Request) {
       description: "",
     });
     const built = qb.toSQL();
-    const result = (await pool.execute(built.sql, built.params, { fullResults: true })) as unknown as Record<string, unknown>;
+    const result = (await pool.execute(built.sql, built.params, { fullResult: true })) as unknown as Record<string, unknown>;
     return NextResponse.json({
       ok: true,
       qadam,
