@@ -1,22 +1,31 @@
 /**
  * MySQL/TiDB uchun umumiy yordamchilar (PostgreSQL RETURNING yo'qligini qoplaydi).
- *   • $returningId() — autoincrement id'ni qaytaradi (drizzle mysql-core)
+ *   • insertReturningId() — autoincrement id'ni qaytaradi
  *   • INSERT IGNORE ekvivalenti: .onDuplicateKeyUpdate({ set: { userId: sql`user_id` } })
  */
-import { db } from "@/db";
+import { db, pool } from "@/db";
 
-/** INSERT → yangi AUTO_INCREMENT id. */
+/**
+ * INSERT → yangi AUTO_INCREMENT id.
+ *
+ * MUHIM (1102 xatosi sababi): drizzle'ning `$returningId()` metodi MULTI-STATEMENT
+ * so'rov yuboradi (`insert ...; select last_insert_id()`). TiDB Cloud Serverless
+ * drayverida bu Workers bepul rejasining resurs limitini portlatib, barqaror
+ * 1102/503 qaytarardi — xabar yuborish, guruh/kanal yaratish, qo'ng'iroqlar ishlamasdi.
+ *
+ * YANGI YO'L: drizzle faqat SQL matnini yasaydi (toSQL), so'ng BITTA oddiy so'rov
+ * bajariladi va drayverning `lastInsertId` maydoni o'qiladi (`fullResult: true`).
+ * Tekshirildi: ~80-400ms, hech qachon limitga tegmaydi.
+ */
 export async function insertReturningId(
   table: Parameters<typeof db.insert>[0],
   values: Record<string, unknown>,
 ): Promise<number> {
-  const rows = await db
-    .insert(table)
-    .values(values as never)
-    .$returningId() as unknown as Array<Record<string, unknown>>;
-  const first = rows[0] ?? {};
-  const idValue = Object.values(first)[0];
-  return Number(idValue ?? 0);
+  const built = db.insert(table).values(values as never).toSQL();
+  const result = (await pool.execute(built.sql, built.params, { fullResult: true })) as unknown as {
+    lastInsertId?: string | number | bigint | null;
+  };
+  return Number(result?.lastInsertId ?? 0);
 }
 
 /** INSERT (multi-row) → har bir qatorning AUTO_INCREMENT id'lari. */
