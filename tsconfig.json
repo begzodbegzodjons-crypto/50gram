@@ -38,7 +38,12 @@
   ],
   "exclude": [
     "node_modules",
-    "node_modules",
-    "admin"
+    "admin",
+    "skills",
+    "scripts",
+    "upload",
+    "download",
+    "newproject",
+    "tool-results"
   ]
 }

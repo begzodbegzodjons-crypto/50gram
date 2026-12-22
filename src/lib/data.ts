@@ -1059,6 +1059,56 @@ export async function searchEverything(userId: number, query: string) {
   const phoneDigits = trimmed.replace(/\D/g, "");
   const phoneTerm = phoneDigits.length >= 4 ? `%${phoneDigits}%` : null;
 
+  // MANTIQ (Telegram): kiritilgan matn FAQAT raqam bo'lsa — bu telefon qidiruvi.
+  // Bunday holda bitta yengil so'rov yetarli: faqat foydalanuvchilar qidiriladi
+  // (suhbat/xabar/kanal qidiruvi raqam uchun ma'nosiz va Workers bepul rejasining
+  // CPU limitiga tekkananda 503 → foydalanuvchi "topilmadi" degan xulosa chiqadi).
+  const digitsOnly = phoneTerm !== null && /^[+\d\s\-()]{4,}$/.test(trimmed);
+  if (digitsOnly) {
+    const userOnly = await db
+      .select({
+        id: users.id,
+        name: users.name,
+        username: users.username,
+        emoji: users.emoji,
+        color: users.avatarColor,
+        bio: users.bio,
+        verified: users.verified,
+        lastSeenAt: users.lastSeenAt,
+      })
+      .from(users)
+      .where(
+        and(
+          ne(users.id, userId),
+          or(
+            like(sql`lower(${users.name})`, termL),
+            like(sql`lower(${users.username})`, termL),
+            ...(phoneTerm ? [like(users.phone, phoneTerm)] : []),
+          ),
+        ),
+      )
+      .orderBy(asc(users.name))
+      .limit(24);
+    return {
+      chats: [],
+      messages: [],
+      public: [],
+      users: userOnly
+        .map((user) => ({
+          id: user.id,
+          name: user.name,
+          username: user.username,
+          emoji: user.emoji,
+          color: user.color,
+          bio: user.bio,
+          verified: user.verified,
+          online: isOnline(user.lastSeenAt),
+        }))
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .slice(0, 10),
+    };
+  }
+
   const memberships = await db.select({ chatId: chatMembers.chatId }).from(chatMembers).where(eq(chatMembers.userId, userId));
   const chatIds = memberships.map((row) => row.chatId);
 

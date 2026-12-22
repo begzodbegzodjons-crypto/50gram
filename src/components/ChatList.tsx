@@ -93,8 +93,16 @@ export function ChatList({
       }
       setLoading(true);
       try {
-        const response = await fetch(`/api/qidiruv?q=${encodeURIComponent(trimmed)}`, { signal: controller.signal });
-        if (response.ok) setResults((await response.json()) as SearchResults);
+        // MANTIQ: Workers ba'zan CPU-limit (1102) tufayli vaqtinchalik 503 beradi —
+        // bitta xato qidiruv natijasini "topilmadi" qilib qo'ymasligi uchun
+        // 502/503/504 holatlarda 2 marta qayta so'raladi.
+        let response: Response | null = null;
+        for (let attempt = 0; attempt < 3; attempt += 1) {
+          if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 350 * attempt));
+          response = await fetch(`/api/qidiruv?q=${encodeURIComponent(trimmed)}`, { signal: controller.signal });
+          if (response.ok || ![502, 503, 504].includes(response.status)) break;
+        }
+        if (response?.ok) setResults((await response.json()) as SearchResults);
       } catch {
         /* bekor qilingan */
       } finally {
