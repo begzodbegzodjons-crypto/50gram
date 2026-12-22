@@ -10,3 +10,6 @@ node_modules/
 dist/
 .dev.vars
 *.tsbuildinfo
+
+# Sandbox artefaktlari — CI npm lockfile bilan ishlaydi (opennext bun.lock korsa bun run build chaqiradi)
+bun.lock

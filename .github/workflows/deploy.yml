@@ -106,7 +106,7 @@ jobs:
             sleep 10
             RESP=$(curl -s --max-time 20 "https://www.50gram.uz/api/health" || true)
             echo "urinish $i: $RESP"
-            if echo "$RESP" | grep -q '"ok":true'; then echo "HEALTH_OK"; exit 0; fi
+            if echo "$RESP" | grep -q '"ok":true' && ! echo "$RESP" | grep -q '"db"'; then echo "HEALTH_OK (yangi build)"; exit 0; fi
           done
           echo "HEALTH_FAIL: yangi build javob bermadi"
           exit 1
