@@ -1127,24 +1127,20 @@ function normalizeSearchText(value: string): string {
     .trim();
 }
 
-const APOSTROF_CHARS = ["'", "\u02BB", "\u02BC", "\u2018", "\u2019", "\u0060", "\u00B4"] as const;
 
 /**
- * Token'ning barcha apostrof variantlari: "yo'ldosheva" → [yo', yoʻ, yoʼ, yo', yo', yo`, yo´].
- * Mantiq: bazada "Yo'ldosheva" saqlangan bo'lsa, foydalanuvchi "Yoʻldosheva" deb yozsa ham
- * topilishi kerak. TiDB `char()` funksiyasi bilan REPLACE zanjiri collation xatolarini
- * berdi — shuning uchun variantlar JS tomonda tayyorlanadi (SQL toza qoladi).
+ * SQL tomonda ustundagi barcha apostrof variantlarini "'" ga keltirish (lower ustida).
+ * DIQQAT: variantlar LITERAL belgilar sifatida yozilgan — TiDB `char(N)` funksiyasi
+ * binary satr qaytaradi va collation xatosini berardi (hamma qidiruv 503 bo'lgan edi).
+ * Bu yo'l ikki tomonlama moslikni beradi: "otkir" (ʻsiz) → bazadagi "oʻtkir" (ʻli) ham topiladi.
  */
-function tokenVariants(token: string): string[] {
-  const hasApostrof = APOSTROF_CHARS.some((c) => token.includes(c));
-  if (!hasApostrof) return [token];
-  const base = normalizeSearchText(token);
-  return Array.from(new Set([base, ...APOSTROF_CHARS.map((c) => base.replace(/'/g, c))]));
+function lowerNorm(column: unknown): SQL {
+  return sql`replace(replace(replace(replace(replace(replace(lower(${column}), 'ʻ', ''''), 'ʼ', ''''), '‘', ''''), '’', ''''), '\`', ''''), '´', '''')`;
 }
 
-/** Bitta ustun uchun variantlar bo'yicha LIKE shartlari. */
-function likeVariants(column: unknown, variants: string[]): SQL[] {
-  return variants.map((variant) => like(sql`lower(${column})`, `%${variant}%`));
+/** Normallashtirilgan ustun bo'yicha LIKE (term allaqachon normalizeSearchText o'tgan). */
+function likeNorm(column: unknown, term: string): SQL {
+  return like(lowerNorm(column), `%${term}%`);
 }
 
 /**
@@ -1154,12 +1150,11 @@ function likeVariants(column: unknown, variants: string[]): SQL[] {
  */
 function userMatchConditions(tokens: string[], selfId: number): SQL {
   const perToken = tokens.map((token) => {
-    const variants = tokenVariants(token);
     const digits = token.replace(/\D/g, "");
     const phoneL = digits.length >= 4 ? `%${digits}%` : null;
     return or(
-      ...likeVariants(users.name, variants),
-      ...likeVariants(users.username, variants),
+      likeNorm(users.name, token),
+      likeNorm(users.username, token),
       ...(phoneL ? [like(users.phone, phoneL)] : []),
     );
   });
@@ -1205,8 +1200,8 @@ export async function searchEverything(userId: number, query: string) {
         and(
           ne(users.id, userId),
           or(
-            ...likeVariants(users.name, [normalized]),
-            ...likeVariants(users.username, [normalized]),
+            likeNorm(users.name, normalized),
+            likeNorm(users.username, normalized),
             ...(phoneTerm ? [like(users.phone, phoneTerm)] : []),
           ),
         ),
@@ -1258,7 +1253,7 @@ export async function searchEverything(userId: number, query: string) {
       ? db
           .select(chatTitleSel)
           .from(chats)
-          .where(and(inArray(chats.id, chatIds), ...searchTokens.flatMap((token) => likeVariants(chats.title, tokenVariants(token)))))
+          .where(and(inArray(chats.id, chatIds), ...searchTokens.map((token) => likeNorm(chats.title, token))))
           .limit(8)
       : Promise.resolve(emptyChats),
     // DM suhbatlar qarshi tomonning JORIY ismi bo'yicha (ismni o'zgartirsa ham topiladi)
@@ -1268,7 +1263,7 @@ export async function searchEverything(userId: number, query: string) {
           .from(chats)
           .innerJoin(chatMembers, and(eq(chatMembers.chatId, chats.id), ne(chatMembers.userId, userId)))
           .innerJoin(users, eq(users.id, chatMembers.userId))
-          .where(and(inArray(chats.id, chatIds), eq(chats.kind, "dm"), ...searchTokens.flatMap((token) => likeVariants(users.name, tokenVariants(token)))))
+          .where(and(inArray(chats.id, chatIds), eq(chats.kind, "dm"), ...searchTokens.map((token) => likeNorm(users.name, token))))
           .limit(8)
       : Promise.resolve(emptyChats),
     // Mening suhbatlarim ichidan xabar matni bo'yicha
@@ -1282,8 +1277,8 @@ export async function searchEverything(userId: number, query: string) {
               inArray(messages.chatId, chatIds),
               eq(messages.deleted, false),
               or(
-              ...searchTokens.flatMap((token) => likeVariants(messages.body, tokenVariants(token))),
-              ...searchTokens.flatMap((token) => likeVariants(sql`coalesce(${messages.fileName}, '')`, tokenVariants(token))),
+              ...searchTokens.map((token) => likeNorm(messages.body, token)),
+              ...searchTokens.map((token) => likeNorm(sql`coalesce(${messages.fileName}, '')`, token)),
               ),
             ),
           )
@@ -1324,16 +1319,13 @@ export async function searchEverything(userId: number, query: string) {
         and(
           inArray(chats.kind, ["guruh", "kanal"]),
           ...(hasChats ? [notInArray(chats.id, chatIds)] : []),
-          ...searchTokens.flatMap((token) => {
-            const variants = tokenVariants(token);
-            return [
-              or(
-                ...likeVariants(chats.title, variants),
-                ...likeVariants(sql`coalesce(${chats.username}, '')`, variants),
-                ...likeVariants(chats.description, variants),
-              ),
-            ];
-          }),
+          ...searchTokens.map((token) =>
+            or(
+              likeNorm(chats.title, token),
+              likeNorm(sql`coalesce(${chats.username}, '')`, token),
+              likeNorm(chats.description, token),
+            ),
+          ),
         ),
       )
       .limit(8),
