@@ -1118,7 +1118,6 @@ export async function getUsersForCall(userId: number) {
  *   • KATTA-KICHIK harf farqi yo'q (lower).
  *   • O'zbekcha apostrof variantlari bir xil: oʻ (U+02BB), o' (U+0027),
  *     o' (U+2018/2019), o` (backtick), o´ — HAMMASI "'" ga keltiriladi.
- *     Chunki foydalanuvchi "O'tkir" deb yozsa, bazada "Oʻtkir" saqlangan bo'lishi mumkin.
  */
 function normalizeSearchText(value: string): string {
   return value
@@ -1128,10 +1127,24 @@ function normalizeSearchText(value: string): string {
     .trim();
 }
 
-/** SQL tomonda ham ustunning apostrof variantlarini "'" ga keltirish (lower ustiga). */
-function lowerNorm(column: unknown): SQL {
-  // char(699)=ʻ (U+02BB), char(700)=ʼ (U+02BC), char(180)=´, char(8216/8217)='', char(96)=`
-  return sql`replace(replace(replace(replace(replace(replace(lower(${column}), char(699), char(39)), char(700), char(39)), char(180), char(39)), char(8216), char(39)), char(8217), char(39)), char(96), char(39))`;
+const APOSTROF_CHARS = ["'", "\u02BB", "\u02BC", "\u2018", "\u2019", "\u0060", "\u00B4"] as const;
+
+/**
+ * Token'ning barcha apostrof variantlari: "yo'ldosheva" → [yo', yoʻ, yoʼ, yo', yo', yo`, yo´].
+ * Mantiq: bazada "Yo'ldosheva" saqlangan bo'lsa, foydalanuvchi "Yoʻldosheva" deb yozsa ham
+ * topilishi kerak. TiDB `char()` funksiyasi bilan REPLACE zanjiri collation xatolarini
+ * berdi — shuning uchun variantlar JS tomonda tayyorlanadi (SQL toza qoladi).
+ */
+function tokenVariants(token: string): string[] {
+  const hasApostrof = APOSTROF_CHARS.some((c) => token.includes(c));
+  if (!hasApostrof) return [token];
+  const base = normalizeSearchText(token);
+  return Array.from(new Set([base, ...APOSTROF_CHARS.map((c) => base.replace(/'/g, c))]));
+}
+
+/** Bitta ustun uchun variantlar bo'yicha LIKE shartlari. */
+function likeVariants(column: unknown, variants: string[]): SQL[] {
+  return variants.map((variant) => like(sql`lower(${column})`, `%${variant}%`));
 }
 
 /**
@@ -1141,16 +1154,16 @@ function lowerNorm(column: unknown): SQL {
  */
 function userMatchConditions(tokens: string[], selfId: number): SQL {
   const perToken = tokens.map((token) => {
-    const tokenL = `%${token}%`;
+    const variants = tokenVariants(token);
     const digits = token.replace(/\D/g, "");
     const phoneL = digits.length >= 4 ? `%${digits}%` : null;
     return or(
-      like(lowerNorm(users.name), tokenL),
-      like(lowerNorm(users.username), tokenL),
+      ...likeVariants(users.name, variants),
+      ...likeVariants(users.username, variants),
       ...(phoneL ? [like(users.phone, phoneL)] : []),
     );
   });
-  // tokenlar har doim >= 1 bo'lgani uchun and() natijasi taqlid qilinmasdan SQL bo'ladi
+  // tokenlar har doim >= 1 bo'lgani uchun and() natijasi SQL bo'ladi
   return and(ne(users.id, selfId), ...perToken) as SQL;
 }
 
@@ -1162,7 +1175,6 @@ export async function searchEverything(userId: number, query: string) {
   // TiDB'da ba'zi jadvallar utf8mb4_bin collation'da yaratilgan bo'lishi mumkin —
   // shuning uchun har doim `lower(kolonna) like lower('%term%')` qo'llanadi.
   const normalized = normalizeSearchText(trimmed);
-  const termL = `%${normalized}%`;
   // Ko'p so'zli qidiruv tokenlari: "Valiyev Ali" → ["valiyev", "ali"] — har so'z mos kelishi kerak
   // (Telegram mantiqi: ism-familiya istalgan tartibda yozilsa topiladi). CPU himoyasi: max 3 so'z.
   const searchTokens = normalized.split(" ").filter((token) => token.length >= 1).slice(0, 3);
@@ -1193,8 +1205,8 @@ export async function searchEverything(userId: number, query: string) {
         and(
           ne(users.id, userId),
           or(
-            like(lowerNorm(users.name), termL),
-            like(lowerNorm(users.username), termL),
+            ...likeVariants(users.name, [normalized]),
+            ...likeVariants(users.username, [normalized]),
             ...(phoneTerm ? [like(users.phone, phoneTerm)] : []),
           ),
         ),
@@ -1246,7 +1258,7 @@ export async function searchEverything(userId: number, query: string) {
       ? db
           .select(chatTitleSel)
           .from(chats)
-          .where(and(inArray(chats.id, chatIds), ...searchTokens.map((token) => like(lowerNorm(chats.title), `%${token}%`))))
+          .where(and(inArray(chats.id, chatIds), ...searchTokens.flatMap((token) => likeVariants(chats.title, tokenVariants(token)))))
           .limit(8)
       : Promise.resolve(emptyChats),
     // DM suhbatlar qarshi tomonning JORIY ismi bo'yicha (ismni o'zgartirsa ham topiladi)
@@ -1256,7 +1268,7 @@ export async function searchEverything(userId: number, query: string) {
           .from(chats)
           .innerJoin(chatMembers, and(eq(chatMembers.chatId, chats.id), ne(chatMembers.userId, userId)))
           .innerJoin(users, eq(users.id, chatMembers.userId))
-          .where(and(inArray(chats.id, chatIds), eq(chats.kind, "dm"), ...searchTokens.map((token) => like(lowerNorm(users.name), `%${token}%`))))
+          .where(and(inArray(chats.id, chatIds), eq(chats.kind, "dm"), ...searchTokens.flatMap((token) => likeVariants(users.name, tokenVariants(token)))))
           .limit(8)
       : Promise.resolve(emptyChats),
     // Mening suhbatlarim ichidan xabar matni bo'yicha
@@ -1270,8 +1282,8 @@ export async function searchEverything(userId: number, query: string) {
               inArray(messages.chatId, chatIds),
               eq(messages.deleted, false),
               or(
-                ...searchTokens.map((token) => like(lowerNorm(messages.body), `%${token}%`)),
-                ...searchTokens.map((token) => like(lowerNorm(sql`coalesce(${messages.fileName}, '')`), `%${token}%`)),
+              ...searchTokens.flatMap((token) => likeVariants(messages.body, tokenVariants(token))),
+              ...searchTokens.flatMap((token) => likeVariants(sql`coalesce(${messages.fileName}, '')`, tokenVariants(token))),
               ),
             ),
           )
@@ -1312,13 +1324,16 @@ export async function searchEverything(userId: number, query: string) {
         and(
           inArray(chats.kind, ["guruh", "kanal"]),
           ...(hasChats ? [notInArray(chats.id, chatIds)] : []),
-          ...searchTokens.map((token) =>
-            or(
-              like(lowerNorm(chats.title), `%${token}%`),
-              like(lowerNorm(sql`coalesce(${chats.username}, '')`), `%${token}%`),
-              like(lowerNorm(chats.description), `%${token}%`),
-            ),
-          ),
+          ...searchTokens.flatMap((token) => {
+            const variants = tokenVariants(token);
+            return [
+              or(
+                ...likeVariants(chats.title, variants),
+                ...likeVariants(sql`coalesce(${chats.username}, '')`, variants),
+                ...likeVariants(chats.description, variants),
+              ),
+            ];
+          }),
         ),
       )
       .limit(8),
