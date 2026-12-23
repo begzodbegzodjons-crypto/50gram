@@ -150,6 +150,22 @@ export class MediaRelayDO implements DurableObject {
     const token = (url.searchParams.get("t") ?? "").trim();
     const uidHeader = token ? await verifyToken(this.env.AUTH_SECRET, room, token) : null;
 
+    // O'Z-O'ZINI TOZALASH: xotirada kuzatilmagan (eski/qoldiq) soketlar bor bo'lsa —
+    // ularni yopib joy ochamiz. Deploy/eviktdan keyin Map bo'shashi mumkin — bu holatda
+    // eski soketlar baribir o'lik; yopish xavfsiz.
+    const current = this.state.getWebSockets();
+    if (current.length >= MAX_MEMBERS) {
+      for (const stale of current) {
+        if (!this.members.has(stale)) {
+          try {
+            stale.close();
+          } catch {
+            /* allaqachon yopilgan */
+          }
+        }
+      }
+    }
+
     if (uidHeader === null || this.state.getWebSockets().length >= MAX_MEMBERS) {
       return jsonError("Xona to'la yoki token yaroqsiz", 429);
     }
