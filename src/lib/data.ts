@@ -1135,7 +1135,7 @@ function normalizeSearchText(value: string): string {
  * Ikkala tomon (ustun + so'rov) apostrofsiz solishtiriladi — to'liq moslik.
  */
 function lowerNorm(column: unknown): SQL {
-  return sql`replace(replace(replace(replace(replace(replace(lower(${column}), 'ʻ', ''), 'ʼ', ''), '‘', ''), '’', ''), '\`', ''), '´', '')`;
+  return sql`replace(replace(replace(replace(replace(replace(replace(lower(${column}), 'ʻ', ''), 'ʼ', ''), '‘', ''), '’', ''), '\`', ''), '´', ''), '''', '')`;
 }
 
 /** Normallashtirilgan ustun bo'yicha LIKE (term allaqachon normalizeSearchText o'tgan). */
