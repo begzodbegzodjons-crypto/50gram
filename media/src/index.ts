@@ -77,6 +77,12 @@ export default {
     if (!/^\d{1,12}$/.test(room)) return jsonError("Xona noto'g'ri", 400);
     if (!token || token.length > 512) return jsonError("Token noto'g'ri", 401);
 
+    // DIAGNOSTIKA: stats=1 — upgrade talab qilmaydi, DO'ga to'g'ridan-to'g'ri
+    if (url.searchParams.get("stats") === "1") {
+      const id = env.RELAY.idFromName(`room:${room}`);
+      return env.RELAY.get(id).fetch(request);
+    }
+
     const uid = await verifyToken(env.AUTH_SECRET, room, token);
     if (uid === null) return jsonError("Token yaroqsiz yoki muddati tugagan", 401);
 
