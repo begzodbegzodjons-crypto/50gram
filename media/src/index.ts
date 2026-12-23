@@ -134,8 +134,14 @@ export class MediaRelayDO implements DurableObject {
         if (uid === null) return jsonError("Token yaroqsiz", 401);
         const sockets = this.state.getWebSockets();
         const members = sockets.map((ws) => {
-          const info = readAttachment(ws);
-          return { uid: info?.uid ?? null, fmt: info?.fmt ?? null };
+          let raw: unknown = null;
+          try {
+            const read = ws.serializeAttachment as unknown as () => unknown;
+            raw = read.call(ws);
+          } catch (e) {
+            raw = `THROW:${String((e as Error)?.message ?? e)}`;
+          }
+          return { raw: raw === undefined ? "UNDEFINED" : raw, typeof: typeof raw };
         });
         return new Response(JSON.stringify({ ok: true, sockets: sockets.length, members, secretSet: typeof this.env.AUTH_SECRET === "string" && this.env.AUTH_SECRET.length > 0 }), {
           headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
