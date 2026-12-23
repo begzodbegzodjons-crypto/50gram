@@ -81,12 +81,12 @@ export default {
     if (uid === null) return jsonError("Token yaroqsiz yoki muddati tugagan", 401);
 
     // Har qo'ng'iroq uchun BITTA DO — juftlik bir xil obyektda bog'lanadi.
-    // MUHIM: upgrade semantikasini saqlab, uid query orqali uzatiladi.
+    // MUHIM: so'rov HECH QANDAY o'zgartirishsiz yuboriladi — `new Request(url, request)`
+    // WebSocket upgrade ichki belgisini YO'QOTADI (101 javob bo'ladi, lekin oqim ulanmaydi).
+    // DO ichida tokenni qayta tekshirib uid oladi (env.AUTH_SECRET ikkala tomonda bir xil).
     const id = env.RELAY.idFromName(`room:${room}`);
     const stub = env.RELAY.get(id);
-    const forwardUrl = new URL(request.url);
-    forwardUrl.searchParams.set("__uid", String(uid));
-    return stub.fetch(new Request(forwardUrl, request));
+    return stub.fetch(request);
   },
 };
 
@@ -113,10 +113,12 @@ export class MediaRelayDO implements DurableObject {
 
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);
-    const uidHeader = Number(url.searchParams.get("__uid") ?? "0");
+    const room = (url.searchParams.get("room") ?? "").trim();
+    const token = (url.searchParams.get("t") ?? "").trim();
+    const uidHeader = token ? await verifyToken(this.env.AUTH_SECRET, room, token) : null;
 
-    if (this.state.getWebSockets().length >= 24) {
-      return jsonError("Xona to'la", 429);
+    if (uidHeader === null || this.state.getWebSockets().length >= 24) {
+      return jsonError("Xona to'la yoki token yaroqsiz", 429);
     }
 
     const pair = new WebSocketPair();
