@@ -110,9 +110,13 @@ const MAX_MSGS_PER_5S = 60;
 
 /** Hibernation attachment: hozirgi tip belgilari faqat setter imzosini beradi — o'qish uchun kast. */
 function readAttachment(ws: WebSocket): MemberInfo | undefined {
-  const read = ws.serializeAttachment as unknown as () => unknown;
-  const value = read.call(ws) as MemberInfo | undefined;
-  return value && typeof value.uid === "number" ? value : undefined;
+  try {
+    const read = ws.serializeAttachment as unknown as () => unknown;
+    const value = read.call(ws) as MemberInfo | undefined;
+    return value && typeof value.uid === "number" ? value : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 export class MediaRelayDO implements DurableObject {
@@ -121,20 +125,27 @@ export class MediaRelayDO implements DurableObject {
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);
 
-    // DIAGNOSTIKA (token bilan himoyalangan): xona holati
+    // DIAGNOSTIKA (token bilan himoyalangan): xona holati — xatolar KO'RINADIGAN qilib
     if (url.searchParams.get("stats") === "1") {
-      const room = (url.searchParams.get("room") ?? "").trim();
-      const token = (url.searchParams.get("t") ?? "").trim();
-      const uid = token ? await verifyToken(this.env.AUTH_SECRET, room, token) : null;
-      if (uid === null) return jsonError("Token yaroqsiz", 401);
-      const sockets = this.state.getWebSockets();
-      const members = sockets.map((ws) => {
-        const info = readAttachment(ws);
-        return { uid: info?.uid ?? null, fmt: info?.fmt ?? null };
-      });
-      return new Response(JSON.stringify({ ok: true, sockets: sockets.length, members }), {
-        headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
-      });
+      try {
+        const sroom = (url.searchParams.get("room") ?? "").trim();
+        const stoken = (url.searchParams.get("t") ?? "").trim();
+        const uid = stoken ? await verifyToken(this.env.AUTH_SECRET, sroom, stoken) : null;
+        if (uid === null) return jsonError("Token yaroqsiz", 401);
+        const sockets = this.state.getWebSockets();
+        const members = sockets.map((ws) => {
+          const info = readAttachment(ws);
+          return { uid: info?.uid ?? null, fmt: info?.fmt ?? null };
+        });
+        return new Response(JSON.stringify({ ok: true, sockets: sockets.length, members, secretSet: typeof this.env.AUTH_SECRET === "string" && this.env.AUTH_SECRET.length > 0 }), {
+          headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+        });
+      } catch (error) {
+        return new Response(JSON.stringify({ ok: false, xato: "stats-xato", detail: String(error && (error as Error).message) }), {
+          status: 500,
+          headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+        });
+      }
     }
 
     const room = (url.searchParams.get("room") ?? "").trim();
