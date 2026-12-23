@@ -1116,26 +1116,26 @@ export async function getUsersForCall(userId: number) {
 /**
  * Qidiruv matni normalizatsiyasi (Telegram mantiqi):
  *   • KATTA-KICHIK harf farqi yo'q (lower).
- *   • O'zbekcha apostrof variantlari bir xil: oʻ (U+02BB), o' (U+0027),
- *     o' (U+2018/2019), o` (backtick), o´ — HAMMASI "'" ga keltiriladi.
+ *   • O'zbekcha apostroflar O'CHIRILADI: "Oʻtkir" → "otkir", "Yo'ldosheva" → "yoldosheva".
+ *     Shu yo'l bilan "otkir" (ʻsiz yozilgan) ham, "o'tkir" (ʻli yozilgan) ham topiladi.
  */
 function normalizeSearchText(value: string): string {
   return value
     .toLowerCase()
-    .replace(/[\u02BB\u02BC\u2018\u2019\u0060\u00B4']/g, "'")
+    .replace(/[\u02BB\u02BC\u2018\u2019\u0060\u00B4']/g, "")
     .replace(/\s+/g, " ")
     .trim();
 }
 
 
 /**
- * SQL tomonda ustundagi barcha apostrof variantlarini "'" ga keltirish (lower ustida).
+ * SQL tomonda ustundagi barcha apostrof variantlarini O'CHIRISH (lower ustida).
  * DIQQAT: variantlar LITERAL belgilar sifatida yozilgan — TiDB `char(N)` funksiyasi
  * binary satr qaytaradi va collation xatosini berardi (hamma qidiruv 503 bo'lgan edi).
- * Bu yo'l ikki tomonlama moslikni beradi: "otkir" (ʻsiz) → bazadagi "oʻtkir" (ʻli) ham topiladi.
+ * Ikkala tomon (ustun + so'rov) apostrofsiz solishtiriladi — to'liq moslik.
  */
 function lowerNorm(column: unknown): SQL {
-  return sql`replace(replace(replace(replace(replace(replace(lower(${column}), 'ʻ', ''''), 'ʼ', ''''), '‘', ''''), '’', ''''), '\`', ''''), '´', '''')`;
+  return sql`replace(replace(replace(replace(replace(replace(lower(${column}), 'ʻ', ''), 'ʼ', ''), '‘', ''), '’', ''), '\`', ''), '´', '')`;
 }
 
 /** Normallashtirilgan ustun bo'yicha LIKE (term allaqachon normalizeSearchText o'tgan). */
