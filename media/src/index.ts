@@ -68,9 +68,6 @@ export default {
 
     if (url.pathname !== "/ws") return jsonError("Noma'lum yo'l", 404);
     if (request.method !== "GET") return jsonError("GET kerak", 405);
-    if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") {
-      return jsonError("WebSocket kerak", 426);
-    }
 
     const room = (url.searchParams.get("room") ?? "").trim();
     const token = (url.searchParams.get("t") ?? "").trim();
@@ -81,6 +78,10 @@ export default {
     if (url.searchParams.get("stats") === "1") {
       const id = env.RELAY.idFromName(`room:${room}`);
       return env.RELAY.get(id).fetch(request);
+    }
+
+    if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") {
+      return jsonError("WebSocket kerak", 426);
     }
 
     const uid = await verifyToken(env.AUTH_SECRET, room, token);
