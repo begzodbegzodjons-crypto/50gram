@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, gt, inArray, like, max, ne, notInArray, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, inArray, like, max, ne, notInArray, or, sql, type SQL } from "drizzle-orm";
 import { db, pool } from "@/db";
 import { insertReturningId } from "@/db/tidb";
 import {
@@ -1113,14 +1113,59 @@ export async function getUsersForCall(userId: number) {
   }))].filter((user) => user.userId !== userId);
 }
 
+/**
+ * Qidiruv matni normalizatsiyasi (Telegram mantiqi):
+ *   • KATTA-KICHIK harf farqi yo'q (lower).
+ *   • O'zbekcha apostrof variantlari bir xil: oʻ (U+02BB), o' (U+0027),
+ *     o' (U+2018/2019), o` (backtick), o´ — HAMMASI "'" ga keltiriladi.
+ *     Chunki foydalanuvchi "O'tkir" deb yozsa, bazada "Oʻtkir" saqlangan bo'lishi mumkin.
+ */
+function normalizeSearchText(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/[\u02BB\u02BC\u2018\u2019\u0060\u00B4']/g, "'")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** SQL tomonda ham ustunning apostrof variantlarini "'" ga keltirish (lower ustiga). */
+function lowerNorm(column: unknown): SQL {
+  // char(699)=ʻ (U+02BB), char(700)=ʼ (U+02BC), char(180)=´, char(8216/8217)='', char(96)=`
+  return sql`replace(replace(replace(replace(replace(replace(lower(${column}), char(699), char(39)), char(700), char(39)), char(180), char(39)), char(8216), char(39)), char(8217), char(39)), char(96), char(39))`;
+}
+
+/**
+ * Ko'p so'zli qidiruv (Telegram mantiqi): "Valiyev Ali", "ali valiyev", "Ali V"
+ * — HAR BIR so'z mos kelishi kerak (AND), har so'z ism/login/raqamning istalgan
+ * qismiga mos keladi (OR). Bitta so'zli holat ham shu funksiya bilan ishlaydi.
+ */
+function userMatchConditions(tokens: string[], selfId: number): SQL {
+  const perToken = tokens.map((token) => {
+    const tokenL = `%${token}%`;
+    const digits = token.replace(/\D/g, "");
+    const phoneL = digits.length >= 4 ? `%${digits}%` : null;
+    return or(
+      like(lowerNorm(users.name), tokenL),
+      like(lowerNorm(users.username), tokenL),
+      ...(phoneL ? [like(users.phone, phoneL)] : []),
+    );
+  });
+  // tokenlar har doim >= 1 bo'lgani uchun and() natijasi taqlid qilinmasdan SQL bo'ladi
+  return and(ne(users.id, selfId), ...perToken) as SQL;
+}
+
 export async function searchEverything(userId: number, query: string) {
   const trimmed = query.trim();
   if (trimmed.length < 1) return { chats: [], messages: [], users: [], public: [] };
 
-  // MANTIQ (Telegram kabi): qidiruv KATTA-KICHIK harfga bog'liq emas.
+  // MANTIQ (Telegram kabi): qidiruv KATTA-KICHIK harfga va apostrof turiga bog'liq emas.
   // TiDB'da ba'zi jadvallar utf8mb4_bin collation'da yaratilgan bo'lishi mumkin —
   // shuning uchun har doim `lower(kolonna) like lower('%term%')` qo'llanadi.
-  const termL = `%${trimmed.toLowerCase()}%`;
+  const normalized = normalizeSearchText(trimmed);
+  const termL = `%${normalized}%`;
+  // Ko'p so'zli qidiruv tokenlari: "Valiyev Ali" → ["valiyev", "ali"] — har so'z mos kelishi kerak
+  // (Telegram mantiqi: ism-familiya istalgan tartibda yozilsa topiladi). CPU himoyasi: max 3 so'z.
+  const searchTokens = normalized.split(" ").filter((token) => token.length >= 1).slice(0, 3);
   // Telefon bo'yicha qidirish: raqam bo'laklari (+998..., 998 90 123 45 67, 901234567)
   // saqlangan +998901234567 ichida substring sifatida mos keladi.
   const phoneDigits = trimmed.replace(/\D/g, "");
@@ -1148,8 +1193,8 @@ export async function searchEverything(userId: number, query: string) {
         and(
           ne(users.id, userId),
           or(
-            like(sql`lower(${users.name})`, termL),
-            like(sql`lower(${users.username})`, termL),
+            like(lowerNorm(users.name), termL),
+            like(lowerNorm(users.username), termL),
             ...(phoneTerm ? [like(users.phone, phoneTerm)] : []),
           ),
         ),
@@ -1196,12 +1241,12 @@ export async function searchEverything(userId: number, query: string) {
   const emptyMessages: Array<{ id: number; chatId: number; body: string; kind: string; createdAt: Date; chatTitle: string; chatEmoji: string; chatColor: string }> = [];
 
   const [chatRows, dmPeerRows, messageRows, userRows, publicRows] = await Promise.all([
-    // Mening suhbatlarim ichidan nom bo'yicha
+    // Mening suhbatlarim ichidan nom bo'yicha (ko'p so'zli: har so'z mos kelishi kerak)
     hasChats
       ? db
           .select(chatTitleSel)
           .from(chats)
-          .where(and(inArray(chats.id, chatIds), like(sql`lower(${chats.title})`, termL)))
+          .where(and(inArray(chats.id, chatIds), ...searchTokens.map((token) => like(lowerNorm(chats.title), `%${token}%`))))
           .limit(8)
       : Promise.resolve(emptyChats),
     // DM suhbatlar qarshi tomonning JORIY ismi bo'yicha (ismni o'zgartirsa ham topiladi)
@@ -1211,7 +1256,7 @@ export async function searchEverything(userId: number, query: string) {
           .from(chats)
           .innerJoin(chatMembers, and(eq(chatMembers.chatId, chats.id), ne(chatMembers.userId, userId)))
           .innerJoin(users, eq(users.id, chatMembers.userId))
-          .where(and(inArray(chats.id, chatIds), eq(chats.kind, "dm"), like(sql`lower(${users.name})`, termL)))
+          .where(and(inArray(chats.id, chatIds), eq(chats.kind, "dm"), ...searchTokens.map((token) => like(lowerNorm(users.name), `%${token}%`))))
           .limit(8)
       : Promise.resolve(emptyChats),
     // Mening suhbatlarim ichidan xabar matni bo'yicha
@@ -1225,15 +1270,15 @@ export async function searchEverything(userId: number, query: string) {
               inArray(messages.chatId, chatIds),
               eq(messages.deleted, false),
               or(
-                like(sql`lower(${messages.body})`, termL),
-                like(sql`lower(coalesce(${messages.fileName}, ''))`, termL),
+                ...searchTokens.map((token) => like(lowerNorm(messages.body), `%${token}%`)),
+                ...searchTokens.map((token) => like(lowerNorm(sql`coalesce(${messages.fileName}, '')`), `%${token}%`)),
               ),
             ),
           )
           .orderBy(desc(messages.createdAt))
           .limit(12)
       : Promise.resolve(emptyMessages),
-    // Foydalanuvchilar (ism, login yoki telefon bo'yicha) — bir-birini topish uchun
+    // Foydalanuvchilar (ism, login, telefon; ko'p so'zli — "Valiyev Ali" ham, "Ali V" ham topadi)
     db
       .select({
         id: users.id,
@@ -1246,16 +1291,7 @@ export async function searchEverything(userId: number, query: string) {
         lastSeenAt: users.lastSeenAt,
       })
       .from(users)
-      .where(
-        and(
-          ne(users.id, userId),
-          or(
-            like(sql`lower(${users.name})`, termL),
-            like(sql`lower(${users.username})`, termL),
-            ...(phoneTerm ? [like(users.phone, phoneTerm)] : []),
-          ),
-        ),
-      )
+      .where(userMatchConditions(searchTokens, userId))
       .orderBy(asc(users.name))
       .limit(24),
     // Ochiq kanallar va guruhlar (a'zo bo'lmaganlar) — ochib qo'shilish uchun
@@ -1276,10 +1312,12 @@ export async function searchEverything(userId: number, query: string) {
         and(
           inArray(chats.kind, ["guruh", "kanal"]),
           ...(hasChats ? [notInArray(chats.id, chatIds)] : []),
-          or(
-            like(sql`lower(${chats.title})`, termL),
-            like(sql`lower(coalesce(${chats.username}, ''))`, termL),
-            like(sql`lower(${chats.description})`, termL),
+          ...searchTokens.map((token) =>
+            or(
+              like(lowerNorm(chats.title), `%${token}%`),
+              like(lowerNorm(sql`coalesce(${chats.username}, '')`), `%${token}%`),
+              like(lowerNorm(chats.description), `%${token}%`),
+            ),
           ),
         ),
       )
@@ -1288,8 +1326,8 @@ export async function searchEverything(userId: number, query: string) {
 
   // RELEVANS (Telegram mantiqi): aniq moslik → boshlanishi → ichida mavjud.
   const relevance = (text: string) => {
-    const value = text.toLowerCase();
-    const term = trimmed.toLowerCase();
+    const value = normalizeSearchText(text);
+    const term = normalized;
     if (value === term) return 0;
     if (value.startsWith(term)) return 1;
     return 2;

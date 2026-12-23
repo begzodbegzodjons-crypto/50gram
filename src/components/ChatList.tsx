@@ -231,7 +231,7 @@ export function ChatList({
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             className="input h-10 pl-9 pr-16"
-            placeholder="Qidiruv: suhbat, xabar, fayl"
+            placeholder="Qidiruv: suhbat, xabar, ism, raqam"
             aria-label="Qidiruv"
           />
           {query ? (

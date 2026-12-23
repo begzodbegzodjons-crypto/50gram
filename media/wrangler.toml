@@ -1,0 +1,27 @@
+# 50gram · Media relay worker — qo'ng'iroqlar uchun zaxira WSS oqimi
+# Deploy: npx wrangler deploy --config media/wrangler.toml
+#
+# Bepul reja: Durable Objects (SQLite, hibernation) — qo'ng'iroq ovozi
+# passthrough qilinadi, CPU ~0. Klassik (kv) DO yo'q — faqat SQLite.
+
+name = "50gram-media"
+main = "src/index.ts"
+compatibility_date = "2025-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+workers_dev = false
+
+# Yaroqli domen (Cloudflare zone: 50gram.uz) — dasturda faqat bu domen ko'rinadi
+routes = [
+  { pattern = "media.50gram.uz", custom_domain = true },
+]
+
+[durable_objects]
+bindings = [{ name = "RELAY", class_name = "MediaRelayDO" }]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["MediaRelayDO"]
+
+[observability]
+enabled = true

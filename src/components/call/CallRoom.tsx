@@ -20,6 +20,7 @@ import {
 import { Avatar } from "@/components/Avatar";
 import { LogoMark, Wordmark } from "@/components/Logo";
 import { fmtDuration } from "@/lib/format";
+import { MediaRelay, type RelayState } from "@/lib/media-relay";
 import { qongiroqniQabulQilishAction, qongiroqniTugatishAction } from "@/lib/actions";
 import { startRingtone } from "@/lib/ringtone";
 import { RTC_CONFIG } from "@/lib/rtc-config";
@@ -97,6 +98,10 @@ export function CallRoom({
   const [peerStream, setPeerStream] = useState<MediaStream | null>(null);
   const [connectedIds, setConnectedIds] = useState<number[]>([]);
   const [networkNote, setNetworkNote] = useState<string | null>(null);
+  // ZAXIRA OQIM (WSS relley): P2P ulanmagan tarmoqlarda ham ovoz/videyo o'tadi.
+  // "off" → "connecting" → "live" — foydalanuvchiga neytral matn ko'rsatiladi.
+  const [relayState, setRelayState] = useState<RelayState>("off");
+  const [relayMedia, setRelayMedia] = useState<{ url: string; mime: string; hasVideo: boolean } | null>(null);
   // MANTIQ: kamera/mikrofon ruxsat etilmasa ham qo'ng'iroq davom etadi (faqat eshitish rejimi).
   // Mesh ulanishi media holatidan qat'i nazar, max 2.5s ichida boshlanadi.
   const [mediaSettled, setMediaSettled] = useState(false);
@@ -105,6 +110,8 @@ export function CallRoom({
   const peerVideoRef = useRef<HTMLVideoElement>(null);
   const peerAudioRef = useRef<HTMLAudioElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const relayRef = useRef<MediaRelay | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
   const pcsRef = useRef<Map<number, RTCPeerConnection>>(new Map());
   const offerInFlightRef = useRef<Set<number>>(new Set());
   const pendingIceRef = useRef<Map<number, RTCIceCandidateInit[]>>(new Map());
@@ -132,12 +139,33 @@ export function CallRoom({
       setCameraReady(true);
       setMediaError(null);
     } catch {
+      // MANTIQ (Telegram kabi): mikrofon/kamera bo'lmasa ham qo'ng'iroq davom etadi —
+      // JIMGINA audio trek yaratiladi (faqat eshitish + qarshi tomon eshitadi) va
+      // zaxira oqim uchun ham ishonchli trek bo'ladi.
       setCameraReady(false);
       setMediaError(
         isVideo
           ? "Kamera topilmadi yoki ruxsat berilmadi. Ovozli rejimda davom etishingiz mumkin."
           : "Mikrofon ruxsati berilmadi. Brauzer sozlamalarini tekshiring.",
       );
+      try {
+        const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+        if (Ctx) {
+          const ctx = new Ctx();
+          audioCtxRef.current = ctx;
+          const gain = ctx.createGain();
+          gain.gain.value = 0;
+          const osc = ctx.createOscillator();
+          osc.frequency.value = 1;
+          osc.connect(gain);
+          const dst = ctx.createMediaStreamDestination();
+          gain.connect(dst);
+          osc.start();
+          if (!streamRef.current) streamRef.current = dst.stream;
+        }
+      } catch {
+        /* jimgina — media yo'q bo'lsa ham qo'ng'iroq davom etadi */
+      }
     } finally {
       // MANTIQ: media muvaffaqiyatli bo'lmasa ham qo'ng'iroq oqimi davom etadi
       setMediaSettled(true);
@@ -433,6 +461,9 @@ export function CallRoom({
     return () => {
       clearTimeout(kickoff);
       clearTimeout(settle);
+      relayRef.current?.close();
+      relayRef.current = null;
+      audioCtxRef.current?.close().catch(() => undefined);
       streamRef.current?.getTracks().forEach((track) => track.stop());
       pcsRef.current.forEach((pc) => pc.close());
       pcsRef.current.clear();
@@ -451,22 +482,70 @@ export function CallRoom({
 
   /* ---------- qo'ng'iroq ovozlari ---------- */
   useEffect(() => {
-    if (finished || peerConnected || isGroupCall) return;
+    if (finished || peerConnected || relayState !== "off" || isGroupCall) return;
     const stop = startRingtone(isCaller ? "outgoing" : "incoming");
     return () => stop();
-  }, [finished, isCaller, isGroupCall, peerConnected]);
+  }, [finished, isCaller, isGroupCall, peerConnected, relayState]);
 
-  /* ---------- masofaviy oqimni elementlarga ulash ---------- */
+  /* ---------- zaxira oqim (WSS relley): P2P ulanmaganda avtomatik yoqiladi ---------- */
+  const anyPeerConnected = peerConnected || connectedIds.length > 0;
   useEffect(() => {
+    if (finished || isGroupCall) return;
+    if (active && !anyPeerConnected) {
+      const timer = setTimeout(() => {
+        const stream = streamRef.current;
+        if (!stream || stream.getTracks().length === 0) return;
+        if (relayRef.current) return;
+        const relay = new MediaRelay({
+          room: room.id,
+          kind: isVideo ? "video" : "audio",
+          stream,
+          onState: setRelayState,
+          onRemoteMedia: setRelayMedia,
+          onRemoteLeft: () => setRelayMedia(null),
+        });
+        relayRef.current = relay;
+        void relay.start();
+      }, 8_000);
+      return () => clearTimeout(timer);
+    }
+    // MANTIQ: P2P keyinroq ulansa — sifatli yo'ldan davom etamiz, relay yopiladi
+    if (anyPeerConnected && relayRef.current) {
+      relayRef.current.close();
+      relayRef.current = null;
+      setRelayState("off");
+      setRelayMedia(null);
+    }
+  }, [active, anyPeerConnected, finished, isGroupCall, isVideo, room.id]);
+
+  const mediaConnected = anyPeerConnected || relayState === "live";
+
+  /* ---------- masofaviy oqimni elementlarga ulash (P2P yoki zaxira oqim) ---------- */
+  useEffect(() => {
+    if (relayMedia) {
+      if (relayMedia.hasVideo && isVideo && peerVideoRef.current) {
+        peerVideoRef.current.srcObject = null;
+        peerVideoRef.current.src = relayMedia.url;
+        void peerVideoRef.current.play().catch(() => undefined);
+      }
+      if (peerAudioRef.current) {
+        peerAudioRef.current.srcObject = null;
+        peerAudioRef.current.src = relayMedia.url;
+        void peerAudioRef.current.play().catch(() => undefined);
+      }
+      return;
+    }
     if (peerStream && isVideo && peerVideoRef.current) {
+      peerVideoRef.current.src = "";
       peerVideoRef.current.srcObject = peerStream;
       void peerVideoRef.current.play().catch(() => undefined);
     }
     if (peerStream && peerAudioRef.current) {
+      peerAudioRef.current.src = "";
       peerAudioRef.current.srcObject = peerStream;
       void peerAudioRef.current.play().catch(() => undefined);
     }
-  }, [peerStream, isVideo]);
+  }, [peerStream, relayMedia, isVideo]);
 
   const toggleCamera = () => {
     const next = !cameraOn;
@@ -546,12 +625,12 @@ export function CallRoom({
             className="relative mx-auto aspect-video w-full max-w-3xl overflow-hidden rounded-2xl"
             style={{ background: "linear-gradient(135deg, #101b28, #182738)", border: "1px solid rgba(255,255,255,.08)" }}
           >
-            {isVideo && peerStream ? (
+            {isVideo && (peerStream || relayMedia?.hasVideo) ? (
               <video ref={peerVideoRef} autoPlay playsInline className="h-full w-full object-cover" />
             ) : (
               <div className="flex h-full w-full flex-col items-center justify-center gap-2">
                 <span className="relative">
-                  {isRinging || !peerConnected ? (
+                  {isRinging || !mediaConnected ? (
                     <span className="absolute inset-0 animate-ping rounded-full" style={{ background: "rgba(59,155,255,.16)" }} />
                   ) : null}
                   <Avatar
@@ -562,9 +641,11 @@ export function CallRoom({
                   />
                 </span>
                 <h1 className="font-display font-bold text-white" style={{ fontSize: 22 }}>{peerLabel}</h1>
-                <span style={{ fontSize: 12, color: peerConnected ? "#8ef0c2" : "rgba(255,255,255,.6)" }}>
-                  {peerConnected
-                    ? "Ulanish o'rnatildi · ovoz yoqilgan"
+                <span style={{ fontSize: 12, color: mediaConnected ? "#8ef0c2" : "rgba(255,255,255,.6)" }}>
+                  {mediaConnected
+                    ? relayState === "live"
+                      ? "Ulanish o'rnatildi · zaxira oqim"
+                      : "Ulanish o'rnatildi · ovoz yoqilgan"
                     : isRinging
                       ? "Jiringlamoqda…"
                       : "Ulanish kutilmoqda…"}
@@ -572,7 +653,7 @@ export function CallRoom({
               </div>
             )}
 
-            {isVideo && peerStream ? (
+            {isVideo && (peerStream || relayMedia?.hasVideo) ? (
               <div className="absolute left-2.5 top-2.5 flex gap-1.5">
                 <span className="pill" style={{ background: "rgba(0,0,0,.5)", color: "#fff", fontSize: 9.5 }}>
                   {peerLabel}
@@ -580,8 +661,8 @@ export function CallRoom({
               </div>
             ) : null}
             <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1.5 rounded-lg px-2 py-1" style={{ background: "rgba(0,0,0,.55)", fontSize: 10 }}>
-              <span className="h-1.5 w-1.5 rounded-full" style={{ background: peerConnected ? "#2ecc71" : "#f5a623" }} />
-              {peerConnected ? "Ulandi" : "Ulanmoqda…"}
+              <span className="h-1.5 w-1.5 rounded-full" style={{ background: mediaConnected ? "#2ecc71" : "#f5a623" }} />
+              {mediaConnected ? "Ulandi" : "Ulanmoqda…"}
             </div>
             {isVideo && sharing ? (
               <div className="absolute left-2.5 bottom-2.5">
@@ -618,13 +699,22 @@ export function CallRoom({
           ) : null}
         </div>
 
-        {!isVideo || !peerStream ? (
-          <div className="mt-3 flex items-center gap-1.5" style={{ fontSize: 12.5, color: active && peerConnected ? "#8ef0c2" : "rgba(255,255,255,.6)" }}>
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full" style={{ background: active && peerConnected ? "#2ecc71" : "rgba(255,255,255,.4)" }} />
-            {active && peerConnected
-              ? `Suhbat davom etmoqda · ${fmtDuration(shownSeconds)}`
-              : STATUS_LABEL[status] ?? STATUS_LABEL.jiringlamoqda}
-            <span className="muted" style={{ fontSize: 11 }}>· {room.chatEmoji} {room.chatTitle}</span>
+        {!isVideo || !(peerStream || relayMedia?.hasVideo) ? (
+          <div className="mt-3 flex flex-col items-center gap-1" style={{ fontSize: 12.5, color: active && mediaConnected ? "#8ef0c2" : "rgba(255,255,255,.6)" }}>
+            <div className="flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full" style={{ background: active && mediaConnected ? "#2ecc71" : "rgba(255,255,255,.4)" }} />
+              {active && mediaConnected
+                ? `Suhbat davom etmoqda · ${fmtDuration(shownSeconds)}`
+                : relayState === "connecting"
+                  ? "Ulanish zaxira oqimga o'tkazilmoqda…"
+                  : STATUS_LABEL[status] ?? STATUS_LABEL.jiringlamoqda}
+              <span className="muted" style={{ fontSize: 11 }}>· {room.chatEmoji} {room.chatTitle}</span>
+            </div>
+            {relayState === "live" ? (
+              <div className="muted" style={{ fontSize: 10.5 }}>
+                Suhbat barqaror kanal orqali davom etmoqda — ovozda biroz kechikish mumkin
+              </div>
+            ) : null}
           </div>
         ) : null}
 
@@ -703,7 +793,7 @@ export function CallRoom({
           <span>·</span>
           <span className="flex items-center gap-1"><MonitorUp size={10} /> Ekran ulashish</span>
           <span>·</span>
-          <span>{self ? (peerConnected ? "Siz suhbatdasiz" : "Ulanish o'rnatilmoqda") : "Qo'shilish kutilmoqda"}</span>
+          <span>{self ? (mediaConnected ? "Siz suhbatdasiz" : "Ulanish o'rnatilmoqda") : "Qo'shilish kutilmoqda"}</span>
         </div>
       </div>
     </div>

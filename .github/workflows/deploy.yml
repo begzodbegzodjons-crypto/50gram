@@ -170,6 +170,49 @@ jobs:
             fi
           fi
 
+  media-deploy:
+    name: Media relay worker (media.50gram.uz)
+    needs: [migrate]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Bog'liqliklarni o'rnatish
+        run: npm ci
+      - name: Media relay deploy (3 urinish)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          for i in 1 2 3; do
+            echo "== Media deploy urinish $i =="
+            if npx wrangler deploy --config media/wrangler.toml; then echo "MEDIA_DEPLOY_OK"; exit 0; fi
+            echo "urinish $i yiqildi — 15s kutib qayta"
+            sleep 15
+          done
+          echo "MEDIA_DEPLOY_FAIL"
+          exit 1
+      - name: Media worker secretlarini yangilash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          AUTH_SECRET: ${{ secrets.AUTH_SECRET }}
+        run: |
+          printf "%s" "$AUTH_SECRET" | npx wrangler secret put AUTH_SECRET --config media/wrangler.toml
+      - name: Media health gate
+        run: |
+          for i in 1 2 3 4 5 6; do
+            sleep 10
+            RESP=$(curl -s --max-time 20 "https://media.50gram.uz/healthz" || true)
+            echo "urinish $i: $RESP"
+            if echo "$RESP" | grep -q '"ok":true'; then echo "MEDIA_HEALTH_OK"; exit 0; fi
+          done
+          echo "MEDIA_HEALTH_FAIL"
+          exit 1
+
   health:
     name: Production health gate
     needs: deploy
