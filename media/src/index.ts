@@ -206,6 +206,19 @@ export class MediaRelayDO implements DurableObject {
 
   /** Yangi WebSocket xabari (hibernation'dan uyg'onish). */
   async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer): Promise<void> {
+    try {
+      await this.handleMessage(ws, message);
+    } catch (error) {
+      // Xato ko'rinadigan bo'lsin — yuboruvchiga qaytaramiz (diagnostika)
+      try {
+        ws.send(JSON.stringify({ type: "handler-error", detail: String((error as Error)?.message ?? error) }));
+      } catch {
+        /* uzilgan */
+      }
+    }
+  }
+
+  private async handleMessage(ws: WebSocket, message: string | ArrayBuffer): Promise<void> {
     // Rate-limit (ochiq relleydan himoya)
     const now = Date.now();
     const recent = (this.rate.get(ws) ?? []).filter((t) => now - t < 5_000);
@@ -232,6 +245,11 @@ export class MediaRelayDO implements DurableObject {
     if (message.length > 4_000) return;
     try {
       const data = JSON.parse(message) as { type?: string; fmt?: string; kind?: string };
+      if (data.type === "echo") {
+        // Diagnostika: yuboruvchiga qaytarish — webSocketMessage ishlashini tekshirish uchun
+        ws.send(JSON.stringify({ type: "echo-ok", sockets: this.state.getWebSockets().length }));
+        return;
+      }
       if (data.type === "fmt") {
         const info = this.members.get(ws);
         if (info) {
