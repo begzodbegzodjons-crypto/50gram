@@ -113,6 +113,23 @@ export class MediaRelayDO implements DurableObject {
 
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);
+
+    // DIAGNOSTIKA (token bilan himoyalangan): xona holati
+    if (url.searchParams.get("stats") === "1") {
+      const room = (url.searchParams.get("room") ?? "").trim();
+      const token = (url.searchParams.get("t") ?? "").trim();
+      const uid = token ? await verifyToken(this.env.AUTH_SECRET, room, token) : null;
+      if (uid === null) return jsonError("Token yaroqsiz", 401);
+      const sockets = this.state.getWebSockets();
+      const members = sockets.map((ws) => {
+        const info = readAttachment(ws);
+        return { uid: info?.uid ?? null, fmt: info?.fmt ?? null };
+      });
+      return new Response(JSON.stringify({ ok: true, sockets: sockets.length, members }), {
+        headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+      });
+    }
+
     const room = (url.searchParams.get("room") ?? "").trim();
     const token = (url.searchParams.get("t") ?? "").trim();
     const uidHeader = token ? await verifyToken(this.env.AUTH_SECRET, room, token) : null;
