@@ -11,10 +11,14 @@
  *   • Har qo'ng'iroq uchun BITTA MediaRelayDO (id = callId).
  *   • Ishtirokchilar WebSocket ochadi, MediaRecorder bo'laklari (webm/mp4)
  *     shu yerdan qarshi tomonga uzatiladi (passthrough — CPU ~0).
- *   • Xavfsizlik: main ilova qo'ng'iroq ishtirokchisiga qisqa muddatli HMAC
- *     token beradi (AUTH_SECRET bilan imzolangan) — tokenisiz ulanish yo'q.
- *   • WebSocket Hibernation: ulanish holati `serializeAttachment` bilan
- *     saqlanadi — DO uyg'onganda ham ishtirokchilar yo'qolmaydi.
+ *   • Xavfsizlik: token (HMAC, AUTH_SECRET) faqat qo'ng'iroq a'zolariga beriladi.
+ *   • WebSocket Hibernation: xabar kelmaganda DO uxladi — duration sarflanmaydi.
+ *
+ * MUHIM (ishonchlilik): hozirgi runtime'da `serializeAttachment()` getter
+ * ishlamaydi (faqat setter) — shuning uchun ishtirokchi holati ODDIY xotira
+ * Map'da saqlanadi. Qo'ng'iroq davomida xabarlar uzluksiz kelgani uchun DO
+ * uyg'un turadi; agar baribir evikt bo'lsa — binary o'tkazish BARIBIR ishlaydi
+ * (identitysiz "boshqalarga yuborish"), faqat join/leave uid'siz bo'ladi.
  */
 
 export interface MediaEnv {
@@ -97,35 +101,29 @@ export default {
   },
 };
 
-/** Har bir ulanuvchi haqida holat (hibernation'da serializeAttachment bilan saqlanadi). */
+/** Har bir ulanuvchi haqida holat (xotira — qo'ng'iroq davomi uchun yetarli). */
 interface MemberInfo {
   uid: number;
-  /** Yuboruvchining konteyner formati ("audio/webm;codecs=opus" va h.k.) */
   fmt: string | null;
   kind: string | null;
 }
 
 const MAX_CHUNK_BYTES = 256_000;
 const MAX_MSGS_PER_5S = 60;
-
-/** Hibernation attachment: hozirgi tip belgilari faqat setter imzosini beradi — o'qish uchun kast. */
-function readAttachment(ws: WebSocket): MemberInfo | undefined {
-  try {
-    const read = ws.serializeAttachment as unknown as () => unknown;
-    const value = read.call(ws) as MemberInfo | undefined;
-    return value && typeof value.uid === "number" ? value : undefined;
-  } catch {
-    return undefined;
-  }
-}
+const MAX_MEMBERS = 24;
 
 export class MediaRelayDO implements DurableObject {
   constructor(private state: DurableObjectState, private env: MediaEnv) {}
 
+  /** Ulanuvchi holati — xotira Map (evikt bo'lsa yo'qoladi, lekin oqim davom etadi). */
+  private members = new Map<WebSocket, MemberInfo>();
+  /** Rate-limit holati: socket → oxirgi 5s xabar vaqtlari. */
+  private rate = new Map<WebSocket, number[]>();
+
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);
 
-    // DIAGNOSTIKA (token bilan himoyalangan): xona holati — xatolar KO'RINADIGAN qilib
+    // DIAGNOSTIKA (token bilan himoyalangan): xona holati
     if (url.searchParams.get("stats") === "1") {
       try {
         const sroom = (url.searchParams.get("room") ?? "").trim();
@@ -133,21 +131,15 @@ export class MediaRelayDO implements DurableObject {
         const uid = stoken ? await verifyToken(this.env.AUTH_SECRET, sroom, stoken) : null;
         if (uid === null) return jsonError("Token yaroqsiz", 401);
         const sockets = this.state.getWebSockets();
-        const members = sockets.map((ws) => {
-          let raw: unknown = null;
-          try {
-            const read = ws.serializeAttachment as unknown as () => unknown;
-            raw = read.call(ws);
-          } catch (e) {
-            raw = `THROW:${String((e as Error)?.message ?? e)}`;
-          }
-          return { raw: raw === undefined ? "UNDEFINED" : raw, typeof: typeof raw };
+        const list = sockets.map((ws) => {
+          const info = this.members.get(ws);
+          return { uid: info?.uid ?? null, fmt: info?.fmt ?? null, tracked: !!info };
         });
-        return new Response(JSON.stringify({ ok: true, sockets: sockets.length, members, secretSet: typeof this.env.AUTH_SECRET === "string" && this.env.AUTH_SECRET.length > 0 }), {
+        return new Response(JSON.stringify({ ok: true, sockets: sockets.length, tracked: this.members.size, members: list }), {
           headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
         });
       } catch (error) {
-        return new Response(JSON.stringify({ ok: false, xato: "stats-xato", detail: String(error && (error as Error).message) }), {
+        return new Response(JSON.stringify({ ok: false, xato: "stats-xato", detail: String((error as Error)?.message ?? error) }), {
           status: 500,
           headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
         });
@@ -158,7 +150,7 @@ export class MediaRelayDO implements DurableObject {
     const token = (url.searchParams.get("t") ?? "").trim();
     const uidHeader = token ? await verifyToken(this.env.AUTH_SECRET, room, token) : null;
 
-    if (uidHeader === null || this.state.getWebSockets().length >= 24) {
+    if (uidHeader === null || this.state.getWebSockets().length >= MAX_MEMBERS) {
       return jsonError("Xona to'la yoki token yaroqsiz", 429);
     }
 
@@ -171,18 +163,25 @@ export class MediaRelayDO implements DurableObject {
     );
     this.state.acceptWebSocket(server);
 
-    const member: MemberInfo = { uid: uidHeader, fmt: null, kind: null };
-    server.serializeAttachment(member);
+    this.members.set(server, { uid: uidHeader, fmt: null, kind: null });
+    this.rate.set(server, []);
 
     // Mavjud ishtirokchilarni yangi kelayotganga tanishtirish + yangisini boshqalarga e'lon qilish
     const others = this.state.getWebSockets().filter((ws) => ws !== server);
     for (const peer of others) {
       try {
-        const info = readAttachment(peer);
+        const info = this.members.get(peer);
         server.send(JSON.stringify({ type: "peer", uid: info?.uid ?? 0, fmt: info?.fmt ?? null, kind: info?.kind ?? null }));
         peer.send(JSON.stringify({ type: "join", uid: uidHeader }));
       } catch {
-        /* uzilgan ulanish — close event hal qiladi */
+        /* uzilgan ulanish — yopib tozalaymiz */
+        try {
+          peer.close();
+        } catch {
+          /* allaqachon yopilgan */
+        }
+        this.members.delete(peer);
+        this.rate.delete(peer);
       }
     }
 
@@ -191,11 +190,15 @@ export class MediaRelayDO implements DurableObject {
 
   /** Yangi WebSocket xabari (hibernation'dan uyg'onish). */
   async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer): Promise<void> {
-    // Hibernation'dan keyin ham attachment qayta o'qiladi — ishtirokchi ma'lumoti yo'qolmaydi
-    const member = readAttachment(ws);
-    if (!member) return;
+    // Rate-limit (ochiq relleydan himoya)
+    const now = Date.now();
+    const recent = (this.rate.get(ws) ?? []).filter((t) => now - t < 5_000);
+    if (recent.length >= MAX_MSGS_PER_5S) return;
+    recent.push(now);
+    this.rate.set(ws, recent);
 
-    // Binarni bo'lak: qarshi tomon(lar)ga o'tkazib yuborish (passthrough)
+    // BINARNI BO'LAK: barcha BOSHQA ishtirokchilarga passthrough.
+    // Identity kerak emas — hibernation evikt'dan keyin ham ishlaydi.
     if (message instanceof ArrayBuffer) {
       if (message.byteLength > MAX_CHUNK_BYTES) return;
       for (const peer of this.state.getWebSockets()) {
@@ -203,21 +206,28 @@ export class MediaRelayDO implements DurableObject {
         try {
           peer.send(message);
         } catch {
-          /* uzilgan — close event hal qiladi */
+          /* uzilgan — close event tozalaydi */
         }
       }
       return;
     }
 
-    // Matn xabar = format e'loni yoki ping
+    // Matn xabar: format e'loni (fmt) — boshqalarga uzatiladi + xotirada saqlanadi
     if (message.length > 4_000) return;
     try {
       const data = JSON.parse(message) as { type?: string; fmt?: string; kind?: string };
       if (data.type === "fmt") {
-        member.fmt = typeof data.fmt === "string" ? data.fmt.slice(0, 120) : null;
-        member.kind = typeof data.kind === "string" ? data.kind.slice(0, 20) : null;
-        ws.serializeAttachment(member);
-        const announce = JSON.stringify({ type: "fmt", uid: member.uid, fmt: member.fmt, kind: member.kind });
+        const info = this.members.get(ws);
+        if (info) {
+          info.fmt = typeof data.fmt === "string" ? data.fmt.slice(0, 120) : null;
+          info.kind = typeof data.kind === "string" ? data.kind.slice(0, 20) : null;
+        }
+        const announce = JSON.stringify({
+          type: "fmt",
+          uid: info?.uid ?? 0,
+          fmt: typeof data.fmt === "string" ? data.fmt.slice(0, 120) : null,
+          kind: typeof data.kind === "string" ? data.kind.slice(0, 20) : null,
+        });
         for (const peer of this.state.getWebSockets()) {
           if (peer === ws) continue;
           try {
@@ -233,8 +243,10 @@ export class MediaRelayDO implements DurableObject {
   }
 
   async webSocketClose(ws: WebSocket): Promise<void> {
-    const member = readAttachment(ws);
-    const leaveMsg = JSON.stringify({ type: "leave", uid: member?.uid ?? 0 });
+    const info = this.members.get(ws);
+    this.members.delete(ws);
+    this.rate.delete(ws);
+    const leaveMsg = JSON.stringify({ type: "leave", uid: info?.uid ?? 0 });
     for (const peer of this.state.getWebSockets()) {
       if (peer === ws) continue;
       try {
@@ -246,6 +258,8 @@ export class MediaRelayDO implements DurableObject {
   }
 
   async webSocketError(ws: WebSocket): Promise<void> {
+    this.members.delete(ws);
+    this.rate.delete(ws);
     try {
       ws.close(1011, "xato");
     } catch {
